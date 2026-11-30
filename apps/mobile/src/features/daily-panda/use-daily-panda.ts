@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Share } from "react-native";
 
+import { recordTodayOnce } from "@/features/checkin/checkin";
 import {
   type DailyPandaState,
   type PandaChoice,
@@ -65,6 +66,13 @@ export function useDailyPanda() {
 
   const savedToBook =
     state !== null && savedFor === `${accountId ?? (signedOut ? "guest" : "none")}:${state.puzzleDate}`;
+
+  // Opening 每日一猫 signed in counts the day for 每日打卡; quiet, once per day, never blocks the puzzle.
+  const puzzleLoaded = state !== null;
+  useEffect(() => {
+    if (!puzzleLoaded || accountId === null) return;
+    void recordTodayOnce(accountId);
+  }, [puzzleLoaded, accountId]);
 
   const pandasById = useMemo(() => new Map(pandas.map((panda) => [panda.id, panda])), [pandas]);
   const guessedIds = useMemo(() => new Set(state?.guesses.map((guess) => guess.pandaId)), [state]);

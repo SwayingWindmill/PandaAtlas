@@ -38,6 +38,7 @@ export function LitCard({
   recognizedCount,
   visitedPlaces,
   label = "点亮",
+  accessible = true,
 }: {
   met: number;
   catalog: number;
@@ -45,6 +46,7 @@ export function LitCard({
   recognizedCount?: number;
   visitedPlaces?: number;
   label?: string;
+  accessible?: boolean;
 }) {
   const stacked = useStacked();
   const percent = catalogPercent(met, catalog);
@@ -57,8 +59,12 @@ export function LitCard({
     <View
       className="gap-inset rounded-card bg-button p-inset dark:border-hairline dark:border-border dark:bg-card"
       style={{ borderCurve: "continuous" }}
-      accessible
-      accessibilityLabel={`${label} ${met} 只，共收录 ${catalog.toLocaleString("zh-CN")} 只，${percent}%`}
+      accessible={accessible}
+      aria-hidden={!accessible}
+      importantForAccessibility={accessible ? "auto" : "no-hide-descendants"}
+      accessibilityLabel={
+        accessible ? `${label} ${met} 只，共收录 ${catalog.toLocaleString("zh-CN")} 只，${percent}%` : undefined
+      }
     >
       <View className={stacked ? "gap-row" : "flex-row items-center gap-stack"}>
         <ProgressRing value={percent / 100} trackColor={IOS.dark.fill} accessibilityLabel={`点亮 ${percent}%`}>

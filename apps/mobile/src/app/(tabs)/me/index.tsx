@@ -2,22 +2,27 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 
 import { Chevron, ListCell, ListSection, useStacked } from "@/components/grouped-list";
 import { Icon } from "@/components/icon";
-import { Bell, FilePen, Flag, Heart, MapPin, Pencil, Plus, Settings } from "@/components/icons";
-import { BARLESS_TOP } from "@/components/page";
+import { Bell, BookOpen, CalendarHeart, FilePen, Flag, FolderHeart, Pencil, Settings } from "@/components/icons";
+import { LoadFailed } from "@/components/load-failed";
+import { BARLESS_TOP, NO_WEB_BAR_TITLE, ROOT_TITLE_IN_COLUMN } from "@/components/page";
 import { PandaThumb } from "@/components/panda-thumb";
-import { ProgressRing } from "@/components/progress-ring";
+import { PressScale } from "@/components/press-scale";
 import { StatusBarCover } from "@/components/status-bar-cover";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { PAGE_ENTER } from "@/design/motion";
 import { type SeenEntry, buildLifeList } from "@/features/book/book";
-import { Mosaic } from "@/features/collections/mosaic";
+import { LitCard } from "@/features/book/lit-card";
+import { checkinsQueryOptions, dayMark, weekOf } from "@/features/checkin/checkin";
+import { DayCircle, useDayCircle } from "@/features/checkin/day-mark";
 import { collectionsQueryOptions } from "@/features/collections/collections";
 import { contributionsQueryOptions } from "@/features/corrections/submissions";
 import { useFollowed } from "@/features/engagement/favorites";
@@ -33,26 +38,30 @@ import { guestMilestonesQueryOptions, milestonesQueryOptions } from "@/features/
 import { useMilestonePrefs } from "@/features/milestones/prefs";
 import { inboxQueryOptions } from "@/features/notifications/inbox";
 import { unreadCount } from "@/features/notifications/notifications";
-import { type PandaListItem, pandaIndexQueryOptions, placeName, placesQueryOptions } from "@/features/pandas/pandas";
+import { openPanda } from "@/features/pandas/panda-row";
+import { type PandaListItem, pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { ProfileAvatar } from "@/features/profile/avatar";
 import { NICKNAME_MAX, displayName, useProfile } from "@/features/profile/profile";
 import { useAccount } from "@/features/session/account";
 import { useSession } from "@/features/session/session";
 import { useStoryPhotos } from "@/features/today/story-photos";
+import { mergeVisitsWithQueue, useQueuedCheckins } from "@/features/visits/offline-checkin-queue";
+import { photoScopeFor, useAllVisitPhotos } from "@/features/visits/visit-photos";
+import { getVisitPhotos } from "@/features/visits/visit-photos-model";
 import { visitsQueryOptions } from "@/features/visits/visits";
 import { YearReviewBanner } from "@/features/year-review/banner";
 import { authedApi } from "@/lib/api";
 import { useBottomClearance } from "@/lib/bottom-clearance";
 import { successHaptic } from "@/lib/haptics";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
+import { failedWithoutData } from "@/lib/query-failed";
 import { PAGE_COLUMN } from "@/lib/surface";
-import { useIOSColors } from "@/lib/theme";
 import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
 
-const HEADER_AVATAR = 48;
-const STACKED_FACE = 26;
-const COLLECTION_MOSAIC = 56;
+const HEADER_AVATAR = 44;
+const FOLLOW_THUMB = 60;
 const MILESTONE_THUMB = 40;
+const WEEK_DOT_MAX = 16;
 
 async function loadCloudLifeCounts() {
   const [games, seen] = await Promise.all([
@@ -65,54 +74,33 @@ async function loadCloudLifeCounts() {
 
 function yearMonthLabel(date: string): string {
   const [year, month] = date.split("-");
-  return year && month ? `${year}年${Number(month)}月` : date;
+  return year && month ? `${year} 年 ${Number(month)} 月` : date;
 }
 
 function formatCount(value: number | undefined): string | undefined {
   return value === undefined || value === 0 ? undefined : value.toLocaleString("zh-CN");
 }
 
-function OverlappingFaces({
-  pandas,
-  limit,
-  borderColor,
-}: {
-  pandas: PandaListItem[];
-  limit: number;
-  borderColor: string;
-}) {
-  const shown = pandas.slice(0, limit);
-  if (shown.length === 0) return null;
+function SettingsAction() {
   return (
-    <View className="flex-row items-center" accessible={false} importantForAccessibility="no-hide-descendants">
-      {shown.map((panda, index) => (
-        <View
-          key={panda.id}
-          style={{
-            marginLeft: index === 0 ? 0 : -8,
-            borderWidth: 2,
-            borderColor,
-            borderRadius: STACKED_FACE / 2 + 2,
-          }}
-        >
-          <PandaThumb pandaId={panda.id} name={panda.name} size={STACKED_FACE} />
-        </View>
-      ))}
-    </View>
+    <Pressable
+      role="button"
+      accessibilityLabel="设置"
+      onPress={() => router.push("/settings")}
+      className="size-11 items-center justify-center active:opacity-70"
+    >
+      <Icon icon={Settings} size="body" tone="label" />
+    </Pressable>
   );
 }
 
 function PassportHeader({
   signedIn,
   email,
-  followedCount,
-  litCount,
   leadPanda,
 }: {
   signedIn: boolean;
   email: string | null;
-  followedCount: number;
-  litCount: number;
   leadPanda: PandaListItem | undefined;
 }) {
   const muted = String(useCSSVariable("--color-muted-foreground"));
@@ -134,13 +122,11 @@ function PassportHeader({
   }
 
   if (signedIn && !profile) {
-    return <Skeleton className="h-14 w-full rounded-card" accessibilityLabel="正在加载" />;
+    return <Skeleton className="h-12 w-full rounded-control" accessibilityLabel="正在加载" />;
   }
 
   const title = signedIn && profile ? displayName(profile, email) : "熊猫护照";
-  const subtitle = signedIn
-    ? `已云端同步　${followedCount} 关注　${litCount} 点亮`
-    : `本机已记 ${followedCount} 关注　${litCount} 点亮`;
+  const subtitle = signedIn ? "已云端同步" : "本机记录";
   const guestPhoto = !leadPanda ? story[0] : undefined;
 
   return (
@@ -154,10 +140,10 @@ function PassportHeader({
           <ProfileAvatar name={signedIn ? title : null} size={HEADER_AVATAR} quiet />
         )}
         <View className="min-w-0 flex-1 gap-hair-gap">
-          <Text variant="title" role="heading" numberOfLines={1}>
+          <Text variant="headline" numberOfLines={1}>
             {title}
           </Text>
-          <Text variant="footnote" className="text-muted-foreground tabular-nums" numberOfLines={1}>
+          <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
             {subtitle}
           </Text>
         </View>
@@ -215,12 +201,13 @@ function PassportHeader({
 }
 
 function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string | null }) {
-  const colors = useIOSColors();
-  const [wildInk] = useCSSVariable(["--color-map-wild-ink"]).map(String) as [string];
   const stacked = useStacked();
+  const weekCircle = useDayCircle(WEEK_DOT_MAX);
   const { accountId } = useAccount();
   const id = accountId ?? "";
   const signedOut = !signedIn;
+  const today = localToday();
+  const week = useMemo(() => weekOf(today), [today]);
 
   const followed = useFollowed();
   const followedVenues = useFollowedVenues();
@@ -228,7 +215,6 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
   const milestonesOn = !(milestonePrefs?.off ?? false);
 
   const indexQuery = useQuery(pandaIndexQueryOptions());
-  const placesQuery = useQuery(placesQueryOptions());
 
   const cloudBook = useQuery({
     queryKey: ["private", id, "me-book"],
@@ -240,6 +226,9 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
 
   const cloudVisits = useQuery({ ...visitsQueryOptions(id), enabled: signedIn && id.length > 0 });
   const guestVisits = useQuery({ ...guestVisitsQueryOptions(), enabled: signedOut });
+  const queuedCheckins = useQueuedCheckins(signedIn ? id : null);
+
+  const dailyCheckins = useQuery({ ...checkinsQueryOptions(id, today), enabled: signedIn && id.length > 0 });
 
   const cloudCollections = useQuery({ ...collectionsQueryOptions(id), enabled: signedIn && id.length > 0 });
   const guestCollections = useQuery({ ...guestCollectionsQueryOptions(), enabled: signedOut });
@@ -256,6 +245,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
 
   useRefetchOnFocus(cloudBook.refetch, signedIn && id.length > 0);
   useRefetchOnFocus(cloudVisits.refetch, signedIn && id.length > 0);
+  useRefetchOnFocus(dailyCheckins.refetch, signedIn && id.length > 0);
   useRefetchOnFocus(cloudCollections.refetch, signedIn && id.length > 0);
   useRefetchOnFocus(cloudMilestones.refetch, signedIn && id.length > 0 && milestonesOn);
   useRefetchOnFocus(inbox.refetch, signedIn && id.length > 0);
@@ -273,7 +263,25 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
   }, [guestGames.data, guestSeen.data, signedOut]);
 
   const lifeList = signedIn ? cloudBook.data : guestLifeList;
-  const visits = signedIn ? cloudVisits.data : guestVisits.data;
+  const visits = useMemo(() => {
+    const base = signedIn ? (cloudVisits.data ?? []) : (guestVisits.data ?? []);
+    return signedIn ? mergeVisitsWithQueue(base, queuedCheckins) : base;
+  }, [cloudVisits.data, guestVisits.data, queuedCheckins, signedIn]);
+
+  const photoMap = useAllVisitPhotos();
+  const photoScope = photoScopeFor(signedIn ? id : null);
+  const localPhotoCount = useMemo(() => {
+    const seenKeys = new Set<string>();
+    let total = 0;
+    for (const visit of visits) {
+      const key = `${visit.placeId}|${visit.visitedOn}`;
+      if (seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      total += getVisitPhotos(photoMap, photoScope, visit.placeId, visit.visitedOn).length;
+    }
+    return total;
+  }, [photoMap, photoScope, visits]);
+
   const collections = (signedIn ? cloudCollections.data : guestCollections.data) ?? [];
   const milestones = (signedIn ? cloudMilestones.data : guestMilestones.data) ?? [];
 
@@ -296,217 +304,229 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
   const recognizedCount = lifeList?.recognizedCount ?? 0;
   const followedCount = followed?.size ?? 0;
   const followedVenueCount = followedVenues?.size ?? 0;
-  const placeCount = visits ? new Set(visits.map((visit) => visit.placeId)).size : 0;
-  const latestVisitPlace = visits?.[0] ? placesQuery.data?.get(visits[0].placeId) : undefined;
-  const latestPlaceName = latestVisitPlace ? placeName(latestVisitPlace) : null;
+  const placeCount = new Set(visits.map((visit) => visit.placeId)).size;
   const latestMilestone = milestones[0];
   const leadPanda = followedPandas[0] ?? litPandas[0];
+  const checkinSummary = signedIn ? dailyCheckins.data : undefined;
+
+  const coreFailed =
+    (!indexQuery.isFetching && failedWithoutData(indexQuery)) ||
+    (signedIn && !cloudBook.isFetching && failedWithoutData(cloudBook));
+
+  const diarySubtitle =
+    visits.length > 0
+      ? localPhotoCount > 0
+        ? `${visits.length} 次到访　${localPhotoCount} 张实拍`
+        : `${visits.length} 次到访　${placeCount} 处场馆`
+      : "记下逛园足迹";
+
+  const checkinSpoken = checkinSummary
+    ? `每日打卡，累计来过 ${checkinSummary.totalVisitDays} 天${checkinSummary.visitedToday ? "，今日已签" : ""}`
+    : "每日打卡";
 
   return (
-    <View className="gap-stack">
-      <PassportHeader
-        signedIn={signedIn}
-        email={email}
-        followedCount={followedCount}
-        litCount={litCount}
-        leadPanda={leadPanda}
-      />
+    <Animated.View entering={PAGE_ENTER} className="gap-stack">
+      <PassportHeader signedIn={signedIn} email={email} leadPanda={leadPanda} />
 
-      <View className="gap-3">
-        <Pressable
-          role="button"
-          accessibilityLabel={`我的图鉴，已点亮 ${litCount} 只${catalog > 0 ? `，共 ${catalog} 只` : ""}`}
-          onPress={() => router.push("/book")}
-          className="active:opacity-80"
-        >
-          <Card className="flex-row items-center gap-row rounded-group p-inset">
-            <ProgressRing
-              value={catalog > 0 ? litCount / catalog : 0}
-              label={String(litCount)}
-              accessibilityLabel={`点亮 ${litCount}${catalog > 0 ? ` / ${catalog}` : ""}`}
+      {coreFailed ? (
+        <LoadFailed
+          message="个人记录暂时打不开。"
+          onRetry={() => {
+            if (failedWithoutData(indexQuery)) void indexQuery.refetch();
+            if (signedIn && failedWithoutData(cloudBook)) void cloudBook.refetch();
+          }}
+        />
+      ) : (
+        <View className="gap-stack-tight">
+          <PressScale
+            role="button"
+            accessibilityLabel={`我的图鉴，已点亮 ${litCount} 只${catalog > 0 ? `，共 ${catalog} 只` : ""}`}
+            onPress={() => router.push("/book")}
+          >
+            <LitCard
+              accessible={false}
+              met={litCount}
+              catalog={catalog}
+              seenCount={seenCount}
+              recognizedCount={recognizedCount}
+              visitedPlaces={placeCount}
             />
-            <View className="min-w-0 flex-1 gap-stack-tight">
-              <View className="flex-row items-baseline justify-between gap-2">
-                <Text variant="headline">我的图鉴</Text>
-                <Text variant="subheadline" className="text-muted-foreground tabular-nums">
-                  {catalog > 0 ? `${litCount} / ${catalog}` : String(litCount)}
-                </Text>
-              </View>
-              {litCount > 0 ? (
-                <View className="flex-row items-center gap-2">
-                  <OverlappingFaces pandas={litPandas} limit={4} borderColor={colors.card} />
-                  <Text variant="footnote" className="min-w-0 flex-1 text-muted-foreground tabular-nums" numberOfLines={1}>
-                    {`${seenCount} 见过　${recognizedCount} 猜中`}
-                  </Text>
-                </View>
-              ) : (
-                <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-                  见过和猜中的熊猫会点亮在这里
-                </Text>
-              )}
-            </View>
-            <Chevron />
-          </Card>
-        </Pressable>
+          </PressScale>
 
-        <View className={stacked ? "gap-3" : "flex-row gap-3"}>
-          <Pressable
-            role="button"
-            accessibilityLabel={`关注 ${followedCount} 只`}
-            onPress={() => router.push("/following")}
-            className="flex-1 active:opacity-80"
-          >
-            <Card className="gap-stack-tight rounded-group p-inset">
-              <View className="flex-row items-center gap-1.5">
-                <Icon icon={Heart} size="subhead" tone="tint" strokeWidth={2} />
-                <Text variant="headline" className="min-w-0 flex-1" numberOfLines={1}>
-                  关注
-                </Text>
-                <Chevron />
-              </View>
-              <View className="flex-row items-center justify-between gap-2 pt-1">
-                <View className="flex-row items-baseline gap-1">
-                  <Text variant="stat">{followedCount}</Text>
-                  <Text variant="footnote" className="text-muted-foreground">
-                    只
-                  </Text>
+          <View className={stacked ? "gap-stack-tight" : "flex-row gap-stack-tight"}>
+            <PressScale
+              role="button"
+              accessibilityLabel={visits.length > 0 ? `看猫日记，${visits.length} 次到访` : "看猫日记"}
+              onPress={() => router.push("/visits")}
+              className={stacked ? undefined : "flex-1"}
+            >
+              <View className="gap-stack rounded-group bg-card p-inset" style={{ borderCurve: "continuous" }}>
+                <View className="flex-row items-center justify-between gap-2">
+                  <Icon icon={BookOpen} size="body" tone="tint" strokeWidth={1.9} />
+                  <Chevron />
                 </View>
-                {followedPandas.length > 0 ? (
-                  <OverlappingFaces pandas={followedPandas} limit={3} borderColor={colors.card} />
-                ) : followedVenueCount > 0 ? (
+                <View className="gap-hair-gap">
+                  <Text variant="headline" numberOfLines={1}>
+                    看猫日记
+                  </Text>
                   <Text variant="footnote" className="text-muted-foreground tabular-nums" numberOfLines={1}>
-                    {`含 ${followedVenueCount} 场馆`}
-                  </Text>
-                ) : null}
-              </View>
-            </Card>
-          </Pressable>
-
-          <Pressable
-            role="button"
-            accessibilityLabel={`去过的基地 ${placeCount} 处`}
-            onPress={() => router.push("/visits")}
-            className="flex-1 active:opacity-80"
-          >
-            <Card className="gap-stack-tight rounded-group p-inset">
-              <View className="flex-row items-center gap-1.5">
-                <Icon icon={MapPin} size="subhead" color={wildInk} strokeWidth={2} />
-                <Text variant="headline" className="min-w-0 flex-1" numberOfLines={1}>
-                  去过的基地
-                </Text>
-                <Chevron />
-              </View>
-              <View className="flex-row items-baseline justify-between gap-2 pt-1">
-                <View className="flex-row items-baseline gap-1">
-                  <Text variant="stat">{placeCount}</Text>
-                  <Text variant="footnote" className="text-muted-foreground">
-                    处
+                    {diarySubtitle}
                   </Text>
                 </View>
-                <Text variant="footnote" className="min-w-0 flex-1 text-right text-muted-foreground" numberOfLines={1}>
-                  {latestPlaceName ?? "去记录"}
-                </Text>
               </View>
-            </Card>
-          </Pressable>
+            </PressScale>
+
+            <PressScale
+              role="button"
+              accessibilityLabel={checkinSpoken}
+              onPress={() => router.push("/checkin")}
+              className={stacked ? undefined : "flex-1"}
+            >
+              <View className="gap-stack rounded-group bg-card p-inset" style={{ borderCurve: "continuous" }}>
+                <View className="flex-row items-center justify-between gap-2">
+                  <Icon icon={CalendarHeart} size="body" tone="tint" strokeWidth={1.9} />
+                  {checkinSummary?.visitedToday ? (
+                    <Text variant="footnote" className="font-semibold text-primary">
+                      今日已签
+                    </Text>
+                  ) : checkinSummary ? (
+                    <Text variant="footnote" className="text-muted-foreground tabular-nums">
+                      {`${checkinSummary.totalVisitDays.toLocaleString("zh-CN")} 天`}
+                    </Text>
+                  ) : (
+                    <Chevron />
+                  )}
+                </View>
+                <View className="gap-hair-gap">
+                  <Text variant="headline" numberOfLines={1}>
+                    每日打卡
+                  </Text>
+                  <View
+                    className="flex-row items-center justify-between"
+                    style={{ minHeight: 18 }}
+                    onLayout={weekCircle.onLayout}
+                    accessible={false}
+                    importantForAccessibility="no-hide-descendants"
+                  >
+                    {week.map((day) => (
+                      <DayCircle
+                        key={day}
+                        mark={checkinSummary ? dayMark(checkinSummary, day) : "none"}
+                        size={weekCircle.size}
+                        today={day === today}
+                      />
+                    ))}
+                  </View>
+                </View>
+              </View>
+            </PressScale>
+          </View>
         </View>
-      </View>
+      )}
 
       <View className="gap-stack-tight">
         <View className="flex-row items-center justify-between gap-row">
           <Text variant="title" role="heading">
-            我的合集
+            我的关注
           </Text>
           <Pressable
             role="button"
-            accessibilityLabel={collections.length > 0 ? `我的合集，${collections.length}` : "我的合集"}
-            onPress={() => router.push("/collections")}
+            accessibilityLabel={`关注 ${followedCount} 只`}
+            onPress={() => router.push("/following")}
             hitSlop={8}
-            className="min-h-11 flex-row items-center gap-0.5 active:opacity-70"
+            className="min-h-11 flex-row items-center gap-1 active:opacity-70"
           >
-            <Text variant="subheadline" className="font-semibold text-primary">
-              全部
+            <Text variant="subheadline" className="font-semibold text-primary tabular-nums">
+              {followedCount > 0 ? `全部 ${followedCount}` : followedVenueCount > 0 ? `场馆 ${followedVenueCount}` : "去看看"}
             </Text>
             <Chevron />
           </Pressable>
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="-mx-gutter"
-          contentContainerClassName="gap-3 px-gutter"
-        >
-          {collections.map((col) => (
-            <Pressable
-              key={col.collectionId}
-              role="button"
-              accessibilityLabel={`${col.name}，${col.pandaIds.length} 只熊猫`}
-              onPress={() => router.push({ pathname: "/collections/[id]", params: { id: col.collectionId } })}
-              className="flex-row items-center gap-3 rounded-group bg-card p-3 active:opacity-80"
-              style={{ minWidth: 214, maxWidth: 256, borderCurve: "continuous" }}
-            >
-              <Mosaic pandaIds={col.pandaIds} size={COLLECTION_MOSAIC} />
-              <View className="min-w-0 flex-1 gap-hair-gap">
-                <Text variant="headline" numberOfLines={1}>
-                  {col.name}
-                </Text>
-                <Text variant="footnote" className="text-muted-foreground tabular-nums">
-                  {col.pandaIds.length > 0 ? `${col.pandaIds.length} 只熊猫` : "还没有熊猫"}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-          <Pressable
-            role="button"
-            accessibilityLabel="新建合集"
-            onPress={() => router.push("/collections")}
-            className="items-center justify-center gap-1 rounded-group border border-dashed border-border px-4 py-3 active:opacity-75"
-            style={{ width: 132, minHeight: 80, borderCurve: "continuous" }}
+        {followedPandas.length > 0 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="-mx-gutter"
+            contentContainerClassName="gap-stack-tight px-gutter"
           >
-            <Icon icon={Plus} size="body" tone="tint" strokeWidth={2} />
-            <Text variant="footnote" className="font-medium text-muted-foreground">
-              新建合集
-            </Text>
-          </Pressable>
-        </ScrollView>
+            {followedPandas.slice(0, 10).map((panda) => (
+              <PressScale
+                key={panda.id}
+                role="link"
+                accessibilityLabel={`查看${panda.name}`}
+                onPress={() => openPanda(panda.slug)}
+                className="items-center gap-1"
+                style={{ width: FOLLOW_THUMB }}
+              >
+                <PandaThumb pandaId={panda.id} name={panda.name} size={FOLLOW_THUMB} />
+                <Text variant="footnote" className="w-full text-center font-medium" numberOfLines={1}>
+                  {panda.name}
+                </Text>
+              </PressScale>
+            ))}
+          </ScrollView>
+        ) : followedVenueCount > 0 ? (
+          <PressScale
+            role="button"
+            accessibilityLabel={`已关注 ${followedVenueCount} 处场馆`}
+            onPress={() => router.push("/following")}
+          >
+            <View
+              className="min-h-11 flex-row items-center justify-between rounded-group bg-card px-inset py-row"
+              style={{ borderCurve: "continuous" }}
+            >
+              <Text variant="subheadline" className="text-muted-foreground tabular-nums">
+                {`已关注 ${followedVenueCount} 处场馆`}
+              </Text>
+              <Chevron />
+            </View>
+          </PressScale>
+        ) : null}
       </View>
 
       {milestonesOn || signedIn ? (
         <View className="gap-row">
           {milestonesOn ? (
-            <Pressable
+            <PressScale
               role="button"
               accessibilityLabel={latestMilestone ? `里程碑，${latestMilestone.title}` : "里程碑"}
               onPress={() => router.push("/milestones")}
-              className="flex-row items-center gap-row rounded-group bg-card px-inset py-3.5 active:opacity-80"
-              style={{ borderCurve: "continuous" }}
             >
-              {latestMilestone?.subject.kind === "panda" ? (
-                <PandaThumb pandaId={latestMilestone.subject.id} name={latestMilestone.subject.name} size={MILESTONE_THUMB} />
-              ) : (
-                <Icon icon={Flag} size="title3" tone="tint" strokeWidth={2} />
-              )}
-              <View className="min-w-0 flex-1 gap-hair-gap">
-                <View className="flex-row items-center gap-1.5">
-                  <Icon icon={Flag} size="footnote" tone="tint" strokeWidth={2} />
-                  <Text variant="headline" className="min-w-0 flex-1" numberOfLines={1}>
+              <View
+                className="flex-row items-center gap-row rounded-group bg-card px-inset py-row"
+                style={{ borderCurve: "continuous" }}
+              >
+                {latestMilestone?.subject.kind === "panda" ? (
+                  <PandaThumb pandaId={latestMilestone.subject.id} name={latestMilestone.subject.name} size={MILESTONE_THUMB} />
+                ) : (
+                  <Icon icon={Flag} size="title3" tone="tint" strokeWidth={2} />
+                )}
+                <View className="min-w-0 flex-1 gap-hair-gap">
+                  <Text variant="headline" numberOfLines={1}>
                     {latestMilestone ? `里程碑　${latestMilestone.title}` : "里程碑"}
                   </Text>
+                  <Text variant="footnote" className="text-muted-foreground tabular-nums" numberOfLines={1}>
+                    {latestMilestone
+                      ? `${latestMilestone.subject.name}　${yearMonthLabel(latestMilestone.date)}　共 ${milestones.length} 项记录`
+                      : "暂无记录"}
+                  </Text>
                 </View>
-                <Text variant="footnote" className="text-muted-foreground tabular-nums" numberOfLines={1}>
-                  {latestMilestone
-                    ? `${latestMilestone.subject.name}　${yearMonthLabel(latestMilestone.date)}　共 ${milestones.length} 项记录`
-                    : "认出或见过第一只熊猫就会记在这里"}
-                </Text>
+                <Chevron />
               </View>
-              <Chevron />
-            </Pressable>
+            </PressScale>
           ) : null}
           {signedIn ? <YearReviewBanner /> : null}
         </View>
       ) : null}
 
       <ListSection>
+        <ListCell
+          label="我的合集"
+          icon={FolderHeart}
+          meta={collections.length > 0 ? `${collections.length} 个合集` : undefined}
+          accessibilityLabel={collections.length > 0 ? `我的合集，${collections.length}` : "我的合集"}
+          href="/collections"
+        />
         <ListCell
           label="通知与提醒"
           icon={Bell}
@@ -518,10 +538,10 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
           icon={FilePen}
           meta={formatCount(contributions.data)}
           href="/contributions"
+          last
         />
-        <ListCell label="设置" icon={Settings} href="/settings" last />
       </ListSection>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -530,7 +550,7 @@ export default function MeScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useBottomClearance();
   const refreshControl = usePullToRefresh();
-  const top = Platform.OS === "android" ? insets.top + BARLESS_TOP : insets.top + 6;
+  const top = ROOT_TITLE_IN_COLUMN ? insets.top + BARLESS_TOP : 0;
 
   return (
     <>
@@ -542,29 +562,37 @@ export default function MeScreen() {
         refreshControl={refreshControl}
         contentContainerStyle={[PAGE_COLUMN, { paddingTop: top, paddingBottom: bottom }]}
       >
-        <Stack.Screen options={{ title: "我的", headerShown: false }} />
+        <Stack.Screen
+          options={{
+            title: "我的",
+            ...(Platform.OS === "ios" ? { headerRight: () => <SettingsAction /> } : NO_WEB_BAR_TITLE),
+          }}
+        />
+        {ROOT_TITLE_IN_COLUMN ? (
+          <View className="flex-row items-center justify-between gap-row">
+            <Text variant="display" role="heading" aria-level={1}>
+              我的
+            </Text>
+            <SettingsAction />
+          </View>
+        ) : null}
         {state.status === "loading" ? (
           <View className="gap-stack" accessibilityLabel="正在加载">
-            <Skeleton className="h-14 w-full rounded-card" />
-            <Skeleton className="h-24 w-full rounded-group" />
+            <Skeleton className="h-12 w-full rounded-control" />
+            <Skeleton className="h-40 w-full rounded-card" />
             <View className="flex-row gap-3">
-              <Skeleton className="h-24 flex-1 rounded-group" />
-              <Skeleton className="h-24 flex-1 rounded-group" />
+              <Skeleton className="h-28 flex-1 rounded-group" />
+              <Skeleton className="h-28 flex-1 rounded-group" />
             </View>
-            <Skeleton className="h-44 w-full rounded-group" />
+            <Skeleton className="h-36 w-full rounded-group" />
           </View>
         ) : state.status === "unavailable" ? (
-          <View className="gap-stack">
-            <Card className="flex-row items-center gap-row rounded-group p-inset">
-              <ProfileAvatar name={null} size={HEADER_AVATAR} quiet />
-              <Text variant="subheadline" className="min-w-0 flex-1 text-muted-foreground">
-                账号暂时不可用，请稍后再试。
-              </Text>
-            </Card>
-            <ListSection>
-              <ListCell label="设置" icon={Settings} href="/settings" last />
-            </ListSection>
-          </View>
+          <Card className="flex-row items-center gap-row rounded-group p-inset">
+            <ProfileAvatar name={null} size={HEADER_AVATAR} quiet />
+            <Text variant="subheadline" className="min-w-0 flex-1 text-muted-foreground">
+              账号暂时不可用，请稍后再试。
+            </Text>
+          </Card>
         ) : (
           <BentoDashboard
             signedIn={state.status === "signedIn"}
