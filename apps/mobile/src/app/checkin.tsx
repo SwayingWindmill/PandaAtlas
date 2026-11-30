@@ -299,8 +299,8 @@ export default function CheckinScreen() {
       ) : summary === null ? (
         <View className="gap-section" accessibilityLabel="正在加载每日打卡">
           <View className="flex-row gap-row">
-            <Skeleton className="h-20 flex-1 rounded-tile" />
-            <Skeleton className="h-20 flex-1 rounded-tile" />
+            <Skeleton className="h-20 flex-1 rounded-group" />
+            <Skeleton className="h-20 flex-1 rounded-group" />
           </View>
           <Skeleton className="h-96 w-full rounded-card" />
         </View>

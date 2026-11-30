@@ -55,9 +55,9 @@ export function DayCircle({
 }
 
 /** A circle as wide as a seventh of the row allows, up to `max`: 7 circles always fit side by side. */
-export function useDayCircle(max: number) {
+export function useDayCircle(max: number, min = 16) {
   const [width, setWidth] = useState(0);
-  const size = width > 0 ? Math.max(16, Math.min(max, Math.floor(width / 7) - 4)) : max;
+  const size = width > 0 ? Math.max(min, Math.min(max, Math.floor(width / 7) - 4)) : max;
   return { size, onLayout: (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width) };
 }
 

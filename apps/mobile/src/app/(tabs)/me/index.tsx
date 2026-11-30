@@ -35,7 +35,7 @@ import {
 } from "@/features/engagement/guest-store";
 import { localToday } from "@/features/engagement/seen";
 import { guestMilestonesQueryOptions, milestonesQueryOptions } from "@/features/milestones/load";
-import { useMilestonePrefs } from "@/features/milestones/prefs";
+import { useMilestonesOn } from "@/features/milestones/prefs";
 import { inboxQueryOptions } from "@/features/notifications/inbox";
 import { unreadCount } from "@/features/notifications/notifications";
 import { openPanda } from "@/features/pandas/panda-row";
@@ -202,7 +202,7 @@ function PassportHeader({
 
 function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string | null }) {
   const stacked = useStacked();
-  const weekCircle = useDayCircle(WEEK_DOT_MAX);
+  const weekCircle = useDayCircle(WEEK_DOT_MAX, 10);
   const { accountId } = useAccount();
   const id = accountId ?? "";
   const signedOut = !signedIn;
@@ -211,8 +211,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
 
   const followed = useFollowed();
   const followedVenues = useFollowedVenues();
-  const milestonePrefs = useMilestonePrefs();
-  const milestonesOn = !(milestonePrefs?.off ?? false);
+  const milestonesOn = useMilestonesOn();
 
   const indexQuery = useQuery(pandaIndexQueryOptions());
 
@@ -358,7 +357,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               role="button"
               accessibilityLabel={visits.length > 0 ? `看猫日记，${visits.length} 次到访` : "看猫日记"}
               onPress={() => router.push("/visits")}
-              className={stacked ? undefined : "flex-1"}
+              containerStyle={stacked ? undefined : { flex: 1, minWidth: 0 }}
             >
               <View className="gap-stack rounded-group bg-card p-inset" style={{ borderCurve: "continuous" }}>
                 <View className="flex-row items-center justify-between gap-2">
@@ -380,7 +379,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               role="button"
               accessibilityLabel={checkinSpoken}
               onPress={() => router.push("/checkin")}
-              className={stacked ? undefined : "flex-1"}
+              containerStyle={stacked ? undefined : { flex: 1, minWidth: 0 }}
             >
               <View className="gap-stack rounded-group bg-card p-inset" style={{ borderCurve: "continuous" }}>
                 <View className="flex-row items-center justify-between gap-2">
@@ -406,6 +405,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
                     style={{ minHeight: 18 }}
                     onLayout={weekCircle.onLayout}
                     accessible={false}
+                    aria-hidden
                     importantForAccessibility="no-hide-descendants"
                   >
                     {week.map((day) => (
@@ -424,65 +424,67 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
         </View>
       )}
 
-      <View className="gap-stack-tight">
-        <View className="flex-row items-center justify-between gap-row">
-          <Text variant="title" role="heading">
-            我的关注
-          </Text>
-          <Pressable
-            role="button"
-            accessibilityLabel={`关注 ${followedCount} 只`}
-            onPress={() => router.push("/following")}
-            hitSlop={8}
-            className="min-h-11 flex-row items-center gap-1 active:opacity-70"
-          >
-            <Text variant="subheadline" className="font-semibold text-primary tabular-nums">
-              {followedCount > 0 ? `全部 ${followedCount}` : followedVenueCount > 0 ? `场馆 ${followedVenueCount}` : "去看看"}
+      {coreFailed ? null : (
+        <View className="gap-stack-tight">
+          <View className="flex-row items-center justify-between gap-row">
+            <Text variant="title" role="heading">
+              我的关注
             </Text>
-            <Chevron />
-          </Pressable>
-        </View>
-        {followedPandas.length > 0 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="-mx-gutter"
-            contentContainerClassName="gap-stack-tight px-gutter"
-          >
-            {followedPandas.slice(0, 10).map((panda) => (
-              <PressScale
-                key={panda.id}
-                role="link"
-                accessibilityLabel={`查看${panda.name}`}
-                onPress={() => openPanda(panda.slug)}
-                className="items-center gap-1"
-                style={{ width: FOLLOW_THUMB }}
-              >
-                <PandaThumb pandaId={panda.id} name={panda.name} size={FOLLOW_THUMB} />
-                <Text variant="footnote" className="w-full text-center font-medium" numberOfLines={1}>
-                  {panda.name}
-                </Text>
-              </PressScale>
-            ))}
-          </ScrollView>
-        ) : followedVenueCount > 0 ? (
-          <PressScale
-            role="button"
-            accessibilityLabel={`已关注 ${followedVenueCount} 处场馆`}
-            onPress={() => router.push("/following")}
-          >
-            <View
-              className="min-h-11 flex-row items-center justify-between rounded-group bg-card px-inset py-row"
-              style={{ borderCurve: "continuous" }}
+            <Pressable
+              role="button"
+              accessibilityLabel={`关注 ${followedCount} 只`}
+              onPress={() => router.push("/following")}
+              hitSlop={8}
+              className="min-h-11 flex-row items-center gap-1 active:opacity-70"
             >
-              <Text variant="subheadline" className="text-muted-foreground tabular-nums">
-                {`已关注 ${followedVenueCount} 处场馆`}
+              <Text variant="subheadline" className="font-semibold text-primary tabular-nums">
+                {followedCount > 0 ? `全部 ${followedCount}` : followedVenueCount > 0 ? `场馆 ${followedVenueCount}` : "去看看"}
               </Text>
               <Chevron />
-            </View>
-          </PressScale>
-        ) : null}
-      </View>
+            </Pressable>
+          </View>
+          {followedPandas.length > 0 ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="-mx-gutter"
+              contentContainerClassName="gap-stack-tight px-gutter"
+            >
+              {followedPandas.slice(0, 10).map((panda) => (
+                <PressScale
+                  key={panda.id}
+                  role="link"
+                  accessibilityLabel={`查看${panda.name}`}
+                  onPress={() => openPanda(panda.slug)}
+                  className="items-center gap-1"
+                  style={{ width: FOLLOW_THUMB }}
+                >
+                  <PandaThumb pandaId={panda.id} name={panda.name} size={FOLLOW_THUMB} />
+                  <Text variant="footnote" className="w-full text-center font-medium" numberOfLines={1}>
+                    {panda.name}
+                  </Text>
+                </PressScale>
+              ))}
+            </ScrollView>
+          ) : followedVenueCount > 0 ? (
+            <PressScale
+              role="button"
+              accessibilityLabel={`已关注 ${followedVenueCount} 处场馆`}
+              onPress={() => router.push("/following")}
+            >
+              <View
+                className="min-h-11 flex-row items-center justify-between rounded-group bg-card px-inset py-row"
+                style={{ borderCurve: "continuous" }}
+              >
+                <Text variant="subheadline" className="text-muted-foreground tabular-nums">
+                  {`已关注 ${followedVenueCount} 处场馆`}
+                </Text>
+                <Chevron />
+              </View>
+            </PressScale>
+          ) : null}
+        </View>
+      )}
 
       {milestonesOn || signedIn ? (
         <View className="gap-row">
