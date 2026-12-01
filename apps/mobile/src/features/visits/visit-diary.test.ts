@@ -4,7 +4,7 @@ import type { SeenEntry } from "@/features/engagement/seen";
 import type { PandaListItem } from "@/features/pandas/pandas";
 import type { Visit } from "@/features/visits/visits";
 
-import { groupVisitsByYear, matchSeenPandasForVisit } from "./visit-diary";
+import { clampVisitDate, groupVisitsByYear, matchSeenPandasForVisit, shiftVisitDate } from "./visit-diary";
 
 function makePanda(overrides: Partial<PandaListItem> & Pick<PandaListItem, "id" | "name">): PandaListItem {
   return {
@@ -96,5 +96,28 @@ describe("groupVisitsByYear", () => {
     expect(grouped.map((g) => g.year)).toEqual(["2026", "2025"]);
     expect(grouped[0]?.visits.map((v) => v.checkinId)).toEqual(["v4", "v3", "v2"]);
     expect(grouped[1]?.visits.map((v) => v.checkinId)).toEqual(["v1"]);
+  });
+});
+
+describe("clampVisitDate & shiftVisitDate", () => {
+  const today = "2026-12-01";
+
+  it("keeps dates on or before today unchanged and clamps future dates to today", () => {
+    expect(clampVisitDate("2026-12-01", today)).toBe("2026-12-01");
+    expect(clampVisitDate("2026-11-15", today)).toBe("2026-11-15");
+    expect(clampVisitDate("2026-12-02", today)).toBe("2026-12-01");
+  });
+
+  it("falls back to today for malformed or non-existent calendar dates", () => {
+    expect(clampVisitDate("invalid", today)).toBe("2026-12-01");
+    expect(clampVisitDate("2026-02-30", today)).toBe("2026-12-01");
+  });
+
+  it("shifts dates across month boundaries and refuses to advance past today", () => {
+    expect(shiftVisitDate("2026-12-01", -1, today)).toBe("2026-11-30");
+    expect(shiftVisitDate("2026-12-01", -2, today)).toBe("2026-11-29");
+    expect(shiftVisitDate("2026-12-01", 1, today)).toBe("2026-12-01");
+    expect(shiftVisitDate("2026-11-30", 1, today)).toBe("2026-12-01");
+    expect(shiftVisitDate("2026-11-30", 5, today)).toBe("2026-12-01");
   });
 });

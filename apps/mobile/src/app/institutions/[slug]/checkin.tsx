@@ -1,16 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useNetworkState } from "expo-network";
-import { Stack, router, useLocalSearchParams, useNavigation } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { HeaderBackButton } from "expo-router/react-navigation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, TextInput, View, useWindowDimensions } from "react-native";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Chip } from "@/components/chip";
 import { ListSection, useSingleColumn, useStacked } from "@/components/grouped-list";
 import { Icon } from "@/components/icon";
-import { Check, Landmark, MapPinCheck, Photo, X } from "@/components/icons";
+import { Check, ChevronLeft, ChevronRight, Landmark, Photo, X } from "@/components/icons";
 import { LoadFailed } from "@/components/load-failed";
 import { PandaThumb } from "@/components/panda-thumb";
 import { PhotoOutline } from "@/components/photo-outline";
@@ -21,6 +22,7 @@ import { Scrim } from "@/components/scrim";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { PAGE_ENTER } from "@/design/motion";
 import { semantic } from "@/design/tokens";
 import {
   guestSeenEntriesQueryKey,
@@ -49,6 +51,7 @@ import {
   useQueuedCheckins,
 } from "@/features/visits/offline-checkin-queue";
 import { SouvenirTicket } from "@/features/visits/souvenir-ticket";
+import { clampVisitDate, shiftVisitDate } from "@/features/visits/visit-diary";
 import {
   type LocalVisitPhoto,
   MAX_VISIT_PHOTOS,
@@ -68,7 +71,7 @@ import { cn } from "@/lib/utils";
 type CheckinFilter = "unseenFirst" | "all";
 
 const GRID_GAP = semantic.spacing.stackTight.value;
-const CHECK_BADGE = 22;
+const CHECK_BADGE = 26;
 const COMPACT_AVATAR = 40;
 const NOTE_MAX = 120;
 const EMPTY_PHOTOS: LocalVisitPhoto[] = [];
@@ -247,12 +250,15 @@ export default function VenueCheckinScreen() {
   useRefetchOnFocus(remoteVisits.refetch, signedIn);
 
   const [selectedFacilityId, setSelectedFacilityId] = useState<string | null>(null);
+  const [visitedOn, setVisitedOn] = useState(today);
+  const [showDateStepper, setShowDateStepper] = useState(false);
+  const [detailsExpanded, setDetailsExpanded] = useState(true);
   const [note, setNote] = useState("");
   const [filter, setFilter] = useState<CheckinFilter>("unseenFirst");
   const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
   const [sessionSavedIds, setSessionSavedIds] = useState<string[]>([]);
-  const [draftPhotosByFacility, setDraftPhotosByFacility] = useState<Record<string, LocalVisitPhoto[]>>({});
+  const [draftPhotosByKey, setDraftPhotosByKey] = useState<Record<string, LocalVisitPhoto[]>>({});
   const [pickingPhotos, setPickingPhotos] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -268,7 +274,7 @@ export default function VenueCheckinScreen() {
   useLayoutEffect(() => {
     const needsBack = !navigation.canGoBack();
     navigation.setOptions({
-      title: completed ? "今日逛园战绩" : "今日逛园打卡",
+      title: completed ? "纪念票根" : "逛园打卡",
       headerLeft: needsBack
         ? (props: { tintColor?: string }) => (
             <HeaderBackButton
@@ -287,8 +293,10 @@ export default function VenueCheckinScreen() {
     return institution.facilities.find((item) => item.id === selectedFacilityId) ?? institution.facilities[0] ?? null;
   }, [institution, selectedFacilityId]);
 
-  const savedFacilityPhotos = useVisitPhotos(photoScope, facility?.id ?? null, today);
-  const draftPhotos = facility ? (draftPhotosByFacility[facility.id] ?? savedFacilityPhotos) : EMPTY_PHOTOS;
+  const activeVisitedOn = clampVisitDate(visitedOn, today);
+  const draftPhotoKey = facility ? `${facility.id}|${activeVisitedOn}` : null;
+  const savedFacilityPhotos = useVisitPhotos(photoScope, facility?.id ?? null, activeVisitedOn);
+  const draftPhotos = draftPhotoKey ? (draftPhotosByKey[draftPhotoKey] ?? savedFacilityPhotos) : EMPTY_PHOTOS;
 
   const orderedResidents = useMemo(() => {
     const residents = institution?.residents ?? [];
@@ -304,7 +312,7 @@ export default function VenueCheckinScreen() {
   );
   const { featured, compact } = useMemo(() => splitResidentsByCover(visibleResidents), [visibleResidents]);
 
-  const columns = singleColumn ? 2 : 3;
+  const columns = singleColumn ? 1 : 2;
   const tileWidth = Math.floor((pageColumn(width) - GRID_GAP * (columns - 1)) / columns);
   const photoInnerWidth = Math.max(200, pageColumn(width) - semantic.spacing.inset.value * 2);
   const photoSlotSize = Math.floor((photoInnerWidth - GRID_GAP * (MAX_VISIT_PHOTOS - 1)) / MAX_VISIT_PHOTOS);
@@ -321,9 +329,8 @@ export default function VenueCheckinScreen() {
   }
 
   async function handlePickPhotos() {
-    if (!facility || pickingPhotos) return;
-    const targetFacilityId = facility.id;
-    const existingList = draftPhotosByFacility[targetFacilityId] ?? savedFacilityPhotos;
+    if (!facility || !draftPhotoKey || pickingPhotos) return;
+    const existingList = draftPhotosByKey[draftPhotoKey] ?? savedFacilityPhotos;
     const remaining = MAX_VISIT_PHOTOS - existingList.length;
     if (remaining <= 0) return;
 
@@ -333,11 +340,11 @@ export default function VenueCheckinScreen() {
       const picked = await pickAndPrepareVisitPhotos(remaining);
       if (picked.length > 0) {
         selectionHaptic();
-        setDraftPhotosByFacility((prev) => {
-          const base = prev[targetFacilityId] ?? savedFacilityPhotos;
+        setDraftPhotosByKey((prev) => {
+          const base = prev[draftPhotoKey] ?? savedFacilityPhotos;
           return {
             ...prev,
-            [targetFacilityId]: [...base, ...picked].slice(0, MAX_VISIT_PHOTOS),
+            [draftPhotoKey]: [...base, ...picked].slice(0, MAX_VISIT_PHOTOS),
           };
         });
       }
@@ -349,15 +356,14 @@ export default function VenueCheckinScreen() {
   }
 
   function handleRemoveDraftPhoto(index: number) {
-    if (!facility) return;
-    const targetFacilityId = facility.id;
+    if (!facility || !draftPhotoKey) return;
     selectionHaptic();
     setPhotoError(null);
-    setDraftPhotosByFacility((prev) => {
-      const base = prev[targetFacilityId] ?? savedFacilityPhotos;
+    setDraftPhotosByKey((prev) => {
+      const base = prev[draftPhotoKey] ?? savedFacilityPhotos;
       return {
         ...prev,
-        [targetFacilityId]: base.filter((_, idx) => idx !== index),
+        [draftPhotoKey]: base.filter((_, idx) => idx !== index),
       };
     });
   }
@@ -372,31 +378,33 @@ export default function VenueCheckinScreen() {
     setSaving(true);
     setErrorMessage(null);
 
+    const visitDate = clampVisitDate(visitedOn, today);
+    const key = `${facility.id}|${visitDate}`;
     const serverVisits = (signedOut ? guestVisits.data : remoteVisits.data) ?? [];
     const existingVisits = signedIn ? mergeVisitsWithQueue(serverVisits, queuedVisits) : serverVisits;
     const facilityIds = new Set(institution.facilities.map((item) => item.id));
     const trimmedNote = note.trim();
-    const alreadyVisitedToday = existingVisits.some(
-      (visit) => visit.placeId === facility.id && visit.visitedOn === today,
+    const alreadyVisitedOnDate = existingVisits.some(
+      (visit) => visit.placeId === facility.id && visit.visitedOn === visitDate,
     );
     const sameAttemptVisitSaved =
       savedVisitRef.current?.placeId === facility.id &&
-      savedVisitRef.current?.visitedOn === today &&
+      savedVisitRef.current?.visitedOn === visitDate &&
       savedVisitRef.current?.note === trimmedNote;
 
     const targetIds = [...selectedIds];
-    const needsVisitWrite = !sameAttemptVisitSaved && (!alreadyVisitedToday || trimmedNote.length > 0);
+    const needsVisitWrite = !sameAttemptVisitSaved && (!alreadyVisitedOnDate || trimmedNote.length > 0);
     const baseVisitSynced = existingVisits.some(
-      (v) => v.placeId === facility.id && v.visitedOn === today && !v.checkinId.startsWith("queued:"),
+      (v) => v.placeId === facility.id && v.visitedOn === visitDate && !v.checkinId.startsWith("queued:"),
     );
 
-    const hasPhotoChanges = facility.id in draftPhotosByFacility || draftPhotos.length > 0;
+    const hasPhotoChanges = key in draftPhotosByKey || draftPhotos.length > 0;
     const completeCheckin = async (litIds: readonly string[], visitCountDelta: number, queuedOffline: boolean) => {
       let persistedPhotos = draftPhotos;
       let photoNotice: string | null = null;
       if (hasPhotoChanges) {
         try {
-          persistedPhotos = await saveVisitPhotos(photoScope, facility.id, today, draftPhotos);
+          persistedPhotos = await saveVisitPhotos(photoScope, facility.id, visitDate, draftPhotos);
         } catch {
           persistedPhotos = savedFacilityPhotos;
           photoNotice = "打卡已保存，但本机存储空间不足，本次附带的实拍未写入手账；清理部分缓存后可重新进入打卡补附实拍。";
@@ -406,14 +414,14 @@ export default function VenueCheckinScreen() {
       const newlyLitPandas = institution.residents.filter((panda) => litSet.has(panda.id));
       const updatedSeenIds = new Set([...(seenIds ?? []), ...litIds]);
       const priorVenueVisits = existingVisits.filter((visit) => facilityIds.has(visit.placeId)).length;
-      const visitCount = priorVenueVisits + (visitCountDelta > 0 && !alreadyVisitedToday ? 1 : 0);
+      const visitCount = priorVenueVisits + (visitCountDelta > 0 && !alreadyVisitedOnDate ? 1 : 0);
 
       successHaptic();
       setSaving(false);
       setCompleted({
         facilityId: facility.id,
         facilityName: facility.name,
-        visitedOn: today,
+        visitedOn: visitDate,
         visitCount: Math.max(1, visitCount),
         note: trimmedNote || null,
         photos: persistedPhotos,
@@ -433,7 +441,7 @@ export default function VenueCheckinScreen() {
       await enqueueOfflineCheckin({
         accountId,
         placeId: facility.id,
-        visitedOn: today,
+        visitedOn: visitDate,
         note: trimmedNote || null,
         visitSynced,
         pandaIds: pendingIds,
@@ -451,14 +459,14 @@ export default function VenueCheckinScreen() {
     if (needsVisitWrite) {
       try {
         if (signedOut) {
-          await recordGuestVisit(facility.id, today, trimmedNote || null);
+          await recordGuestVisit(facility.id, visitDate, trimmedNote || null);
         } else {
-          const visit = await recordVisit(facility.id, today, trimmedNote || null);
-          const key = visitsQueryKey(accountId);
-          await queryClient.cancelQueries({ queryKey: key });
-          queryClient.setQueryData<Visit[]>(key, (current) => sortVisits([visit, ...(current ?? [])]));
+          const visit = await recordVisit(facility.id, visitDate, trimmedNote || null);
+          const visitsKey = visitsQueryKey(accountId);
+          await queryClient.cancelQueries({ queryKey: visitsKey });
+          queryClient.setQueryData<Visit[]>(visitsKey, (current) => sortVisits([visit, ...(current ?? [])]));
         }
-        savedVisitRef.current = { placeId: facility.id, visitedOn: today, note: trimmedNote };
+        savedVisitRef.current = { placeId: facility.id, visitedOn: visitDate, note: trimmedNote };
         recordedNewVisit = true;
       } catch {
         if (signedIn) {
@@ -479,10 +487,10 @@ export default function VenueCheckinScreen() {
     const results = await Promise.allSettled(
       targetIds.map(async (pandaId) => {
         if (signedOut) {
-          await markGuestSeen(pandaId, today, facility.id);
+          await markGuestSeen(pandaId, visitDate, facility.id);
           return pandaId;
         }
-        const ok = await markSeen(pandaId, today, facility.id);
+        const ok = await markSeen(pandaId, visitDate, facility.id);
         if (!ok) throw new Error(`Failed to mark ${pandaId} seen`);
         return pandaId;
       }),
@@ -553,7 +561,6 @@ export default function VenueCheckinScreen() {
   if (!institution) {
     return (
       <View className="flex-1 bg-background px-gutter pt-6">
-        <Stack.Screen options={{ title: "今日逛园打卡" }} />
         {isError && !isFetching ? (
           <View style={PAGE_COLUMN}>
             <LoadFailed message="场馆信息暂时打不开。" onRetry={() => void refetch()} />
@@ -563,7 +570,6 @@ export default function VenueCheckinScreen() {
             <Skeleton className="h-28 w-full rounded-group" />
             <Skeleton className="h-11 w-full rounded-control" />
             <View className="flex-row gap-2">
-              <Skeleton className="aspect-square flex-1 rounded-tile" />
               <Skeleton className="aspect-square flex-1 rounded-tile" />
               <Skeleton className="aspect-square flex-1 rounded-tile" />
             </View>
@@ -576,7 +582,6 @@ export default function VenueCheckinScreen() {
   if (!facility) {
     return (
       <View className="flex-1 bg-background px-gutter pt-8">
-        <Stack.Screen options={{ title: "今日逛园打卡" }} />
         <View style={PAGE_COLUMN}>
           <ScreenState message="这家场馆暂时没有可打卡的园区。" actionLabel="返回场馆页" onAction={goBackToVenue} />
         </View>
@@ -591,7 +596,6 @@ export default function VenueCheckinScreen() {
         contentContainerClassName="px-gutter pt-4"
         contentContainerStyle={[PAGE_COLUMN, { paddingBottom: Math.max(insets.bottom, 24) + 16 }]}
       >
-        <Stack.Screen options={{ title: "今日逛园战绩" }} />
         <SouvenirTicket
           institution={institution}
           facilityName={completed.facilityName}
@@ -610,220 +614,344 @@ export default function VenueCheckinScreen() {
   }
 
   const residents = institution.residents;
-  const ctaParts = [
+  const yesterday = shiftVisitDate(today, -1, today);
+  const dayBeforeYesterday = shiftVisitDate(today, -2, today);
+  const isCustomEarlier =
+    showDateStepper ||
+    (activeVisitedOn !== today && activeVisitedOn !== yesterday && activeVisitedOn !== dayBeforeYesterday);
+
+  const ctaAccessibilityLabel = [
+    "保存本次打卡　1 场馆",
     selectedIds.size > 0 ? ` ＋ ${selectedIds.size} 只见过` : "",
     draftPhotos.length > 0 ? ` ＋ ${draftPhotos.length} 张照片` : "",
   ].join("");
-  const ctaLabel = `保存本次打卡　1 场馆${ctaParts}`;
+
+  const ctaButtonText = saving
+    ? "正在保存打卡…"
+    : selectedIds.size > 0 && draftPhotos.length > 0
+      ? `保存打卡（${selectedIds.size} 只 · ${draftPhotos.length} 张）`
+      : selectedIds.size > 0
+        ? `保存打卡（已选 ${selectedIds.size} 只）`
+        : draftPhotos.length > 0
+          ? `保存打卡（${draftPhotos.length} 张照片）`
+          : "保存本次打卡";
 
   return (
     <View className="flex-1 bg-background">
-      <Stack.Screen options={{ title: "今日逛园打卡" }} />
-
       <ScrollView
         className="flex-1"
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="gap-5 px-gutter pt-4 pb-8"
+        contentContainerClassName="px-gutter pt-4 pb-8"
         contentContainerStyle={PAGE_COLUMN}
       >
-        {/* Venue header + facility picker + optional note */}
-        <View
-          className="gap-3 rounded-group border-hairline border-border bg-card p-inset"
-          style={{ borderCurve: "continuous" }}
-        >
-          <View className={cn("gap-2", stacked ? "items-start" : "flex-row items-center justify-between")}>
-            <View className={cn("flex-row items-center gap-2", !stacked && "min-w-0 flex-1")}>
-              <Icon icon={Landmark} size="subhead" tone="tint" strokeWidth={2} />
-              <Text variant="headline" className={cn(!stacked && "min-w-0 flex-1")} numberOfLines={stacked ? undefined : 2}>
-                {institution.name}
-              </Text>
-            </View>
-            <Text variant="footnote" className="shrink-0 text-muted-foreground tabular-nums">
-              {longDate(today)}
-            </Text>
-          </View>
-
-          {institution.facilities.length > 1 ? (
-            <View className="gap-1.5">
-              <Text variant="footnote" className="text-muted-foreground">
-                打卡园区
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {institution.facilities.map((item) => (
-                  <Chip
-                    key={item.id}
-                    label={item.name}
-                    appearance="ink"
-                    selected={item.id === facility.id}
-                    onPress={() => {
-                      selectionHaptic();
-                      setSelectedFacilityId(item.id);
-                    }}
-                  />
-                ))}
-              </View>
-            </View>
-          ) : null}
-
+        <Animated.View entering={PAGE_ENTER} className="gap-5">
+          {/* Compact venue & visit date bar */}
           <View
-            className="rounded-control border-hairline border-border bg-background px-3"
+            className="gap-3 rounded-group bg-card p-inset dark:border-hairline dark:border-border"
             style={{ borderCurve: "continuous" }}
           >
-            <TextInput
-              value={note}
-              onChangeText={(value) => setNote(value.slice(0, NOTE_MAX))}
-              placeholder="写一句今天的看猫小记（可选）"
-              placeholderTextColor={colors.secondaryLabel}
-              accessibilityLabel="看猫小记"
-              maxLength={NOTE_MAX}
-              returnKeyType="done"
-              className="min-h-11 py-2 text-subheadline text-foreground"
-            />
-          </View>
-
-          <View className="gap-2 pt-0.5">
-            <View className={cn("gap-1", stacked ? "items-start" : "flex-row items-center justify-between")}>
-              <Text variant="footnote" className="font-semibold text-foreground">
-                附上实拍照片
-              </Text>
-              <Text variant="footnote" className="text-muted-foreground tabular-nums">
-                {`已选 ${draftPhotos.length} / ${MAX_VISIT_PHOTOS} 张　仅存本机`}
+            <View className={cn("gap-2", stacked ? "items-start" : "flex-row items-center justify-between")}>
+              <View className={cn("flex-row items-center gap-2", !stacked && "min-w-0 flex-1")}>
+                <Icon icon={Landmark} size="subhead" tone="tint" strokeWidth={2} />
+                <Text
+                  variant="headline"
+                  className={cn(!stacked && "min-w-0 flex-1")}
+                  numberOfLines={stacked ? undefined : 2}
+                >
+                  {institution.name}
+                </Text>
+              </View>
+              <Text variant="footnote" className="shrink-0 text-muted-foreground tabular-nums">
+                {longDate(activeVisitedOn)}
               </Text>
             </View>
+
             <View className="flex-row flex-wrap gap-2">
-              {draftPhotos.map((photo, index) => (
-                <View
-                  key={photo.id}
-                  style={{ width: photoSlotSize, height: photoSlotSize }}
-                >
-                  <View
-                    className="flex-1 overflow-hidden rounded-control border-hairline border-border bg-media-placeholder"
-                    style={{ borderCurve: "continuous" }}
-                  >
-                    <Image
-                      source={{ uri: photo.uri }}
-                      style={{ width: "100%", height: "100%" }}
-                      contentFit="cover"
-                      transition={0}
-                      accessible
-                      accessibilityLabel={`已选第 ${index + 1} 张实拍`}
-                    />
-                  </View>
-                  <Pressable
-                    role="button"
-                    accessibilityLabel={`移除第 ${index + 1} 张实拍`}
-                    hitSlop={{ top: 8, right: 8, bottom: 10, left: 10 }}
-                    onPress={() => handleRemoveDraftPhoto(index)}
-                    className="absolute top-1 right-1 size-7 items-center justify-center rounded-pill bg-glass-fallback active:opacity-75"
-                  >
-                    <Icon icon={X} size={12} tone="onMedia" strokeWidth={2.5} />
-                  </Pressable>
-                </View>
-              ))}
-              {draftPhotos.length < MAX_VISIT_PHOTOS ? (
+              <Chip
+                label="今天"
+                appearance="ink"
+                selected={activeVisitedOn === today && !showDateStepper}
+                onPress={() => {
+                  selectionHaptic();
+                  setVisitedOn(today);
+                  setShowDateStepper(false);
+                }}
+              />
+              <Chip
+                label="昨天"
+                appearance="ink"
+                selected={activeVisitedOn === yesterday && !showDateStepper}
+                onPress={() => {
+                  selectionHaptic();
+                  setVisitedOn(yesterday);
+                  setShowDateStepper(false);
+                }}
+              />
+              <Chip
+                label="前天"
+                appearance="ink"
+                selected={activeVisitedOn === dayBeforeYesterday && !showDateStepper}
+                onPress={() => {
+                  selectionHaptic();
+                  setVisitedOn(dayBeforeYesterday);
+                  setShowDateStepper(false);
+                }}
+              />
+              <Chip
+                label="更早"
+                appearance="ink"
+                selected={isCustomEarlier}
+                onPress={() => {
+                  selectionHaptic();
+                  if (!isCustomEarlier && activeVisitedOn >= dayBeforeYesterday) {
+                    setVisitedOn(shiftVisitDate(today, -3, today));
+                  }
+                  setShowDateStepper(true);
+                }}
+              />
+            </View>
+
+            {isCustomEarlier ? (
+              <View
+                className="flex-row items-center justify-between rounded-control bg-background px-2 py-1"
+                style={{ borderCurve: "continuous" }}
+              >
                 <Pressable
                   role="button"
-                  accessibilityLabel="添加实拍照片"
-                  disabled={pickingPhotos}
-                  onPress={() => void handlePickPhotos()}
-                  className={cn(
-                    "items-center justify-center gap-1 rounded-control border-hairline border-border bg-background active:opacity-75",
-                    pickingPhotos && "opacity-50",
-                  )}
-                  style={{ width: photoSlotSize, height: photoSlotSize, borderCurve: "continuous" }}
+                  accessibilityLabel="前一天"
+                  onPress={() => {
+                    selectionHaptic();
+                    setVisitedOn((cur) => shiftVisitDate(cur, -1, today));
+                  }}
+                  className="size-11 items-center justify-center rounded-pill active:opacity-60"
                 >
-                  <Icon icon={Photo} size="subhead" tone="tint" strokeWidth={2} />
-                  <Text variant="footnote" className="font-medium text-muted-foreground">
-                    {pickingPhotos ? "处理中" : "添实拍"}
-                  </Text>
+                  <Icon icon={ChevronLeft} size="subhead" tone="label" />
                 </Pressable>
-              ) : null}
-            </View>
-            {photoError ? (
-              <Text variant="footnote" className="text-destructive" accessibilityLiveRegion="polite">
-                {photoError}
-              </Text>
-            ) : null}
-          </View>
-        </View>
-
-        {residents.length === 0 ? (
-          <ScreenState message="这家场馆目前没有记录在馆大熊猫，可直接保存今日到访。" className="py-4" />
-        ) : (
-          <View className="gap-3">
-            <View className={cn("gap-2", stacked ? "items-start" : "flex-row items-center justify-between")}>
-              <View className="flex-row items-baseline gap-2">
-                <Text variant="headline" role="heading">
-                  点选见过的熊猫
+                <Text variant="subheadline" className="font-semibold tabular-nums">
+                  {longDate(activeVisitedOn)}
                 </Text>
-                {selectedIds.size > 0 ? (
-                  <Text variant="footnote" className="font-semibold text-primary tabular-nums">
-                    {`已选 ${selectedIds.size} 只`}
-                  </Text>
-                ) : null}
+                <Pressable
+                  role="button"
+                  accessibilityLabel="后一天"
+                  disabled={activeVisitedOn >= today}
+                  onPress={() => {
+                    selectionHaptic();
+                    setVisitedOn((cur) => shiftVisitDate(cur, 1, today));
+                  }}
+                  className={cn(
+                    "size-11 items-center justify-center rounded-pill active:opacity-60",
+                    activeVisitedOn >= today && "opacity-30",
+                  )}
+                >
+                  <Icon icon={ChevronRight} size="subhead" tone="label" />
+                </Pressable>
               </View>
-              <View className="flex-row flex-wrap gap-2">
-                <Chip
-                  label="未见过优先"
-                  appearance="ink"
-                  selected={filter === "unseenFirst"}
-                  onPress={() => setFilter("unseenFirst")}
-                />
-                <Chip
-                  label={`全部 ${residents.length}`}
-                  appearance="ink"
-                  selected={filter === "all"}
-                  onPress={() => setFilter("all")}
-                />
-              </View>
-            </View>
-
-            {residents.length >= 6 ? (
-              <SearchField
-                value={query}
-                onChange={setQuery}
-                label="搜索馆内熊猫"
-                placeholder="搜名字或 #谱系号…"
-              />
             ) : null}
 
-            {visibleResidents.length === 0 ? (
-              <ScreenState message="没有找到符合条件的熊猫。" className="py-4" />
-            ) : (
-              <View className="gap-4">
-                {featured.length > 0 ? (
-                  <View className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>
-                    {featured.map((panda) => (
-                      <ResidentCheckTile
-                        key={panda.id}
-                        panda={panda}
-                        width={tileWidth}
-                        selected={selectedIds.has(panda.id)}
-                        wasSeen={Boolean(seenIds?.has(panda.id))}
-                        onToggle={() => togglePanda(panda.id)}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-
-                {compact.length > 0 ? (
-                  <ListSection title={featured.length > 0 ? "暂无单图封面的住客" : undefined}>
-                    {compact.map((panda, index) => (
-                      <ResidentCheckRow
-                        key={panda.id}
-                        panda={panda}
-                        selected={selectedIds.has(panda.id)}
-                        wasSeen={Boolean(seenIds?.has(panda.id))}
-                        last={index === compact.length - 1}
-                        onToggle={() => togglePanda(panda.id)}
-                      />
-                    ))}
-                  </ListSection>
-                ) : null}
+            {institution.facilities.length > 1 ? (
+              <View className="gap-1.5">
+                <Text variant="footnote" className="text-muted-foreground">
+                  打卡园区
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {institution.facilities.map((item) => (
+                    <Chip
+                      key={item.id}
+                      label={item.name}
+                      appearance="ink"
+                      selected={item.id === facility.id}
+                      onPress={() => {
+                        selectionHaptic();
+                        setSelectedFacilityId(item.id);
+                      }}
+                    />
+                  ))}
+                </View>
               </View>
-            )}
+            ) : null}
           </View>
-        )}
+
+          {/* Above-the-fold resident selection grid */}
+          {residents.length === 0 ? (
+            <ScreenState message="这家场馆目前没有记录在馆大熊猫，可直接保存本次到访。" className="py-4" />
+          ) : (
+            <View className="gap-3">
+              <View className={cn("gap-2", stacked ? "items-start" : "flex-row items-center justify-between")}>
+                <View className="flex-row items-baseline gap-2">
+                  <Text variant="headline" role="heading">
+                    点选见过的熊猫
+                  </Text>
+                  {selectedIds.size > 0 ? (
+                    <Text variant="footnote" className="font-semibold text-primary tabular-nums">
+                      {`已选 ${selectedIds.size} 只`}
+                    </Text>
+                  ) : null}
+                </View>
+                <View className="flex-row flex-wrap gap-2">
+                  <Chip
+                    label="未见过优先"
+                    appearance="ink"
+                    selected={filter === "unseenFirst"}
+                    onPress={() => setFilter("unseenFirst")}
+                  />
+                  <Chip
+                    label={`全部 ${residents.length}`}
+                    appearance="ink"
+                    selected={filter === "all"}
+                    onPress={() => setFilter("all")}
+                  />
+                </View>
+              </View>
+
+              {residents.length >= 6 ? (
+                <SearchField
+                  value={query}
+                  onChange={setQuery}
+                  label="搜索馆内熊猫"
+                  placeholder="搜名字或 #谱系号…"
+                />
+              ) : null}
+
+              {visibleResidents.length === 0 ? (
+                <ScreenState message="没有找到符合条件的熊猫。" className="py-4" />
+              ) : (
+                <View className="gap-4">
+                  {featured.length > 0 ? (
+                    <View className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>
+                      {featured.map((panda) => (
+                        <ResidentCheckTile
+                          key={panda.id}
+                          panda={panda}
+                          width={tileWidth}
+                          selected={selectedIds.has(panda.id)}
+                          wasSeen={Boolean(seenIds?.has(panda.id))}
+                          onToggle={() => togglePanda(panda.id)}
+                        />
+                      ))}
+                    </View>
+                  ) : null}
+
+                  {compact.length > 0 ? (
+                    <ListSection title={featured.length > 0 ? "暂无单图封面的住客" : undefined}>
+                      {compact.map((panda, index) => (
+                        <ResidentCheckRow
+                          key={panda.id}
+                          panda={panda}
+                          selected={selectedIds.has(panda.id)}
+                          wasSeen={Boolean(seenIds?.has(panda.id))}
+                          last={index === compact.length - 1}
+                          onToggle={() => togglePanda(panda.id)}
+                        />
+                      ))}
+                    </ListSection>
+                  ) : null}
+                </View>
+              )}
+            </View>
+          )}
+
+          {/* Optional note & local photo diary tray */}
+          <View
+            className="gap-3 rounded-group bg-card p-inset dark:border-hairline dark:border-border"
+            style={{ borderCurve: "continuous" }}
+          >
+            <Pressable
+              role="button"
+              accessibilityState={{ expanded: detailsExpanded }}
+              onPress={() => setDetailsExpanded((cur) => !cur)}
+              className="-my-2 min-h-11 flex-row items-center justify-between gap-2 active:opacity-70"
+            >
+              <Text variant="headline">看猫小记与实拍</Text>
+              <Text variant="footnote" className="font-semibold text-primary">
+                {detailsExpanded ? "收起" : "展开"}
+              </Text>
+            </Pressable>
+
+            {detailsExpanded ? (
+              <View className="gap-3">
+                <View className="rounded-control bg-background px-3" style={{ borderCurve: "continuous" }}>
+                  <TextInput
+                    value={note}
+                    onChangeText={(value) => setNote(value.slice(0, NOTE_MAX))}
+                    placeholder="写一句看猫小记（可选）"
+                    placeholderTextColor={colors.secondaryLabel}
+                    accessibilityLabel="看猫小记"
+                    maxLength={NOTE_MAX}
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                    className="min-h-20 py-2.5 text-subheadline text-foreground"
+                  />
+                </View>
+
+                <View className="gap-2 pt-0.5">
+                  <View className={cn("gap-1", stacked ? "items-start" : "flex-row items-center justify-between")}>
+                    <Text variant="footnote" className="font-semibold text-foreground">
+                      附上实拍照片
+                    </Text>
+                    <Text variant="footnote" className="text-muted-foreground tabular-nums">
+                      {`已选 ${draftPhotos.length} / ${MAX_VISIT_PHOTOS} 张　仅存本机`}
+                    </Text>
+                  </View>
+                  <View className="flex-row flex-wrap gap-2">
+                    {draftPhotos.map((photo, index) => (
+                      <View
+                        key={photo.id}
+                        style={{ width: photoSlotSize, height: photoSlotSize }}
+                      >
+                        <View
+                          className="flex-1 overflow-hidden rounded-control bg-media-placeholder"
+                          style={{ borderCurve: "continuous" }}
+                        >
+                          <Image
+                            source={{ uri: photo.uri }}
+                            style={{ width: "100%", height: "100%" }}
+                            contentFit="cover"
+                            transition={0}
+                            accessible
+                            accessibilityLabel={`已选第 ${index + 1} 张实拍`}
+                          />
+                        </View>
+                        <Pressable
+                          role="button"
+                          accessibilityLabel={`移除第 ${index + 1} 张实拍`}
+                          hitSlop={{ top: 8, right: 8, bottom: 10, left: 10 }}
+                          onPress={() => handleRemoveDraftPhoto(index)}
+                          className="absolute top-1 right-1 size-7 items-center justify-center rounded-pill bg-glass-fallback active:opacity-75"
+                        >
+                          <Icon icon={X} size={12} tone="onMedia" strokeWidth={2.5} />
+                        </Pressable>
+                      </View>
+                    ))}
+                    {draftPhotos.length < MAX_VISIT_PHOTOS ? (
+                      <Pressable
+                        role="button"
+                        accessibilityLabel="添加实拍照片"
+                        disabled={pickingPhotos}
+                        onPress={() => void handlePickPhotos()}
+                        className={cn(
+                          "items-center justify-center gap-1 rounded-control bg-background active:opacity-75",
+                          pickingPhotos && "opacity-50",
+                        )}
+                        style={{ width: photoSlotSize, height: photoSlotSize, borderCurve: "continuous" }}
+                      >
+                        <Icon icon={Photo} size="subhead" tone="tint" strokeWidth={2} />
+                        <Text variant="footnote" className="font-medium text-muted-foreground">
+                          {pickingPhotos ? "处理中" : "添实拍"}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
+                  {photoError ? (
+                    <Text variant="footnote" className="text-destructive" accessibilityLiveRegion="polite">
+                      {photoError}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+            ) : null}
+          </View>
+        </Animated.View>
       </ScrollView>
 
       {/* Sticky bottom save bar */}
@@ -840,11 +968,10 @@ export default function VenueCheckinScreen() {
           <Button
             onPress={() => void saveCheckin()}
             disabled={saving || (!signedIn && !signedOut)}
-            accessibilityLabel={ctaLabel}
+            accessibilityLabel={ctaAccessibilityLabel}
           >
-            <Icon icon={MapPinCheck} size="subhead" tone="onButton" strokeWidth={2} />
             <Text className="tabular-nums" numberOfLines={1}>
-              {saving ? "正在保存打卡…" : ctaLabel}
+              {ctaButtonText}
             </Text>
           </Button>
         </View>

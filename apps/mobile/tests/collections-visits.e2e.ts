@@ -38,7 +38,7 @@ test("a fan puts a panda in a new collection, finds it in 我的, renames, empti
   await expect(screen.getByRole("button", /^常去看的，/)).toHaveCount(0);
 });
 
-test("a fan records a visit on a zoo's page and removes it from 去过的地点", async ({ app, screen }) => {
+test("a fan records a visit on a zoo's page and removes it from 看猫日记", async ({ app, screen }) => {
   const { zoo } = fixture();
   await signIn(app, screen, testEmail("visits"));
   await app.open(`/institutions/${zoo.slug}`);
@@ -48,9 +48,13 @@ test("a fan records a visit on a zoo's page and removes it from 去过的地点"
   await expect(screen.getByRole("button", `今天已记下去过${zoo.facility}`)).toBeDisabled();
 
   await app.open("/visits");
-  const remove = screen.getByRole("button", new RegExp(`^删除.*去${zoo.facility}的记录$`));
-  await expect(remove).toBeVisible();
-  await remove.tap();
+  await expect(screen.getByRole("heading", "看猫日记")).toBeVisible();
+  const manage = screen.getByRole("button", new RegExp(`^管理.*去${zoo.facility}的记录$`));
+  await expect(manage).toBeVisible();
+  await manage.tap();
+  await screen.getByRole("button", new RegExp(`^删除.*去${zoo.facility}的记录$`)).tap();
+  await expect(screen.getByRole("heading", "删除这条记录？")).toBeVisible();
+  await screen.getByRole("button", "确认删除").tap();
   await expect(screen.getByText("还没有到访记录。", { exact: false })).toBeVisible();
 });
 
@@ -63,7 +67,7 @@ test("signed out, a zoo's page opened with tab=guide lets the guest record a vis
   await expect(screen.getByRole("button", `今天已记下去过${zoo.facility}`)).toBeDisabled();
 
   await app.open("/visits");
-  await expect(screen.getByRole("button", new RegExp(`^删除.*去${zoo.facility}的记录$`))).toBeVisible();
+  await expect(screen.getByRole("button", new RegExp(`^管理.*去${zoo.facility}的记录$`))).toBeVisible();
 });
 
 test("a signed-in fan completes bundle check-in with a note and seen panda, gets a souvenir ticket, and inspects it in 看猫日记", async ({ app, screen }) => {
@@ -76,19 +80,42 @@ test("a signed-in fan completes bundle check-in with a note and seen panda, gets
   await screen.getByRole("button", /^去过打卡/).tap();
   await expect(screen.getByRole("heading", "点选见过的熊猫")).toBeVisible();
 
-  await screen.getByLabel("看猫小记").fill(note);
   await screen.getByRole("checkbox", new RegExp(`^${panda.name}`)).tap();
+  await screen.getByLabel("看猫小记").fill(note);
   await screen.getByRole("button", /^保存本次打卡/).tap();
 
   await expect(screen.getByText(/逛园纪念票根/)).toBeVisible();
-  await expect(screen.getByText(`“${note}”`)).toBeVisible();
+  await expect(screen.getByText(`「${note}」`)).toBeVisible();
   await expect(screen.getByText("当日点亮见过　1 只")).toBeVisible();
 
   await screen.getByRole("button", "查看看猫日记").tap();
-  await expect(screen.getByRole("heading", "去过的地点")).toBeVisible();
-  await expect(screen.getByText(`“${note}”`, { visible: true })).toBeVisible();
+  await expect(screen.getByRole("heading", "看猫日记")).toBeVisible();
+  await expect(screen.getByText(`「${note}」`, { visible: true })).toBeVisible();
   await expect(screen.getByRole("link", `查看${panda.name}`)).toBeVisible();
+
+  await screen.getByRole("button", new RegExp(`^查看.*${zoo.facility}的纪念票根$`)).tap();
+  await expect(screen.getByRole("button", "返回看猫日记")).toBeVisible();
+  await screen.getByRole("button", "返回看猫日记").tap();
+
   await expect(screen.getByRole("link", "足迹地图")).toBeVisible();
   await screen.getByRole("link", "足迹地图").tap();
   await expect(screen.getByRole("tab", { name: /^我去过 1/, selected: true })).toBeVisible();
+});
+
+test("a fan backdates a bundle check-in to yesterday and finds the matched record in 看猫日记", async ({ app, screen }) => {
+  const { panda, zoo } = fixture();
+  const note = "昨天补记的竹林散步";
+  await signIn(app, screen, testEmail("backdate-checkin"));
+  await app.open(`/institutions/${zoo.slug}/checkin`);
+  await expect(screen.getByRole("heading", "点选见过的熊猫")).toBeVisible();
+
+  await screen.getByRole("button", "昨天").tap();
+  await screen.getByRole("checkbox", new RegExp(`^${panda.name}`)).tap();
+  await screen.getByLabel("看猫小记").fill(note);
+  await screen.getByRole("button", /^保存本次打卡/).tap();
+
+  await expect(screen.getByText(`「${note}」`)).toBeVisible();
+  await screen.getByRole("button", "查看看猫日记").tap();
+  await expect(screen.getByText(`「${note}」`, { visible: true })).toBeVisible();
+  await expect(screen.getByRole("link", `查看${panda.name}`)).toBeVisible();
 });
