@@ -8,8 +8,10 @@ updates:
       interval: monthly
     open-pull-requests-limit: 10
     ignore:
-      # Its 2.0 betas are named by commit hash, so semver order is not release order and an update could
-      # move backwards. Only the first stable 2.x is proposed; until then it is updated by hand.
+      # `cf` and `@cloudflare/vite-plugin` prereleases must move in lockstep by Build Output format, and
+      # commit-hash beta names do not sort by release. Ignore both until stable 1.0.0 / 2.0.0 land.
+      - dependency-name: "cf"
+        versions: ["< 1.0.0"]
       - dependency-name: "@cloudflare/vite-plugin"
         versions: ["< 2.0.0"]
       # Pinned with the local Supabase stack; the operations catalog runs the same version by name.

@@ -105,3 +105,24 @@ test("production Workers configure distinct Cloudflare rate-limit namespaces for
     namespaces.add(binding.namespace);
   }
 });
+
+test("cf and @cloudflare/vite-plugin share the same @cloudflare/build-output-utils format", () => {
+  const webPkg = JSON.parse(readFileSync(new URL("../../../apps/web/package.json", import.meta.url), "utf8"));
+  const apiPkg = JSON.parse(readFileSync(new URL("../../../services/api/package.json", import.meta.url), "utf8"));
+  assert.equal(webPkg.devDependencies.cf, apiPkg.devDependencies.cf, "cf version must match across web and api");
+  assert.equal(
+    webPkg.devDependencies["@cloudflare/vite-plugin"],
+    apiPkg.devDependencies["@cloudflare/vite-plugin"],
+    "@cloudflare/vite-plugin version must match across web and api",
+  );
+
+  const lock = JSON.parse(readFileSync(new URL("../../../package-lock.json", import.meta.url), "utf8"));
+  const packages = lock.packages ?? {};
+  const cfFormatVersion = packages["node_modules/cf"]?.dependencies?.["@cloudflare/build-output-utils"];
+  const pluginFormatVersion = packages["node_modules/@cloudflare/vite-plugin"]?.dependencies?.["@cloudflare/build-output-utils"];
+  const fixHint =
+    "cf and @cloudflare/vite-plugin must depend on the same @cloudflare/build-output-utils version so cf deploy --prebuilt accepts .cloudflare/output; update both together in apps/web/package.json and services/api/package.json.";
+  assert.ok(cfFormatVersion, fixHint);
+  assert.ok(pluginFormatVersion, fixHint);
+  assert.equal(cfFormatVersion, pluginFormatVersion, fixHint);
+});

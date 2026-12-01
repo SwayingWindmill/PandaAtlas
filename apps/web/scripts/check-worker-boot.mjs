@@ -90,6 +90,11 @@ async function check(session) {
 
 let session;
 try {
+  // Verify prebuilt output with the exact @cloudflare/build-output-utils copy `cf deploy --prebuilt` uses.
+  const { readBuildOutput } = await import(
+    import.meta.resolve("@cloudflare/build-output-utils", import.meta.resolve("cf")),
+  );
+  await readBuildOutput(webRoot);
   await assertBundleResolvesImports();
   session = startPreview();
   const status = await check(session);
