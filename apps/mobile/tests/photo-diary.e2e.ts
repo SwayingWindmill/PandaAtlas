@@ -68,18 +68,21 @@ test("attaches local photos to check-in, exports ticket PNG collage, survives re
   expect((await stat(file.absolutePath)).size).toBeGreaterThan(10_000);
 
   await screen.getByRole("button", "查看看猫日记").tap();
-  await expect(screen.getByRole("heading", "去过的地点")).toBeVisible();
-  await expect(screen.getByText("手账实拍仅存本机应用隐私目录　卸载前可通过票根长图保存")).toBeVisible();
+  await expect(screen.getByRole("heading", "看猫日记")).toBeVisible();
+  await expect(screen.getByText("实拍仅存本机，可随时导出纪念票根保存")).toBeVisible();
   await expect(screen.getByLabel("第 3 张现场实拍", { visible: true })).toBeVisible();
 
   // Restart app on the same device: local photo URIs and timeline collage persist without re-picking.
   await app.restart();
   await app.open("/visits");
-  await expect(screen.getByText(`“${note}”`, { visible: true })).toBeVisible();
+  await expect(screen.getByText(`「${note}」`, { visible: true })).toBeVisible();
   await expect(screen.getByLabel("第 3 张现场实拍", { visible: true })).toBeVisible();
 
-  // Deleting the visit cleans up its stored local photos too.
+  // Deleting the visit opens confirmation and cleans up its stored local photos too.
+  await screen.getByRole("button", new RegExp(`^管理.*去${zoo.facility}的记录$`)).tap();
   await screen.getByRole("button", new RegExp(`^删除.*去${zoo.facility}的记录$`)).tap();
+  await expect(screen.getByRole("heading", "删除这条记录？")).toBeVisible();
+  await screen.getByRole("button", "确认删除").tap();
   await expect(screen.getByText("还没有到访记录。", { exact: false })).toBeVisible();
   const remainingCount = await browser.evaluate(() => {
     const raw = localStorage.getItem("visit-photos:v1");

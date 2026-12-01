@@ -6,16 +6,14 @@ import Svg, { Defs, Line, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 
 import { useStacked } from "@/components/grouped-list";
-import { Icon } from "@/components/icon";
-import { Share as ShareIcon } from "@/components/icons";
 import { PandaThumb } from "@/components/panda-thumb";
-import { PhotoOutline } from "@/components/photo-outline";
 import { ProgressRing } from "@/components/progress-ring";
 import { RemoteImage } from "@/components/remote-image";
 import { Scrim } from "@/components/scrim";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
+import { semantic } from "@/design/tokens";
 import { useInstitutionHero } from "@/features/institutions/institution-hero";
 import type { InstitutionDetail } from "@/features/institutions/institutions";
 import { openPanda } from "@/features/pandas/panda-row";
@@ -24,17 +22,28 @@ import { longDate } from "@/features/pandas/profile";
 import { exportTicketImage } from "@/features/visits/ticket-export";
 import { VisitPhotoCollage } from "@/features/visits/visit-photo-collage";
 import type { LocalVisitPhoto } from "@/features/visits/visit-photos-model";
-import { HAIRLINE, RADIUS } from "@/lib/surface";
+import { HAIRLINE, concentric } from "@/lib/surface";
 import { useIOSColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const HERO_HEIGHT = 168;
 const NOTCH_SIZE = 24;
 const EMPTY_PHOTOS: LocalVisitPhoto[] = [];
+const INNER_RADIUS = concentric(semantic.radius.card.value, semantic.spacing.inset.value);
+
+export type TicketInstitution = Pick<InstitutionDetail, "slug" | "name" | "meta" | "residents">;
+
+function chunkPandas(pandas: readonly PandaListItem[], perRow: number): PandaListItem[][] {
+  const rows: PandaListItem[][] = [];
+  for (let i = 0; i < pandas.length; i += perRow) {
+    rows.push(pandas.slice(i, i + perRow));
+  }
+  return rows;
+}
 
 /**
  * Collectible notched check-in souvenir ticket shown right after saving a venue visit
- * and the pandas seen during that visit.
+ * or when reopening a visit entry from 看猫日记.
  */
 export function SouvenirTicket({
   institution,
@@ -47,9 +56,11 @@ export function SouvenirTicket({
   newlyLitPandas,
   seenIds,
   queuedOffline = false,
+  showVisitsLink = true,
+  doneLabel = "返回场馆页",
   onDone,
 }: {
-  institution: InstitutionDetail;
+  institution: TicketInstitution;
   facilityName: string;
   visitedOn: string;
   visitCount: number;
@@ -59,6 +70,8 @@ export function SouvenirTicket({
   newlyLitPandas: PandaListItem[];
   seenIds: ReadonlySet<string>;
   queuedOffline?: boolean;
+  showVisitsLink?: boolean;
+  doneLabel?: string;
   onDone: () => void;
 }) {
   const colors = useIOSColors();
@@ -74,9 +87,10 @@ export function SouvenirTicket({
   const pct = totalResidents > 0 ? Math.round((venueSeenCount / totalResidents) * 100) : 0;
   const allSeenAtVenue = totalResidents > 0 && venueSeenCount >= totalResidents;
 
-  const stripSource = newlyLitPandas.length > 0 ? newlyLitPandas : institution.residents;
-  const shownPandas = stripSource.slice(0, 3);
-  const extraCount = newlyLitPandas.length > 3 ? newlyLitPandas.length - 3 : 0;
+  const shownPandas = newlyLitPandas.slice(0, 6);
+  const extraCount = newlyLitPandas.length > 6 ? newlyLitPandas.length - 6 : 0;
+  const perRow = shownPandas.length === 4 ? 2 : 3;
+  const pandaRows = stacked ? shownPandas.map((p) => [p]) : chunkPandas(shownPandas, perRow);
 
   const dateBadge = visitCount > 1 ? `${longDate(visitedOn)}　第 ${visitCount} 次到访` : longDate(visitedOn);
   const subtitle = [
@@ -106,7 +120,7 @@ export function SouvenirTicket({
         ref={ticketRef}
         collapsable={false}
         accessibilityLabel={`${institution.name}的逛园纪念票根`}
-        className="rounded-card border-hairline border-border bg-card"
+        className="rounded-card bg-card dark:border-hairline dark:border-border"
         style={{ borderCurve: "continuous" }}
       >
         <View
@@ -141,7 +155,7 @@ export function SouvenirTicket({
             <View
               className={cn(
                 "self-start rounded-pill px-2.5 py-1",
-                hero ? "bg-glass-fallback" : "border-hairline border-border bg-background/85",
+                hero ? "bg-glass-fallback" : "bg-background/85",
               )}
             >
               <Text
@@ -164,7 +178,6 @@ export function SouvenirTicket({
               </Text>
             </View>
           </View>
-          {hero ? <PhotoOutline radius={RADIUS.card} /> : null}
         </View>
 
         {/* Left and right semi-circle ticket notches + dashed tear line */}
@@ -194,7 +207,7 @@ export function SouvenirTicket({
               height: NOTCH_SIZE,
               borderRadius: NOTCH_SIZE / 2,
               backgroundColor: colors.background,
-              borderWidth: HAIRLINE,
+              borderWidth: colors.scheme === "dark" ? HAIRLINE : 0,
               borderColor: colors.separator,
             }}
           />
@@ -215,7 +228,7 @@ export function SouvenirTicket({
               height: NOTCH_SIZE,
               borderRadius: NOTCH_SIZE / 2,
               backgroundColor: colors.background,
-              borderWidth: HAIRLINE,
+              borderWidth: colors.scheme === "dark" ? HAIRLINE : 0,
               borderColor: colors.separator,
             }}
           />
@@ -233,11 +246,11 @@ export function SouvenirTicket({
         <View className="gap-4 px-inset pt-1 pb-inset">
           {note ? (
             <View
-              className="rounded-control border-hairline border-border bg-background px-3.5 py-2.5"
-              style={{ borderCurve: "continuous" }}
+              className="bg-background px-3.5 py-2.5"
+              style={{ borderRadius: INNER_RADIUS, borderCurve: "continuous" }}
             >
               <Text variant="subheadline" className="text-foreground">
-                {`“${note}”`}
+                {`「${note}」`}
               </Text>
             </View>
           ) : null}
@@ -259,7 +272,7 @@ export function SouvenirTicket({
           <View className="gap-stack-tight">
             <View className="flex-row items-baseline justify-between gap-2">
               <Text variant="footnote" className="font-semibold text-foreground tabular-nums">
-                {newlyLitPandas.length > 0 ? `当日点亮见过　${newlyLitPandas.length} 只` : "在馆大熊猫"}
+                {newlyLitPandas.length > 0 ? `当日点亮见过　${newlyLitPandas.length} 只` : "本次未标记见过大熊猫"}
               </Text>
               {allSeenAtVenue ? (
                 <Text variant="footnote" className="font-semibold text-primary">
@@ -272,25 +285,34 @@ export function SouvenirTicket({
               ) : null}
             </View>
 
-            {shownPandas.length > 0 ? (
-              <View className={cn("gap-2", stacked ? "flex-col" : "flex-row")}>
-                {shownPandas.map((panda) => (
-                  <Pressable
-                    key={panda.id}
-                    role="link"
-                    accessibilityLabel={`查看${panda.name}资料`}
-                    onPress={() => openPanda(panda.slug)}
-                    className={cn(
-                      "items-center gap-1.5 rounded-tile border-hairline border-border bg-background px-2 py-2.5 active:opacity-75",
-                      !stacked && "min-w-0 flex-1",
-                    )}
-                    style={{ borderCurve: "continuous" }}
-                  >
-                    <PandaThumb pandaId={panda.id} name={panda.name} size={44} shape="round" />
-                    <Text variant="footnote" className="font-semibold" numberOfLines={1}>
-                      {panda.name}
-                    </Text>
-                  </Pressable>
+            {pandaRows.length > 0 ? (
+              <View className="gap-2">
+                {pandaRows.map((row, rowIndex) => (
+                  <View key={rowIndex} className={cn("gap-2", stacked ? "flex-col" : "flex-row")}>
+                    {row.map((panda) => (
+                      <Pressable
+                        key={panda.id}
+                        role="link"
+                        accessibilityLabel={`查看${panda.name}资料`}
+                        onPress={() => openPanda(panda.slug)}
+                        className={cn(
+                          "min-h-11 items-center gap-1.5 bg-background px-2 py-2.5 active:opacity-75",
+                          !stacked && "min-w-0 flex-1",
+                        )}
+                        style={{ borderRadius: INNER_RADIUS, borderCurve: "continuous" }}
+                      >
+                        <PandaThumb pandaId={panda.id} name={panda.name} size={44} shape="round" />
+                        <Text variant="footnote" className="font-semibold" numberOfLines={1}>
+                          {panda.name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {!stacked && row.length < perRow && pandaRows.length > 1
+                      ? Array.from({ length: perRow - row.length }, (_, padIndex) => (
+                          <View key={`pad-${padIndex}`} className="min-w-0 flex-1" aria-hidden />
+                        ))
+                      : null}
+                  </View>
                 ))}
               </View>
             ) : (
@@ -309,7 +331,7 @@ export function SouvenirTicket({
             {totalResidents > 0 ? (
               <View className={cn("flex-row items-center gap-3", !stacked && "min-w-0 flex-1")}>
                 <ProgressRing
-                  size="small"
+                  size="regular"
                   value={venueSeenCount / totalResidents}
                   label={`${pct}%`}
                   accessibilityLabel={`本馆已见过 ${venueSeenCount} / ${totalResidents} 只`}
@@ -328,7 +350,7 @@ export function SouvenirTicket({
                 已收进看猫日记
               </Text>
             )}
-            <Text variant="footnote" className="shrink-0 text-tertiary-foreground">
+            <Text variant="footnote" className="shrink-0 text-muted-foreground">
               吱熊猫　看猫护照
             </Text>
           </View>
@@ -348,7 +370,6 @@ export function SouvenirTicket({
 
       <View className="gap-2.5">
         <Button onPress={() => void handleExportTicket()} disabled={exporting} accessibilityLabel="生成分享纪念长图">
-          <Icon icon={ShareIcon} size="subhead" tone="onButton" strokeWidth={2} />
           <Text>{exporting ? "正在生成长图…" : "生成分享纪念长图"}</Text>
         </Button>
         {exportError ? (
@@ -356,18 +377,24 @@ export function SouvenirTicket({
             没能生成纪念长图，请再试一次。
           </Text>
         ) : null}
-        <View className={cn("gap-2.5", stacked ? "flex-col" : "flex-row")}>
-          <Button
-            variant="secondary"
-            className={stacked ? undefined : "flex-1"}
-            onPress={() => router.push("/visits")}
-          >
-            <Text>查看看猫日记</Text>
+        {showVisitsLink ? (
+          <View className={cn("gap-2.5", stacked ? "flex-col" : "flex-row")}>
+            <Button
+              variant="secondary"
+              className={stacked ? undefined : "flex-1"}
+              onPress={() => router.push("/visits")}
+            >
+              <Text>查看看猫日记</Text>
+            </Button>
+            <Button variant="secondary" className={stacked ? undefined : "flex-1"} onPress={onDone}>
+              <Text>{doneLabel}</Text>
+            </Button>
+          </View>
+        ) : (
+          <Button variant="secondary" onPress={onDone}>
+            <Text>{doneLabel}</Text>
           </Button>
-          <Button variant="secondary" className={stacked ? undefined : "flex-1"} onPress={onDone}>
-            <Text>返回场馆页</Text>
-          </Button>
-        </View>
+        )}
       </View>
     </Animated.View>
   );

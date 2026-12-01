@@ -133,13 +133,13 @@ Status: upgraded in Round 1 UI redesign; `/checkin` restored with `recordTodayOn
 
 Status: upgraded in Batch 2 (v4.3).
 
-## 去过的地点 — `/visits` (v4.3 overhaul)
+## 看猫日记 — `/visits` (Round 1 redesign)
 
-1. Screen title `去过的地点` with top-right `足迹地图` capsule link → `/map?filter=visited`.
-2. Borderless 3-column stat strip (`到访 | 去过的地方 | 现场见过`).
-3. Yearly vertical journal timeline (`YYYY 年看猫手账　N 次`, `w-hairline bg-border` rail + small dot): `longDate`, tappable place/institution name, quoted `visit.note`, horizontal `PandaThumb` + name chip strip for same-day seen pandas (`matchSeenPandasForVisit`), prompt to `/institutions/[slug]/checkin` on today's unannotated visits, and muted secondary `移除` button (`删除...去${placeLabel}的记录`). Empty state keeps `还没有到访记录。`.
+1. Screen title `看猫日记` (`Page prominent`) with borderless primary `足迹地图` link → `/map?filter=visited`.
+2. Borderless 3-column neutral stat strip (`到访 | 去过的地方 | 现场见过`).
+3. Yearly vertical journal timeline (`YYYY 年看猫手账　N 次`, `w-hairline bg-border` rail + small dot): `longDate`, tappable place/institution name (`min-h-11`), `「」`-quoted `visit.note`, borderless horizontal `PandaThumb` + name chip strip for same-day seen pandas (`matchSeenPandasForVisit`), prompt to `/institutions/[slug]/checkin` on today's unannotated visits, `查看纪念票根` (`pageSheet` `SouvenirTicket` modal), and `•••` action menu → `删除这条记录` → confirmation modal. Empty state keeps `还没有到访记录。`.
 
-Status: upgraded in Batch 2 (v4.3).
+Status: upgraded in Round 1 UI redesign.
 
 ## 设置 — `05-settings`
 
@@ -191,7 +191,7 @@ Each of these is built in its own PR. Each PR moves to palette C and the new com
 
 A venue's page (`/institutions/[slug]`, redesigned in Batch 1 v4.1) uses a single-scroll canvas without middle `Segmented` tabs (`?tab=guide` remains harmlessly accepted). Below the stretchy hero (`INSTITUTION_HERO_HEIGHT = 276`) sit the factual intro, the dual primary/secondary action capsules (`关注场馆` and `去过打卡` / `今天已打卡` → `/institutions/[slug]/checkin`), a borderless hairline-separated 3-column metric strip (`现在住这里 | 在这里出生 | 门票概况`), the inline `VenueLiveCard` (local clock, activity bar, `看直播`), and the compact `VenueQuickTools` strip (`导航过去 / 官方直播 / 查看官网`). Next sits `住在这里` (optional `你在本馆已见过 N / M 只` progress bar, `全部 / 未见过 / 我关注` filter tabs, search for `>= 4` residents, and an initial 6-item preview expanding via `看全部熊猫`), followed by the 6-layer `参观攻略`, `FacilityVisits`, `VenueNewsSection`, expandable `以前住过`, and a quiet source footer.
 
-今日逛园打卡 (`/institutions/[slug]/checkin`, added in Batch 2 v4.3) lets signed-in and guest fans pick a facility (when > 1), enter an optional 1-line `看猫小记`, filter residents (`未见过优先` / `全部 N` + `SearchField` when `>= 6`), check off seen pandas across a 3-column (2-col on `useSingleColumn()`) photo tile grid + coverless checklist rows, and save via `Promise.allSettled` (preserving failed IDs for retry on partial failure). Full success renders a notched `SouvenirTicket` (`今日逛园战绩` header, `线下逛园纪念票根` hero plate, quoted note, 3-up newly lit pandas strip, `ProgressRing` venue progress, `分享纪念票根`, `查看看猫日记` → `/visits`, and `返回场馆页`).
+逛园打卡 (`/institutions/[slug]/checkin`, upgraded in Round 1 UI redesign) lets signed-in and guest fans pick the visit date (`今天` / `昨天` / `前天` / `更早` + `-` / `+` stepper clamped `<= today`), pick a facility (when > 1), then immediately check off seen pandas above the fold across a 2-column (1-col on `useSingleColumn()`) 4:5 photo tile grid (`26×26` check badge) + coverless checklist rows with `未见过优先` / `全部 N` + `SearchField` (`>= 6`), with a collapsible `看猫小记与实拍` tray below (multiline `TextInput` + 1–4 local photos) and concise sticky CTA (`accessibilityLabel` starting with `保存本次打卡`). Saves via `Promise.allSettled` (preserving failed IDs for retry on partial failure). Full success renders a notched `SouvenirTicket` (`纪念票根` header, borderless cover & dark-only hairline notches, `线下逛园纪念票根` hero plate, `「」`-quoted note, up to 6 seen pandas without fallback to all residents, `ProgressRing size="regular"`, `生成分享纪念长图`, `查看看猫日记` → `/visits`, and `返回场馆页`).
 
 A wild range's page (`/wild/[id]`) opens from the map sheet's 栖息地页. It shows a sketch of the populations (circles sized by habitat, lettered), tiles for 野生大熊猫, 栖息地 km² and 占国家公园, the populations by count with a bar each, the venues within reach of the range's centre (the map's 附近场馆 rule), the other ranges and the source.
 
