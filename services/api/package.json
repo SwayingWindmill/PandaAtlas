@@ -39,14 +39,14 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "2.0.0-beta.sha-52b0dc0e9",
+    "@cloudflare/vite-plugin": "2.0.0-rc.7",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/testing": "^12.6.3",
     "@swc/core": "^1.16.22",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^5.0.5",
-    "cf": "1.0.0-rc.2",
+    "cf": "1.0.0-rc.7",
     "kysely-codegen": "^0.20.0",
     "light-my-request": "^6.8.1",
     "unplugin-swc": "^2.0.0",
