@@ -25,8 +25,8 @@ Preconditions:
 
 - **Collection lifecycle.** Run `npx e2e run tests/collections-visits.e2e.ts:7` from `apps/mobile`. At the end, `button "删除合集"` opens `heading "删除「常去看的」？"`. Confirming returns to `heading "我的合集"`, and `button /^常去看的，/` has count 0.
 - **Record and remove a visit.** Run `npx e2e run tests/collections-visits.e2e.ts:41` from `apps/mobile`. It opens the zoo, confirms `heading "参观攻略"`, then taps `button "记下今天去过<facility>"`. The result is `<today>去过`, and the button `今天已记下去过<facility>` is disabled. On `/visits` (`heading "看猫日记"`), `button /^管理.*去<facility>的记录$/` → `button /^删除.*去<facility>的记录$/` → `heading "删除这条记录？"` → `button "确认删除"` removes it, and `还没有到访记录。` shows.
-- **Signed out.** Run `npx e2e run tests/collections-visits.e2e.ts:57`. Opens `/institutions/<slug>?tab=guide` signed out and records the visit locally via guest storage.
-- **Bundle check-in, souvenir ticket & diary.** Run `npx e2e run tests/collections-visits.e2e.ts:69` and `npx e2e run tests/photo-diary.e2e.ts`. Verifies `button /^去过打卡/`, picking/removing 1–4 local photos, `看猫小记`, `checkbox /^<panda.name>/`, `button /^保存本次打卡/`, `当日实拍`, `button "生成分享纪念长图"` (>10 KB PNG download), `/visits` collage persistence across restarts, orphan cleanup on deletion, and `link "足迹地图"`.
+- **Signed out.** Run `npx e2e run tests/collections-visits.e2e.ts:61`. Opens `/institutions/<slug>?tab=guide` signed out and records the visit locally via guest storage.
+- **Bundle check-in, souvenir ticket, backdating & diary.** Run `npx e2e run tests/collections-visits.e2e.ts:73`, `npx e2e run tests/collections-visits.e2e.ts:105`, and `npx e2e run tests/photo-diary.e2e.ts`. Verifies `button /^去过打卡/`, backdating via `button "昨天"`, picking/removing 1–4 local photos, `看猫小记`, `checkbox /^<panda.name>/`, `button /^保存本次打卡/`, `当日实拍`, `button "生成分享纪念长图"` (>10 KB PNG download), reopening `纪念票根` on `/visits`, collage persistence across restarts, orphan cleanup on deletion confirmation, and `link "足迹地图"`.
 - **Following venues tab.** Run `npx e2e run tests/follow-seen.e2e.ts:61`. Follows `zoo`, opens `/following`, switches `radio /^场馆 1/`, and verifies `link /^<zoo.name>/`.
 
 ## Gotchas

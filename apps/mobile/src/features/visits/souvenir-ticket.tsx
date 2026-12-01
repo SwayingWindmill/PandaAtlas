@@ -58,6 +58,7 @@ export function SouvenirTicket({
   queuedOffline = false,
   showVisitsLink = true,
   doneLabel = "返回场馆页",
+  onOpenPanda = openPanda,
   onDone,
 }: {
   institution: TicketInstitution;
@@ -72,6 +73,7 @@ export function SouvenirTicket({
   queuedOffline?: boolean;
   showVisitsLink?: boolean;
   doneLabel?: string;
+  onOpenPanda?: (pandaSlug: string) => void;
   onDone: () => void;
 }) {
   const colors = useIOSColors();
@@ -294,7 +296,7 @@ export function SouvenirTicket({
                         key={panda.id}
                         role="link"
                         accessibilityLabel={`查看${panda.name}资料`}
-                        onPress={() => openPanda(panda.slug)}
+                        onPress={() => onOpenPanda(panda.slug)}
                         className={cn(
                           "min-h-11 items-center gap-1.5 bg-background px-2 py-2.5 active:opacity-75",
                           !stacked && "min-w-0 flex-1",

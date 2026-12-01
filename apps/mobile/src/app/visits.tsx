@@ -143,7 +143,7 @@ function VisitTimelineCard({
           style={{ borderCurve: "continuous" }}
         >
           <View className="flex-row items-center justify-between gap-2">
-            <View className="flex-row items-center gap-2">
+            <View className="min-w-0 flex-1 flex-wrap flex-row items-center gap-2">
               <Text
                 variant="footnote"
                 className={cn("font-semibold tabular-nums", isLatest ? "text-primary" : "text-muted-foreground")}
@@ -443,11 +443,16 @@ export default function VisitsScreen() {
   const ticketInstitutionId = ticketPlace?.institutionId ?? null;
   let ticketVisitCount = 1;
   if (ticketVisit && visits) {
-    const count = visits.filter((item) =>
-      ticketInstitutionId
+    const count = visits.filter((item) => {
+      const sameTarget = ticketInstitutionId
         ? placesById?.get(item.placeId)?.institutionId === ticketInstitutionId
-        : item.placeId === ticketVisit.placeId,
-    ).length;
+        : item.placeId === ticketVisit.placeId;
+      if (!sameTarget) return false;
+      return (
+        item.visitedOn < ticketVisit.visitedOn ||
+        (item.visitedOn === ticketVisit.visitedOn && item.createdAt <= ticketVisit.createdAt)
+      );
+    }).length;
     ticketVisitCount = Math.max(1, count);
   }
   const ticketInstitution = ticketInstitutionQuery.data ?? {
@@ -679,6 +684,10 @@ export default function VisitsScreen() {
               }
               showVisitsLink={false}
               doneLabel="返回看猫日记"
+              onOpenPanda={(pandaSlug) => {
+                setTicketVisit(null);
+                openPanda(pandaSlug);
+              }}
               onDone={() => setTicketVisit(null)}
             />
           ) : null}
