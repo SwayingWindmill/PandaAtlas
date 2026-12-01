@@ -113,18 +113,16 @@ Status: upgraded in Batch 3 (v4.5).
 
 Status: upgraded in Batch 3 (v4.5).
 
-## 我的 — `04-me`
+## 我的 — `04-me` (Round 1 redesign)
 
-1. The large title 我的.
-2. **Profile row.** A large monogram avatar, the name, and a tint pencil glyph that opens 改名字.
-3. **Stat tiles.** 关注 N 只 (hints `含 M 场馆` when `followedPandas` is empty), 打卡 N 天 and 去过 N 处. 打卡 is 累计来过 from The Daily Check-in Rule: a total, never a streak.
-4. **年度回顾 banner.** A photo card with the year and 年度回顾. It needs #805 and shows only once the year has data.
-5. **First group.** 关注的熊猫, 我的合集, 去过的地点 and 里程碑, each with a count and a chevron. 里程碑 shows only while the milestones switch is on.
-6. **Second group.** 通知, 我的纠错 with a count, and 设置.
+1. Navigation large title `我的` (`<h1>` on Web/Android, native collapsing Large Title on iOS) with a single top-right borderless `设置` icon button (`/settings`).
+2. **Compact identity strip.** Avatar (`44pt`), nickname (`熊猫护照` when signed out), concise sync status (`已云端同步` / `本机记录`), and trailing `改名字` or `绑定同步` button.
+3. **Obsidian Panda Passport hero.** Full-width `LitCard` (`→ /book`) showing overall `点亮` ring (`met / catalog`) and 3-column passport counters (`现场见过`, `猜谜认出`, `去过场馆`).
+4. **2-column Bento row.** `看猫日记` (`→ /visits`, showing visit count & local photo/place count) paired side-by-side (`useStacked()` responsive) with restored `每日打卡` (`→ /checkin`, showing today's check-in badge and 7-day `DayCircle` strip).
+5. **Followed strip & milestones.** Real-portrait `我的关注` horizontal strip (`button "关注 N 只" → /following`), single-`Flag` `里程碑` card (`/milestones`, or concise `暂无记录`), and conditional `年度回顾` banner.
+6. **Grouped actions.** Clean `ListSection` for `我的合集`, `通知与提醒`, and `我的纠错`.
 
-Signed out, the profile row becomes 登录 and the stat tiles and the first group are hidden.
-
-Status: built in the second batch; the 年度回顾 banner came with #805. 关注的熊猫 opens `/following` and 我的纠错 opens `/contributions`.
+Status: upgraded in Round 1 UI redesign; `/checkin` restored with `recordTodayOnce` daily check-in tracking.
 
 ## 我的关注 — `/following` (v4.3 overhaul)
 
