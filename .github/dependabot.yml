@@ -5,8 +5,7 @@ updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     open-pull-requests-limit: 10
     ignore:
       # Its 2.0 betas are named by commit hash, so semver order is not release order and an update could
@@ -52,8 +51,7 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     groups:
       github-actions:
         patterns: ["*"]
@@ -61,8 +59,7 @@ updates:
   - package-ecosystem: uv
     directory: "/tools/panda-data"
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
     groups:
       panda-data:
         patterns: ["*"]
