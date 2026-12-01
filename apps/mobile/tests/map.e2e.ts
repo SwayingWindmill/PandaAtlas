@@ -9,6 +9,8 @@ test("the map shows a zoo from its marker and from the list, and lists a place w
   await app.open("/map");
   await expect(screen.getByRole("tab", /^全部 /)).toBeVisible();
   await expect(screen.getByRole("tab", "野生区")).toBeVisible();
+  await expect(screen.getByRole("radio", { name: "全部场馆", checked: true })).toBeVisible();
+  await expect(screen.getByRole("button", "调整面板高度")).toBeVisible();
   const map = screen.getByTestId("panda-world-map");
   await expect(map.getByRole("image", "大熊猫所在地地图")).toBeVisible();
 
@@ -88,9 +90,13 @@ test("opening /map?filter=visited selects the visited tab and shows the passport
   await screen.getByRole("radio", "全部场馆").tap();
   await expect(screen.getByRole("tab", { name: /^全部 /, selected: true })).toBeVisible();
   await screen.getByRole("button", "调整面板高度").tap();
+  await expect(screen.getByRole("button", "收起面板")).toBeVisible();
+  await expect(screen.getByRole("radio")).toHaveCount(0);
+  await screen.getByRole("button", "收起面板").tap();
+  await expect(screen.getByRole("radio", "全部场馆")).toBeVisible();
+  await expect(screen.getByRole("button", "调整面板高度")).toBeVisible();
+  await screen.getByRole("button", "调整面板高度").tap();
   await expect(screen.getByRole("button", "调整面板高度")).toBeVisible();
   await screen.getByRole("button", "调整面板高度").tap();
   await expect(screen.getByRole("button", "收起面板")).toBeVisible();
-  await screen.getByRole("button", "收起面板").tap();
-  await expect(screen.getByRole("radio", "全部场馆")).toBeVisible();
 });

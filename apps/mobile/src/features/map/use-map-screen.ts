@@ -36,7 +36,7 @@ export type SheetSnap = "peek" | "half" | "expanded";
 
 const PLAY_STEP_MS = 700;
 const PEEK_CONTENT = 188;
-const MODE_PILL_CLEARANCE = 56;
+const MODE_PILL_CLEARANCE = 64;
 
 type MapSelection = { kind: "place"; id: string } | { kind: "wild"; id: string } | null;
 
@@ -101,11 +101,14 @@ export function useMapScreen(
 
   const snapTo = useCallback(
     (next: SheetSnap) => {
-      const target = snapHeights[next];
-      sheetHeight.set(reducedMotion ? target : withSpring(target, { damping: 24, stiffness: 260, mass: 0.9 }));
+      if (next === sheetSnap) {
+        const target = snapHeights[next];
+        sheetHeight.set(reducedMotion ? target : withSpring(target, { damping: 24, stiffness: 260, mass: 0.9 }));
+        return;
+      }
       setSheetSnap(next);
     },
-    [reducedMotion, sheetHeight, snapHeights],
+    [reducedMotion, sheetHeight, sheetSnap, snapHeights],
   );
 
   useEffect(() => {
@@ -113,8 +116,8 @@ export function useMapScreen(
     sheetHeight.set(reducedMotion ? target : withSpring(target, { damping: 24, stiffness: 260, mass: 0.9 }));
   }, [reducedMotion, sheetHeight, sheetSnap, snapHeights]);
 
-  const peekBottom = peekHeight + MODE_PILL_CLEARANCE;
-  const activeBottom = sheetSnap === "peek" ? peekBottom : halfHeight;
+  const showPillBottomOffset = selection || timelineOpen ? 0 : MODE_PILL_CLEARANCE;
+  const activeBottom = (sheetSnap === "peek" ? peekHeight : halfHeight) + showPillBottomOffset;
   const viewport = useMemo<Viewport | null>(
     () => buildViewport(windowWidth, windowHeight, top, activeBottom),
     [activeBottom, top, windowHeight, windowWidth],
@@ -287,8 +290,8 @@ export function useMapScreen(
   const wildArea = selection?.kind === "wild" ? WILD_AREAS.find((area) => area.range.id === selection.id) : undefined;
   const nearVenues = wildArea ? venuesNear(wildArea, view?.items ?? []).length : 0;
 
-  function halfViewport(fallback: Viewport): Viewport {
-    return buildViewport(windowWidth, windowHeight, top, halfHeight) ?? fallback;
+  function halfViewport(fallback: Viewport, withPill = false): Viewport {
+    return buildViewport(windowWidth, windowHeight, top, halfHeight + (withPill ? MODE_PILL_CLEARANCE : 0)) ?? fallback;
   }
 
   function choose(item: MapItem) {
@@ -298,7 +301,7 @@ export function useMapScreen(
     }
     setSelection({ kind: "place", id: item.id });
     setTimelineOpen(false);
-    const targetPort = sheetSnap === "peek" ? halfViewport(viewport) : viewport;
+    const targetPort = halfViewport(viewport, false);
     setSheetSnap((current) => (current === "peek" ? "half" : current));
     flyTo({ x: item.point.x, y: item.point.y, scale: Math.max(camera.scale, home(targetPort).scale) });
   }
@@ -312,7 +315,7 @@ export function useMapScreen(
   function onWild(area: WildArea) {
     setSelection({ kind: "wild", id: area.range.id });
     setTimelineOpen(false);
-    const targetPort = viewport && sheetSnap === "peek" ? halfViewport(viewport) : viewport;
+    const targetPort = viewport ? halfViewport(viewport, false) : viewport;
     setSheetSnap((current) => (current === "peek" ? "half" : current));
     if (targetPort) flyTo(fitPoints(area.patches, targetPort, 72, 6));
   }
@@ -342,7 +345,7 @@ export function useMapScreen(
       visitedSummary.visitedPlaceIds,
     );
     const pts = pointsOf(nextItems);
-    const targetPort = next === "visited" && sheetSnap === "peek" ? halfViewport(viewport) : viewport;
+    const targetPort = next === "visited" && sheetSnap === "peek" ? halfViewport(viewport, true) : viewport;
     if (next === "china" || next === "all") {
       flyTo(fitPoints([...(pts.length ? pts : china), ...(layers.wild ? wildPoints : [])], targetPort, 40, 8));
       setWorldView(false);
@@ -483,6 +486,7 @@ export function useMapScreen(
     toggleWorldView,
     sheetSnap,
     sheetHeight,
+    halfHeight,
     cycleSheet,
     sheetResponder,
     place: selectedPlace,

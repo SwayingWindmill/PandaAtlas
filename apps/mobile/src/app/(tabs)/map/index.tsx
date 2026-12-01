@@ -32,7 +32,7 @@ export default function MapTabScreen() {
         : (tabBar ?? insets.bottom);
 
   const map = useMapScreen(insets.top, bottomSafeInset, window.width, window.height, initialFilter);
-  const { sheetHeight, applyVisitedFilter } = map;
+  const { sheetHeight, halfHeight, applyVisitedFilter } = map;
 
   useEffect(() => {
     if (params.filter !== "visited") return;
@@ -44,9 +44,13 @@ export default function MapTabScreen() {
     height: sheetHeight.get(),
   }));
 
-  const modePillAnimatedStyle = useAnimatedStyle(() => ({
-    bottom: sheetHeight.get() + 12,
-  }));
+  const modePillAnimatedStyle = useAnimatedStyle(() => {
+    const height = sheetHeight.get();
+    return {
+      bottom: Math.min(height, halfHeight) + 12,
+      opacity: Math.min(1, Math.max(0, 1 - (height - halfHeight) / 48)),
+    };
+  });
 
   const timelineActive = map.timelineOpen || map.year !== undefined;
   const showModePill = Boolean(
