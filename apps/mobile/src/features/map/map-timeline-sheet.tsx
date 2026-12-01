@@ -10,7 +10,6 @@ import { History, Pause, Play } from "@/components/icons";
 import { PandaThumb } from "@/components/panda-thumb";
 import { Text } from "@/components/ui/text";
 import { component } from "@/design/tokens";
-import { MAP_FLOAT_SHADOW } from "@/features/map/map-controls";
 import type { MapTimeline, YearEvent, YearEventKind } from "@/features/map/timeline";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +121,7 @@ function YearScrubber({
           <View
             pointerEvents="none"
             className="absolute rounded-full bg-paper"
-            style={{ width: 22, height: 22, top: HIST_HEIGHT - 5.5, left: (index + 0.5) * bar - 11, boxShadow: MAP_FLOAT_SHADOW }}
+            style={{ width: 22, height: 22, top: HIST_HEIGHT - 5.5, left: (index + 0.5) * bar - 11, boxShadow: component.mapFloat.shadow }}
           />
         ) : null}
       </View>
@@ -186,8 +185,7 @@ export function TimelineBlock({
           role="button"
           accessibilityLabel={playing ? "暂停" : "从头一年一年播放"}
           onPress={onPlay}
-          className="items-center justify-center rounded-full bg-primary active:opacity-70"
-          style={{ width: 40, height: 40 }}
+          className="size-11 items-center justify-center rounded-full bg-button active:opacity-70"
         >
           <Icon icon={playing ? Pause : Play} size={18} tone="onButton" strokeWidth={2.25} />
         </Pressable>
@@ -205,7 +203,7 @@ export function TimelineBlock({
             accessibilityLabel="回到现在"
             onPress={() => onIndex(timeline.years.length - 1)}
             hitSlop={8}
-            className="flex-row items-center gap-1 active:opacity-60"
+            className="min-h-11 flex-row items-center justify-center gap-1 px-2 active:opacity-60"
           >
             <Icon icon={History} size="footnote" tone="tint" strokeWidth={2} />
             <Text variant="footnote" className="font-semibold text-primary">

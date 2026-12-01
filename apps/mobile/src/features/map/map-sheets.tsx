@@ -37,7 +37,7 @@ function leadResidentOf(item: MapItem) {
 function visitDayLabel(day: string, currentYear: number): string {
   const year = Number(day.slice(0, 4));
   const monthDay = shortDay(day);
-  return year && year !== currentYear ? `${year}年${monthDay}` : monthDay;
+  return year && year !== currentYear ? `${year} 年 ${monthDay}` : monthDay;
 }
 
 function routeUrl(item: MapItem): string | null {
@@ -55,11 +55,11 @@ export function CloseButton({ onPress, label = "关闭" }: { onPress: () => void
       role="button"
       accessibilityLabel={label}
       onPress={onPress}
-      hitSlop={8}
-      className="items-center justify-center rounded-full bg-secondary active:bg-accent"
-      style={{ width: 30, height: 30 }}
+      className="size-11 items-center justify-center active:opacity-60"
     >
-      <Icon icon={X} size={16} tone="secondary" strokeWidth={2.5} />
+      <View className="size-8 items-center justify-center rounded-full bg-secondary">
+        <Icon icon={X} size={16} tone="secondary" strokeWidth={2.5} />
+      </View>
     </Pressable>
   );
 }
@@ -181,14 +181,14 @@ function VenueFocusCard({
   onClose?: () => void;
 }) {
   const colors = useIOSColors();
-  const [wildInk, warningInk] = useCSSVariable(["--color-map-wild-ink", "--color-warning"]).map(String) as [string, string];
+  const [warningInk] = useCSSVariable(["--color-warning"]).map(String) as [string];
   const stacked = useStacked();
   const lead = leadResidentOf(item);
   const route = routeUrl(item);
 
   const statusColor =
     liveMeta?.status === "active"
-      ? wildInk || colors.tint
+      ? colors.tint
       : liveMeta?.status === "upcoming" || liveMeta?.status === "nap"
         ? warningInk || colors.secondaryLabel
         : colors.secondaryLabel;
@@ -339,7 +339,7 @@ function DirectoryShortcut({
 function VisitedEmptyCard({ onResetFilter }: { onResetFilter?: () => void }) {
   return (
     <View
-      className="items-center gap-stack-tight rounded-group bg-card px-inset py-stack"
+      className="items-center gap-stack-tight rounded-group bg-card px-inset py-stack dark:border-hairline dark:border-border"
       style={{ borderCurve: "continuous" }}
     >
       <Icon icon={MapPinCheck} size="title3" tone="tint" strokeWidth={2} />
@@ -362,9 +362,6 @@ export function Overview({
   view,
   filter,
   filteredItems,
-  featuredPlace,
-  featuredLiveMeta,
-  explicitPlace,
   wildShown,
   visitedVenueCount = 0,
   visitedThisYearCount = 0,
@@ -372,7 +369,6 @@ export function Overview({
   lastVisitedByInstitution,
   lastVisitedByPlace,
   thisYear = new Date().getFullYear(),
-  onClearPlace,
   onResetFilter,
   onChoose,
   onWild,
@@ -380,9 +376,6 @@ export function Overview({
   view: MapView;
   filter: MapFilter;
   filteredItems: MapItem[];
-  featuredPlace: MapItem | undefined;
-  featuredLiveMeta: VenueLiveMeta | null;
-  explicitPlace: MapItem | undefined;
   wildShown: boolean;
   visitedVenueCount?: number;
   visitedThisYearCount?: number;
@@ -390,7 +383,6 @@ export function Overview({
   lastVisitedByInstitution?: ReadonlyMap<string, string>;
   lastVisitedByPlace?: ReadonlyMap<string, string>;
   thisYear?: number;
-  onClearPlace: () => void;
   onResetFilter?: () => void;
   onChoose: (item: MapItem) => void;
   onWild: (area: WildArea) => void;
@@ -422,19 +414,6 @@ export function Overview({
           visitedThisYearCount={visitedThisYearCount}
           seenCount={seenCount}
         />
-      ) : null}
-
-      {filter !== "wild" && filter !== "visited" && featuredPlace ? (
-        <VenueFocusCard
-          item={featuredPlace}
-          liveMeta={featuredLiveMeta}
-          explicitlySelected={Boolean(explicitPlace)}
-          onClose={onClearPlace}
-        />
-      ) : null}
-
-      {!explicitPlace && filter !== "wild" && filter !== "visited" ? (
-        <DirectoryShortcut totalVenues={view.items.length} chinaCount={chinaCount} overseasCount={overseasCount} />
       ) : null}
 
       {filter === "wild" && wildShown ? (
@@ -493,6 +472,10 @@ export function Overview({
           />
         )}
       </View>
+
+      {filter !== "wild" && filter !== "visited" ? (
+        <DirectoryShortcut totalVenues={view.items.length} chinaCount={chinaCount} overseasCount={overseasCount} />
+      ) : null}
     </View>
   );
 }
@@ -561,7 +544,12 @@ export function WildSheet({ area, nearVenues, onClose }: { area: WildArea; nearV
           ))}
         </View>
       </View>
-      <Pressable role="link" accessibilityLabel="打开数据来源" onPress={() => void Linking.openURL(WILD_SOURCE.url)} className="active:opacity-60">
+      <Pressable
+        role="link"
+        accessibilityLabel="打开数据来源"
+        onPress={() => void Linking.openURL(WILD_SOURCE.url)}
+        className="min-h-11 justify-center active:opacity-60"
+      >
         <Text variant="footnote" className="text-muted-foreground">
           {`数量和栖息地面积出自${WILD_SOURCE.title}，${WILD_SOURCE.note}`}
           <Text variant="footnote" className="text-primary">

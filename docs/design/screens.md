@@ -48,19 +48,19 @@ Status: shipped in Batch 1 (v4.1).
 
 Status: upgraded in Batch 2 (v4.3).
 
-## 熊猫地图 — `/(tabs)/map` (v4.3 overhaul)
+## 熊猫地图 — `/(tabs)/map` (Round 1 redesign)
 
-Mockups: 地图 · 现在 and 地图 · 点开场馆 on the 发现、找熊猫与地图 canvas, plus v4.3 visited passport and timeline upgrades. References: Apple Maps for the markers and the control column, Protomaps for the base colors.
+Mockups: 地图 · 现在 and 地图 · 点开场馆 on the 发现、找熊猫与地图 canvas, plus Round 1 three-detent sheet, mode pill, and dark-mode contrast upgrades. References: Apple Maps for the markers and the control column, Protomaps for the base colors.
 
-1. The map fills the screen: the Natural Earth land outline on `mapWater`, land in `mapLand`, drawn by us (no tiles). One finger drags it, two pinch it, a mouse wheel zooms it on the web. It opens on the places in China.
-2. **Filter bar & deep link.** Horizontal `tablist`: `全部 N`, `国内 N`, `海外 N`, `有直播`, conditional `我去过 N` (shown when visited > 0 or `filter === "visited"`), and `野生区`. Supports `/map?filter=visited` deep links (`useLocalSearchParams`).
+1. The map fills the screen: the Natural Earth land outline on `mapWater`, land in `mapLand`, drawn by us (no tiles). One finger drags it, two pinch it, a mouse wheel zooms it on the web. It opens on the places in China (`peek` detent by default, leaving ~66–72% open map; `half` when deep-linked to `/map?filter=visited`).
+2. **Filter bar & deep link.** Horizontal `tablist`: `全部 N`, `国内 N`, `海外 N`, `有直播`, conditional `我去过 N` (shown when visited > 0 or `filter === "visited"`), and `野生区`. Auto-hides while **分布时间轴** is active. Supports `/map?filter=visited` deep links (`useLocalSearchParams`).
 3. **Markers.** A bare house glyph haloed in the land color, the name and the resident count beside it, haloed the same way. Visited venues highlight with a `primary` ring + lead resident `PandaThumb`; under `我去过` (`dimUnvisited`), visited markers carry tinted capsules and unvisited places soften into dimmed dots. Places closer than 44pt merge into `N 个地方`, and tapping zooms in.
-4. **Controls.** Top right `ViewControls`: `Globe` (查看全球视野 / 回到中国西南), `Layers` (野生区图层 switch), and **`时间轴`** (`History` bare icon, `role="button"`, `accessibilityLabel="分布时间轴"`).
+4. **Controls.** Top right `ViewControls` (`dark:border-hairline dark:border-border`, tokenized `component.mapFloat.shadow`): `Globe` (查看全球视野 / 回到中国西南), `Layers` (野生区图层 switch), and **`时间轴`** (`History` bare icon, `role="button"`, `accessibilityLabel="分布时间轴"`). Floating `MapModePill` (`全部场馆 | 我去过的`, `role="radio"`) hovers above the sheet in `peek`/`half` overview mode.
 5. **Wild areas.** The five ranges of the Giant Panda National Park (秦岭, 岷山, 邛崃山, 大相岭, 小相岭), drawn as `mapWild` circles with `mapWildInk` labels (`1,340` wild pandas from Table 1 of the master plan; 凉山 is outside the park and not drawn).
-6. **Timeline.** Tapping top-right `时间轴` opens the 1950–present history sheet (`heading "分布时间轴"`, `CloseButton` `"关闭时间轴"`): play button, year label (`现在` or `YYYY 年`), histogram scrubber (`label "年份"`), and `YearSheet` event cards drawn on a vertical `w-hairline bg-border` rail with small dots, dual-tone badges (`归国` in `bg-highlight-soft text-primary`), and `PandaThumb`s.
-7. **Sheet.** Up to half/expanded screen; drag or tap the grabber to fold/expand. With nothing chosen: **足迹护照卡** (`FootprintPassportCard` with `ProgressRing`, `已去过 N / M 个场馆`, `今年新解锁` / `现场见过 K 只大熊猫`, `link "看猫日记"` → `/visits`, shown when visited > 0 or `filter === "visited"`), `VenueFocusCard`, `DirectoryShortcut` → `/institutions`, and `map-places` venue rows with `PandaThumb` and `lastVisited` subtitle (`VisitedEmptyCard` when `filter === "visited"` and 0 visits). Chosen place/wild sheets open `PlaceSheet` / `WildSheet`.
+6. **Timeline.** Tapping top-right `时间轴` opens the 1950–present history sheet (`heading "分布时间轴"`, `44pt` `CloseButton` `"关闭时间轴"`): `44pt` `bg-button` play toggle, `现在` reset (`44pt`), year label (`现在` or `YYYY 年`), histogram scrubber (`label "年份"`), and `YearSheet` event cards drawn on a vertical `w-hairline bg-border` rail with small dots, dual-tone badges (`归国` in `bg-highlight-soft text-primary`), and `PandaThumb`s.
+7. **Sheet.** Default `peek` (`<= 34%`), `half` (~56%), `expanded`; full-header drag responder (`>= 44pt`) with scope + count summary and `展开`/`收起` affordance, adjusting camera `viewport.bottom` with the detent. Overview starts with `map-places` venue rows (`YYYY 年 M月D日去过`, `PandaThumb`), `FootprintPassportCard` (`ProgressRing`, `已去过 N / M 个场馆`, `link "看猫日记"` → `/visits`, shown when visited > 0 or `filter === "visited"`), `VisitedEmptyCard`, and `DirectoryShortcut` → `/institutions` placed cleanly below `map-places` (without repeating an unselected `VenueFocusCard`). Chosen place/wild sheets open `PlaceSheet` / `WildSheet` (`44pt` `CloseButton` and source link).
 
-Status: upgraded in Batch 2 (v4.3).
+Status: upgraded in Round 1 UI redesign.
 
 ## 发现 (retired tab; blocks unified into 探索, `/play`, `/compare`, `/learn`)
 
