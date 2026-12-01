@@ -10,6 +10,6 @@
 | [`production-probe.yml`](workflows/production-probe.yml) | Fails when the API, its database, the async downstream or the home page is down |
 | [`batch-operations.yml`](workflows/batch-operations.yml) | Plans or runs a bounded batch operation from the batch catalog |
 
-[`dependabot.yml`](dependabot.yml) opens grouped weekly version updates. [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md) and [`ISSUE_TEMPLATE/delivery.md`](ISSUE_TEMPLATE/delivery.md) shape pull requests and issues.
+[`dependabot.yml`](dependabot.yml) opens grouped monthly version updates. [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md) and [`ISSUE_TEMPLATE/delivery.md`](ISSUE_TEMPLATE/delivery.md) shape pull requests and issues.
 
 Only `production-deploy.yml` holds production secrets, and only after approval.

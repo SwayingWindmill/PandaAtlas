@@ -7,24 +7,30 @@ import { test as base } from "@e2e-dev/web";
 
 /** A journey on a fresh install: the first-launch welcome still shows. */
 export const freshInstallTest = base.extend<{ photos: void }>({
-  photos: async ({ browser }, run) => {
-    await browser.route("https://www.zhipanda.com/media/**", (route) =>
-      route.fulfill({ path: "assets/images/android-icon-background.png" }),
-    );
-    await run();
-  },
+  photos: [
+    async ({ browser }, run) => {
+      await browser.route("https://www.zhipanda.com/media/**", (route) =>
+        route.fulfill({ path: "assets/images/android-icon-background.png" }),
+      );
+      await run();
+    },
+    { auto: true },
+  ],
 });
 
 /** The journeys' `test`: every page starts past the first-launch welcome, as a returning fan's device does. */
 export const test = freshInstallTest.extend<{ welcomed: void }>({
-  welcomed: async ({ browser }, run) => {
-    await browser.addInitScript(() => {
-      try {
-        localStorage.setItem("welcome.seen", "1");
-      } catch {
-        // Storage can be blocked; the welcome then shows, and the test says where.
-      }
-    });
-    await run();
-  },
+  welcomed: [
+    async ({ browser }, run) => {
+      await browser.addInitScript(() => {
+        try {
+          localStorage.setItem("welcome.seen", "1");
+        } catch {
+          // Storage can be blocked; the welcome then shows, and the test says where.
+        }
+      });
+      await run();
+    },
+    { auto: true },
+  ],
 });
