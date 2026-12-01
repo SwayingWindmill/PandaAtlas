@@ -48,6 +48,11 @@ async function submitCode(page: Page, code: string): Promise<void> {
   await page.getByRole("button", { name: "验证并登录" }).click();
 }
 
+// vinext >=1.4.7 renders Next.js's empty #__next-route-announcer__ with role="alert".
+function loginAlert(page: Page) {
+  return page.locator('[role="alert"]:not(#__next-route-announcer__)');
+}
+
 test("a new code can be sent once the minute after the last one has passed", async ({ page }) => {
   await page.clock.install();
   const start = await routeStart(page);
@@ -74,7 +79,7 @@ test("a send refused for coming too often says so", async ({ page }) => {
     await expect(send).toBeEnabled({ timeout: 500 });
   }).toPass();
   await send.click();
-  await expect(page.getByRole("alert")).toHaveText("请求太频繁，请稍后再试。");
+  await expect(loginAlert(page)).toHaveText("请求太频繁，请稍后再试。");
 });
 
 test("a refused code is called wrong while it is fresh", async ({ page }) => {
@@ -82,7 +87,7 @@ test("a refused code is called wrong while it is fresh", async ({ page }) => {
   await rejectCodes(page, 403, "otp_expired");
   await sendCode(page);
   await submitCode(page, "000000");
-  await expect(page.getByRole("alert")).toHaveText("验证码不正确，请检查后重试。");
+  await expect(loginAlert(page)).toHaveText("验证码不正确，请检查后重试。");
 });
 
 test("a refused code is called expired once its hour has passed", async ({ page }) => {
@@ -92,7 +97,7 @@ test("a refused code is called expired once its hour has passed", async ({ page 
   await sendCode(page);
   await page.clock.fastForward("01:00:01");
   await submitCode(page, "000000");
-  await expect(page.getByRole("alert")).toHaveText("验证码已过期，请重新获取。");
+  await expect(loginAlert(page)).toHaveText("验证码已过期，请重新获取。");
 });
 
 test("a code tried too often says so", async ({ page }) => {
@@ -100,5 +105,5 @@ test("a code tried too often says so", async ({ page }) => {
   await rejectCodes(page, 429, "over_request_rate_limit");
   await sendCode(page);
   await submitCode(page, "000000");
-  await expect(page.getByRole("alert")).toHaveText("请求太频繁，请稍后再试。");
+  await expect(loginAlert(page)).toHaveText("请求太频繁，请稍后再试。");
 });
