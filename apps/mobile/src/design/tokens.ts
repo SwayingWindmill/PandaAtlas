@@ -442,6 +442,11 @@ export const component = {
     /** C 园区海报's second stripe, between sky 50 and sky 200. */
     stripe: "#D3E8FF",
   },
+  /** Floating map pills, stacked button rail and bottom sheet elevation. */
+  mapFloat: {
+    shadow: "0 1px 2px rgba(0, 0, 0, 0.1), 0 4px 14px rgba(0, 0, 0, 0.1)",
+    sheetShadow: "0 -2px 16px rgba(0, 0, 0, 0.08)",
+  },
 } as const;
 
 // ---------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ import { LoadFailed } from "@/components/load-failed";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { component } from "@/design/tokens";
-import { FilterBar, ViewControls } from "@/features/map/map-controls";
+import { FilterBar, MapModePill, ViewControls } from "@/features/map/map-controls";
 import type { MapFilter } from "@/features/map/map-filter";
 import { CloseButton, Overview, PlaceSheet, WildSheet } from "@/features/map/map-sheets";
 import { TimelineBlock, YearSheet } from "@/features/map/map-timeline-sheet";
@@ -44,7 +44,32 @@ export default function MapTabScreen() {
     height: sheetHeight.get(),
   }));
 
+  const modePillAnimatedStyle = useAnimatedStyle(() => ({
+    bottom: sheetHeight.get() + 12,
+  }));
+
   const timelineActive = map.timelineOpen || map.year !== undefined;
+  const showModePill = Boolean(
+    map.view &&
+      !timelineActive &&
+      !map.place &&
+      !map.wildArea &&
+      map.filter !== "wild" &&
+      map.sheetSnap !== "expanded",
+  );
+  const showOverviewSummary = Boolean(map.view && !map.place && !map.wildArea && !timelineActive);
+  const overviewTitle =
+    map.filter === "wild"
+      ? `野生栖息地 · ${WILD_AREAS.length} 片`
+      : map.filter === "visited"
+        ? `已打卡足迹 · ${map.filteredItems.length} 处`
+        : map.filter === "china"
+          ? `国内场馆 · ${map.filteredItems.length} 处`
+          : map.filter === "overseas"
+            ? `海外场馆 · ${map.filteredItems.length} 处`
+            : map.filter === "live"
+              ? `有直播场馆 · ${map.filteredItems.length} 处`
+              : `全部场馆 · ${map.filteredItems.length} 处`;
 
   const timelineBlock = map.timeline ? (
     <TimelineBlock
@@ -88,9 +113,11 @@ export default function MapTabScreen() {
         )}
       </View>
 
-      <View className="absolute inset-x-0" style={{ top: insets.top + 8 }} pointerEvents="box-none">
-        <FilterBar active={map.filter} counts={map.filterCounts} onSelect={map.setFilter} />
-      </View>
+      {timelineActive ? null : (
+        <View className="absolute inset-x-0" style={{ top: insets.top + 8 }} pointerEvents="box-none">
+          <FilterBar active={map.filter} counts={map.filterCounts} onSelect={map.setFilter} />
+        </View>
+      )}
 
       {map.viewport && map.view ? (
         <View
@@ -110,12 +137,22 @@ export default function MapTabScreen() {
         </View>
       ) : null}
 
+      {showModePill ? (
+        <Animated.View
+          className="absolute inset-x-0 items-center"
+          style={modePillAnimatedStyle}
+          pointerEvents="box-none"
+        >
+          <MapModePill active={map.filter} onSelect={map.setFilter} />
+        </Animated.View>
+      ) : null}
+
       <Animated.View
-        className="absolute inset-x-0 bottom-0 rounded-t-card bg-paper"
+        className="absolute inset-x-0 bottom-0 rounded-t-card bg-paper dark:border-t-hairline dark:border-border"
         style={[
           sheetAnimatedStyle,
           {
-            boxShadow: "0 -2px 16px rgba(0,0,0,0.08)",
+            boxShadow: component.mapFloat.sheetShadow,
             borderCurve: "continuous",
           },
         ]}
@@ -125,9 +162,19 @@ export default function MapTabScreen() {
             role="button"
             accessibilityLabel={map.sheetSnap === "expanded" ? "收起面板" : "调整面板高度"}
             onPress={map.cycleSheet}
-            className="items-center pt-3 pb-2"
+            className="min-h-11 justify-center px-gutter pt-2.5 pb-2 active:opacity-75"
           >
-            <View className="rounded-full bg-tertiary-foreground" style={{ width: 36, height: 5, opacity: 0.6 }} />
+            <View className="self-center rounded-full bg-tertiary-foreground" style={{ width: 36, height: 5, opacity: 0.6 }} />
+            {showOverviewSummary ? (
+              <View className="mt-2 flex-row items-center justify-between gap-2">
+                <Text variant="subheadline" className="font-semibold text-foreground tabular-nums" numberOfLines={1}>
+                  {overviewTitle}
+                </Text>
+                <Text variant="footnote" className="font-semibold text-primary">
+                  {map.sheetSnap === "expanded" ? "收起" : "展开"}
+                </Text>
+              </View>
+            ) : null}
           </Pressable>
         </View>
 
@@ -162,9 +209,6 @@ export default function MapTabScreen() {
                 view={map.view}
                 filter={map.filter}
                 filteredItems={map.filteredItems}
-                featuredPlace={map.featuredPlace}
-                featuredLiveMeta={map.featuredLiveMeta}
-                explicitPlace={map.place}
                 wildShown={map.layers.wild}
                 visitedVenueCount={map.filterCounts.visited}
                 visitedThisYearCount={map.visitedThisYearCount}
@@ -172,7 +216,6 @@ export default function MapTabScreen() {
                 lastVisitedByInstitution={map.lastVisitedByInstitution}
                 lastVisitedByPlace={map.lastVisitedByPlace}
                 thisYear={map.thisYear}
-                onClearPlace={map.clearSelection}
                 onResetFilter={() => map.setFilter("all")}
                 onChoose={map.choose}
                 onWild={map.onWild}

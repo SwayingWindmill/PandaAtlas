@@ -35,12 +35,17 @@ import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
 export type SheetSnap = "peek" | "half" | "expanded";
 
 const PLAY_STEP_MS = 700;
-const PEEK_CONTENT = 148;
+const PEEK_CONTENT = 188;
+const MODE_PILL_CLEARANCE = 56;
 
 type MapSelection = { kind: "place"; id: string } | { kind: "wild"; id: string } | null;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
+}
+
+function buildViewport(width: number, height: number, top: number, bottom: number): Viewport | null {
+  return width && height ? { width, height, top, bottom } : null;
 }
 
 export function useMapScreen(
@@ -79,7 +84,7 @@ export function useMapScreen(
   const [worldView, setWorldView] = useState(false);
 
   const top = insetsTop + 8 + MAP_BUTTON_SIZE + 8;
-  const peekHeight = Math.round(Math.min(windowHeight * 0.42, PEEK_CONTENT + bottomSafeInset));
+  const peekHeight = Math.round(Math.min(windowHeight * 0.34, PEEK_CONTENT + bottomSafeInset));
   const halfHeight = Math.round(clamp(windowHeight * 0.56, peekHeight + 90, Math.max(peekHeight + 90, windowHeight - top - 88)));
   const expandedHeight = Math.round(Math.max(halfHeight + 60, windowHeight - (insetsTop + 58)));
 
@@ -88,9 +93,11 @@ export function useMapScreen(
     [expandedHeight, halfHeight, peekHeight],
   );
 
-  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("half");
-  const sheetHeight = useSharedValue(halfHeight);
-  const dragStartHeight = useSharedValue(halfHeight);
+  const initialSnap: SheetSnap = initialFilter === "visited" ? "half" : "peek";
+  const initialHeight = initialSnap === "half" ? halfHeight : peekHeight;
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>(initialSnap);
+  const sheetHeight = useSharedValue(initialHeight);
+  const dragStartHeight = useSharedValue(initialHeight);
 
   const snapTo = useCallback(
     (next: SheetSnap) => {
@@ -106,9 +113,11 @@ export function useMapScreen(
     sheetHeight.set(reducedMotion ? target : withSpring(target, { damping: 24, stiffness: 260, mass: 0.9 }));
   }, [reducedMotion, sheetHeight, sheetSnap, snapHeights]);
 
+  const peekBottom = peekHeight + MODE_PILL_CLEARANCE;
+  const activeBottom = sheetSnap === "peek" ? peekBottom : halfHeight;
   const viewport = useMemo<Viewport | null>(
-    () => (windowWidth && windowHeight ? { width: windowWidth, height: windowHeight, top, bottom: halfHeight } : null),
-    [halfHeight, top, windowHeight, windowWidth],
+    () => buildViewport(windowWidth, windowHeight, top, activeBottom),
+    [activeBottom, top, windowHeight, windowWidth],
   );
   const { camera, setCamera, flyTo, handlers } = useMapCamera(viewport);
 
@@ -274,10 +283,13 @@ export function useMapScreen(
   }, [dragStartHeight, sheetHeight, snapHeights, snapTo]);
 
   const selectedPlace = selection?.kind === "place" ? view?.items.find((item) => item.id === selection.id) : undefined;
-  const featuredPlace = selectedPlace ?? filteredItems[0];
-  const featuredLiveMeta = featuredPlace ? venueLiveMeta(featuredPlace, liveCamBySlug, now) : null;
+  const featuredLiveMeta = selectedPlace ? venueLiveMeta(selectedPlace, liveCamBySlug, now) : null;
   const wildArea = selection?.kind === "wild" ? WILD_AREAS.find((area) => area.range.id === selection.id) : undefined;
   const nearVenues = wildArea ? venuesNear(wildArea, view?.items ?? []).length : 0;
+
+  function halfViewport(fallback: Viewport): Viewport {
+    return buildViewport(windowWidth, windowHeight, top, halfHeight) ?? fallback;
+  }
 
   function choose(item: MapItem) {
     if (!item.point || !viewport || !camera) {
@@ -286,8 +298,9 @@ export function useMapScreen(
     }
     setSelection({ kind: "place", id: item.id });
     setTimelineOpen(false);
+    const targetPort = sheetSnap === "peek" ? halfViewport(viewport) : viewport;
     setSheetSnap((current) => (current === "peek" ? "half" : current));
-    flyTo({ x: item.point.x, y: item.point.y, scale: Math.max(camera.scale, home(viewport).scale) });
+    flyTo({ x: item.point.x, y: item.point.y, scale: Math.max(camera.scale, home(targetPort).scale) });
   }
 
   function onMarker(marker: MapMarker) {
@@ -299,8 +312,9 @@ export function useMapScreen(
   function onWild(area: WildArea) {
     setSelection({ kind: "wild", id: area.range.id });
     setTimelineOpen(false);
+    const targetPort = viewport && sheetSnap === "peek" ? halfViewport(viewport) : viewport;
     setSheetSnap((current) => (current === "peek" ? "half" : current));
-    if (viewport) flyTo(fitPoints(area.patches, viewport, 72, 6));
+    if (targetPort) flyTo(fitPoints(area.patches, targetPort, 72, 6));
   }
 
   function setFilter(next: MapFilter) {
@@ -310,6 +324,9 @@ export function useMapScreen(
     setYearIndex(null);
     setSelection(null);
     if (next !== "visited") visitedFitted.current = false;
+    if (next === "visited") {
+      setSheetSnap((current) => (current === "peek" ? "half" : current));
+    }
     if (next === "wild") {
       setLayers({ wild: true });
       if (viewport) flyTo(fitPoints(wildPoints, viewport, 40, 8));
@@ -325,16 +342,17 @@ export function useMapScreen(
       visitedSummary.visitedPlaceIds,
     );
     const pts = pointsOf(nextItems);
+    const targetPort = next === "visited" && sheetSnap === "peek" ? halfViewport(viewport) : viewport;
     if (next === "china" || next === "all") {
-      flyTo(fitPoints([...(pts.length ? pts : china), ...(layers.wild ? wildPoints : [])], viewport, 40, 8));
+      flyTo(fitPoints([...(pts.length ? pts : china), ...(layers.wild ? wildPoints : [])], targetPort, 40, 8));
       setWorldView(false);
     } else if (pts.length > 0) {
       if (next === "visited") visitedFitted.current = true;
-      flyTo(fitPoints(pts, viewport, 56, 8));
+      flyTo(fitPoints(pts, targetPort, 56, 8));
       setWorldView(next === "overseas" || nextItems.some((item) => item.overseas));
     } else if (next === "visited") {
       visitedFitted.current = false;
-      flyTo(home(viewport));
+      flyTo(home(targetPort));
       setWorldView(false);
     }
   }
@@ -468,7 +486,6 @@ export function useMapScreen(
     cycleSheet,
     sheetResponder,
     place: selectedPlace,
-    featuredPlace,
     featuredLiveMeta,
     wildArea,
     nearVenues,

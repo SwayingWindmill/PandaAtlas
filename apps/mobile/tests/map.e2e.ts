@@ -45,8 +45,10 @@ test("filter pills open timeline and switch to the wild habitats view", async ({
 
   await screen.getByRole("button", /^分布时间轴/).tap();
   await expect(screen.getByRole("heading", "分布时间轴")).toBeVisible();
+  await expect(screen.getByRole("tab", /^全部 /)).toHaveCount(0);
   await expect(screen.getByLabel("年份")).toBeVisible();
   await screen.getByRole("button", "关闭时间轴").tap();
+  await expect(screen.getByRole("tab", /^全部 /)).toBeVisible();
 
   await screen.getByRole("tab", "野生区").tap();
   await expect(map.getByRole("button", /熊猫$|点一下放大$/)).toHaveCount(0);
@@ -76,8 +78,19 @@ test("a wild habitat has its own page, with its populations, the other ranges an
 test("opening /map?filter=visited selects the visited tab and shows the passport card", async ({ app, screen }) => {
   await app.open("/map?filter=visited");
   await expect(screen.getByRole("tab", { name: /^我去过 0/, selected: true })).toBeVisible();
+  await expect(screen.getByRole("radio", { name: "我去过的", checked: true })).toBeVisible();
   await expect(screen.getByText(/^已去过 0 \//)).toBeVisible();
   await expect(screen.getByText("还没有去过的场馆足迹")).toBeVisible();
   await screen.getByRole("button", "看看全部场馆").tap();
   await expect(screen.getByRole("tab", { name: /^全部 /, selected: true })).toBeVisible();
+  await screen.getByRole("radio", "我去过的").tap();
+  await expect(screen.getByRole("tab", { name: /^我去过 0/, selected: true })).toBeVisible();
+  await screen.getByRole("radio", "全部场馆").tap();
+  await expect(screen.getByRole("tab", { name: /^全部 /, selected: true })).toBeVisible();
+  await screen.getByRole("button", "调整面板高度").tap();
+  await expect(screen.getByRole("button", "调整面板高度")).toBeVisible();
+  await screen.getByRole("button", "调整面板高度").tap();
+  await expect(screen.getByRole("button", "收起面板")).toBeVisible();
+  await screen.getByRole("button", "收起面板").tap();
+  await expect(screen.getByRole("radio", "全部场馆")).toBeVisible();
 });
