@@ -1055,6 +1055,23 @@ CREATE TABLE IF NOT EXISTS "community_intake"."submitted_sources" (
 
 ALTER TABLE "community_intake"."submitted_sources" OWNER TO "postgres";
 
+CREATE TABLE IF NOT EXISTS "engagement"."analytics_events" (
+    "event_id" "uuid" NOT NULL,
+    "install_id" "uuid" NOT NULL,
+    "account_id" "uuid",
+    "name" "text" NOT NULL,
+    "properties" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "platform" "text" NOT NULL,
+    "app_version" "text" NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "received_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "engagement_analytics_events_name" CHECK (("name" ~ '^[a-z][a-z_]{0,39}$'::"text")),
+    CONSTRAINT "engagement_analytics_events_platform" CHECK (("platform" = ANY (ARRAY['ios'::"text", 'android'::"text", 'web'::"text"]))),
+    CONSTRAINT "engagement_analytics_events_properties" CHECK (("jsonb_typeof"("properties") = 'object'::"text"))
+);
+
+ALTER TABLE "engagement"."analytics_events" OWNER TO "postgres";
+
 CREATE TABLE IF NOT EXISTS "engagement"."collection_pandas" (
     "collection_id" "uuid" NOT NULL,
     "panda_id" "text" NOT NULL,
@@ -2728,6 +2745,9 @@ ALTER TABLE ONLY "engagement"."collection_pandas"
 ALTER TABLE ONLY "engagement"."collections"
     ADD CONSTRAINT "collections_pkey" PRIMARY KEY ("collection_id");
 
+ALTER TABLE ONLY "engagement"."analytics_events"
+    ADD CONSTRAINT "engagement_analytics_events_pkey" PRIMARY KEY ("event_id");
+
 ALTER TABLE ONLY "engagement"."daily_checkins"
     ADD CONSTRAINT "engagement_daily_checkins_pkey" PRIMARY KEY ("account_id", "checkin_on");
 
@@ -3141,6 +3161,12 @@ CREATE INDEX "idx_community_submissions_retention_due" ON "community_intake"."su
 
 CREATE INDEX "idx_community_submissions_target" ON "community_intake"."submissions" USING "btree" ("target_type", "target_id", "created_at" DESC);
 
+CREATE INDEX "idx_engagement_analytics_events_account" ON "engagement"."analytics_events" USING "btree" ("account_id") WHERE ("account_id" IS NOT NULL);
+
+CREATE INDEX "idx_engagement_analytics_events_install_occurred" ON "engagement"."analytics_events" USING "btree" ("install_id", "occurred_at");
+
+CREATE INDEX "idx_engagement_analytics_events_name_occurred" ON "engagement"."analytics_events" USING "btree" ("name", "occurred_at");
+
 CREATE INDEX "idx_engagement_collection_pandas_time" ON "engagement"."collection_pandas" USING "btree" ("collection_id", "added_at", "panda_id");
 
 CREATE UNIQUE INDEX "idx_engagement_collections_account_name" ON "engagement"."collections" USING "btree" ("account_id", "lower"(TRIM(BOTH FROM "name")));
@@ -3424,6 +3450,9 @@ ALTER TABLE ONLY "community_intake"."submissions"
 
 ALTER TABLE ONLY "community_intake"."submitted_sources"
     ADD CONSTRAINT "submitted_sources_submission_id_revision_number_fkey" FOREIGN KEY ("submission_id", "revision_number") REFERENCES "community_intake"."submission_revisions"("submission_id", "revision_number") ON DELETE CASCADE;
+
+ALTER TABLE ONLY "engagement"."analytics_events"
+    ADD CONSTRAINT "analytics_events_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "identity"."accounts"("account_id") ON DELETE RESTRICT;
 
 ALTER TABLE ONLY "engagement"."collection_pandas"
     ADD CONSTRAINT "collection_pandas_collection_id_fkey" FOREIGN KEY ("collection_id") REFERENCES "engagement"."collections"("collection_id") ON DELETE CASCADE;
@@ -3963,6 +3992,8 @@ GRANT SELECT,INSERT ON TABLE "community_intake"."submission_revisions" TO "zhipa
 GRANT SELECT,INSERT,UPDATE ON TABLE "community_intake"."submissions" TO "zhipanda_app";
 
 GRANT SELECT,INSERT ON TABLE "community_intake"."submitted_sources" TO "zhipanda_app";
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "engagement"."analytics_events" TO "zhipanda_app";
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "engagement"."collection_pandas" TO "zhipanda_app";
 

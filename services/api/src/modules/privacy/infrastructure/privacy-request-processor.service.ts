@@ -2,6 +2,7 @@ import { sql } from "kysely";
 import type { JsonObject } from "../../../platform/database/database.privacy.generated.js";
 import type { DatabaseService, DatabaseTransaction } from "../../../platform/database/database.service.js";
 import type { IntegrationOutboxService } from "../../../platform/integration/integration-outbox.service.js";
+import type { AnalyticsPrivacyPort } from "../../analytics/application/analytics-privacy.port.js";
 import type { AskPrivacyPort } from "../../ask/application/ask-privacy.port.js";
 import type { ContributionPrivacyPort } from "../../contribution/application/contribution-privacy.port.js";
 import type { DailyCheckinPrivacyPort } from "../../daily-checkin/application/daily-checkin-privacy.port.js";
@@ -42,6 +43,7 @@ export class PrivacyRequestProcessorService {
     private readonly identity: IdentityPrivacyPort,
     private readonly engagement: EngagementPrivacyPort,
     private readonly dailyCheckin: DailyCheckinPrivacyPort,
+    private readonly analytics: AnalyticsPrivacyPort,
     private readonly ask: AskPrivacyPort,
     private readonly game: GamePrivacyPort,
     private readonly notification: NotificationPrivacyPort,
@@ -122,15 +124,17 @@ export class PrivacyRequestProcessorService {
         );
         await this.completeStep(transaction, requestId, "identity");
         const engagement = await this.runParticipant<Record<string, unknown>>("engagement", async () => {
-          const [base, dailyCheckins, askQuestionCounts] = await Promise.all([
+          const [base, dailyCheckins, askQuestionCounts, analyticsEvents] = await Promise.all([
             this.engagement.exportPrivacySubject(transaction, request.account_id),
             this.dailyCheckin.exportPrivacySubject(transaction, request.account_id),
             this.ask.exportPrivacySubject(transaction, request.account_id),
+            this.analytics.exportPrivacySubject(transaction, request.account_id),
           ]);
           return {
             ...base,
             dailyCheckins,
             askQuestionCounts,
+            analyticsEvents,
           };
         });
         await this.completeStep(transaction, requestId, "engagement");
@@ -157,6 +161,7 @@ export class PrivacyRequestProcessorService {
           await this.engagement.erasePrivacySubject(transaction, request.account_id);
           await this.dailyCheckin.erasePrivacySubject(transaction, request.account_id);
           await this.ask.erasePrivacySubject(transaction, request.account_id);
+          await this.analytics.erasePrivacySubject(transaction, request.account_id);
         });
         await this.completeStep(transaction, requestId, "engagement");
         await this.runParticipant("game", () => this.game.erasePrivacySubject(transaction, request.account_id));

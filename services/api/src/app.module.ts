@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
 import { AsyncJobsModule } from "./jobs/async-jobs.module.js";
+import { AnalyticsModule } from "./modules/analytics/analytics.module.js";
 import { AskModule } from "./modules/ask/ask.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
 import { CatalogModule } from "./modules/catalog/catalog.module.js";
@@ -38,6 +39,7 @@ import { RateLimitModule } from "./platform/rate-limit/rate-limit.module.js";
     ReviewModule,
     EngagementModule,
     DailyCheckinModule,
+    AnalyticsModule,
     GameModule,
     PublicReadModule,
     PublicationModule,
