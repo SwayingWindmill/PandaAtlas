@@ -61,7 +61,7 @@
 - `currentResidency.placeSlug` 必须是 `data/curation/institutions/institutions.json` 中已策划的场馆（`facility`）`slug`。
 - `facts[].fieldKey` 仅允许 `sex`、`birth_date`、`birth_date_precision`、`life_status`、`death_date`、`birthplace`。写入精确到日（`YYYY-MM-DD`）的 `birth_date` 且未显式指定 `birth_date_precision` 时，批处理会自动补齐 `birth_date_precision = "day"`。
 - `currentResidency.startPrecision` 为 `unknown` 时，`startOn` 必须省略或为 `null`；其余精度下 `startOn` 必须为合法 `YYYY-MM-DD`。批处理写入前会自动结束或裁断同一只熊猫身上冲突的既有 `primary` 旅居记录，避免触发时间区间互斥约束。`life_status` 为 `deceased` 的条目不得设置开放式 `currentResidency`。
-- **仅允许一手官方来源**：园方/繁育基地官网、国家林草局/熊猫中心官网、省市/特区政府公告、官方机构媒体室的 `https://` 直链。禁止维基百科、粉丝站、自媒体及搜索跳转链接。因 Cloudflare 防护返回 403 的官网页面（如 `zooatlanta.org`）需标注 `"accessState": "restricted"`。
+- **仅允许官方来源**：园方/繁育基地官网、国家林草局/熊猫中心官网、省市/特区政府公告、官方机构媒体室的 `https://` 直链，以及中央和省级官方媒体（如新华网、央视网与熊猫频道、人民网、中新网、央广网、四川日报）的报道直链。媒体报道必须在正文里点名这只熊猫和所在场馆；`evidenceTier` 写 `secondary`，`publisher` 写原始媒体，政府网站转载的写「原始媒体（转载方转载）」。禁止维基百科、粉丝站、自媒体、商业门户及搜索跳转链接。因 Cloudflare 防护返回 403 的官网页面（如 `zooatlanta.org`）需标注 `"accessState": "restricted"`。
 
 ## 生产发布顺序
 

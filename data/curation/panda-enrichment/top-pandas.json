@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.07.1",
+  "version": "2026.12.07.2",
   "updatedAt": "2026-12-07T12:00:00+08:00",
   "sources": [
     {
@@ -618,6 +618,270 @@
       "accessState": "accessible",
       "evidenceTier": "primary",
       "publicSummary": "台湾青年在成都大熊猫繁育研究基地看到金豆等幼年大熊猫。"
+    },
+    {
+      "key": "news-2026-01-17-fuzhou-panda-world",
+      "publisher": "新华网",
+      "title": "国宝大熊猫福州安新家",
+      "url": "https://www.news.cn/photo/20260117/8f805975a1f0423bb153ee52328d029f/c.html",
+      "publishedOn": "2026-01-17",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名艾伦在福州熊猫世界。"
+    },
+    {
+      "key": "cq-2026-06-11-chongqing-zoo",
+      "publisher": "新华网重庆频道",
+      "title": "‘青春有你，星辰相伴’大熊猫‘辰辰’5周岁生日快乐",
+      "url": "https://cq.news.cn/20260611/36e48fa27dba48a7a532b5ab6fb8e8d7/c.html",
+      "publishedOn": "2026-06-11",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名辰辰在重庆动物园。"
+    },
+    {
+      "key": "english-2026-01-10-zoo-negara",
+      "publisher": "Xinhua",
+      "title": "Malaysians get first glimpse of new giant panda pair",
+      "url": "https://english.news.cn/asiapacific/20260110/d7a365799dd942129d233a5e4cb35538/c.html",
+      "publishedOn": "2026-01-10",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名晨星、小月在马来西亚国家动物园。"
+    },
+    {
+      "key": "chinanews-2026-08-12-ccrcgp-wolong-shenshuping-base",
+      "publisher": "中国新闻网",
+      "title": "熊猫中心举办大熊猫生日季丰容活动",
+      "url": "https://www.chinanews.com.cn/sh/2026/08-12/10676554.shtml",
+      "publishedOn": "2026-08-12",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名恩恩在熊猫中心卧龙神树坪基地。"
+    },
+    {
+      "key": "sichuan-2026-08-21-chengdu-research-base",
+      "publisher": "四川在线",
+      "title": "熊猫喜凉怕热 晨起观赏最佳 成都大熊猫基地温馨提示错峰游园",
+      "url": "https://sichuan.scol.com.cn/ggxw/202608/83309162.html",
+      "publishedOn": "2026-08-21",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名好景、好玉、美兰、昭美在成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "news-2026-05-14-chengdu-research-base",
+      "publisher": "新华网",
+      "title": "萌萌的大熊猫",
+      "url": "https://www.news.cn/photo/20260514/9588d28050ce409dac5d14648b01d4c6/c.html",
+      "publishedOn": "2026-05-14",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名花嘴巴在成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "ln-2026-07-09-dalian-forest-zoo",
+      "publisher": "中国新闻网辽宁频道",
+      "title": "辽宁大连：大熊猫‘金虎’迎16周岁生日",
+      "url": "https://www.ln.chinanews.com.cn/news/2026/0709/356259.html",
+      "publishedOn": "2026-07-09",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名金虎在大连森林动物园。"
+    },
+    {
+      "key": "cqnews-2026-08-27-chongqing-zoo",
+      "publisher": "华龙网",
+      "title": "大熊猫+1！重庆动物园大熊猫‘莽仔’幼崽满月 从187克小团子长到了1285克",
+      "url": "https://www.cqnews.net/web/content_1542487888713056256.html",
+      "publishedOn": "2026-08-27",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名莽仔在重庆动物园。"
+    },
+    {
+      "key": "news-2026-08-22-shanghai-wild-animal-park",
+      "publisher": "新华网",
+      "title": "上海野生动物园‘子二代’大熊猫龙凤胎迎来一周岁生日",
+      "url": "https://www.news.cn/local/20260822/fd4a75142f2241918c53b1f3d1ac0d66/c.html",
+      "publishedOn": "2026-08-22",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名芊然、芊逸在上海野生动物园。"
+    },
+    {
+      "key": "news-2026-07-12-chongqing-zoo",
+      "publisher": "新华网",
+      "title": "重庆动物园大熊猫‘良月’幼崽迎来一周岁生日",
+      "url": "https://www.news.cn/photo/20260712/b238ecf96b9b4cd48155990d7f6fbf7a/c.html",
+      "publishedOn": "2026-07-12",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名望舒在重庆动物园。"
+    },
+    {
+      "key": "sichuan-2026-03-18-ccrcgp-bifengxia-base",
+      "publisher": "四川在线",
+      "title": "春假将至 大熊猫‘雅雅’碧峰峡溜娃",
+      "url": "https://sichuan.scol.com.cn/ggxw/202603/83224400.html",
+      "publishedOn": "2026-03-18",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名雅雅在熊猫中心雅安碧峰峡基地。"
+    },
+    {
+      "key": "news-2026-06-03-ccrcgp-wolong-shenshuping-base",
+      "publisher": "新华网",
+      "title": "美丽中国行丨探访中国大熊猫保护研究中心卧龙神树坪基地",
+      "url": "https://www.news.cn/photo/20260603/42c4a8038de14036a744b523fd284ce5/c.html",
+      "publishedOn": "2026-06-03",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名元宵在熊猫中心卧龙神树坪基地。"
+    },
+    {
+      "key": "cbgc-2025-10-29-ccrcgp-dujiangyan-base",
+      "publisher": "封面新闻",
+      "title": "‘熊猫养老院’里的宝贝｜人间事儿·2025",
+      "url": "https://cbgc.scol.com.cn/news/6900128",
+      "publishedOn": "2025-10-29",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名白云、英萍在熊猫中心都江堰基地。"
+    },
+    {
+      "key": "sichuan-2025-05-08-chengdu-research-base",
+      "publisher": "四川在线",
+      "title": "大熊猫“缘小”和“贝贝”将于9日返回成都",
+      "url": "https://sichuan.scol.com.cn/ggxw/202505/82962014.html",
+      "publishedOn": "2025-05-08",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道称贝贝、乐水于 2025 年 5 月 9 日从青岛动物园返回成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "news-2025-11-07-ccrcgp-wolong-shenshuping-base",
+      "publisher": "新华网",
+      "title": "探访大熊猫基地",
+      "url": "https://www.news.cn/photo/20251107/531aa44b39954a4081806cfe8a687b10/c.html",
+      "publishedOn": "2025-11-07",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名璨璨、灿阳、华阳、青阳、森森在熊猫中心卧龙神树坪基地；报道点名文静在成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base",
+      "publisher": "中国新闻网",
+      "title": "熊猫中心生日季启幕 育幼点滴吸引中外游客",
+      "url": "https://www.chinanews.com/gn/2025/07-17/10449639.shtml",
+      "publishedOn": "2025-07-17",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名红豆、芸豆、喜豆在熊猫中心卧龙神树坪基地。"
+    },
+    {
+      "key": "news-2025-07-17-ccrcgp-wolong-shenshuping-base",
+      "publisher": "新华网",
+      "title": "前方高“萌”！卧龙神树坪基地举办大熊猫集体生日会",
+      "url": "https://www.news.cn/photo/20250717/cda34d29f2a3452db65656de20e03505/c.html",
+      "publishedOn": "2025-07-17",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名水秀在熊猫中心卧龙神树坪基地。"
+    },
+    {
+      "key": "news-2025-07-31-chimelong-safari-park",
+      "publisher": "新华网",
+      "title": "全球唯一大熊猫三胞胎迎11周岁生日",
+      "url": "https://www.news.cn/20250731/f6b62e8ec40c4a959edb27778be53857/c.html",
+      "publishedOn": "2025-07-31",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名酷酷、萌萌、帅帅在广州长隆野生动物世界。"
+    },
+    {
+      "key": "chinanews-2025-07-13-chongqing-zoo",
+      "publisher": "中国新闻网",
+      "title": "重庆动物园庆祝大熊猫“兰香”23岁生日",
+      "url": "https://www.chinanews.com.cn/tp/hd2011/2025/07-13/1157957.shtml",
+      "publishedOn": "2025-07-13",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名兰香在重庆动物园。"
+    },
+    {
+      "key": "forestry-2025-06-27-ccrcgp-wolong-shenshuping-base",
+      "publisher": "中国大熊猫保护研究中心（国家林业和草原局网站）",
+      "title": "中国大熊猫保护研究中心2025年首只大熊猫幼崽诞生",
+      "url": "https://www.forestry.gov.cn/c/dxm/tpxw/632141.jhtml",
+      "publishedOn": "2025-06-27",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "报道点名玲琅在熊猫中心卧龙神树坪基地。"
+    },
+    {
+      "key": "news-2025-11-28-chongqing-zoo",
+      "publisher": "新华网",
+      "title": "秀我中国丨神同步！来看双胞胎大熊猫的默契瞬间",
+      "url": "https://www.news.cn/20251128/5b38939dd2324fa28f1e2e17bf2b3a34/c.html",
+      "publishedOn": "2025-11-28",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名渝爱、渝可在重庆动物园。"
+    },
+    {
+      "key": "travel-2026-07-16-beijing-zoo",
+      "publisher": "央广网",
+      "title": "北京动物园大熊猫新馆7月16日正式开放",
+      "url": "https://travel.cnr.cn/hydt/20260716/t20260716_527713364.shtml",
+      "publishedOn": "2026-07-16",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道称北京动物园亚运馆计划饲养展示萌二、点点。"
     }
   ],
   "items": [
@@ -1882,6 +2146,406 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["gwytb-2026-sichuan-chengdu-base-visit"]
+      }
+    },
+    {
+      "pandaSlug": "ai-lun-fuzhou",
+      "currentResidency": {
+        "placeSlug": "fuzhou-panda-world",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-01-17-fuzhou-panda-world"]
+      }
+    },
+    {
+      "pandaSlug": "chen-chen-chongqing",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-2026-06-11-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "chen-xing-malaysia",
+      "currentResidency": {
+        "placeSlug": "zoo-negara",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["english-2026-01-10-zoo-negara"]
+      }
+    },
+    {
+      "pandaSlug": "xiao-yue-malaysia",
+      "currentResidency": {
+        "placeSlug": "zoo-negara",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["english-2026-01-10-zoo-negara"]
+      }
+    },
+    {
+      "pandaSlug": "en-en-ccrcgp-mother-2026",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2026-08-12-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "hao-jing-dani-offspring-2024",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2026-08-21-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "hao-yu-dani-offspring-2024",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2026-08-21-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "hua-zui-ba",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-05-14-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "jin-hu-dalian-768",
+      "currentResidency": {
+        "placeSlug": "dalian-forest-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ln-2026-07-09-dalian-forest-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "mang-zai-chongqing-2011",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cqnews-2026-08-27-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "mei-lan",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2026-08-21-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "qian-ran-shanghai-2025",
+      "currentResidency": {
+        "placeSlug": "shanghai-wild-animal-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park"]
+      }
+    },
+    {
+      "pandaSlug": "qian-yi-shanghai-2025",
+      "currentResidency": {
+        "placeSlug": "shanghai-wild-animal-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park"]
+      }
+    },
+    {
+      "pandaSlug": "wang-shu-chongqing",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-07-12-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "ya-ya-sushan-offspring-2019",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2026-03-18-ccrcgp-bifengxia-base"]
+      }
+    },
+    {
+      "pandaSlug": "yuan-xiao-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-06-03-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "zhao-mei",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2026-08-21-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "bai-yun",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cbgc-2025-10-29-ccrcgp-dujiangyan-base"]
+      }
+    },
+    {
+      "pandaSlug": "ying-ping-qingchuan-rescued",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cbgc-2025-10-29-ccrcgp-dujiangyan-base"]
+      }
+    },
+    {
+      "pandaSlug": "bei-bei-chengdu-2008",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2025-05-08-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "le-shui-chengdu-2006",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["sichuan-2025-05-08-chengdu-research-base"]
+      }
+    },
+    {
+      "pandaSlug": "can-can-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "can-yang-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "hua-yang-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "qing-yang-cancan-twin-2024",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "sen-sen-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "wen-jing-chengdu",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "hong-dou-xidou-cub",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "yun-dou-xidou-cub",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "xi-dou-shenshuping-bounded-mother",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "shui-xiu-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-07-17-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "ku-ku-chimelong-2014",
+      "currentResidency": {
+        "placeSlug": "chimelong-safari-park",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      }
+    },
+    {
+      "pandaSlug": "meng-meng-chimelong-2014",
+      "currentResidency": {
+        "placeSlug": "chimelong-safari-park",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      }
+    },
+    {
+      "pandaSlug": "shuai-shuai-chimelong-2014",
+      "currentResidency": {
+        "placeSlug": "chimelong-safari-park",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      }
+    },
+    {
+      "pandaSlug": "lan-xiang-chongqing-2002",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2025-07-13-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "ling-lang-shenshuping-2018",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-06-27-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "yu-ai-chongqing-2022",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-28-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "yu-ke-chongqing-2022",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-28-chongqing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "dian-dian-beijing-2015",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "meng-er-beijing-2013",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
       }
     }
   ]
