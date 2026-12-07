@@ -30,7 +30,7 @@ test("a signed-in fan follows a panda and marks it seen, and both survive a relo
   await expect(screen.getByRole("button", `记下见过${panda.name}`)).toBeVisible();
 
   await app.open("/me");
-  await expect(screen.getByLabel("关注 0 只")).toBeVisible();
+  await expect(screen.getByRole("link", "还没有关注的熊猫，去找熊猫")).toBeVisible();
 });
 
 test("a signed-out guest follows and marks a panda seen locally, survives reload, and syncs upon sign-in", async ({ app, screen, browser }) => {

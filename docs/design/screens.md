@@ -117,9 +117,9 @@ Status: upgraded in Batch 3 (v4.5).
 
 1. Navigation large title `我的` (`<h1>` on Web/Android, native collapsing Large Title on iOS) with a single top-right borderless `设置` icon button (`/settings`).
 2. **Compact identity strip.** Avatar (`44pt`), nickname (`熊猫护照` when signed out), concise sync status (`已云端同步` / `本机记录`), and trailing `改名字` or `绑定同步` button.
-3. **Obsidian Panda Passport hero.** Full-width `LitCard` (`→ /book`) showing overall `点亮` ring (`met / catalog`) and 3-column passport counters (`现场见过`, `猜谜认出`, `去过场馆`).
+3. **Obsidian Panda Passport hero.** Full-width `LitCard` (`→ /book`) showing overall `点亮` ring (`met / catalog`) and 3-column passport counters (`现场见过`, `猜谜认出`, `去过场馆`). Once the record has loaded and everything is still zero, one line of guidance (`emptyHint`) replaces the three zero counters.
 4. **2-column Bento row.** `看猫日记` (`→ /visits`, showing visit count & local photo/place count) paired side-by-side (`useStacked()` responsive) with restored `每日打卡` (`→ /checkin`, showing today's check-in badge and 7-day `DayCircle` strip).
-5. **Followed strip & milestones.** Real-portrait `我的关注` horizontal strip (`button "关注 N 只" → /following`), single-`Flag` `里程碑` card (`/milestones`, or concise `暂无记录`), and conditional `年度回顾` banner.
+5. **Followed strip & milestones.** Real-portrait `我的关注` horizontal strip (`button "关注 N 只" → /following`; with no followed pandas or venues, once both have loaded, the header link is hidden and a `link "还没有关注的熊猫，去找熊猫" → /find` row takes its place), single-`Flag` `里程碑` card (`/milestones`, or concise `暂无记录`), and conditional `年度回顾` banner.
 6. **Grouped actions.** Clean `ListSection` for `我的合集`, `通知与提醒`, and `我的纠错`.
 
 Status: upgraded in Round 1 UI redesign; `/checkin` restored with `recordTodayOnce` daily check-in tracking.

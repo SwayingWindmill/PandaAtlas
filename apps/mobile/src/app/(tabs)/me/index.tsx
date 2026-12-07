@@ -303,6 +303,9 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
   const recognizedCount = lifeList?.recognizedCount ?? 0;
   const followedCount = followed?.size ?? 0;
   const followedVenueCount = followedVenues?.size ?? 0;
+  // Only once both follow stores have loaded: a fan whose follows are still on their way, or whose followed
+  // pandas the index has not resolved yet, must not be told they follow nothing.
+  const followsNothing = followed !== null && followedVenues !== null && followedCount === 0 && followedVenueCount === 0;
   const placeCount = new Set(visits.map((visit) => visit.placeId)).size;
   const latestMilestone = milestones[0];
   const leadPanda = followedPandas[0] ?? litPandas[0];
@@ -349,6 +352,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               seenCount={seenCount}
               recognizedCount={recognizedCount}
               visitedPlaces={placeCount}
+              emptyHint={lifeList ? "在现场见到熊猫、在猜熊猫里认出它，或去过一处场馆，护照就开始点亮。" : undefined}
             />
           </PressScale>
 
@@ -430,18 +434,20 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
             <Text variant="title" role="heading">
               我的关注
             </Text>
-            <Pressable
-              role="button"
-              accessibilityLabel={`关注 ${followedCount} 只`}
-              onPress={() => router.push("/following")}
-              hitSlop={8}
-              className="min-h-11 flex-row items-center gap-1 active:opacity-70"
-            >
-              <Text variant="subheadline" className="font-semibold text-primary tabular-nums">
-                {followedCount > 0 ? `全部 ${followedCount}` : followedVenueCount > 0 ? `场馆 ${followedVenueCount}` : "去看看"}
-              </Text>
-              <Chevron />
-            </Pressable>
+            {followedCount > 0 || followedVenueCount > 0 ? (
+              <Pressable
+                role="button"
+                accessibilityLabel={followedCount > 0 ? `关注 ${followedCount} 只` : `关注 ${followedVenueCount} 处场馆`}
+                onPress={() => router.push("/following")}
+                hitSlop={8}
+                className="min-h-11 flex-row items-center gap-1 active:opacity-70"
+              >
+                <Text variant="subheadline" className="font-semibold text-primary tabular-nums">
+                  {followedCount > 0 ? `全部 ${followedCount}` : `场馆 ${followedVenueCount}`}
+                </Text>
+                <Chevron />
+              </Pressable>
+            ) : null}
           </View>
           {followedPandas.length > 0 ? (
             <ScrollView
@@ -478,6 +484,21 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               >
                 <Text variant="subheadline" className="text-muted-foreground tabular-nums">
                   {`已关注 ${followedVenueCount} 处场馆`}
+                </Text>
+                <Chevron />
+              </View>
+            </PressScale>
+          ) : followsNothing ? (
+            <PressScale role="link" accessibilityLabel="还没有关注的熊猫，去找熊猫" onPress={() => router.push("/find")}>
+              <View
+                className="min-h-11 flex-row items-center justify-between gap-row rounded-group bg-card px-inset py-row"
+                style={{ borderCurve: "continuous" }}
+              >
+                <Text variant="subheadline" className="min-w-0 flex-1 text-muted-foreground">
+                  还没有关注的熊猫
+                </Text>
+                <Text variant="subheadline" className="font-semibold text-primary">
+                  去找熊猫
                 </Text>
                 <Chevron />
               </View>

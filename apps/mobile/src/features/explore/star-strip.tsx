@@ -42,7 +42,7 @@ function StripAvatar({ id, slug, name }: { id: string; slug: string; name: strin
 
 /**
  * Top circular quick-jump strip consolidated with monthly/followed birthday context:
- * - Signed out or zero follows: 明星熊猫 ("关注后切为你的关注" + birthday pill when present).
+ * - Signed out or zero follows: 明星熊猫 ("关注熊猫后，这里换成你关注的" + birthday pill when present).
  * - With followed pandas: 你关注的 N 只 + birthday action.
  */
 export function StarOrFollowedStrip() {
@@ -130,13 +130,13 @@ export function StarOrFollowedStrip() {
               </Pressable>
             ) : (
               <Text variant="footnote" className="font-medium text-muted-foreground" numberOfLines={1}>
-                关注后切为你的关注
+                关注熊猫后，这里换成你关注的
               </Text>
             )}
           </View>
           {birthdayAction ? (
             <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-              关注后切为你的关注
+              关注熊猫后，这里换成你关注的
             </Text>
           ) : null}
         </View>

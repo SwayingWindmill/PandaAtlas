@@ -9,7 +9,7 @@ test("signed out, 探索 shows hero, star pandas, live clock, daily play, sounds
   await app.open("/");
   await expect(screen.getByRole("heading", "探索")).toBeVisible();
   await expect(screen.getByText("明星熊猫")).toBeVisible();
-  await expect(screen.getByText("关注后切为你的关注")).toBeVisible();
+  await expect(screen.getByText("关注熊猫后，这里换成你关注的")).toBeVisible();
   await expect(screen.getByText("此刻谁醒着")).toBeVisible();
   await expect(screen.getByText("每日一玩")).toBeVisible();
   await expect(screen.getByText("听熊猫")).toBeVisible();

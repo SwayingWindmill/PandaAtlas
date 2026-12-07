@@ -35,9 +35,8 @@ export function venueStatusColorOf(
   status: VenueClockStatus,
   colors: ReturnType<typeof useIOSColors>,
 ): string {
-  if (status === "active") return colors.mapWildInk;
-  if (status === "upcoming" || status === "nap") return colors.warning;
-  return colors.secondaryLabel;
+  // Tint means "a fan can act now" (The Tint Rule); nap and upcoming are not warnings, the words carry them.
+  return status === "active" ? colors.tint : colors.secondaryLabel;
 }
 
 export function VenueActivityBar({

@@ -39,6 +39,7 @@ export function LitCard({
   visitedPlaces,
   label = "点亮",
   accessible = true,
+  emptyHint,
 }: {
   met: number;
   catalog: number;
@@ -47,11 +48,15 @@ export function LitCard({
   visitedPlaces?: number;
   label?: string;
   accessible?: boolean;
+  /** Replaces the three zero counters before anything is lit, so a new fan reads what fills the passport. */
+  emptyHint?: string;
 }) {
   const stacked = useStacked();
   const percent = catalogPercent(met, catalog);
   const showCounters =
     seenCount !== undefined && recognizedCount !== undefined && visitedPlaces !== undefined;
+  const nothingYet =
+    emptyHint !== undefined && met === 0 && seenCount === 0 && recognizedCount === 0 && visitedPlaces === 0;
   const eyebrow = label === "点亮" ? "吱熊猫　个人图鉴护照" : label;
   const dividerColor = IOS.dark.separator;
 
@@ -90,7 +95,11 @@ export function LitCard({
       {showCounters ? (
         <>
           <View style={{ height: HAIRLINE, backgroundColor: dividerColor }} aria-hidden />
-          {stacked ? (
+          {nothingYet ? (
+            <Text variant="subheadline" style={{ color: IOS.dark.secondaryLabel }} role="none">
+              {emptyHint}
+            </Text>
+          ) : stacked ? (
             <View className="gap-stack-tight" role="none">
               {[
                 { label: "现场见过", value: seenCount, unit: "只" },
