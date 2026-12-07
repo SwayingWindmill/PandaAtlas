@@ -761,7 +761,7 @@
       "languageTag": "zh",
       "accessState": "accessible",
       "evidenceTier": "secondary",
-      "publicSummary": "报道点名元宵在熊猫中心卧龙神树坪基地。"
+      "publicSummary": "报道点名元宵、和和在熊猫中心卧龙神树坪基地。"
     },
     {
       "key": "cbgc-2025-10-29-ccrcgp-dujiangyan-base",
@@ -929,7 +929,7 @@
       "languageTag": "zh",
       "accessState": "accessible",
       "evidenceTier": "primary",
-      "publicSummary": "参观人员在雅安基地探访仙女、香香、和和、佳佰等大熊猫。"
+      "publicSummary": "参观人员在雅安基地探访仙女、香香、佳佰等大熊猫。"
     },
     {
       "key": "news-2025-11-20-yaan-panda-kindergarten",
@@ -978,6 +978,54 @@
       "accessState": "accessible",
       "evidenceTier": "primary",
       "publicSummary": "熊猫中心生日季丰容第二场活动在雅安基地举行，思雪、汪佳、冉冉等参与。"
+    },
+    {
+      "key": "yueyang-gov-2024-01-12-panda-garden",
+      "publisher": "岳阳市南湖新区文旅招商局",
+      "title": "岳阳中华大熊猫苑",
+      "url": "https://yynanhu.yueyang.gov.cn/54619/54795/54800/content_2154541.html",
+      "publishedOn": "2024-01-12",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "南湖新区官网介绍岳阳中华大熊猫苑：2023 年 12 月 21 日开园，引进向野、壮壮、皓月、朝阳、华龙、明明、深深、漫漫、喜悦、愿愿十只大熊猫。"
+    },
+    {
+      "key": "voc-2026-04-25-yueyang-panda-garden-mayday",
+      "publisher": "华声在线",
+      "title": "一日双园 一票通玩！这个五一来岳阳看熊猫+花海+全天演艺，集章兑礼嗨不停！",
+      "url": "https://yy.voc.com.cn/news/202604/32519795.html",
+      "publishedOn": "2026-04-25",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名深深、漫漫、壮壮、愿愿、皓月、喜悦、明明、朝阳、向野、华龙十只大熊猫在岳阳中华大熊猫苑五一亮相。"
+    },
+    {
+      "key": "hunantoday-2026-07-18-yueyang-hualong-birthday",
+      "publisher": "湖南日报",
+      "title": "岳阳中华大熊猫苑的“大哥”过生日啦！",
+      "url": "https://www.hunantoday.cn/news/xhn/202607/33191430.html",
+      "publishedOn": "2026-07-18",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名华龙是岳阳中华大熊猫苑最年长的大熊猫，7 月 16 日在苑内过 19 岁生日。"
+    },
+    {
+      "key": "yzwb-2026-07-11-yangzhou-expo-pandas",
+      "publisher": "扬子晚报",
+      "title": "花海、水世界、星空露营、运动研学——这个夏季的亲子游，仪征枣林湾“包了”",
+      "url": "https://www.yzwb.net/news/jiangsu/202607/t20260711_371163.html",
+      "publishedOn": "2026-07-11",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名晴晴、香竹、念念、玖玖、春俏、胖妞六只大熊猫在扬州世博园中心岛熊猫馆。"
     }
   ],
   "items": [
@@ -2707,11 +2755,11 @@
     {
       "pandaSlug": "he-he-shenshuping",
       "currentResidency": {
-        "placeSlug": "ccrcgp-bifengxia-base",
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
         "startPrecision": "unknown",
-        "status": "provisional",
+        "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["forestry-2025-09-29-yaan-base-visit"]
+        "sourceKeys": ["news-2026-06-03-ccrcgp-wolong-shenshuping-base"]
       }
     },
     {
@@ -2802,6 +2850,156 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["forestry-2025-08-19-ccrcgp-second-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "shen-shen-shenbin-twin-2020",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "man-man-shenbin-twin-2020",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "zhuang-zhuang-1059",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "yuan-yuan-1294",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "xi-yue-yueyang-female-2019",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "ming-ming-yueyang-2017",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "zhao-yang-juxiao-twin-2010",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "xiang-ye-yueyang-2018",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "hua-long-huamei-offspring-2007",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["hunantoday-2026-07-18-yueyang-hualong-birthday", "voc-2026-04-25-yueyang-panda-garden-mayday"]
+      }
+    },
+    {
+      "pandaSlug": "qing-qing-yangzhou-expo-2007",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "xiang-zhu-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "nian-nian-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "jiu-jiu-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "chun-qiao-wuhan-2015",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "pang-niu-wuhan-2016",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
       }
     }
   ]
