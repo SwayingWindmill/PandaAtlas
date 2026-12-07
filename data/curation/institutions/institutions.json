@@ -204,6 +204,35 @@
               "https://en.wikipedia.org/wiki/China_Conservation_and_Research_Centre_for_the_Giant_Panda"
             ]
           }
+        },
+        {
+          "slug": "ccrcgp-mianyang-base",
+          "nameZh": "中国大熊猫保护研究中心绵阳基地（绵阳中华大熊猫苑）",
+          "nameEn": "CCRCGP Mianyang Base (Mianyang China Giant Panda Garden)",
+          "countryCode": "CN",
+          "region": "四川绵阳",
+          "longitude": 104.6267,
+          "latitude": 31.5232,
+          "visitGuide": {
+            "address": {
+              "zh": "四川省绵阳市科技城新区鼓楼山生态公园",
+              "en": "Gulou Mountain Ecological Park, Science City New Area, Mianyang, Sichuan"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "国家林草局和绵阳市共建，用地约 120 公顷，有 54 套大熊猫圈舍。2025 年 11 月 4 日首批大熊猫从卧龙神树坪和都江堰基地迁入，12 月 29 日面向公众试运营。开放时间和门票以中心公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-07",
+            "sourceUrls": [
+              "https://www.chinanews.com.cn/sh/2025/12-29/10542306.shtml",
+              "https://www.news.cn/photo/20251104/ea9c4bf9039941b5ae8d91d2144469ba/c.html",
+              "https://www.openstreetmap.org/way/1323364070"
+            ]
+          }
         }
       ]
     },
@@ -1435,6 +1464,105 @@
             "sourceUrls": [
               "https://www.zoomadrid.com/en",
               "https://en.wikipedia.org/wiki/Zoo_Aquarium_de_Madrid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "yueyang-giant-panda-garden",
+      "nameZh": "岳阳中华大熊猫苑",
+      "nameEn": "Yueyang Chinese Giant Panda Garden",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于湖南岳阳南湖龙山，占地约 367 亩，2023 年 12 月 21 日开园，饲养从四川引进的十只大熊猫，是华中地区大熊猫数量最多的场馆。",
+          "en": "Set on Longshan by South Lake in Yueyang, Hunan, the 367-mu garden opened on 21 December 2023 with ten giant pandas from Sichuan, the largest group in central China."
+        },
+        "verifiedOn": "2026-12-07",
+        "sourceUrls": [
+          "https://yynanhu.yueyang.gov.cn/54619/54795/54800/content_2154541.html",
+          "https://www.enghunan.gov.cn/hneng/News/Localnews/202312/t20231222_32607886.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "yueyang-giant-panda-garden",
+          "nameZh": "岳阳中华大熊猫苑",
+          "nameEn": "Yueyang Chinese Giant Panda Garden",
+          "countryCode": "CN",
+          "region": "湖南岳阳",
+          "longitude": 113.1176,
+          "latitude": 29.3234,
+          "visitGuide": {
+            "address": {
+              "zh": "湖南省岳阳市南湖龙山",
+              "en": "Longshan, South Lake, Yueyang, Hunan"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "占地约 367 亩，建筑面积约 2 万平方米，以湖山和丛林景观为主。开放时间和门票以园方公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-07",
+            "sourceUrls": [
+              "https://yynanhu.yueyang.gov.cn/54619/54795/54800/content_2154541.html",
+              "https://www.enghunan.gov.cn/hneng/News/Localnews/202312/t20231222_32607886.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "yangzhou-expo-park",
+      "nameZh": "扬州世博园",
+      "nameEn": "Yangzhou Expo Park",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "2021 年世界园艺博览会举办地，位于江苏仪征枣林湾，占地 1700 亩。熊猫馆在中心湖的中心岛上，现有六只大熊猫。",
+          "en": "Host of the 2021 World Horticultural Exposition in Zaolinwan, Yizheng, Jiangsu. Its panda house sits on the island in the central lake and holds six giant pandas."
+        },
+        "verifiedOn": "2026-12-07",
+        "sourceUrls": [
+          "https://www.yzwb.net/news/jiangsu/202607/t20260711_371163.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "yangzhou-expo-park",
+          "nameZh": "扬州世博园",
+          "nameEn": "Yangzhou Expo Park",
+          "countryCode": "CN",
+          "region": "江苏扬州",
+          "longitude": 119.0937,
+          "latitude": 32.3312,
+          "visitGuide": {
+            "address": {
+              "zh": "江苏省扬州市仪征市枣林湾",
+              "en": "Zaolinwan, Yizheng, Yangzhou, Jiangsu"
+            },
+            "pandaArea": {
+              "zh": "熊猫馆（中心湖中心岛）",
+              "en": "Panda House (island in the central lake)"
+            },
+            "tips": [
+              {
+                "topic": "finding_pandas",
+                "text": {
+                  "zh": "熊猫馆在世博园中心湖的中心岛上，周边种有竹林。熊猫馆周围是熊猫乐园。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-07",
+            "sourceUrls": [
+              "https://www.yzwb.net/news/jiangsu/202607/t20260711_371163.html",
+              "https://www.openstreetmap.org/way/1574438669"
             ]
           }
         }

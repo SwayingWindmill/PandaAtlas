@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.07.2",
+  "version": "2026.12.07.3",
   "updatedAt": "2026-12-07T12:00:00+08:00",
   "sources": [
     {
@@ -665,7 +665,7 @@
       "languageTag": "zh",
       "accessState": "accessible",
       "evidenceTier": "secondary",
-      "publicSummary": "报道点名恩恩在熊猫中心卧龙神树坪基地。"
+      "publicSummary": "报道点名恩恩在熊猫中心卧龙神树坪基地、冰宝在熊猫中心绵阳基地、骄阳在熊猫中心雅安基地。"
     },
     {
       "key": "sichuan-2026-08-21-chengdu-research-base",
@@ -761,7 +761,7 @@
       "languageTag": "zh",
       "accessState": "accessible",
       "evidenceTier": "secondary",
-      "publicSummary": "报道点名元宵在熊猫中心卧龙神树坪基地。"
+      "publicSummary": "报道点名元宵、和和在熊猫中心卧龙神树坪基地。"
     },
     {
       "key": "cbgc-2025-10-29-ccrcgp-dujiangyan-base",
@@ -882,6 +882,150 @@
       "accessState": "accessible",
       "evidenceTier": "secondary",
       "publicSummary": "报道称北京动物园亚运馆计划饲养展示萌二、点点。"
+    },
+    {
+      "key": "forestry-2025-08-19-diplomats-yaan-base",
+      "publisher": "中国之声（国家林业和草原局网站转载）",
+      "title": "第三届国家公园论坛开幕！多位驻华外交官走进“大熊猫故乡”的绿水青山",
+      "url": "https://www.forestry.gov.cn/c/www/zrgjgy/638976.jhtml",
+      "publishedOn": "2025-08-19",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "记者在熊猫中心雅安基地看到大白兔、白君、兰台。"
+    },
+    {
+      "key": "news-2025-12-29-ccrcgp-mianyang-base",
+      "publisher": "新华网",
+      "title": "中国大熊猫保护研究中心绵阳基地开启试运营",
+      "url": "https://www.news.cn/20251229/1ae6cc4d18214ce38a3fec1ec415d291/c.html",
+      "publishedOn": "2025-12-29",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "熊猫中心绵阳基地面向公众试运营，报道点名冰仔、凤仪在绵阳基地。"
+    },
+    {
+      "key": "ipanda-2025-08-26-yaan-birthday-enrichment",
+      "publisher": "中国绿色时报（熊猫频道转载）",
+      "title": "让大熊猫永葆健康和自然天性——2025大熊猫生日季丰容活动现场直击",
+      "url": "https://news.ipanda.com/2025/08/26/ARTIKDiUKEhtuECcVQCTdsMl250825.shtml",
+      "publishedOn": "2025-08-26",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "熊猫中心雅安基地生日季丰容活动直播中，苏珊、翠翠及新生幼崽亮相。"
+    },
+    {
+      "key": "forestry-2025-09-29-yaan-base-visit",
+      "publisher": "中国大熊猫保护研究中心（国家林业和草原局网站）",
+      "title": "2025探“宝”之旅第三期关爱大熊猫人士交流活动举办",
+      "url": "https://www.forestry.gov.cn/c/www/dzbhdt/644130.jhtml",
+      "publishedOn": "2025-09-29",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "参观人员在雅安基地探访仙女、香香、佳佰等大熊猫。"
+    },
+    {
+      "key": "news-2025-11-20-yaan-panda-kindergarten",
+      "publisher": "新华网",
+      "title": "大熊猫的“守护者联盟”",
+      "url": "https://www.news.cn/local/20251120/ba3b94152b2e4d89b300d682f2b64cd9/c.html",
+      "publishedOn": "2025-11-20",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "熊猫中心雅安基地熊猫幼儿园里饲养双胞胎佳雨、佳雪和妈妈汪佳。"
+    },
+    {
+      "key": "ipanda-2026-06-18-qianqian-twins-yaan",
+      "publisher": "中国大熊猫保护研究中心（熊猫频道转载）",
+      "title": "喜讯！熊猫中心2026年首对双胞胎大熊猫幼崽诞生",
+      "url": "https://news.ipanda.com/2026/06/18/ARTIHw3WbP2SxlR2gEGjYedz260618.shtml",
+      "publishedOn": "2026-06-18",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "6 月 10 日芊芊在熊猫中心雅安基地产下双胞胎幼崽。"
+    },
+    {
+      "key": "forestry-2025-08-19-yaan-birthday-enrichment",
+      "publisher": "中国绿色时报（国家林业和草原局网站转载）",
+      "title": "让大熊猫永葆健康和自然天性",
+      "url": "https://www.forestry.gov.cn/c/www/dzwzbh/638965.jhtml",
+      "publishedOn": "2025-08-19",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "8 月 18 日熊猫中心生日季丰容第二场活动在雅安基地举行，思雪、汪佳、冉冉等参与。"
+    },
+    {
+      "key": "forestry-2025-08-19-ccrcgp-second-enrichment",
+      "publisher": "中国大熊猫保护研究中心（国家林业和草原局网站）",
+      "title": "展开绿水青山间大熊猫保护的答卷——熊猫中心2025大熊猫生日季丰容第二场活动举行",
+      "url": "https://www.forestry.gov.cn/c/dxm/xxdt/638883.jhtml",
+      "publishedOn": "2025-08-19",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫中心生日季丰容第二场活动在雅安基地举行，思雪、汪佳、冉冉等参与。"
+    },
+    {
+      "key": "yueyang-gov-2024-01-12-panda-garden",
+      "publisher": "岳阳市南湖新区文旅招商局",
+      "title": "岳阳中华大熊猫苑",
+      "url": "https://yynanhu.yueyang.gov.cn/54619/54795/54800/content_2154541.html",
+      "publishedOn": "2024-01-12",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "南湖新区官网介绍岳阳中华大熊猫苑：2023 年 12 月 21 日开园，引进向野、壮壮、皓月、朝阳、华龙、明明、深深、漫漫、喜悦、愿愿十只大熊猫。"
+    },
+    {
+      "key": "voc-2026-04-25-yueyang-panda-garden-mayday",
+      "publisher": "湖南日报",
+      "title": "一日双园 一票通玩！这个五一来岳阳看熊猫+花海+全天演艺，集章兑礼嗨不停！",
+      "url": "https://yy.voc.com.cn/news/202604/32519795.html",
+      "publishedOn": "2026-04-25",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名深深、漫漫、壮壮、愿愿、皓月、喜悦、明明、朝阳、向野、华龙十只大熊猫在岳阳中华大熊猫苑五一亮相。"
+    },
+    {
+      "key": "hunantoday-2026-07-18-yueyang-hualong-birthday",
+      "publisher": "湖南日报",
+      "title": "岳阳中华大熊猫苑的“大哥”过生日啦！",
+      "url": "https://www.hunantoday.cn/news/xhn/202607/33191430.html",
+      "publishedOn": "2026-07-18",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名华龙是岳阳中华大熊猫苑最年长的大熊猫，7 月 16 日在苑内过 19 岁生日。"
+    },
+    {
+      "key": "yzwb-2026-07-11-yangzhou-expo-pandas",
+      "publisher": "扬子晚报",
+      "title": "花海、水世界、星空露营、运动研学——这个夏季的亲子游，仪征枣林湾“包了”",
+      "url": "https://www.yzwb.net/news/jiangsu/202607/t20260711_371163.html",
+      "publishedOn": "2026-07-11",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道点名晴晴、香竹、念念、玖玖、春俏、胖妞六只大熊猫在扬州世博园中心岛熊猫馆。"
     }
   ],
   "items": [
@@ -2546,6 +2690,316 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "bai-jun-dabaitu-offspring-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-diplomats-yaan-base"]
+      }
+    },
+    {
+      "pandaSlug": "bing-bao-yaobingbing-twin-2021",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2026-08-12-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "bing-zai-mianyang",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-12-29-ccrcgp-mianyang-base"]
+      }
+    },
+    {
+      "pandaSlug": "cui-cui-wuhan-lineage",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2025-08-26-yaan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "da-bai-tu-766",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-diplomats-yaan-base"]
+      }
+    },
+    {
+      "pandaSlug": "feng-yi-mianyang",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-12-29-ccrcgp-mianyang-base"]
+      }
+    },
+    {
+      "pandaSlug": "he-he-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2026-06-03-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "jia-bai-yaan-2020",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-09-29-yaan-base-visit"]
+      }
+    },
+    {
+      "pandaSlug": "jia-xue-yaan-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-20-yaan-panda-kindergarten"]
+      }
+    },
+    {
+      "pandaSlug": "jia-yu-yaan-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["news-2025-11-20-yaan-panda-kindergarten"]
+      }
+    },
+    {
+      "pandaSlug": "jiao-yang-yaan-current-2026",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["chinanews-2026-08-12-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "lan-tai-tiantian-cub-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-diplomats-yaan-base"]
+      }
+    },
+    {
+      "pandaSlug": "qian-qian-yaan",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2026-06-18-qianqian-twins-yaan"]
+      }
+    },
+    {
+      "pandaSlug": "ran-ran-1062",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-yaan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "si-xue-shanghai-2006",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-ccrcgp-second-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "wang-jia-yaan-2007",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["forestry-2025-08-19-ccrcgp-second-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "shen-shen-shenbin-twin-2020",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "man-man-shenbin-twin-2020",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "zhuang-zhuang-1059",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "yuan-yuan-1294",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "xi-yue-yueyang-female-2019",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "ming-ming-yueyang-2017",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "zhao-yang-juxiao-twin-2010",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "xiang-ye-yueyang-2018",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      }
+    },
+    {
+      "pandaSlug": "hua-long-huamei-offspring-2007",
+      "currentResidency": {
+        "placeSlug": "yueyang-giant-panda-garden",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["hunantoday-2026-07-18-yueyang-hualong-birthday", "voc-2026-04-25-yueyang-panda-garden-mayday"]
+      }
+    },
+    {
+      "pandaSlug": "qing-qing-yangzhou-expo-2007",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "xiang-zhu-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "nian-nian-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "jiu-jiu-yangzhou-expo-2018",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "chun-qiao-wuhan-2015",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "pang-niu-wuhan-2016",
+      "currentResidency": {
+        "placeSlug": "yangzhou-expo-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
       }
     }
   ]
