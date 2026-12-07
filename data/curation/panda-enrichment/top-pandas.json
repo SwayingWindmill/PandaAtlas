@@ -1,6 +1,6 @@
 {
-  "version": "2026.11.22.1",
-  "updatedAt": "2026-11-22T18:00:00+08:00",
+  "version": "2026.12.07.1",
+  "updatedAt": "2026-12-07T12:00:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -491,6 +491,155 @@
       "accessState": "restricted",
       "evidenceTier": "primary",
       "publicSummary": "伦伦、洋洋、雅伦、喜伦于 2024-10-13 返回并抵达成都大熊猫繁育研究基地（官网受 Cloudflare 访问限制）。"
+    },
+    {
+      "key": "cq-cgj-2025-sixi-new-year-meal",
+      "publisher": "重庆市城市管理局",
+      "title": "四喜丸子小年团年饭",
+      "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202501/t20250124_14207549.html",
+      "publishedOn": "2025-01-24",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "重庆动物园大熊猫“四喜丸子”双双、重重、喜喜、庆庆在场馆内吃团年饭。"
+    },
+    {
+      "key": "cq-cgj-2026-liangyue-cub-first-birthday",
+      "publisher": "重庆市城市管理局",
+      "title": "重庆动物园大熊猫“良月”幼崽迎来一周岁生日",
+      "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202607/t20260713_15819475.html",
+      "publishedOn": "2026-07-13",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "重庆动物园大熊猫良月的幼崽在园内过一周岁生日。"
+    },
+    {
+      "key": "cq-cgj-2025-youth-panda-visit",
+      "publisher": "重庆市城市管理局",
+      "title": "渝澳青少年共绘明信片 呼吁全球一起保护大熊猫",
+      "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202508/t20250813_14897830.html",
+      "publishedOn": "2025-08-13",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "渝澳青少年在重庆动物园熊猫馆观察莽灿灿等大熊猫。"
+    },
+    {
+      "key": "cq-cgj-2025-qiying-football-ambassador",
+      "publisher": "重庆市城市管理局",
+      "title": "“萌”力邂逅活力 大熊猫“奇颖”正式“加盟”重庆这支足球队",
+      "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202509/t20250930_15057117.html",
+      "publishedOn": "2025-09-30",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "重庆动物园大熊猫奇颖担任渝超球队形象大使。"
+    },
+    {
+      "key": "ipanda-live-dujiangyan-chunye-qiuye",
+      "publisher": "iPanda 熊猫频道",
+      "title": "春野、秋野 - 中国大熊猫保护研究中心",
+      "url": "https://live.ipanda.com/xmwl/11/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道都江堰基地直播频道：春野、秋野。"
+    },
+    {
+      "key": "ipanda-live-dujiangyan-channel-list",
+      "publisher": "iPanda 熊猫频道",
+      "title": "iPanda都江堰直播频道名单",
+      "url": "https://www.ipanda.com/zb/index.shtml?guid=xiongmao20&id=2&image=&title=%E5%A4%A7%E7%86%8A%E7%8C%AB%E2%80%9C%E9%9D%92%E9%9D%92%E2%80%9D&url=xiongmao20",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道直播列表含都江堰基地的金嘟嘟、妃妃、娥眉等频道。"
+    },
+    {
+      "key": "ipanda-live-index-dujiangyan",
+      "publisher": "iPanda 熊猫频道",
+      "title": "国宝面对面当前直播：都江堰华盟盟、金嘟嘟",
+      "url": "https://live.ipanda.com/live/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道直播首页含“都江堰华盟盟、金嘟嘟”频道。"
+    },
+    {
+      "key": "ipanda-live-nav-dujiangyan-ruixi-qiaoyi",
+      "publisher": "iPanda 熊猫频道",
+      "title": "熊猫频道直播导航：都江堰瑞喜 乔怡A/B",
+      "url": "https://live.ipanda.com/pandalive/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道直播导航含“都江堰瑞喜 乔怡”频道。"
+    },
+    {
+      "key": "ipanda-live-dujiangyan-qingling",
+      "publisher": "iPanda 熊猫频道",
+      "title": "青灵 中国大熊猫保护研究中心",
+      "url": "https://live.ipanda.com/xmwl/04/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道都江堰基地直播频道：青灵。"
+    },
+    {
+      "key": "ipanda-live-dujiangyan-xinqiao",
+      "publisher": "iPanda 熊猫频道",
+      "title": "新乔-中国大熊猫保护研究中心",
+      "url": "https://live.ipanda.com/xmwl/03/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道都江堰基地直播频道：新乔。"
+    },
+    {
+      "key": "ipanda-live-dujiangyan-youyou",
+      "publisher": "iPanda 熊猫频道",
+      "title": "优悠-中国大熊猫保护研究中心",
+      "url": "https://live.ipanda.com/xmwl/05/index.shtml",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫频道都江堰基地直播频道：优悠。"
+    },
+    {
+      "key": "ipanda-2025-dujiangyan-birthday-enrichment",
+      "publisher": "中国大熊猫保护研究中心 / iPanda",
+      "title": "熊猫中心2025大熊猫生日季丰容第三场活动在都江堰基地举行",
+      "url": "https://news.ipanda.com/2025/09/12/ARTI5fdg7JNmYAOGKuzkqD2x250912.shtml",
+      "publishedOn": "2025-09-12",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "熊猫中心 2025 生日季丰容活动在都江堰基地举行，鑫鑫、蕊蕊、牧野、吉福等参与。"
+    },
+    {
+      "key": "gwytb-2026-sichuan-chengdu-base-visit",
+      "publisher": "国务院台湾事务办公室",
+      "title": "走读文化四川，在行进间感受巴蜀文化与天府四川",
+      "url": "https://www.gwytb.gov.cn/m/jljw/202608/t20260810_12781457.htm",
+      "publishedOn": "2026-08-10",
+      "lastVerifiedOn": "2026-12-07",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "台湾青年在成都大熊猫繁育研究基地看到金豆等幼年大熊猫。"
     }
   ],
   "items": [
@@ -1565,6 +1714,236 @@
       },
       "lineage": {
         "mother": { "parentSlug": "huan-huan", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
+      }
+    },
+    {
+      "pandaSlug": "chong-chong-chongqing-2019",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+      }
+    },
+    {
+      "pandaSlug": "shuang-shuang-chongqing-2019",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+      }
+    },
+    {
+      "pandaSlug": "xi-xi-chongqing-2019",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+      }
+    },
+    {
+      "pandaSlug": "qing-qing-chongqing-2019",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+      }
+    },
+    {
+      "pandaSlug": "liang-yue-chongqing",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2026-liangyue-cub-first-birthday"]
+      }
+    },
+    {
+      "pandaSlug": "mang-can-can-chongqing-2023",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-youth-panda-visit"]
+      }
+    },
+    {
+      "pandaSlug": "qi-ying-chongqing-2024",
+      "currentResidency": {
+        "placeSlug": "chongqing-zoo",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["cq-cgj-2025-qiying-football-ambassador"]
+      }
+    },
+    {
+      "pandaSlug": "chun-ye-panwang-twin-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-chunye-qiuye"]
+      }
+    },
+    {
+      "pandaSlug": "qiu-ye-panwang-twin-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-chunye-qiuye"]
+      }
+    },
+    {
+      "pandaSlug": "e-mei-qiaoqiao-offspring-2020",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
+      }
+    },
+    {
+      "pandaSlug": "fei-fei-anshan-ganggang-mother",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
+      }
+    },
+    {
+      "pandaSlug": "jin-du-du-dujiangyan-2019",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
+      }
+    },
+    {
+      "pandaSlug": "hua-meng-meng-huamei-twin-2019",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-index-dujiangyan"]
+      }
+    },
+    {
+      "pandaSlug": "qiao-yi-yiran-twin-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-nav-dujiangyan-ruixi-qiaoyi"]
+      }
+    },
+    {
+      "pandaSlug": "rui-xi-yiran-twin-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-nav-dujiangyan-ruixi-qiaoyi"]
+      }
+    },
+    {
+      "pandaSlug": "qing-ling-xinxin-offspring-2023",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-qingling"]
+      }
+    },
+    {
+      "pandaSlug": "xin-qiao-ccrcgp-2024",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-xinqiao"]
+      }
+    },
+    {
+      "pandaSlug": "you-you-xiuqiu-offspring-2021",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-live-dujiangyan-youyou"]
+      }
+    },
+    {
+      "pandaSlug": "ji-fu-cuicui-offspring-2022",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "mu-ye-caocao-offspring-2019",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "rui-rui-dujiangyan-2017",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "xin-xin-haizi-offspring-2013",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-dujiangyan-base",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+      }
+    },
+    {
+      "pandaSlug": "jin-dou-zhaomei-offspring-2023",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-07",
+        "sourceKeys": ["gwytb-2026-sichuan-chengdu-base-visit"]
       }
     }
   ]
