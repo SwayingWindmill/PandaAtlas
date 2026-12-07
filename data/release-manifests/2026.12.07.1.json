@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "version": "2026.12.07.1",
+  "action": "publish",
+  "reason": "Publishes migration 0099: 14 pandas whose primary names were research placeholders now show readable names. 安安 (studbook 909) and 曙宝 (Shu Bao, named by Everland on 2026-09-11) get their real names; the 12 unnamed cubs read as their mother's cub with the birth year, such as 恩恩的 2026 年幼崽."
+}
