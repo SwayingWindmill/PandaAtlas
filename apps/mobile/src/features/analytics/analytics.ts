@@ -107,6 +107,8 @@ async function send(batch: QueuedEvent[]): Promise<number | null> {
       events: batch.map(({ id, name, occurredAt, properties }) => ({ id, name, occurredAt, properties })),
     };
     const { data } = await supabase.auth.getSession();
+    // Read again just before the request: a switch turned off meanwhile has emptied the queue, so drop this batch too.
+    if ((await analyticsConsent.read()) !== "granted") return 400;
     // A signed-in send also ties this install's earlier guest events to the account.
     const { response } = data.session
       ? await authedApi.POST("/api/v2/me/events", { body })

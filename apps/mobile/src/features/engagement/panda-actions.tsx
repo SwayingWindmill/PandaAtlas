@@ -94,9 +94,10 @@ export function PandaActions({
         accessibilityLabel={following ? `已关注${name}，点按取消` : `关注${name}`}
         onPress={() => {
           tapHaptic();
+          if (!signedIn && !signedOut) return;
           if (!following) track("panda_follow", { slug });
           if (signedIn) void setFollowing(state.accountId, pandaId, !following);
-          else if (signedOut) void setGuestFollowing(pandaId, !following);
+          else void setGuestFollowing(pandaId, !following);
         }}
       >
         <Icon icon={Heart} size="subhead" tone={following ? "label" : "onButton"} strokeWidth={2} />

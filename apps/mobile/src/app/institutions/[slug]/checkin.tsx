@@ -439,7 +439,6 @@ export default function VenueCheckinScreen() {
       litIds: readonly string[],
       visitCountDelta: number,
     ) => {
-      if (visitCountDelta > 0) track("checkin", { place: facility.id });
       await enqueueOfflineCheckin({
         accountId,
         placeId: facility.id,
@@ -452,6 +451,7 @@ export default function VenueCheckinScreen() {
     };
 
     if (signedIn && isOffline) {
+      if (needsVisitWrite) track("checkin", { place: facility.id });
       await queueAndComplete(!needsVisitWrite && baseVisitSynced, targetIds, targetIds, needsVisitWrite ? 1 : 0);
       return;
     }
@@ -483,6 +483,7 @@ export default function VenueCheckinScreen() {
     }
 
     if (signedIn && visitWriteFailed) {
+      track("checkin", { place: facility.id });
       await queueAndComplete(false, targetIds, targetIds, 1);
       return;
     }
