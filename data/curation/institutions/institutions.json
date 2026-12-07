@@ -204,6 +204,35 @@
               "https://en.wikipedia.org/wiki/China_Conservation_and_Research_Centre_for_the_Giant_Panda"
             ]
           }
+        },
+        {
+          "slug": "ccrcgp-mianyang-base",
+          "nameZh": "中国大熊猫保护研究中心绵阳基地（绵阳中华大熊猫苑）",
+          "nameEn": "CCRCGP Mianyang Base (Mianyang China Giant Panda Garden)",
+          "countryCode": "CN",
+          "region": "四川绵阳",
+          "longitude": 104.6267,
+          "latitude": 31.5232,
+          "visitGuide": {
+            "address": {
+              "zh": "四川省绵阳市科技城新区鼓楼山生态公园",
+              "en": "Gulou Mountain Ecological Park, Science City New Area, Mianyang, Sichuan"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "国家林草局和绵阳市共建，用地约 120 公顷，有 54 套大熊猫圈舍。2025 年 11 月 4 日首批大熊猫从卧龙神树坪和都江堰基地迁入，12 月 29 日面向公众试运营。开放时间和门票以中心公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-07",
+            "sourceUrls": [
+              "https://www.chinanews.com.cn/sh/2025/12-29/10542306.shtml",
+              "https://www.news.cn/photo/20251104/ea9c4bf9039941b5ae8d91d2144469ba/c.html",
+              "https://www.openstreetmap.org/way/1323364070"
+            ]
+          }
         }
       ]
     },
