@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "version": "2026.12.07.2",
+  "action": "publish",
+  "reason": "Publishes the venue and residency curation from #965, #966 and #967: three new places (CCRCGP Mianyang Base, Yueyang Chinese Giant Panda Garden, Yangzhou Expo Park) and current residencies for 90 more pandas, sourced from official holders and official media. Migration 0099 is not deployed yet and is not part of this release."
+}
