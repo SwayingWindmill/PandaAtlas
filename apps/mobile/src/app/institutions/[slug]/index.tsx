@@ -11,6 +11,7 @@ import { StretchyHero } from "@/components/stretchy-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
+import { track } from "@/features/analytics/analytics";
 import { useFollowed } from "@/features/engagement/favorites";
 import { useSeenIds } from "@/features/engagement/use-seen-ids";
 import { VisitGuide } from "@/features/institutions/institution-guide";
@@ -46,6 +47,7 @@ export default function InstitutionScreen() {
 
   const shareVenue = () => {
     if (!institution) return;
+    track("share", { kind: "institution", slug: institution.slug });
     void Share.share({ message: `吱熊猫　${institution.name}${institution.meta ? `（${institution.meta}）` : ""}` });
   };
 

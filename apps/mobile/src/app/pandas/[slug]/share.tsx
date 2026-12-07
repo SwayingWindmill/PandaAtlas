@@ -25,6 +25,7 @@ import { nextBirthday } from "@/features/birthdays/birthday-week";
 import { localToday } from "@/features/engagement/seen";
 import { type Profile, profileQueryOptions } from "@/features/pandas/profile";
 import { component } from "@/design/tokens";
+import { track } from "@/features/analytics/analytics";
 import { copyLink, profileUrl, shareCardImage, shareLink } from "@/features/pandas/share-card";
 import { failedWithoutData } from "@/lib/query-failed";
 
@@ -152,6 +153,7 @@ export default function ShareScreen() {
 
   async function shareImage() {
     setStatus("sharing");
+    track("share", { kind: "panda_card", slug });
     try {
       await shareCardImage(card, slug);
       setStatus("idle");

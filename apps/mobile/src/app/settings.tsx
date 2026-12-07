@@ -11,6 +11,7 @@ import { Database, FileText, Info, Lock, Mail, Moon, Trash2 } from "@/components
 import { Page } from "@/components/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { ANALYTICS_FOOTNOTE, AnalyticsSwitch } from "@/features/analytics/settings-section";
 import { type AppBuild, FEEDBACK_EMAIL, feedbackMailto, versionLabel } from "@/features/app-info/app-info";
 import { APPEARANCES, useAppearance } from "@/features/appearance/appearance";
 import { BirthdaySwitch } from "@/features/birthdays/settings-section";
@@ -149,8 +150,9 @@ export default function SettingsScreen() {
         <MilestoneSwitch separator />
         <VenueNewsSwitch />
       </ListSection>
-      <ListSection>
+      <ListSection footer={ANALYTICS_FOOTNOTE}>
         <ListCell label="数据来源" glyph={Database} href="/about" />
+        <AnalyticsSwitch separator />
         <LegalRow id="privacy" glyph={Lock} />
         <LegalRow id="terms" glyph={FileText} last />
       </ListSection>

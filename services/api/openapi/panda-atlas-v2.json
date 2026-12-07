@@ -1185,6 +1185,70 @@
         ]
       }
     },
+    "/api/v2/events": {
+      "post": {
+        "operationId": "recordGuestEvents",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
+    "/api/v2/me/events": {
+      "post": {
+        "operationId": "recordMemberEvents",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsBatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsResultDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Analytics"
+        ]
+      }
+    },
     "/api/v2/games/random-panda": {
       "get": {
         "operationId": "getRandomPanda",
@@ -4572,6 +4636,95 @@
         },
         "required": [
           "today"
+        ]
+      },
+      "AnalyticsEventDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made by the app; a retried event keeps its id."
+          },
+          "name": {
+            "type": "string",
+            "example": "panda_view"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "description": "Only the keys each event allows; values are ids, slugs or enum words."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "occurredAt"
+        ]
+      },
+      "AnalyticsBatchDto": {
+        "type": "object",
+        "properties": {
+          "installId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A random id the app makes on first launch."
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "ios",
+              "android",
+              "web"
+            ]
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "1.4.0"
+          },
+          "events": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsEventDto"
+            }
+          }
+        },
+        "required": [
+          "installId",
+          "platform",
+          "appVersion",
+          "events"
+        ]
+      },
+      "AnalyticsResultDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "number"
+          },
+          "rejected": {
+            "type": "number",
+            "description": "Events dropped for an unknown name, an old time or a property not allowed."
+          }
+        },
+        "required": [
+          "accepted",
+          "rejected"
         ]
       },
       "RandomPandaDto": {

@@ -5,6 +5,11 @@ import { IntegrationModule } from "../../platform/integration/integration.module
 import { IntegrationOutboxService } from "../../platform/integration/integration-outbox.service.js";
 import { ObservabilityModule } from "../../platform/observability/observability.module.js";
 import { RequestContextModule } from "../../platform/request-context/request-context.module.js";
+import { AnalyticsModule } from "../analytics/analytics.module.js";
+import {
+  ANALYTICS_PRIVACY_PORT,
+  type AnalyticsPrivacyPort,
+} from "../analytics/application/analytics-privacy.port.js";
 import { AskModule } from "../ask/ask.module.js";
 import { ASK_PRIVACY_PORT, type AskPrivacyPort } from "../ask/application/ask-privacy.port.js";
 import {
@@ -47,6 +52,7 @@ import { PrivacyRequestProcessorService } from "./infrastructure/privacy-request
     ContributionModule,
     EngagementModule,
     DailyCheckinModule,
+    AnalyticsModule,
     AskModule,
     GameModule,
     NotificationModule,
@@ -67,6 +73,7 @@ import { PrivacyRequestProcessorService } from "./infrastructure/privacy-request
         identity: IdentityPrivacyPort,
         engagement: EngagementPrivacyPort,
         dailyCheckin: DailyCheckinPrivacyPort,
+        analytics: AnalyticsPrivacyPort,
         ask: AskPrivacyPort,
         game: GamePrivacyPort,
         notification: NotificationPrivacyPort,
@@ -79,6 +86,7 @@ import { PrivacyRequestProcessorService } from "./infrastructure/privacy-request
           identity,
           engagement,
           dailyCheckin,
+          analytics,
           ask,
           game,
           notification,
@@ -91,6 +99,7 @@ import { PrivacyRequestProcessorService } from "./infrastructure/privacy-request
         IDENTITY_PRIVACY_PORT,
         ENGAGEMENT_PRIVACY_PORT,
         DAILY_CHECKIN_PRIVACY_PORT,
+        ANALYTICS_PRIVACY_PORT,
         ASK_PRIVACY_PORT,
         GAME_PRIVACY_PORT,
         NOTIFICATION_PRIVACY_PORT,

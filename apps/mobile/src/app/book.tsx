@@ -34,6 +34,7 @@ import {
   filterEntries,
   pickBaseLeadPandaId,
 } from "@/features/book/book";
+import { track } from "@/features/analytics/analytics";
 import { LitCard } from "@/features/book/lit-card";
 import {
   loadGuestGames,
@@ -391,6 +392,7 @@ function BookBody({ book, guest = false }: { book: Book; guest?: boolean }) {
           role="button"
           accessibilityLabel="分享我的图鉴"
           onPress={() => {
+            track("share", { kind: "book" });
             void Share.share({
               message: `吱熊猫　我的图鉴：已点亮 ${met.toLocaleString("zh-CN")} / ${book.catalog.toLocaleString("zh-CN")} 只大熊猫（${percent}%），现场见过 ${book.list.seenCount} 只，猜谜认出 ${book.list.recognizedCount} 只，去过 ${book.visitedPlaces} 处场馆`,
             }).catch(() => undefined);

@@ -4,6 +4,7 @@ import type { ComponentRef, RefObject } from "react";
 import { PixelRatio, Platform, Share, type View } from "react-native";
 import { captureRef } from "react-native-view-shot";
 
+import { track } from "@/features/analytics/analytics";
 import { downloadOnWeb } from "@/lib/download";
 
 const WEBSITE = "https://www.zhipanda.com/zh/pandas";
@@ -44,10 +45,12 @@ function linkMessage(name: string, slug: string): string {
 }
 
 export async function shareLink(name: string, slug: string): Promise<void> {
+  track("share", { kind: "panda_link", slug });
   await Share.share({ message: linkMessage(name, slug) });
 }
 
 /** Resolves true on web's `execCommand` fallback and on native, so a refused copy shows only as a throw. */
 export function copyLink(name: string, slug: string): Promise<boolean> {
+  track("share", { kind: "panda_link_copy", slug });
   return Clipboard.setStringAsync(linkMessage(name, slug));
 }

@@ -8,6 +8,8 @@ import { useEffect } from "react";
 import { View } from "react-native";
 
 import { OfflineBanner } from "@/components/offline-banner";
+import { useAnalytics } from "@/features/analytics/analytics";
+import { ConsentSheet } from "@/features/analytics/consent-sheet";
 import { applyStoredAppearance } from "@/features/appearance/appearance";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -59,6 +61,11 @@ function PushNotificationBridge() {
   return null;
 }
 
+function AnalyticsBridge() {
+  useAnalytics();
+  return null;
+}
+
 function OfflineQueueBridge() {
   useOfflineCheckinFlush();
   return null;
@@ -76,6 +83,7 @@ export default function RootLayout() {
       <SessionProvider>
         <PushNotificationBridge />
         <OfflineQueueBridge />
+        <AnalyticsBridge />
         <ThemeProvider value={NAV_THEME[scheme]}>
           <StatusBar style={scheme === "dark" ? "light" : "dark"} />
           <Stack screenOptions={{ ...stackScreenOptions(scheme), headerLargeTitleEnabled: false }}>
@@ -83,6 +91,7 @@ export default function RootLayout() {
             <Stack.Screen name="pandas/[slug]/photos" options={{ title: "照片" }} />
           </Stack>
           <OfflineBanner />
+          <ConsentSheet />
           <PortalHost />
         </ThemeProvider>
       </SessionProvider>

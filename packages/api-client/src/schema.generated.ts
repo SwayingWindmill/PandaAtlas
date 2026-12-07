@@ -420,6 +420,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordGuestEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/me/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordMemberEvents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/games/random-panda": {
         parameters: {
             query?: never;
@@ -1700,6 +1732,38 @@ export interface components {
              * @description The member's local calendar date.
              */
             today: string;
+        };
+        AnalyticsEventDto: {
+            /**
+             * Format: uuid
+             * @description Made by the app; a retried event keeps its id.
+             */
+            id: string;
+            /** @example panda_view */
+            name: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @description Only the keys each event allows; values are ids, slugs or enum words. */
+            properties?: {
+                [key: string]: string | boolean;
+            };
+        };
+        AnalyticsBatchDto: {
+            /**
+             * Format: uuid
+             * @description A random id the app makes on first launch.
+             */
+            installId: string;
+            /** @enum {string} */
+            platform: "ios" | "android" | "web";
+            /** @example 1.4.0 */
+            appVersion: string;
+            events: components["schemas"]["AnalyticsEventDto"][];
+        };
+        AnalyticsResultDto: {
+            accepted: number;
+            /** @description Events dropped for an unknown name, an old time or a property not allowed. */
+            rejected: number;
         };
         RandomPandaDto: {
             /** Format: uuid */
@@ -3530,6 +3594,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DailyCheckinSummaryDto"];
+                };
+            };
+        };
+    };
+    recordGuestEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyticsBatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResultDto"];
+                };
+            };
+        };
+    };
+    recordMemberEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyticsBatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsResultDto"];
                 };
             };
         };

@@ -9,7 +9,31 @@ export type Generated<T> = T extends ColumnType<infer S, infer I, infer U>
   ? ColumnType<S, I | undefined, U>
   : ColumnType<T, T | undefined, T>;
 
+export type Json = JsonValue;
+
+export type JsonArray = JsonValue[];
+
+export type JsonObject = {
+  [x: string]: JsonValue | undefined;
+};
+
+export type JsonPrimitive = boolean | number | string | null;
+
+export type JsonValue = JsonArray | JsonObject | JsonPrimitive;
+
 export type Timestamp = ColumnType<Date, Date | string, Date | string>;
+
+export interface EngagementAnalyticsEvents {
+  account_id: string | null;
+  app_version: string;
+  event_id: string;
+  install_id: string;
+  name: string;
+  occurred_at: Timestamp;
+  platform: string;
+  properties: Generated<Json>;
+  received_at: Generated<Timestamp>;
+}
 
 export interface EngagementCollectionPandas {
   added_at: Generated<Timestamp>;
@@ -67,6 +91,7 @@ export interface EngagementVenueFollows {
 }
 
 export interface DB {
+  "engagement.analytics_events": EngagementAnalyticsEvents;
   "engagement.collection_pandas": EngagementCollectionPandas;
   "engagement.collections": EngagementCollections;
   "engagement.daily_checkins": EngagementDailyCheckins;

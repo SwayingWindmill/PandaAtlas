@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
 import { semantic } from "@/design/tokens";
+import { track } from "@/features/analytics/analytics";
 import {
   guestSeenEntriesQueryKey,
   guestSeenQueryKey,
@@ -450,6 +451,7 @@ export default function VenueCheckinScreen() {
     };
 
     if (signedIn && isOffline) {
+      if (needsVisitWrite) track("checkin", { place: facility.id });
       await queueAndComplete(!needsVisitWrite && baseVisitSynced, targetIds, targetIds, needsVisitWrite ? 1 : 0);
       return;
     }
@@ -468,6 +470,7 @@ export default function VenueCheckinScreen() {
         }
         savedVisitRef.current = { placeId: facility.id, visitedOn: visitDate, note: trimmedNote };
         recordedNewVisit = true;
+        track("checkin", { place: facility.id });
       } catch {
         if (signedIn) {
           visitWriteFailed = true;
@@ -480,6 +483,7 @@ export default function VenueCheckinScreen() {
     }
 
     if (signedIn && visitWriteFailed) {
+      track("checkin", { place: facility.id });
       await queueAndComplete(false, targetIds, targetIds, 1);
       return;
     }

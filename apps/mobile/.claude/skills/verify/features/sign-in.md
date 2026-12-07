@@ -27,7 +27,6 @@ Preconditions:
 - **Sign in, rename, reload, sign out.** Run `npx e2e run tests/sign-in.e2e.ts:6` from `apps/mobile`. `signIn` opens `/me`, taps `button "登录"`, fills `邮箱`, taps `获取验证码`, reads the code from Mailpit and fills `验证码`, which signs in by itself. The test then taps `button "改名字"`, fills `名字` with `竹子爱好者` and taps `保存`. The name stays after `browser.reload()`. `button "设置"` and then `button "退出登录"` leave `link "登录"` visible.
 - **Wrong code.** Run `npx e2e run tests/sign-in.e2e.ts:25`. Filling `000000` shows `验证码不对，请检查后再输入。` and empties `验证码`.
 - **Resend.** Run `npx e2e run tests/sign-in.e2e.ts:35`. It takes about 70 s: `button "<n> 秒后可重新发送"` stays disabled until `button "重新发送验证码"` is enabled, and the second code signs in.
-- **Welcome picks.** Run `npx e2e run tests/onboarding.e2e.ts:8` (follows after sign-in with no second tap) and `tests/onboarding.e2e.ts:28` (picks survive `app.restart()`).
 
 ## Gotchas
 

@@ -18,6 +18,7 @@ import { router } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 
+import { track } from "@/features/analytics/analytics";
 import { useSession } from "@/features/session/session";
 import { reportError } from "@/lib/error-reporting";
 
@@ -215,6 +216,7 @@ export function usePushNotifications(): void {
       handledIdsRef.current.add(id);
 
       const data = responseData(response);
+      track("notification_open", { category: typeof data?.kind === "string" ? data.kind : "unknown" });
       const href = resolveNotificationHref(data) ?? "/notifications";
       router.push(href);
 

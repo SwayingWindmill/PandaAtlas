@@ -12,6 +12,7 @@ import { ScreenState } from "@/components/screen-state";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { track } from "@/features/analytics/analytics";
 import { type SaveOutcome, savePhoto, sharePhoto } from "@/features/pandas/photo-actions";
 import { parsePhotoIndex } from "@/features/pandas/photo-zoom";
 import { type Photo, photosQueryOptions } from "@/features/pandas/profile";
@@ -183,6 +184,7 @@ export default function PhotosScreen() {
                   accessibilityLabel="分享"
                   onPress={() =>
                     void runAction(async () => {
+                      track("share", { kind: "panda_photo", slug });
                       await sharePhoto(current, pandaName);
                       return null;
                     }, "照片暂时分享不了，请稍后再试。")

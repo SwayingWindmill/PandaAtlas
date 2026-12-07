@@ -1,5 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from "@nestjs/swagger";
+import { AnalyticsModule } from "./modules/analytics/analytics.module.js";
 import { AskModule } from "./modules/ask/ask.module.js";
 import { AuditModule } from "./modules/audit/audit.module.js";
 import { CatalogModule } from "./modules/catalog/catalog.module.js";
@@ -56,6 +57,7 @@ export function createV2OpenApiDocument(app: INestApplication): OpenAPIObject {
       ReviewModule,
       EngagementModule,
       DailyCheckinModule,
+      AnalyticsModule,
       GameModule,
       PublicReadModule,
       PublicationModule,

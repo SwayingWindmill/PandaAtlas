@@ -29,6 +29,7 @@ const twMerge = extendTailwindMerge({
       "border-w": [{ border: ["hairline"] }],
       "border-w-t": [{ "border-t": ["hairline"] }],
       "border-w-b": [{ "border-b": ["hairline"] }],
+      rounded: [{ rounded: ["card", "tile", "control", "group", "pill"] }],
       h: [{ h: ["hairline"] }],
       w: [{ w: ["hairline"] }],
     },

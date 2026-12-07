@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { track } from "@/features/analytics/analytics";
 import { loadPandaIndex } from "@/features/pandas/pandas";
 import { api, authedApi, publicMediaUrl } from "@/lib/api";
 import { queryClient } from "@/lib/query-client";
@@ -55,6 +56,7 @@ export async function answerQuestion(questionId: string, selectedPandaId: string
     ? await authedApi.POST("/api/v2/me/game-attempts", { body }).then(({ data }) => data?.answer)
     : await api.POST("/api/v2/games/guess/answer", { body }).then(({ data }) => data);
   if (!result) throw new Error("Answer not accepted");
+  track("guess_answer", { correct: result.correct });
   return { correct: result.correct, answerPandaId: result.answerPandaId, tips: result.recognitionTips };
 }
 

@@ -19,6 +19,7 @@ import type { InstitutionDetail } from "@/features/institutions/institutions";
 import { openPanda } from "@/features/pandas/panda-row";
 import type { PandaListItem } from "@/features/pandas/pandas";
 import { longDate } from "@/features/pandas/profile";
+import { track } from "@/features/analytics/analytics";
 import { exportTicketImage } from "@/features/visits/ticket-export";
 import { VisitPhotoCollage } from "@/features/visits/visit-photo-collage";
 import type { LocalVisitPhoto } from "@/features/visits/visit-photos-model";
@@ -108,6 +109,7 @@ export function SouvenirTicket({
     setExporting(true);
     setExportError(false);
     try {
+      track("share", { kind: "visit_ticket", slug: institution.slug });
       await exportTicketImage(ticketRef, institution.slug, visitedOn);
     } catch {
       setExportError(true);

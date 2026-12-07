@@ -19,6 +19,7 @@ import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
 import { LitCard } from "@/features/book/lit-card";
 import { localToday } from "@/features/engagement/seen";
+import { track } from "@/features/analytics/analytics";
 import { shareCardImage } from "@/features/pandas/share-card";
 import { useSession } from "@/features/session/session";
 import { type YearReviewData, useYearReview } from "@/features/year-review/load";
@@ -133,6 +134,7 @@ function Review({ data, year }: { data: YearReviewData; year: number }) {
 
   async function share() {
     setSharing("sharing");
+    track("share", { kind: "year_review" });
     try {
       await shareCardImage(card, `year-review-${year}`);
       setSharing("idle");

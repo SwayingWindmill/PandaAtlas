@@ -4,6 +4,7 @@ import * as Network from "expo-network";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Platform } from "react-native";
 
+import { track } from "@/features/analytics/analytics";
 import { syncGuestToAccount } from "@/features/engagement/guest-sync";
 import { unregisterStoredPushDevice } from "@/features/notifications/push";
 import {
@@ -212,7 +213,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       },
       async verifyCode(email, code) {
         const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
-        if (!error) return;
+        if (!error) {
+          track("sign_in_success", { method: "email" });
+          return;
+        }
         if (error.code === "otp_expired") throw new SignInError("验证码不对或已过期，请检查或重新获取。", true);
         throw new SignInError(signInMessage(error));
       },
@@ -222,6 +226,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const { data } = await supabase.auth.getSession();
         const settled = data.session ? await ensureProvisioned(data.session, { force: true }) : undefined;
         if (settled?.status === "signedIn") {
+          track("sign_in_success", { method: "apple" });
           await storeAppleRevocationToken(result.authorizationCode);
         }
         return "signedIn";
