@@ -37,6 +37,7 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 - [Sign-in](./sign-in.md) covers email-code sign-in, resending a code, a wrong code, the welcome's follow after sign-in, renaming the account and signing out.
 - [Collections and visits](./collections-visits.md) covers making, renaming, emptying and deleting a collection, bundle check-in (`/institutions/[slug]/checkin`), the 看猫手账 timeline (`/visits`), and `/following` dual-tab (`熊猫` / `场馆`).
 - [Account and data](./account-privacy.md) covers data export, account deletion confirmation, and user-initiated email OTP re-verification on recent-auth expiry.
+- [Usage data and consent](./usage-consent.md) covers the first-launch usage-data sheet, the 设置 `帮助改进吱熊猫` switch, and the product events the app sends.
 - [Error pages](./error-pages.md) covers 找不到页面 for an unknown link and the root error page when a screen throws.
 - [Find pandas](./find-pandas.md) covers 找熊猫 search by name, pinyin initials and `#studbook`, multi-dimensional OR/AND chips, unified `匹配场馆` results, `画廊` / `列表` toggle, 最近看过, 最近搜索, match highlight, and the no-results suggestions.
 - [Sharing a panda](./sharing.md) covers the share card and its QR code, copying and sharing the link, and the 生日卡.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Share } from "react-native";
 
+import { track } from "@/features/analytics/analytics";
 import { recordTodayOnce } from "@/features/checkin/checkin";
 import {
   type DailyPandaState,
@@ -116,6 +117,7 @@ export function useDailyPanda() {
     if (!state) return;
     const marks = state.guesses.map((guess) => (guess.correct ? "🟩" : "🟥")).join("");
     const score = state.solved ? `${state.guesses.length}/${state.maxGuesses}` : `X/${state.maxGuesses}`;
+    track("share", { kind: "daily_panda" });
     void Share.share({ message: `吱熊猫 每日一猫 ${state.puzzleDate} ${score}\n${marks}` });
   }
 

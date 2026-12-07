@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { CalendarCheck } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { track } from "@/features/analytics/analytics";
 import { guestVisitsQueryOptions, recordGuestVisit } from "@/features/engagement/guest-store";
 import { localToday, shortDay } from "@/features/engagement/seen";
 import { useSession } from "@/features/session/session";
@@ -36,10 +37,12 @@ export function FacilityVisits({ facilities }: { facilities: { id: string; name:
       const today = localToday();
       if (signedOut) {
         await recordGuestVisit(placeId, today);
+        track("checkin", { place: placeId });
         return;
       }
       if (!signedIn) return;
       const visit = await recordVisit(placeId, today);
+      track("checkin", { place: placeId });
       const key = visitsQueryKey(accountId);
       await queryClient.cancelQueries({ queryKey: key });
       queryClient.setQueryData<Visit[]>(key, (current) => sortVisits([visit, ...(current ?? [])]));

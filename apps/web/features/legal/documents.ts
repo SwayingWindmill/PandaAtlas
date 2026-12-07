@@ -256,7 +256,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "这份政策说明什么",
         paragraphs: [
           `这是吱熊猫网站（www.zhipanda.com）和吱熊猫 App 的隐私政策${draftWord.zh}，由 ${LEGAL_PLACEHOLDERS.zh.operator} 提供。联系邮箱是 ${LEGAL_PLACEHOLDERS.zh.email}。生效日期是 ${LEGAL_PLACEHOLDERS.zh.effectiveDate}。`,
-          "网站和 App 没有接入广告。我们不出售个人信息。网站用 Cloudflare Web Analytics 统计访问量，见下面「网站访问统计」；App 没有接入分析产品。",
+          "网站和 App 没有接入广告。我们不出售个人信息。网站用 Cloudflare Web Analytics 统计访问量，见下面「网站访问统计」。App 在你同意之后记录使用情况，发到吱熊猫自己的接口，见下面「App 使用情况」；App 没有接入第三方分析产品。",
           "不登录也可以阅读已发布的熊猫资料。下面的账号数据，只在你登录并使用相应功能时产生。",
         ],
       },
@@ -306,7 +306,18 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "网站访问统计",
         paragraphs: [
           "网站 www.zhipanda.com 使用 Cloudflare Web Analytics 统计页面访问量和加载速度。它不使用 Cookie，也不把访问记录关联到你的账号。",
-          "App 没有接入 Cloudflare Web Analytics 或其他分析产品。",
+          "App 没有接入 Cloudflare Web Analytics 或其他第三方分析产品。",
+        ],
+      },
+      {
+        id: "app-usage",
+        heading: "App 使用情况",
+        paragraphs: [
+          "第一次打开 App 时会问你是否同意记录使用情况。不同意也能正常使用。以后可以在「设置」的「帮助改进吱熊猫」里改；关掉之后不再记录，还没发出的记录会从设备上删掉。",
+          "同意之后记录这些操作：打开 App、看了哪只熊猫和哪个场馆（以及从哪一页进来）、关注、打卡、分享、登录方式、打开通知的类别、猜熊猫是否答对，以及 App 版本和系统类型（iOS、Android 或网页）。每条记录带一个时间和一个随机安装编号。",
+          "安装编号是 App 第一次发送时随机生成的，不是设备的硬件编号或广告标识。不记录你写的文字、位置、IP 地址和通讯录。",
+          "记录先存在设备上，有网络时发到吱熊猫的接口（api.zhipanda.com），存进吱熊猫自己的数据库，不经过第三方分析服务。登录之后，这台设备之前的记录会关联到你的账号。",
+          "用途是统计有多少人在用、哪些功能有人用、新用户是否留下来，用来决定改进哪些功能。不用来投放广告，不出售，也不用来给你个人做推荐。",
         ],
       },
       {
@@ -334,7 +345,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "日志",
         paragraphs: [
           "接口为每次请求分配一个请求编号。请求失败时，日志记下方法、路径（不含查询参数）、状态和错误。工作进程第一次启动时，日志记下它已启动，以及这一次的方法和路径。",
-          "这些日志写在 Cloudflare Workers Logs，用来排查故障。它们不是一份你浏览了哪些熊猫的分析记录。普通请求的日志字段里不写邮箱。应用没有另设一份浏览分析。",
+          "这些日志写在 Cloudflare Workers Logs，用来排查故障。它们不是一份你浏览了哪些熊猫的分析记录。普通请求的日志字段里不写邮箱。使用情况记录另外保存，见上面「App 使用情况」。",
         ],
       },
       {
@@ -342,8 +353,8 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "导出和注销",
         paragraphs: [
           "在 App 的「账号与数据」里，完成最近的邮箱验证码确认之后，可以申请导出或注销。",
-          "导出是一份 JSON。里面有账号标识、邮箱、账号状态、时间、显示名和简介，关注、合集、去过的地点、见过，猜熊猫作答、图鉴和每日熊猫结果，问问熊猫每天的提问次数（不含问题），以及通知偏好和通知内容。导出文件可下载 24 小时，到期后这份副本失效。申请记录会留下。",
-          "注销完成时：关注、合集、去过的地点和见过会被删除。猜熊猫作答、图鉴、每日熊猫结果和问问熊猫的提问次数会被删除。通知偏好会被删除。通知正文会被换成一条已清除的标记，类别和时间可能还在，尚未发出的通知邮件不再发送。显示名和简介会被删除。账号上的邮箱会被清空，账号标记为已注销。账号的内部标识，以及一条记下这次注销的状态记录，会留下。你在申请里写的原因，会留在这条申请记录里。",
+          "导出是一份 JSON。里面有账号标识、邮箱、账号状态、时间、显示名和简介，关注、合集、去过的地点、见过，猜熊猫作答、图鉴和每日熊猫结果，问问熊猫每天的提问次数（不含问题），关联到账号的 App 使用情况记录，以及通知偏好和通知内容。导出文件可下载 24 小时，到期后这份副本失效。申请记录会留下。",
+          "注销完成时：关注、合集、去过的地点和见过会被删除。猜熊猫作答、图鉴、每日熊猫结果和问问熊猫的提问次数会被删除。关联到账号的 App 使用情况记录会被删除。通知偏好会被删除。通知正文会被换成一条已清除的标记，类别和时间可能还在，尚未发出的通知邮件不再发送。显示名和简介会被删除。账号上的邮箱会被清空，账号标记为已注销。账号的内部标识，以及一条记下这次注销的状态记录，会留下。你在申请里写的原因，会留在这条申请记录里。",
           "已提交的纠错会留在审核记录里。纠错的内容和审核过程都保留。提交人的账号关联，以及能把纠错认回这个人的标识，会被去掉。",
           "用来登录的邮箱和会话保存在 Supabase Auth。账号资料清除完成之后，这条登录记录会被删除。",
         ],
@@ -355,6 +366,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
           "账号里的关注、见过、合集、地点和游戏结果，会保留到你自己删掉，或者注销完成。导出副本保留不超过 24 小时。",
           "纠错为审核而保留。注销之后，纠错还在，但不再关联到已注销的账号。",
           "设备上的公开页面副本，会在超出最近打开的数量时丢掉较旧的单页。外观设置会留到你改掉或卸掉 App。退出登录会清掉设备上的会话。",
+          "关联到账号的 App 使用情况记录，保留到注销完成。没有登录时产生的记录只带随机安装编号，目前没有自动删除；保存期限待运营方定稿时确定。",
           "故障日志没有在应用里另设保存期限。",
         ],
       },
@@ -362,7 +374,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         id: "choices",
         heading: "你可以做什么",
         paragraphs: [
-          "可以退出登录、修改显示名、分别开关两类通知的 App 内和邮件、取消关注、取消见过、删除合集和去过的记录。",
+          "可以在「设置」里关掉「帮助改进吱熊猫」、退出登录、修改显示名、分别开关两类通知的 App 内和邮件、取消关注、取消见过、删除合集和去过的记录。",
           "可以申请导出，或申请注销。注销会删掉什么、纠错会留下什么，写在上面。",
           "《用户协议》和这份政策可以从网站页脚，以及 App「我的」里打开。",
         ],
@@ -391,7 +403,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "What this policy covers",
         paragraphs: [
           `This is the ${draftWord.en}privacy policy for the ZhiPanda website (www.zhipanda.com) and the ZhiPanda app, provided by ${LEGAL_PLACEHOLDERS.en.operator}. The contact email is ${LEGAL_PLACEHOLDERS.en.email}. The effective date is ${LEGAL_PLACEHOLDERS.en.effectiveDate}.`,
-          "The website and the app do not include an advertising network. We do not sell personal information. The website counts visits with Cloudflare Web Analytics, described under Website visit statistics below. The app has no analytics product.",
+          "The website and the app do not include an advertising network. We do not sell personal information. The website counts visits with Cloudflare Web Analytics, described under Website visit statistics below. With your agreement the app records how it is used and sends that to ZhiPanda's own API, described under App usage below. The app has no third-party analytics product.",
           "Published panda pages can be read without an account. The account data below exists only after you sign in and use that feature.",
         ],
       },
@@ -441,7 +453,18 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "Website visit statistics",
         paragraphs: [
           "The website www.zhipanda.com uses Cloudflare Web Analytics to count page visits and measure loading speed. It sets no cookie and does not link visits to your account.",
-          "The app does not include Cloudflare Web Analytics or any other analytics product.",
+          "The app does not include Cloudflare Web Analytics or any other third-party analytics product.",
+        ],
+      },
+      {
+        id: "app-usage",
+        heading: "App usage",
+        paragraphs: [
+          "The first time you open the app, it asks whether it may record how you use it. The app works the same if you say no. You can change this later with Help improve ZhiPanda in Settings. When you turn it off, nothing more is recorded and records not yet sent are deleted from the device.",
+          "With your agreement the app records these actions: opening the app, which panda and which venue you view (and which page you came from), follows, check-ins, shares, the sign-in method, the category of a notice you open, whether a Guess Panda answer was right, and the app version and system (iOS, Android, or web). Each record has a time and a random install id.",
+          "The install id is made at random the first time the app sends records. It is not a hardware id or an advertising id. The app does not record text you write, your location, your IP address, or your contacts.",
+          "Records wait on the device and go to ZhiPanda's API (api.zhipanda.com) when there is a connection. They are stored in ZhiPanda's own database and do not pass through a third-party analytics service. After you sign in, earlier records from this device are linked to your account.",
+          "They are used to count how many people use the app, which features are used, and whether new users stay, so we can decide what to improve. They are not used for advertising, not sold, and not used to make personal recommendations.",
         ],
       },
       {
@@ -469,7 +492,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "Logs",
         paragraphs: [
           "The API assigns a request id to each request. When a request fails, the log records the method, the path without the query string, the status, and the error. When a worker process starts, the log records that it started and the method and path of that first request.",
-          "Those logs go to Cloudflare Workers Logs so failures can be diagnosed. They are not a browsing history of which pandas you opened. An ordinary request log does not include your email address as one of its fields. The application does not keep a separate analytics record of browsing.",
+          "Those logs go to Cloudflare Workers Logs so failures can be diagnosed. They are not a browsing history of which pandas you opened. An ordinary request log does not include your email address as one of its fields. Usage records are kept separately, as described under App usage above.",
         ],
       },
       {
@@ -477,8 +500,8 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "Export and deletion",
         paragraphs: [
           "In the app, under Account and data, you can request an export or deletion after a recent email-code verification.",
-          "The export is a JSON file. It includes the account id, email, account state, times, display name and introduction, follows, collections, visits, seen marks, Guess Panda answers, panda-book entries, Daily Panda results, Ask Panda daily question counts (without the questions), notification preferences, and notification content. The file can be downloaded for 24 hours. After that, this copy expires. The request record remains.",
-          "When deletion finishes: follows, collections, visits, and seen marks are deleted. Guess Panda answers, panda-book entries, Daily Panda results, and Ask Panda question counts are deleted. Notification preferences are deleted. Notification text is replaced with an erased marker. The category and time may remain, and notification email that has not been sent is not sent. The display name and introduction are deleted. The email on the panda account is cleared and the account is marked deleted. The internal account id remains, along with a state record of this deletion. A reason you wrote on the request stays on that request record.",
+          "The export is a JSON file. It includes the account id, email, account state, times, display name and introduction, follows, collections, visits, seen marks, Guess Panda answers, panda-book entries, Daily Panda results, Ask Panda daily question counts (without the questions), app usage records linked to the account, notification preferences, and notification content. The file can be downloaded for 24 hours. After that, this copy expires. The request record remains.",
+          "When deletion finishes: follows, collections, visits, and seen marks are deleted. Guess Panda answers, panda-book entries, Daily Panda results, and Ask Panda question counts are deleted. App usage records linked to the account are deleted. Notification preferences are deleted. Notification text is replaced with an erased marker. The category and time may remain, and notification email that has not been sent is not sent. The display name and introduction are deleted. The email on the panda account is cleared and the account is marked deleted. The internal account id remains, along with a state record of this deletion. A reason you wrote on the request stays on that request record.",
           "Submitted corrections stay in the review records. The correction and its review history are kept. The link to the account, and the identifiers that could tie the correction back to the person, are removed.",
           "The email and session used to sign in are stored by Supabase Auth. After the panda account data has been cleared, that sign-in record is deleted.",
         ],
@@ -490,6 +513,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
           "Follows, seen marks, collections, visits, and game results stay until you delete them or deletion of the account finishes. An export copy is kept for no more than 24 hours.",
           "Corrections are kept for review. After account deletion they remain, no longer linked to the deleted account.",
           "On the device, older individual public pages are dropped once the recent-page limit is passed. Appearance stays until you change it or remove the app. Signing out clears the session stored on the device.",
+          "App usage records linked to an account are kept until deletion of the account finishes. Records made while signed out carry only the random install id and are not deleted automatically yet; the retention period will be set when the operator finalizes this policy.",
           "The application does not set a separate retention period for the failure logs.",
         ],
       },
@@ -497,7 +521,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         id: "choices",
         heading: "What you can do",
         paragraphs: [
-          "You can sign out, change your display name, turn each notice kind on or off for the app and for email, unfollow, remove a seen mark, and delete a collection or a visit.",
+          "You can turn off Help improve ZhiPanda in Settings, sign out, change your display name, turn each notice kind on or off for the app and for email, unfollow, remove a seen mark, and delete a collection or a visit.",
           "You can request an export or deletion. What deletion removes, and that corrections stay without your account, is above.",
           "These Terms and this Privacy policy can be opened from the website footer and from Me in the app.",
         ],

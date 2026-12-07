@@ -18,13 +18,17 @@ export const freshInstallTest = base.extend<{ photos: void }>({
   ],
 });
 
-/** The journeys' `test`: every page starts past the first-launch welcome, as a returning fan's device does. */
+/**
+ * The journeys' `test`: every page starts past the first-launch welcome and the usage-data sheet, as a returning
+ * fan's device does. The answer is 不同意, so journeys send no usage events.
+ */
 export const test = freshInstallTest.extend<{ welcomed: void }>({
   welcomed: [
     async ({ browser }, run) => {
       await browser.addInitScript(() => {
         try {
           localStorage.setItem("welcome.seen", "1");
+          localStorage.setItem("analytics.consent", "declined");
         } catch {
           // Storage can be blocked; the welcome then shows, and the test says where.
         }

@@ -24,6 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
 import { semantic } from "@/design/tokens";
+import { track } from "@/features/analytics/analytics";
 import {
   guestSeenEntriesQueryKey,
   guestSeenQueryKey,
@@ -438,6 +439,7 @@ export default function VenueCheckinScreen() {
       litIds: readonly string[],
       visitCountDelta: number,
     ) => {
+      if (visitCountDelta > 0) track("checkin", { place: facility.id });
       await enqueueOfflineCheckin({
         accountId,
         placeId: facility.id,
@@ -468,6 +470,7 @@ export default function VenueCheckinScreen() {
         }
         savedVisitRef.current = { placeId: facility.id, visitedOn: visitDate, note: trimmedNote };
         recordedNewVisit = true;
+        track("checkin", { place: facility.id });
       } catch {
         if (signedIn) {
           visitWriteFailed = true;

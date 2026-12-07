@@ -189,7 +189,7 @@ export default function ProfileScreen() {
             </View>
           ) : null}
 
-          <PandaActions pandaId={profile.id} name={profile.name} deceased={profile.deceased} />
+          <PandaActions pandaId={profile.id} slug={profile.slug} name={profile.name} deceased={profile.deceased} />
           <UnifiedMetricStrip profile={profile} />
           <PandaVenueLive profile={profile} />
           <PhotoPeekStrip profile={profile} />
