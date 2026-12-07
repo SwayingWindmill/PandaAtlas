@@ -13,8 +13,11 @@ import { PAGE_ENTER } from "@/design/motion";
 import { localToday } from "@/features/engagement/seen";
 import { SignInConsent } from "@/features/legal/legal-links";
 import { isAppleSignInAvailable } from "@/features/session/apple-auth";
-import { rejectedCodeMessage, secondsUntilResend } from "@/features/session/otp";
-import { SignInError, useSession } from "@/features/session/session";
+import { rejectedCodeMessage } from "@/features/session/otp";
+import { maskedPhone, toMainlandE164 } from "@/features/session/phone";
+import { PhoneField } from "@/features/session/phone-field";
+import { ResendButton } from "@/features/session/resend-button";
+import { type SignInTarget, SignInError, useSession } from "@/features/session/session";
 import { type StoryPhoto, useStoryPhotos } from "@/features/today/story-photos";
 import { useIOSColors } from "@/lib/theme";
 
@@ -41,29 +44,16 @@ function Faces({ photos }: { photos: StoryPhoto[] }) {
   );
 }
 
-/** 重新发送验证码, after the minute Supabase makes a fan wait between two codes. */
-function ResendButton({ sentAt, disabled, onPress }: { sentAt: number; disabled: boolean; onPress: () => void }) {
-  const [now, setNow] = useState(Date.now);
-  const left = secondsUntilResend(sentAt, now);
-  useEffect(() => {
-    if (left === 0) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [left]);
-  return (
-    <Button variant="plain" onPress={onPress} disabled={disabled || left > 0}>
-      <Text className="tabular-nums">{left > 0 ? `${left} 秒后可重新发送` : "重新发送验证码"}</Text>
-    </Button>
-  );
-}
-
 export default function SignInScreen() {
   const { scheme } = useIOSColors();
   const { requestCode, verifyCode, signInWithApple } = useSession();
   const photos = useStoryPhotos(localToday(), 3);
+  // Mainland fans sign in by phone; email stays for those who registered with it.
+  const [mode, setMode] = useState<"phone" | "email">("phone");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<SignInTarget | null>(null);
   const [sentAt, setSentAt] = useState(0);
   const [appleAvailable, setAppleAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,6 +68,10 @@ export default function SignInScreen() {
       active = false;
     };
   }, []);
+
+  const phoneTarget = toMainlandE164(phone);
+  const emailValid = EMAIL.test(email.trim());
+  const ready = mode === "phone" ? phoneTarget !== null : emailValid;
 
   async function run(work: () => Promise<void>) {
     setBusy(true);
@@ -98,9 +92,11 @@ export default function SignInScreen() {
 
   const send = () =>
     run(async () => {
-      const address = email.trim().toLowerCase();
-      await requestCode(address);
-      setSentTo(address);
+      const target: SignInTarget | null =
+        mode === "phone" ? (phoneTarget ? { phone: phoneTarget } : null) : { email: email.trim().toLowerCase() };
+      if (!target) return;
+      await requestCode(target);
+      setSentTo(target);
       setSentAt(Date.now());
       setCode("");
     });
@@ -126,6 +122,11 @@ export default function SignInScreen() {
     });
   };
 
+  function switchMode(next: "phone" | "email") {
+    setMode(next);
+    setError(null);
+  }
+
   function enterCode(value: string) {
     const digits = value.replace(/\D/g, "").slice(0, 6);
     setCode(digits);
@@ -133,14 +134,20 @@ export default function SignInScreen() {
     if (digits.length === 6 && digits !== code && !busy) void verify(digits);
   }
 
+  const sentLabel = sentTo ? ("phone" in sentTo ? maskedPhone(sentTo.phone) : sentTo.email) : null;
+  const submit = () => {
+    if (!busy && ready) void send();
+  };
+
   return (
-    <Page title={sentTo ? "输入验证码" : appleAvailable ? "登录" : "用邮箱登录"} keyboardShouldPersistTaps="handled">
+    <Page
+      title={sentTo ? "输入验证码" : appleAvailable || mode === "phone" ? "登录" : "用邮箱登录"}
+      keyboardShouldPersistTaps="handled"
+    >
       <View className="gap-stack">
         <Faces photos={photos} />
         <Text variant="subheadline" className="text-center text-muted-foreground">
-          {sentTo
-            ? `验证码已发到 ${sentTo}`
-            : "登录后，关注的熊猫、图鉴、合集和去过的地点都存在你的账号里。"}
+          {sentLabel ? `验证码已发到 ${sentLabel}` : "登录后，关注的熊猫、图鉴、合集和去过的地点都存在你的账号里。"}
         </Text>
       </View>
       {!sentTo && appleAvailable ? (
@@ -159,7 +166,7 @@ export default function SignInScreen() {
           <View className="flex-row items-center gap-3 py-1">
             <View className="h-hairline flex-1 bg-border" />
             <Text variant="footnote" className="text-muted-foreground">
-              或使用邮箱验证码
+              {mode === "phone" ? "或使用手机号" : "或使用邮箱验证码"}
             </Text>
             <View className="h-hairline flex-1 bg-border" />
           </View>
@@ -183,29 +190,39 @@ export default function SignInScreen() {
           </Button>
           <ResendButton key={sentAt} sentAt={sentAt} disabled={busy} onPress={() => void resend()} />
           <Button variant="plain" onPress={() => setSentTo(null)} disabled={busy}>
-            <Text>换个邮箱</Text>
+            <Text>{"phone" in sentTo ? "换个手机号" : "换个邮箱"}</Text>
           </Button>
         </Animated.View>
       ) : (
         <View className="gap-row">
-          <TextField
-            value={email}
-            onChangeText={setEmail}
-            placeholder="邮箱"
-            accessibilityLabel="邮箱"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            autoComplete="email"
-            autoCapitalize="none"
-            autoCorrect={false}
-            onSubmitEditing={() => {
-              if (!busy && EMAIL.test(email.trim())) void send();
-            }}
-            autoFocus={!appleAvailable}
-          />
-          <Button onPress={send} disabled={busy || !EMAIL.test(email.trim())}>
+          {mode === "phone" ? (
+            <PhoneField value={phone} onChangeText={setPhone} onSubmitEditing={submit} autoFocus={!appleAvailable} />
+          ) : (
+            <TextField
+              value={email}
+              onChangeText={setEmail}
+              placeholder="邮箱"
+              accessibilityLabel="邮箱"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect={false}
+              onSubmitEditing={submit}
+              autoFocus
+            />
+          )}
+          <Button onPress={() => void send()} disabled={busy || !ready}>
             <Text>获取验证码</Text>
           </Button>
+          <Button variant="plain" onPress={() => switchMode(mode === "phone" ? "email" : "phone")} disabled={busy}>
+            <Text>{mode === "phone" ? "用邮箱登录" : "用手机号登录"}</Text>
+          </Button>
+          {mode === "email" ? (
+            <Text variant="footnote" className="px-inset text-center text-muted-foreground">
+              已经用邮箱注册过？用邮箱登录后，可在「账号与数据」绑定手机号，以后两种方式都能登录同一个账号。
+            </Text>
+          ) : null}
         </View>
       )}
       {error ? (

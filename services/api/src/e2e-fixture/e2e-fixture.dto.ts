@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsUUID, Max, Min } from "class-validator";
+import { IsInt, IsOptional, IsUUID, Matches, Max, Min } from "class-validator";
 
 export class RunScheduledCyclesDto {
   @IsOptional()
@@ -21,4 +21,10 @@ export class ExpireRecentAuthDto {
   @IsInt()
   @Min(1)
   public afterEpochSeconds?: number;
+}
+
+export class ReleasePhoneDto {
+  /** Only the test-OTP numbers in infra/supabase/config.toml. */
+  @Matches(/^86199000000\d{2}$/)
+  public phone!: string;
 }

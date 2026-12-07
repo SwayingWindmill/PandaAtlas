@@ -34,7 +34,7 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 - [Compare, play, book & editorial](./compare-play-book.md) covers v4.5 比一比 (`/compare` + `/comparisons` redirect), pre-filled `/relationship?a=...&b=...`, `/play`, `/book`, `/learn`, `/returning`, `/pandas/[slug]/family`, and `/week` → `/on-this-day` redirect.
 - [Venue page](./venue-page.md) covers a zoo's single-scroll detail page (`/institutions/[slug]`), `/institutions/[slug]/checkin` bundle check-in + `SouvenirTicket`, and 关注.
 - [Wild habitat](./wild-habitat.md) covers the map's wild layer, the habitat sheet and a habitat's own page.
-- [Sign-in](./sign-in.md) covers email-code sign-in, resending a code, a wrong code, the welcome's follow after sign-in, renaming the account and signing out.
+- [Sign-in](./sign-in.md) covers phone and email code sign-in, binding and unbinding a phone, resending a code, a wrong code, the welcome's follow after sign-in, renaming the account and signing out.
 - [Collections and visits](./collections-visits.md) covers making, renaming, emptying and deleting a collection, bundle check-in (`/institutions/[slug]/checkin`), the 看猫手账 timeline (`/visits`), and `/following` dual-tab (`熊猫` / `场馆`).
 - [Account and data](./account-privacy.md) covers data export, account deletion confirmation, and user-initiated email OTP re-verification on recent-auth expiry.
 - [Usage data and consent](./usage-consent.md) covers the first-launch usage-data sheet, the 设置 `帮助改进吱熊猫` switch, and the product events the app sends.

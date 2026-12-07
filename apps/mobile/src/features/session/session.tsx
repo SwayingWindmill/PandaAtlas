@@ -28,14 +28,24 @@ import { supabase } from "@/lib/supabase";
 export type SessionState =
   | { status: "loading" }
   | { status: "signedOut" }
-  | { status: "signedIn"; email: string | null; accountId: string; authProvider: AuthProvider }
+  | {
+      status: "signedIn";
+      email: string | null;
+      /** As Supabase stores it, digits with the country code ("8613800138000"). */
+      phone: string | null;
+      accountId: string;
+      authProvider: AuthProvider;
+    }
   | { status: "unavailable"; email: string | null };
+
+/** Where a sign-in code goes: an email address, or a mainland phone in E.164 ("+8613800138000"). */
+export type SignInTarget = { email: string } | { phone: string };
 
 interface SessionValue {
   state: SessionState;
   /** Sends a six-digit code; creates the Supabase user on first use. */
-  requestCode(email: string): Promise<void>;
-  verifyCode(email: string, code: string): Promise<void>;
+  requestCode(target: SignInTarget): Promise<void>;
+  verifyCode(target: SignInTarget, code: string): Promise<void>;
   signInWithApple(): Promise<"signedIn" | "cancelled">;
   reauthenticateWithApple(): Promise<"verified" | "cancelled">;
   signOut(): Promise<void>;
@@ -50,18 +60,28 @@ export class SignInError extends Error {
   }
 }
 
-function signInMessage(error: { status?: number; code?: string; message: string }): string {
-  if (error.status === 429 || error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") {
-    return "请求太频繁，请稍后再试。";
+/** The Send SMS hook (services/api) words its refusals in Chinese for the fan; Auth passes them through. */
+const HAN = /\p{Script=Han}/u;
+
+export function signInMessage(error: { status?: number; code?: string; message: string }, target: SignInTarget): string {
+  if (error.status === 429 || error.code?.startsWith("over_")) return "请求太频繁，请稍后再试。";
+  if ("phone" in target && HAN.test(error.message)) return error.message;
+  if (error.code === "validation_failed" || error.code === "email_address_invalid") {
+    return "phone" in target ? "手机号格式不对。" : "邮箱格式不对。";
   }
-  if (error.code === "validation_failed" || error.code === "email_address_invalid") return "邮箱格式不对。";
+  if (error.code === "sms_send_failed") return "短信暂时发不出去，请稍后再试或改用邮箱登录。";
   return "没能完成，请稍后再试。";
 }
 
 function sameSessionState(left: SessionState, right: SessionState): boolean {
   if (left.status !== right.status) return false;
   if (left.status === "signedIn" && right.status === "signedIn") {
-    return left.accountId === right.accountId && left.email === right.email && left.authProvider === right.authProvider;
+    return (
+      left.accountId === right.accountId &&
+      left.email === right.email &&
+      left.phone === right.phone &&
+      left.authProvider === right.authProvider
+    );
   }
   if (left.status === "unavailable" && right.status === "unavailable") {
     return left.email === right.email;
@@ -76,14 +96,15 @@ interface ProvisionResult {
 
 /** The application account behind a Supabase user; created on first sign-in with cached offline continuity. */
 async function provision(session: Session): Promise<ProvisionResult> {
-  const email = session.user.email ?? null;
+  const email = session.user.email || null;
+  const phone = session.user.phone || null;
   const authProvider = resolveAuthProvider(session.user);
 
   const offlineFallback = async (): Promise<ProvisionResult> => {
     const cachedAccountId = await readCachedAccountId(session.user.id);
     if (cachedAccountId) {
       return {
-        state: { status: "signedIn", email, accountId: cachedAccountId, authProvider },
+        state: { status: "signedIn", email, phone, accountId: cachedAccountId, authProvider },
         confirmedOnline: false,
       };
     }
@@ -97,7 +118,7 @@ async function provision(session: Session): Promise<ProvisionResult> {
       await writeCachedAccountId(session.user.id, data.accountId);
       await syncGuestToAccount(data.accountId).catch(() => undefined);
       return {
-        state: { status: "signedIn", email, accountId: data.accountId, authProvider },
+        state: { status: "signedIn", email, phone, accountId: data.accountId, authProvider },
         confirmedOnline: true,
       };
     }
@@ -156,7 +177,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // undefined until the stored session is read, so a first "no session" still settles the state.
     const apply = (session: Session | null) => {
       const userId = session?.user.id ?? null;
-      if (userId === currentUserIdRef.current) return;
+      if (userId === currentUserIdRef.current) {
+        // Binding or unbinding a phone or email changes the same user; refresh what the screens show.
+        if (session) {
+          const email = session.user.email || null;
+          const phone = session.user.phone || null;
+          const authProvider = resolveAuthProvider(session.user);
+          setState((prev) =>
+            prev.status === "signedIn" &&
+            (prev.email !== email || prev.phone !== phone || prev.authProvider !== authProvider)
+              ? { ...prev, email, phone, authProvider }
+              : prev,
+          );
+        }
+        return;
+      }
       if (currentUserIdRef.current !== undefined) queryClient.removeQueries({ queryKey: ["private"] });
       currentUserIdRef.current = userId;
       if (!session || userId === null) {
@@ -207,18 +242,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionValue>(
     () => ({
       state,
-      async requestCode(email) {
-        const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-        if (error) throw new SignInError(signInMessage(error));
+      async requestCode(target) {
+        const { error } = await supabase.auth.signInWithOtp({ ...target, options: { shouldCreateUser: true } });
+        if (error) throw new SignInError(signInMessage(error, target));
       },
-      async verifyCode(email, code) {
-        const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+      async verifyCode(target, code) {
+        const { error } = await supabase.auth.verifyOtp(
+          "phone" in target
+            ? { phone: target.phone, token: code, type: "sms" }
+            : { email: target.email, token: code, type: "email" },
+        );
         if (!error) {
-          track("sign_in_success", { method: "email" });
+          track("sign_in_success", { method: "phone" in target ? "phone" : "email" });
           return;
         }
         if (error.code === "otp_expired") throw new SignInError("验证码不对或已过期，请检查或重新获取。", true);
-        throw new SignInError(signInMessage(error));
+        throw new SignInError(signInMessage(error, target));
       },
       async signInWithApple() {
         const result = await authenticateWithApple();

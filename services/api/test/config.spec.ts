@@ -174,4 +174,24 @@ describe("environment validation", () => {
       validateEnvironment({ APP_ENV: "test", NEWS_AUTO_PUBLISH_TIERS: "institution,unknown" }),
     ).toThrow("NEWS_AUTO_PUBLISH_TIERS entries must be");
   });
+  it("reads the Send SMS hook secret and requires all Aliyun SMS settings together", () => {
+    const key = Buffer.alloc(32, 7).toString("base64");
+    expect(validateEnvironment({ APP_ENV: "test" })).toMatchObject({ SEND_SMS_HOOK_SECRET: undefined, ALIYUN_SMS: undefined });
+    expect(validateEnvironment({ APP_ENV: "test", SEND_SMS_HOOK_SECRET: `v1,whsec_${key}` }).SEND_SMS_HOOK_SECRET).toBe(key);
+    expect(() => validateEnvironment({ APP_ENV: "test", SEND_SMS_HOOK_SECRET: "v1,whsec_short" })).toThrow(
+      "SEND_SMS_HOOK_SECRET must be the Supabase hook secret",
+    );
+    expect(
+      validateEnvironment({
+        APP_ENV: "test",
+        ALIYUN_SMS_ACCESS_KEY_ID: "id",
+        ALIYUN_SMS_ACCESS_KEY_SECRET: "secret",
+        ALIYUN_SMS_SIGN_NAME: "吱熊猫",
+        ALIYUN_SMS_TEMPLATE_CODE: "SMS_1",
+      }).ALIYUN_SMS,
+    ).toEqual({ accessKeyId: "id", accessKeySecret: "secret", signName: "吱熊猫", templateCode: "SMS_1" });
+    expect(() => validateEnvironment({ APP_ENV: "test", ALIYUN_SMS_ACCESS_KEY_ID: "id" })).toThrow(
+      "must all be set together",
+    );
+  });
 });

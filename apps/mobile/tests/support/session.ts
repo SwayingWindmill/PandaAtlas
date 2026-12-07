@@ -1,7 +1,43 @@
 import type { App, Screen } from "e2e";
 import { expect } from "e2e";
 
+import { releasePhone } from "./backend.ts";
 import { fixture } from "./fixture.ts";
+
+/**
+ * Local test-OTP numbers (infra/supabase/config.toml [auth.sms.test_otp]); they all take TEST_SMS_CODE and send
+ * nothing. One per journey: Supabase spaces two codes to the same number by 60 s.
+ */
+export const TEST_PHONES = {
+  signIn: "19900000001",
+  bind: "19900000002",
+  taken: "19900000003",
+  guestSync: "19900000004",
+  deletion: "19900000005",
+  wrongCode: "19900000006",
+} as const;
+export const TEST_SMS_CODE = "123456";
+
+/** Frees a test number from earlier runs on this database, then returns it as the fan types it. */
+export async function freshTestPhone(phone: string): Promise<string> {
+  await releasePhone(`86${phone}`);
+  return phone;
+}
+
+/** Completes the sign-in screen by phone; the screen opens on the phone field. */
+export async function enterPhoneCode(screen: Screen, phone: string): Promise<void> {
+  await screen.getByLabel("手机号").fill(phone);
+  await screen.getByRole("button", "获取验证码").tap();
+  await screen.getByLabel("验证码").fill(TEST_SMS_CODE);
+}
+
+/** Signs a new fan in by phone from the 我的 tab. */
+export async function signInByPhone(app: App, screen: Screen, phone: string): Promise<void> {
+  await app.open("/me");
+  await screen.getByRole("button", "绑定同步").tap();
+  await enterPhoneCode(screen, phone);
+  await expect(screen.getByRole("button", "改名字")).toBeVisible();
+}
 
 /** A fresh local test address; each run signs up a new local Supabase user. */
 export function testEmail(label: string): string {
@@ -55,6 +91,8 @@ export async function signIn(app: App, screen: Screen, email: string): Promise<v
 
 /** Completes the sign-in screen the app has just opened; it returns to where the fan came from. */
 export async function enterCode(screen: Screen, email: string): Promise<void> {
+  // The screen opens on the phone field; email is the fallback below it.
+  await screen.getByRole("button", "用邮箱登录").tap();
   await screen.getByLabel("邮箱").fill(email);
   await screen.getByRole("button", "获取验证码").tap();
   // The sixth digit signs in on its own.

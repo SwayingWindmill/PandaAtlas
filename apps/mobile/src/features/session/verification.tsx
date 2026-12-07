@@ -7,13 +7,14 @@ import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { type AuthProvider, isAppleSignInAvailable } from "@/features/session/apple-auth";
-import { useSession } from "@/features/session/session";
+import { maskedPhone } from "@/features/session/phone";
+import { type SignInTarget, useSession } from "@/features/session/session";
 import { supabase } from "@/lib/supabase";
 
 const CODE_LENGTH = 6;
 
 function sendMessage(error: { status?: number; code?: string }): string {
-  if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+  if (error.status === 429 || error.code?.startsWith("over_")) {
     return "发送太频繁了，请稍后再试。";
   }
   return "暂时没能发送验证码，请稍后再试。";
@@ -21,7 +22,7 @@ function sendMessage(error: { status?: number; code?: string }): string {
 
 function verifyMessage(error: { status?: number; code?: string }): string {
   if (error.code === "otp_expired") return "验证码不对或已过期，请检查或重新发送。";
-  if (error.status === 429 || error.code === "over_email_send_rate_limit") {
+  if (error.status === 429 || error.code?.startsWith("over_")) {
     return "操作太频繁了，请稍后再试。";
   }
   return "暂时没能验证，请稍后再试。";
@@ -43,18 +44,24 @@ function Header({ title, children }: { title: string; children: string }) {
 }
 
 /**
- * Re-verifies the signed-in fan with Apple ID or a fresh email OTP before sensitive account actions.
+ * Re-verifies the signed-in fan with Apple ID or a fresh email or SMS code before sensitive account actions.
  * Sending is strictly user-initiated on button press so mounting the card never prompts or mails on its own.
  */
 export function Verification({
   email,
+  phone = null,
   authProvider = "email",
   onVerified,
 }: {
   email: string | null;
+  phone?: string | null;
   authProvider?: AuthProvider;
   onVerified: () => void;
 }) {
+  // Email stays the default channel; a fan with only a phone gets the code by SMS.
+  const channel: SignInTarget | null = email ? { email } : phone ? { phone: `+${phone.replace(/^\+/, "")}` } : null;
+  const address = email ?? (phone ? maskedPhone(phone) : null);
+  const noun = email ? "邮箱" : "手机";
   const { reauthenticateWithApple } = useSession();
   const [appleAvailable, setAppleAvailable] = useState<boolean | null>(null);
   const [useEmailFallback, setUseEmailFallback] = useState(false);
@@ -90,12 +97,12 @@ export function Verification({
   }
 
   async function send() {
-    if (!email || sending || verifying) return;
+    if (!channel || sending || verifying) return;
     setSending(true);
     setError(null);
     try {
       const { error: sendError } = await supabase.auth.signInWithOtp({
-        email,
+        ...channel,
         options: { shouldCreateUser: false },
       });
       if (sendError) {
@@ -112,15 +119,15 @@ export function Verification({
   }
 
   async function verify() {
-    if (!email || code.length !== CODE_LENGTH || verifying || sending) return;
+    if (!channel || code.length !== CODE_LENGTH || verifying || sending) return;
     setVerifying(true);
     setError(null);
     try {
-      const { error: verifyError } = await supabase.auth.verifyOtp({
-        email,
-        token: code,
-        type: "email",
-      });
+      const { error: verifyError } = await supabase.auth.verifyOtp(
+        "phone" in channel
+          ? { phone: channel.phone, token: code, type: "sms" }
+          : { email: channel.email, token: code, type: "email" },
+      );
       if (verifyError) {
         setError(verifyMessage(verifyError));
         return;
@@ -168,19 +175,19 @@ export function Verification({
   return (
     <View className="gap-stack rounded-card bg-card p-stack" style={{ borderCurve: "continuous" }}>
       <Header title="先验证是你本人">
-        {sent && email
-          ? `验证码已发到 ${email}，输入 6 位验证码后继续。`
-          : email
-            ? `导出数据和注销账号前，需要向 ${email} 发送验证码确认是你本人。`
+        {sent && address
+          ? `验证码已发到 ${address}，输入 6 位验证码后继续。`
+          : address
+            ? `导出数据和注销账号前，需要向 ${address} 发送验证码确认是你本人。`
             : "导出数据和注销账号前，需要先用登录邮箱完成一次验证码确认。"}
       </Header>
-      {sent && email ? (
+      {sent && channel ? (
         <View className="gap-row">
           <TextField
             value={code}
             onChangeText={(value) => setCode(value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
             placeholder="6 位验证码"
-            accessibilityLabel="邮箱验证码"
+            accessibilityLabel={`${noun}验证码`}
             inputMode="numeric"
             keyboardType="number-pad"
             autoComplete="one-time-code"
@@ -195,7 +202,7 @@ export function Verification({
           </Button>
         </View>
       ) : (
-        <Button onPress={() => void send()} disabled={!email || sending}>
+        <Button onPress={() => void send()} disabled={!channel || sending}>
           <Text>发送验证码</Text>
         </Button>
       )}

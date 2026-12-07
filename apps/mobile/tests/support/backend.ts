@@ -51,3 +51,9 @@ export async function takeDownAndRestore(pandaId: string): Promise<void> {
   const { apiBaseUrl, fixtureToken } = fixture();
   await postFixture(apiBaseUrl, fixtureToken, "takedown-restore", { pandaId });
 }
+
+/** Detaches a local test-OTP number (86199…) from any user, so the journey can sign up or bind it afresh. */
+export async function releasePhone(phone: string): Promise<void> {
+  const { apiBaseUrl, fixtureToken } = fixture();
+  await postFixture(apiBaseUrl, fixtureToken, "auth/release-phone", { phone });
+}

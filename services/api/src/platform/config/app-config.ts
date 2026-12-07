@@ -16,6 +16,13 @@ export interface AppleRevocationConfig {
   revokeEndpoint: string;
 }
 
+export interface AliyunSmsConfig {
+  accessKeyId: string;
+  accessKeySecret: string;
+  signName: string;
+  templateCode: string;
+}
+
 export interface EnvironmentConfig {
   APP_ENV: AppEnvironment;
   HOST: string;
@@ -53,6 +60,8 @@ export interface EnvironmentConfig {
   NEWS_AUTO_PUBLISH_TIERS: NewsSourceTier[];
   OPS_ALERT_WEBHOOK_URL: string | undefined;
   OPS_ALERT_WEBHOOK_FORMAT: OpsAlertWebhookFormat;
+  SEND_SMS_HOOK_SECRET: string | undefined;
+  ALIYUN_SMS: AliyunSmsConfig | undefined;
 }
 
 const APP_ENVIRONMENTS = new Set<AppEnvironment>([
@@ -190,6 +199,30 @@ function parseNewsAutoPublishTiers(value: unknown): NewsSourceTier[] {
   return [...new Set(items)] as NewsSourceTier[];
 }
 
+function parseSendSmsHookSecret(value: unknown): string | undefined {
+  const raw = optionalString(value);
+  if (raw === undefined) return undefined;
+  const base64 = raw.replace(/^v1,/, "").replace(/^whsec_/, "");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || Buffer.from(base64, "base64").length < 24) {
+    throw new Error("SEND_SMS_HOOK_SECRET must be the Supabase hook secret (v1,whsec_<base64>)");
+  }
+  return base64;
+}
+
+function parseAliyunSms(input: Record<string, unknown>): AliyunSmsConfig | undefined {
+  const accessKeyId = optionalString(input.ALIYUN_SMS_ACCESS_KEY_ID);
+  const accessKeySecret = optionalString(input.ALIYUN_SMS_ACCESS_KEY_SECRET);
+  const signName = optionalString(input.ALIYUN_SMS_SIGN_NAME);
+  const templateCode = optionalString(input.ALIYUN_SMS_TEMPLATE_CODE);
+  if (!accessKeyId && !accessKeySecret && !signName && !templateCode) return undefined;
+  if (!accessKeyId || !accessKeySecret || !signName || !templateCode) {
+    throw new Error(
+      "ALIYUN_SMS_ACCESS_KEY_ID, ALIYUN_SMS_ACCESS_KEY_SECRET, ALIYUN_SMS_SIGN_NAME, and ALIYUN_SMS_TEMPLATE_CODE must all be set together",
+    );
+  }
+  return { accessKeyId, accessKeySecret, signName, templateCode };
+}
+
 export function validateEnvironment(
   input: Record<string, unknown>,
 ): EnvironmentConfig & Record<string, unknown> {
@@ -323,6 +356,8 @@ export function validateEnvironment(
     NEWS_AUTO_PUBLISH_TIERS: parseNewsAutoPublishTiers(input.NEWS_AUTO_PUBLISH_TIERS),
     OPS_ALERT_WEBHOOK_URL: parseOpsAlertWebhookUrl(input.OPS_ALERT_WEBHOOK_URL, appEnv),
     OPS_ALERT_WEBHOOK_FORMAT: parseOpsAlertWebhookFormat(input.OPS_ALERT_WEBHOOK_FORMAT),
+    SEND_SMS_HOOK_SECRET: parseSendSmsHookSecret(input.SEND_SMS_HOOK_SECRET),
+    ALIYUN_SMS: parseAliyunSms(input),
   };
 }
 
@@ -450,6 +485,15 @@ export class AppConfig {
 
   public get opsAlertWebhookFormat(): OpsAlertWebhookFormat {
     return this.config.get("OPS_ALERT_WEBHOOK_FORMAT", { infer: true });
+  }
+
+  /** The base64 key Supabase Auth signs Send SMS hook calls with; undefined leaves the hook closed. */
+  public get sendSmsHookSecret(): string | undefined {
+    return this.config.get("SEND_SMS_HOOK_SECRET", { infer: true });
+  }
+
+  public get aliyunSms(): AliyunSmsConfig | undefined {
+    return this.config.get("ALIYUN_SMS", { infer: true });
   }
 
   public get appleRevocation(): AppleRevocationConfig | undefined {

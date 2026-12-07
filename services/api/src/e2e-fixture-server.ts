@@ -22,7 +22,7 @@ export async function createE2eFixtureApplication(): Promise<NestExpressApplicat
   const app = await NestFactory.create<NestExpressApplication>(
     E2eFixtureAppModule,
     new ExpressAdapter(),
-    { bufferLogs: true },
+    { bufferLogs: true, rawBody: true },
   );
   // Force guard resolution at startup so misconfigured tokens fail fast before listening.
   app.get(E2eFixtureGuard);
