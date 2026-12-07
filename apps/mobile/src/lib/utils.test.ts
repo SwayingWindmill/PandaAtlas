@@ -12,4 +12,8 @@ describe("cn", () => {
   it("lets a later text size replace the earlier one", () => {
     expect(cn("text-headline", "text-subheadline")).toBe("text-subheadline");
   });
+
+  it("lets a radius role replace a component's default radius", () => {
+    expect(cn("rounded-full px-6", "rounded-control")).toBe("px-6 rounded-control");
+  });
 });

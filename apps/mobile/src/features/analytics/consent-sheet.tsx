@@ -66,6 +66,7 @@ export function ConsentSheet() {
             <View className="gap-2.5 pt-1">
               <Button
                 className="rounded-control"
+                accessibilityLabel="同意并继续"
                 onPress={() => {
                   setAnalyticsConsent("granted");
                   track("onboarding_complete");
@@ -74,7 +75,12 @@ export function ConsentSheet() {
               >
                 <Text>同意并继续</Text>
               </Button>
-              <Button variant="secondary" className="rounded-control" onPress={() => setAnalyticsConsent("declined")}>
+              <Button
+                variant="secondary"
+                className="rounded-control"
+                accessibilityLabel="不同意"
+                onPress={() => setAnalyticsConsent("declined")}
+              >
                 <Text>不同意</Text>
               </Button>
             </View>
