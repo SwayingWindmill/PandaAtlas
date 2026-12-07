@@ -13,7 +13,8 @@ function clone<T>(value: T): T {
 describe("panda-enrichment parser", () => {
   it("accepts the shipped data/curation/panda-enrichment/top-pandas.json catalog", () => {
     const parsed = parsePandaEnrichment(shippedDocument);
-    expect(parsed.version).toBe("2026.11.22.1");
+    // Every data release bumps the version, so pin its shape, not its value.
+    expect(parsed.version).toMatch(/^\d{4}\.\d{2}\.\d{2}\.\d+$/);
     expect(parsed.items.length).toBeGreaterThanOrEqual(30);
     const leBao = parsed.items.find((item) => item.pandaSlug === "le-bao");
     expect(leBao?.facts.find((fact) => fact.fieldKey === "birth_date")?.value).toBe("2012-07-28");
