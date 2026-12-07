@@ -303,6 +303,9 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
   const recognizedCount = lifeList?.recognizedCount ?? 0;
   const followedCount = followed?.size ?? 0;
   const followedVenueCount = followedVenues?.size ?? 0;
+  // Only once both follow stores have loaded: a fan whose follows are still on their way, or whose followed
+  // pandas the index has not resolved yet, must not be told they follow nothing.
+  const followsNothing = followed !== null && followedVenues !== null && followedCount === 0 && followedVenueCount === 0;
   const placeCount = new Set(visits.map((visit) => visit.placeId)).size;
   const latestMilestone = milestones[0];
   const leadPanda = followedPandas[0] ?? litPandas[0];
@@ -349,7 +352,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               seenCount={seenCount}
               recognizedCount={recognizedCount}
               visitedPlaces={placeCount}
-              emptyHint="在现场见到熊猫、在猜熊猫里认出它，或去过一处场馆，护照就开始点亮。"
+              emptyHint={lifeList ? "在现场见到熊猫、在猜熊猫里认出它，或去过一处场馆，护照就开始点亮。" : undefined}
             />
           </PressScale>
 
@@ -485,7 +488,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
                 <Chevron />
               </View>
             </PressScale>
-          ) : (
+          ) : followsNothing ? (
             <PressScale role="link" accessibilityLabel="还没有关注的熊猫，去找熊猫" onPress={() => router.push("/find")}>
               <View
                 className="min-h-11 flex-row items-center justify-between gap-row rounded-group bg-card px-inset py-row"
@@ -500,7 +503,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
                 <Chevron />
               </View>
             </PressScale>
-          )}
+          ) : null}
         </View>
       )}
 
