@@ -494,7 +494,7 @@
     },
     {
       "key": "cq-cgj-2025-sixi-new-year-meal",
-      "publisher": "重庆市城市管理局",
+      "publisher": "第1眼TV-华龙网（重庆市城市管理局转载）",
       "title": "四喜丸子小年团年饭",
       "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202501/t20250124_14207549.html",
       "publishedOn": "2025-01-24",
@@ -506,7 +506,7 @@
     },
     {
       "key": "cq-cgj-2026-liangyue-cub-first-birthday",
-      "publisher": "重庆市城市管理局",
+      "publisher": "新华网（重庆市城市管理局转载）",
       "title": "重庆动物园大熊猫“良月”幼崽迎来一周岁生日",
       "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202607/t20260713_15819475.html",
       "publishedOn": "2026-07-13",
@@ -518,7 +518,7 @@
     },
     {
       "key": "cq-cgj-2025-youth-panda-visit",
-      "publisher": "重庆市城市管理局",
+      "publisher": "上游新闻（重庆市城市管理局转载）",
       "title": "渝澳青少年共绘明信片 呼吁全球一起保护大熊猫",
       "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202508/t20250813_14897830.html",
       "publishedOn": "2025-08-13",
@@ -530,7 +530,7 @@
     },
     {
       "key": "cq-cgj-2025-qiying-football-ambassador",
-      "publisher": "重庆市城市管理局",
+      "publisher": "第1眼TV-华龙网（重庆市城市管理局转载）",
       "title": "“萌”力邂逅活力 大熊猫“奇颖”正式“加盟”重庆这支足球队",
       "url": "https://cgj.cq.gov.cn/zwxx_173/bmdt/mtkd/202509/t20250930_15057117.html",
       "publishedOn": "2025-09-30",
@@ -550,28 +550,6 @@
       "accessState": "accessible",
       "evidenceTier": "primary",
       "publicSummary": "熊猫频道都江堰基地直播频道：春野、秋野。"
-    },
-    {
-      "key": "ipanda-live-dujiangyan-channel-list",
-      "publisher": "iPanda 熊猫频道",
-      "title": "iPanda都江堰直播频道名单",
-      "url": "https://www.ipanda.com/zb/index.shtml?guid=xiongmao20&id=2&image=&title=%E5%A4%A7%E7%86%8A%E7%8C%AB%E2%80%9C%E9%9D%92%E9%9D%92%E2%80%9D&url=xiongmao20",
-      "lastVerifiedOn": "2026-12-07",
-      "languageTag": "zh",
-      "accessState": "accessible",
-      "evidenceTier": "primary",
-      "publicSummary": "熊猫频道直播列表含都江堰基地的金嘟嘟、妃妃、娥眉等频道。"
-    },
-    {
-      "key": "ipanda-live-index-dujiangyan",
-      "publisher": "iPanda 熊猫频道",
-      "title": "国宝面对面当前直播：都江堰华盟盟、金嘟嘟",
-      "url": "https://live.ipanda.com/live/index.shtml",
-      "lastVerifiedOn": "2026-12-07",
-      "languageTag": "zh",
-      "accessState": "accessible",
-      "evidenceTier": "primary",
-      "publicSummary": "熊猫频道直播首页含“都江堰华盟盟、金嘟嘟”频道。"
     },
     {
       "key": "ipanda-live-nav-dujiangyan-ruixi-qiaoyi",
@@ -619,7 +597,7 @@
     },
     {
       "key": "ipanda-2025-dujiangyan-birthday-enrichment",
-      "publisher": "中国大熊猫保护研究中心 / iPanda",
+      "publisher": "熊猫频道 / 中国大熊猫保护研究中心",
       "title": "熊猫中心2025大熊猫生日季丰容第三场活动在都江堰基地举行",
       "url": "https://news.ipanda.com/2025/09/12/ARTI5fdg7JNmYAOGKuzkqD2x250912.shtml",
       "publishedOn": "2025-09-12",
@@ -1804,46 +1782,6 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["ipanda-live-dujiangyan-chunye-qiuye"]
-      }
-    },
-    {
-      "pandaSlug": "e-mei-qiaoqiao-offspring-2020",
-      "currentResidency": {
-        "placeSlug": "ccrcgp-dujiangyan-base",
-        "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
-      }
-    },
-    {
-      "pandaSlug": "fei-fei-anshan-ganggang-mother",
-      "currentResidency": {
-        "placeSlug": "ccrcgp-dujiangyan-base",
-        "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
-      }
-    },
-    {
-      "pandaSlug": "jin-du-du-dujiangyan-2019",
-      "currentResidency": {
-        "placeSlug": "ccrcgp-dujiangyan-base",
-        "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ipanda-live-dujiangyan-channel-list"]
-      }
-    },
-    {
-      "pandaSlug": "hua-meng-meng-huamei-twin-2019",
-      "currentResidency": {
-        "placeSlug": "ccrcgp-dujiangyan-base",
-        "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ipanda-live-index-dujiangyan"]
       }
     },
     {
