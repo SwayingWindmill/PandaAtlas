@@ -24,10 +24,10 @@ const workflowPath = path.join(repoRoot, ".github", "workflows", "batch-operatio
 test("batch catalog exposes the standard operations", () => {
   const catalog = loadBatchCatalog();
   assert.deepEqual(validateBatchCatalog(catalog), []);
-  assert.equal(catalog.operations.length, 6);
+  assert.equal(catalog.operations.length, 7);
   assert.deepEqual(
     catalog.operations.filter((item) => item.status === "ready").map((item) => item.id),
-    ["curation.validate", "curation.guess-questions", "curation.learning", "curation.content", "media.process", "release.publish"],
+    ["curation.validate", "curation.guess-questions", "curation.learning", "curation.content", "media.import-photos", "media.process", "release.publish"],
   );
 });
 
@@ -38,6 +38,7 @@ test("database adapters are approval-gated production writes that need the built
     ["curation.guess-questions", "data/curation/guess-questions/2026.10.27.1.json"],
     ["curation.learning", "data/curation/learning/learning.json"],
     ["curation.content", "data/curation/venue-news/venue-news.json"],
+    ["media.import-photos", "data/curation/panda-enrichment/photos.json"],
   ]) {
     const operation = catalog.operations.find((item) => item.id === operationId);
     assert.equal(operation.effect, "production-write");
@@ -182,8 +183,8 @@ test("approval execution requires change reference and protected environment", a
 
 test("tracked workflow passes and unsafe mutations fail", async () => {
   assert.deepEqual(checkBatchWorkflowInterface({ repositoryRoot: repoRoot, quiet: true }), {
-    operations: 6,
-    ready: 6,
+    operations: 7,
+    ready: 7,
   });
   const catalog = loadBatchCatalog();
   const workflowText = await readFile(workflowPath, "utf8");

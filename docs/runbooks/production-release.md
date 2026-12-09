@@ -60,6 +60,8 @@ The owner enters this content alone, as [content entry](content-entry.md) descri
 3. `release.publish` with the release manifest (for example `data/release-manifests/2026.11.22.1.json`)
 4. `curation.guess-questions` with the question batch manifest (for example `data/curation/guess-questions/2026.11.22.1.json`)
 
+Panda photos come from the licence ledger `data/curation/panda-enrichment/photos.json`. After its pull request merges, run the workflow on `main` with operation `media.import-photos`, that file as manifest, **execute** checked, and approve `production-batch`. It needs the repository secrets `CLOUDFLARE_ACCOUNT_ID` and `R2_MEDIA_WRITE_TOKEN` (an API token limited to object writes on `panda-atlas-media`) besides the database secrets. Each new photo is encoded to a 1200 px WebP, uploaded as `pandas/photos/<sha256>.webp`, and recorded in `media.assets` with its licence and linked to its pandas; photos already imported are skipped, so a rerun changes nothing. The photos appear only after the next `release.publish` and a sync of `apps/web/worker/published-photo-keys.json`.
+
 Publish a content release afterwards so the app serves institution and top-panda updates. Earlier content was shipped as `*_institution_content.sql` migrations; those stay as applied history.
 
 ### Add 猜熊猫 questions

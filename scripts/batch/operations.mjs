@@ -37,6 +37,7 @@ const EXPECTED_OPERATION_IDS = new Set([
   "curation.learning",
   "curation.content",
   "media.process",
+  "media.import-photos",
   "release.publish",
 ]);
 const EXPECTED_READY_COMMANDS = new Map([
@@ -75,6 +76,7 @@ const EXPECTED_READY_COMMANDS = new Map([
   ["curation.guess-questions", ["node", "services/api/dist/guess-questions-command.js"]],
   ["curation.learning", ["node", "services/api/dist/learning-command.js"]],
   ["curation.content", ["node", "services/api/dist/content-command.js"]],
+  ["media.import-photos", ["node", "services/api/dist/photo-import-command.js"]],
   ["release.publish", ["node", "services/api/dist/release-command.js", "publish"]],
 ]);
 

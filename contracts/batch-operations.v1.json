@@ -55,6 +55,16 @@
       "artifact_paths": [".batch-work/content"]
     },
     {
+      "id": "media.import-photos",
+      "status": "ready",
+      "effect": "production-write",
+      "approval_required": true,
+      "manifest_required": true,
+      "idempotency": "Imports the photo licence ledger (data/curation/panda-enrichment/photos.json): each new photo is encoded once to a 1200 px WebP, uploaded to the media bucket under its content hash, and written to media.assets with its licence under an asset id derived from its source page, then linked to the panda. Photos whose asset already exists are not downloaded or uploaded again and existing panda links are kept, so a repeated run changes nothing.",
+      "command": ["node", "services/api/dist/photo-import-command.js"],
+      "artifact_paths": [".batch-work/photos"]
+    },
+    {
       "id": "media.process",
       "status": "ready",
       "effect": "generated-output",

@@ -21,6 +21,7 @@ The workflow is manual-only. Its default behavior is to validate the catalog and
 | `curation.learning` | Ready | Production write | `production-batch` |
 | `curation.content` | Ready | Production write | `production-batch` |
 | `media.process` | Ready | Generated output | No |
+| `media.import-photos` | Ready | Production write | `production-batch` |
 | `release.publish` | Ready | Production write | `production-batch` |
 
 Changing an existing operation or introducing a planned one requires both a catalog change and a matching code-level update in `scripts/batch/operations.mjs`; an unallowlisted operation fails closed.
