@@ -33,13 +33,19 @@ function ledgerPhoto(pandaSlug: string, file: string) {
 
 describe("media.import-photos", () => {
   it("imports each photo once with its licence, links group photos to every panda, and changes nothing on a second run", async () => {
-    const original = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#204060" } }).jpeg().toBuffer();
+    const image = (background: string) =>
+      sharp({ create: { width: 1600, height: 900, channels: 3, background } }).jpeg().toBuffer();
+    const originals = new Map([
+      ["Solo.jpg", await image("#204060")],
+      ["Group.jpg", await image("#604020")],
+      ["Group-copy.jpg", await image("#604020")],
+    ]);
     const fetched: string[] = [];
     const uploaded = new Map<string, number>();
     const deps = {
       fetchOriginal: (url: string) => {
         fetched.push(url);
-        return Promise.resolve(new Uint8Array(original));
+        return Promise.resolve(new Uint8Array(originals.get(url.split("/").at(-1)!)!));
       },
       storage: {
         put: (key: string, body: Buffer) => {
@@ -63,12 +69,14 @@ describe("media.import-photos", () => {
             ledgerPhoto("photo-import-a", "Solo.jpg"),
             ledgerPhoto("photo-import-a", "Group.jpg"),
             ledgerPhoto("photo-import-b", "Group.jpg"),
+            ledgerPhoto("photo-import-b", "Group-copy.jpg"),
           ],
         });
 
         const first = await importPhotos(trx, ledger, deps);
-        expect(first).toMatchObject({ assetsCreated: 2, assetsExisting: 0, linksCreated: 3, linksExisting: 0 });
-        expect(fetched).toHaveLength(2);
+        expect(first).toMatchObject({ assetsCreated: 2, linksCreated: 3, linksExisting: 1 });
+        expect(fetched).toHaveLength(3);
+        expect(uploaded.size).toBe(2);
         expect([...uploaded.keys()].every((key) => /^pandas\/photos\/[0-9a-f]{64}\.webp$/.test(key))).toBe(true);
 
         const asset = await trx
@@ -90,6 +98,7 @@ describe("media.import-photos", () => {
           licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
           commercialUse: true,
           checkedOn: "2026-12-09",
+          identityEvidence: "The caption names the panda.",
         });
 
         const links = await trx
@@ -105,8 +114,8 @@ describe("media.import-photos", () => {
         expect(links.filter((link) => link.panda_id === pandaIds.get("photo-import-b")).map((link) => link.usage_role)).toEqual(["cover"]);
 
         const second = await importPhotos(trx, ledger, deps);
-        expect(second).toMatchObject({ assetsCreated: 0, assetsExisting: 2, linksCreated: 0, linksExisting: 3, pandas: [] });
-        expect(fetched).toHaveLength(2);
+        expect(second).toMatchObject({ assetsCreated: 0, linksCreated: 0, linksExisting: 4, pandas: [] });
+        expect(uploaded.size).toBe(2);
         throw new Rollback();
       }),
     ).rejects.toBeInstanceOf(Rollback);

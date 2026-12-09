@@ -21,7 +21,8 @@ import type { Database } from "./platform/database/database.types.js";
 export const LEDGER_PATH = "data/curation/panda-enrichment/photos.json";
 export const MEDIA_BUCKET = "panda-atlas-media";
 const REPORT_DIRECTORY = ".batch-work/photos";
-const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;
+const MAX_ORIGINAL_BYTES = 64 * 1024 * 1024;
+const REQUEST_TIMEOUT_MS = 120_000;
 const MAX_INPUT_PIXELS = 80_000_000;
 const LONG_EDGE = 1200;
 const ASSET_ID_NAMESPACE = "pandaatlas:media:photo-ledger:";
@@ -172,16 +173,40 @@ export async function importPhotos(db: Kysely<Database>, ledger: PhotoLedger, de
 
   // Uploads come first and are content-addressed, so a failed run leaves at most unreferenced objects that the
   // next run overwrites with the same bytes.
+  // Two source pages whose images encode to the same bytes share one object key, which media.assets allows once,
+  // so the later page links to the asset already holding that key.
+  const assetIdBySource = new Map([...bySource.keys()].map((sourceUrl) => [sourceUrl, photoAssetId(sourceUrl)]));
   const newAssets: Array<{ assetId: string; photo: LedgerPhoto; key: string; sha256: string; bytes: number; originalSha256: string }> = [];
   for (const [sourceUrl, photo] of bySource) {
-    const assetId = photoAssetId(sourceUrl);
-    if (existing.has(assetId)) continue;
+    if (existing.has(assetIdBySource.get(sourceUrl)!)) continue;
     const original = await deps.fetchOriginal(photo.assetUrl);
     const webp = await encodeWebp(original);
     const sha256 = createHash("sha256").update(webp).digest("hex");
     const key = `pandas/photos/${sha256}.webp`;
+    const holder =
+      newAssets.find((asset) => asset.key === key)?.assetId ??
+      (
+        await db
+          .selectFrom("media.assets")
+          .select("asset_id")
+          .where("storage_bucket", "=", MEDIA_BUCKET)
+          .where("storage_key", "=", key)
+          .where("object_version", "is", null)
+          .executeTakeFirst()
+      )?.asset_id;
+    if (holder) {
+      assetIdBySource.set(sourceUrl, holder);
+      continue;
+    }
     await deps.storage.put(key, webp, "image/webp");
-    newAssets.push({ assetId, photo, key, sha256, bytes: webp.byteLength, originalSha256: createHash("sha256").update(original).digest("hex") });
+    newAssets.push({
+      assetId: assetIdBySource.get(sourceUrl)!,
+      photo,
+      key,
+      sha256,
+      bytes: webp.byteLength,
+      originalSha256: createHash("sha256").update(original).digest("hex"),
+    });
   }
 
   const inTransaction = <T>(work: (trx: Kysely<Database>) => Promise<T>) =>
@@ -211,6 +236,7 @@ export async function importPhotos(db: Kysely<Database>, ledger: PhotoLedger, de
             licenseUrl: photo.licenseUrl,
             commercialUse: photo.commercialUse,
             checkedOn: photo.checkedOn,
+            identityEvidence: photo.identityEvidence,
             altZh: photo.altZh,
             originalSha256: asset.originalSha256,
           },
@@ -223,7 +249,7 @@ export async function importPhotos(db: Kysely<Database>, ledger: PhotoLedger, de
     const added = new Map<string, number>();
     for (const photo of ledger.photos) {
       const pandaId = pandaIds.get(photo.pandaSlug)!;
-      const assetId = photoAssetId(photo.sourceUrl);
+      const assetId = assetIdBySource.get(photo.sourceUrl)!;
       const links = await trx
         .selectFrom("media.panda_assets")
         .select(["asset_id", "usage_role", "display_order"])
@@ -283,8 +309,12 @@ function required(name: string): string {
 }
 
 async function fetchOriginal(url: string): Promise<Uint8Array> {
-  const response = await fetch(url, { headers: { "user-agent": "PandaAtlasMediaImport/1.0" }, redirect: "error" });
+  const response = await fetch(url, {
+    headers: { "user-agent": "PandaAtlasMediaImport/1.0" },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
   if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
+  if (new URL(response.url).hostname !== ASSET_HOST) throw new Error(`${url} redirected off ${ASSET_HOST}.`);
   const declared = Number(response.headers.get("content-length") ?? 0);
   if (declared > MAX_ORIGINAL_BYTES) throw new Error(`${url} is larger than ${MAX_ORIGINAL_BYTES} bytes.`);
   return new Uint8Array(await response.arrayBuffer());
@@ -299,6 +329,7 @@ function r2Storage(accountId: string, token: string): PhotoStorage {
         method: "PUT",
         headers: { authorization: `Bearer ${token}`, "content-type": contentType },
         body: new Uint8Array(body),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
       if (!response.ok) throw new Error(`R2 upload of ${key} answered ${response.status}.`);
     },
