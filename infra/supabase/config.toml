@@ -123,6 +123,15 @@ max_frequency = "5s"
 8619900000005 = "123456"
 8619900000006 = "123456"
 
+# The Supabase CLI turns phone sign-in off unless a built-in provider is enabled; it ignores the
+# Send SMS hook. This placeholder is never called: test numbers skip sending, and any other local
+# number fails with sms_send_failed. Production uses the hook, not Twilio.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local-placeholder"
+message_service_sid = "local-placeholder"
+auth_token = "local-placeholder"
+
 [edge_runtime]
 enabled = false
 policy = "per_worker"
