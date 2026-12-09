@@ -85,7 +85,9 @@ def https_host(value: object) -> str | None:
     if not isinstance(value, str):
         return None
     parsed = urlparse(value)
-    return parsed.hostname if parsed.scheme == "https" else None
+    if parsed.scheme != "https" or parsed.query or parsed.fragment:
+        return None
+    return parsed.hostname
 
 
 def validate_photo(photo: object, known_pandas: set[str], at: str) -> list[str]:
@@ -102,9 +104,9 @@ def validate_photo(photo: object, known_pandas: set[str], at: str) -> list[str]:
     if photo.get("pandaSlug") not in known_pandas:
         errors.append(f"{at}.pandaSlug {photo.get('pandaSlug')!r} is not in the published panda list")
     if https_host(photo.get("sourceUrl")) not in SOURCE_HOSTS:
-        errors.append(f"{at}.sourceUrl must be an https file page on {sorted(SOURCE_HOSTS)}")
+        errors.append(f"{at}.sourceUrl must be an https file page on {sorted(SOURCE_HOSTS)} without a query")
     if https_host(photo.get("assetUrl")) not in ASSET_HOSTS:
-        errors.append(f"{at}.assetUrl must be an https original on {sorted(ASSET_HOSTS)}")
+        errors.append(f"{at}.assetUrl must be an https original on {sorted(ASSET_HOSTS)} without a query")
 
     license_id = photo.get("licenseId")
     if license_id not in LICENSES:

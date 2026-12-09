@@ -76,6 +76,13 @@ class PandaPhotosTests(unittest.TestCase):
         )
         self.assertEqual(len(errors), 3, errors)
 
+    def test_tracking_query_on_urls_is_refused(self):
+        errors = VALIDATOR.validate(
+            document(photo(assetUrl="https://upload.wikimedia.org/wikipedia/commons/a/ab/x.jpg?utm_source=commons")),
+            KNOWN,
+        )
+        self.assertTrue(any("without a query" in e for e in errors), errors)
+
     def test_duplicate_source_for_same_panda_is_refused(self):
         errors = VALIDATOR.validate(document(photo(), photo()), KNOWN)
         self.assertTrue(any("repeats" in e for e in errors), errors)
