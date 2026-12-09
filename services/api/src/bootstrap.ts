@@ -55,6 +55,8 @@ export async function configureApplication(
 export async function createApplication(): Promise<NestExpressApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, new ExpressAdapter(), {
     bufferLogs: true,
+    // Keeps request.rawBody for signed webhooks (the Supabase Send SMS hook).
+    rawBody: true,
   });
   return configureApplication(app);
 }

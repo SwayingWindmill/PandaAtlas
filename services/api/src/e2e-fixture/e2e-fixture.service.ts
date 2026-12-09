@@ -18,6 +18,7 @@ import {
 } from "../modules/publication/application/publication.application.js";
 import { publishRelease } from "../modules/publication/application/release-command.js";
 import type { ReleaseManifest } from "../modules/publication/application/release-manifest.js";
+import { sql } from "kysely";
 import { DatabaseService } from "../platform/database/database.service.js";
 import { RecentAuthCutoffStore } from "./recent-auth-cutoff.store.js";
 
@@ -294,5 +295,22 @@ export class E2eFixtureService {
       accountId,
       cutoffMs: this.cutoffs.expire(accountId, afterEpochSeconds),
     };
+  }
+
+  /**
+   * Frees a test-OTP number from whichever local user holds it, so a journey that signs up or binds it starts
+   * from a number nobody has, however many runs came before on this database.
+   */
+  public async releasePhone(phone: string): Promise<{ released: number }> {
+    return this.database.transaction(async (transaction) => {
+      await sql`delete from auth.identities where provider = 'phone' and identity_data ->> 'phone' = ${phone}`.execute(
+        transaction,
+      );
+      const result = await sql`
+        update auth.users set phone = null, phone_confirmed_at = null, phone_change = '', phone_change_token = ''
+        where phone = ${phone} or phone_change = ${phone}
+      `.execute(transaction);
+      return { released: Number(result.numAffectedRows ?? 0) };
+    });
   }
 }

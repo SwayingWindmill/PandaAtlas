@@ -81,7 +81,8 @@ enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = true
 enable_anonymous_sign_ins = false
-enable_manual_linking = false
+# Lets a signed-in fan unbind a phone or email (unlinkIdentity); Auth refuses to remove the last identity.
+enable_manual_linking = true
 minimum_password_length = 8
 
 [auth.email]
@@ -106,10 +107,30 @@ enroll_enabled = true
 verify_enabled = true
 
 [auth.sms]
-enable_signup = false
-enable_confirmations = false
+# Mainland phone sign-in. Production delivers codes through the Send SMS hook (services/api
+# POST /api/v2/auth/hooks/send-sms); locally only the test numbers below work, and they skip sending.
+enable_signup = true
+enable_confirmations = true
 template = "Your code is {{ .Code }}"
 max_frequency = "5s"
+
+# Fixed codes for local runs and e2e; they send nothing. Each journey uses its own number.
+[auth.sms.test_otp]
+8619900000001 = "123456"
+8619900000002 = "123456"
+8619900000003 = "123456"
+8619900000004 = "123456"
+8619900000005 = "123456"
+8619900000006 = "123456"
+
+# The Supabase CLI turns phone sign-in off unless a built-in provider is enabled; it ignores the
+# Send SMS hook. This placeholder is never called: test numbers skip sending, and any other local
+# number fails with sms_send_failed. Production uses the hook, not Twilio.
+[auth.sms.twilio]
+enabled = true
+account_sid = "local-placeholder"
+message_service_sid = "local-placeholder"
+auth_token = "local-placeholder"
 
 [edge_runtime]
 enabled = false

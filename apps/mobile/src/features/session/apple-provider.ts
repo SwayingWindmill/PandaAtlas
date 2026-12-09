@@ -1,4 +1,4 @@
-export type AuthProvider = "apple" | "email" | "other";
+export type AuthProvider = "apple" | "email" | "phone" | "other";
 
 export interface AuthUserLike {
   app_metadata?: { provider?: unknown } | null;
@@ -18,6 +18,12 @@ export function resolveAuthProvider(user: AuthUserLike | null | undefined): Auth
     user.identities?.some((identity) => identity.provider === "email")
   ) {
     return "email";
+  }
+  if (
+    user.app_metadata?.provider === "phone" ||
+    user.identities?.some((identity) => identity.provider === "phone")
+  ) {
+    return "phone";
   }
   return "other";
 }

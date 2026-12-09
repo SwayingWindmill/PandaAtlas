@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post, UseGuards, VERSION_NEUTRAL } from "@nestjs/common";
 import { Public } from "../platform/auth/public.decorator.js";
-import { ExpireRecentAuthDto, RunScheduledCyclesDto, TakeDownAndRestoreDto } from "./e2e-fixture.dto.js";
+import { ExpireRecentAuthDto, ReleasePhoneDto, RunScheduledCyclesDto, TakeDownAndRestoreDto } from "./e2e-fixture.dto.js";
 import { E2eFixtureGuard } from "./e2e-fixture.guard.js";
 import { E2eFixtureService, type MobileJourneySeedResult } from "./e2e-fixture.service.js";
 
@@ -36,5 +36,11 @@ export class E2eFixtureController {
     @Body() body: ExpireRecentAuthDto,
   ): { accountId: string; cutoffMs: number } {
     return this.fixtures.expireRecentAuth(body.accountId, body.afterEpochSeconds);
+  }
+
+  @Post("auth/release-phone")
+  @HttpCode(200)
+  public releasePhone(@Body() body: ReleasePhoneDto): Promise<{ released: number }> {
+    return this.fixtures.releasePhone(body.phone);
   }
 }

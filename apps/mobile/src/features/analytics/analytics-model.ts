@@ -10,7 +10,7 @@ export interface AnalyticsEvents {
   institution_view: { slug: string };
   checkin: { place: string };
   share: { kind: ShareKind; slug?: string };
-  sign_in_success: { method: "email" | "apple" };
+  sign_in_success: { method: "email" | "phone" | "apple" };
   notification_open: { category: string };
   guess_answer: { correct: boolean };
 }

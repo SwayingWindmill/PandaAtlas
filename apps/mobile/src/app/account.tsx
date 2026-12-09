@@ -32,6 +32,7 @@ import {
 import { shortDay } from "@/features/engagement/seen";
 import { useAccount } from "@/features/session/account";
 import { useSession } from "@/features/session/session";
+import { SignInMethodsSection } from "@/features/session/sign-in-methods-section";
 import { Verification } from "@/features/session/verification";
 import { failedWithoutData } from "@/lib/query-failed";
 
@@ -179,6 +180,7 @@ export default function AccountScreen() {
   const { accountId, unavailable } = useAccount();
   const queryClient = useQueryClient();
   const email = session.status === "signedIn" ? session.email : null;
+  const phone = session.status === "signedIn" ? session.phone : null;
   const authProvider = session.status === "signedIn" ? session.authProvider : "other";
   // Privacy requests require recent email-code authentication on a live session; the API says when it lapses.
   const list = useQuery({ ...privacyRequestsQueryOptions(accountId ?? ""), enabled: accountId !== null });
@@ -268,13 +270,14 @@ export default function AccountScreen() {
 
   return (
     <Page label="我的" title="账号与数据">
+      {session.status === "signedIn" ? <SignInMethodsSection email={email} phone={phone} /> : null}
       {gate === "failed" ? (
         <LoadFailed message="暂时打不开。" onRetry={reload} />
       ) : null}
       {gate === "checking" ? (
         <Skeleton className="h-48 w-full rounded-card" accessibilityLabel="正在加载" />
       ) : null}
-      {gate === "verify" ? <Verification email={email} authProvider={authProvider} onVerified={() => void handleVerified()} /> : null}
+      {gate === "verify" ? <Verification email={email} phone={phone} authProvider={authProvider} onVerified={() => void handleVerified()} /> : null}
       {gate === "open" && requests ? (
         <Animated.View entering={PAGE_ENTER} className="gap-section">
           <ExportSection
