@@ -4,9 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ConfigModule validates the environment when bootstrap is imported, so the SMS settings must exist first.
 const SECRET = vi.hoisted(() => {
-  const secret = Buffer.from(
-    Array.from({ length: 32 }, (_, index) => index),
-  ).toString("base64");
+  const secret = Buffer.from(Array.from({ length: 32 }, (_, index) => index)).toString("base64");
   process.env.SEND_SMS_HOOK_SECRET = `v1,whsec_${secret}`;
   process.env.ALIYUN_SMS_ACCESS_KEY_ID = "test-key-id";
   process.env.ALIYUN_SMS_ACCESS_KEY_SECRET = "test-key-secret";
@@ -24,17 +22,11 @@ const URL_PATH = "/api/v2/auth/hooks/send-sms";
 
 let app: NestExpressApplication | undefined;
 
-function signedRequest(
-  body: unknown,
-  options: { secret?: string; timestamp?: number } = {},
-) {
+function signedRequest(body: unknown, options: { secret?: string; timestamp?: number } = {}) {
   const payload = JSON.stringify(body);
   const id = "msg_test";
   const timestamp = String(options.timestamp ?? Math.floor(Date.now() / 1_000));
-  const signature = createHmac(
-    "sha256",
-    Buffer.from(options.secret ?? SECRET, "base64"),
-  )
+  const signature = createHmac("sha256", Buffer.from(options.secret ?? SECRET, "base64"))
     .update(`${id}.${timestamp}.${payload}`)
     .digest("base64");
   return {
@@ -51,21 +43,12 @@ function signedRequest(
 }
 
 // Auth sends the recipient in sms.phone; user.phone is the number already on the account ("" for none).
-const hookBody = (phone: string, accountPhone = phone) => ({
-  user: { id: "u1", phone: accountPhone },
-  sms: { otp: "561166", phone },
-});
+const hookBody = (phone: string, accountPhone = phone) => ({ user: { id: "u1", phone: accountPhone }, sms: { otp: "561166", phone } });
 
 function aliyunAnswers(code: string) {
-  return vi
-    .spyOn(globalThis, "fetch")
-    .mockImplementation(() =>
-      Promise.resolve(
-        new Response(JSON.stringify({ Code: code, Message: code }), {
-          headers: { "content-type": "application/json" },
-        }),
-      ),
-    );
+  return vi.spyOn(globalThis, "fetch").mockImplementation(() =>
+    Promise.resolve(new Response(JSON.stringify({ Code: code, Message: code }), { headers: { "content-type": "application/json" } })),
+  );
 }
 
 beforeEach(() => {
@@ -108,10 +91,7 @@ describe("Supabase Send SMS hook", () => {
     const fetchMock = aliyunAnswers("OK");
     app = await createApplication();
 
-    const response = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000")),
-    );
+    const response = await injectHttp(app, signedRequest(hookBody("8613800138000")));
 
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toContain("application/json");
@@ -122,32 +102,20 @@ describe("Supabase Send SMS hook", () => {
     expect(sent.searchParams.get("PhoneNumbers")).toBe("13800138000");
     expect(sent.searchParams.get("TemplateParam")).toBe('{"code":"561166"}');
     expect(sent.searchParams.get("SignName")).toBe("吱熊猫");
-    const params = Object.fromEntries(
-      [...sent.searchParams].filter(([key]) => key !== "Signature"),
-    );
-    expect(sent.searchParams.get("Signature")).toBe(
-      signAliyunRpc(params, "test-key-secret"),
-    );
+    const params = Object.fromEntries([...sent.searchParams].filter(([key]) => key !== "Signature"));
+    expect(sent.searchParams.get("Signature")).toBe(signAliyunRpc(params, "test-key-secret"));
   });
 
   it("sends a phone-change code to the new number, not the account's current one", async () => {
     const fetchMock = aliyunAnswers("OK");
     app = await createApplication();
 
-    const fromEmailAccount = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000", "")),
-    );
-    const replacingPhone = await injectHttp(
-      app,
-      signedRequest(hookBody("8613900139000", "8613800138000")),
-    );
+    const fromEmailAccount = await injectHttp(app, signedRequest(hookBody("8613800138000", "")));
+    const replacingPhone = await injectHttp(app, signedRequest(hookBody("8613900139000", "8613800138000")));
 
     expect(fromEmailAccount.json()).toEqual({});
     expect(replacingPhone.json()).toEqual({});
-    const recipients = fetchMock.mock.calls.map(([url]) =>
-      new URL(url as string).searchParams.get("PhoneNumbers"),
-    );
+    const recipients = fetchMock.mock.calls.map(([url]) => new URL(url as string).searchParams.get("PhoneNumbers"));
     expect(recipients).toEqual(["13800138000", "13900139000"]);
   });
 
@@ -155,17 +123,10 @@ describe("Supabase Send SMS hook", () => {
     const fetchMock = aliyunAnswers("OK");
     app = await createApplication();
 
-    const forged = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000"), {
-        secret: randomBytes(32).toString("base64"),
-      }),
-    );
+    const forged = await injectHttp(app, signedRequest(hookBody("8613800138000"), { secret: randomBytes(32).toString("base64") }));
     const stale = await injectHttp(
       app,
-      signedRequest(hookBody("8613800138000"), {
-        timestamp: Math.floor(Date.now() / 1_000) - 600,
-      }),
+      signedRequest(hookBody("8613800138000"), { timestamp: Math.floor(Date.now() / 1_000) - 600 }),
     );
     const tampered = signedRequest(hookBody("8613800138000"));
     tampered.payload = JSON.stringify(hookBody("8613900139000"));
@@ -182,15 +143,10 @@ describe("Supabase Send SMS hook", () => {
     const fetchMock = aliyunAnswers("OK");
     app = await createApplication();
 
-    const response = await injectHttp(
-      app,
-      signedRequest(hookBody("14155550123")),
-    );
+    const response = await injectHttp(app, signedRequest(hookBody("14155550123")));
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({
-      error: { http_code: 400, message: "目前只支持中国大陆手机号。" },
-    });
+    expect(response.json()).toEqual({ error: { http_code: 400, message: "目前只支持中国大陆手机号。" } });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -198,18 +154,12 @@ describe("Supabase Send SMS hook", () => {
     aliyunAnswers("isv.BUSINESS_LIMIT_CONTROL");
     app = await createApplication();
 
-    const response = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000")),
-    );
+    const response = await injectHttp(app, signedRequest(hookBody("8613800138000")));
 
     // Auth reads a hook error only from a 200 response, then answers the app with its http_code.
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
-      error: {
-        http_code: 429,
-        message: "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。",
-      },
+      error: { http_code: 429, message: "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。" },
     });
   });
 
@@ -217,31 +167,21 @@ describe("Supabase Send SMS hook", () => {
     aliyunAnswers("isv.SMS_SIGNATURE_ILLEGAL");
     app = await createApplication();
 
-    const response = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000")),
-    );
+    const response = await injectHttp(app, signedRequest(hookBody("8613800138000")));
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({ error: { http_code: 503 } });
   });
 
   it("refuses calls when the deployment has no hook secret", async () => {
-    vi.spyOn(AppConfig.prototype, "sendSmsHookSecret", "get").mockReturnValue(
-      undefined,
-    );
+    vi.spyOn(AppConfig.prototype, "sendSmsHookSecret", "get").mockReturnValue(undefined);
     const fetchMock = aliyunAnswers("OK");
     app = await createApplication();
 
-    const response = await injectHttp(
-      app,
-      signedRequest(hookBody("8613800138000")),
-    );
+    const response = await injectHttp(app, signedRequest(hookBody("8613800138000")));
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({
-      error: { http_code: 503, message: "短信服务尚未开通，请改用邮箱登录。" },
-    });
+    expect(response.json()).toEqual({ error: { http_code: 503, message: "短信服务尚未开通，请改用邮箱登录。" } });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

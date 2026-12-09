@@ -13,7 +13,9 @@ import { supabase } from "@/lib/supabase";
 
 const CODE_LENGTH = 6;
 
-function sendMessage(error: { status?: number; code?: string }): string {
+function sendMessage(error: { status?: number; code?: string; message: string }): string {
+  // The Send SMS hook words its refusals in Chinese; show them as they are.
+  if (/\p{Script=Han}/u.test(error.message)) return error.message;
   if (error.status === 429 || error.code?.startsWith("over_")) {
     return "发送太频繁了，请稍后再试。";
   }

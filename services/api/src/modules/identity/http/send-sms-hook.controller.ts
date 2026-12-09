@@ -3,15 +3,8 @@ import { ApiExcludeController } from "@nestjs/swagger";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Public } from "../../../platform/auth/public.decorator.js";
 import { AppConfig } from "../../../platform/config/app-config.js";
-import {
-  serializeError,
-  StructuredLoggerService,
-} from "../../../platform/observability/structured-logger.service.js";
-import {
-  SMS_SENDER,
-  SmsRecipientLimitedError,
-  type SmsSender,
-} from "../application/sms-sender.port.js";
+import { serializeError, StructuredLoggerService } from "../../../platform/observability/structured-logger.service.js";
+import { SMS_SENDER, SmsRecipientLimitedError, type SmsSender } from "../application/sms-sender.port.js";
 import { verifyStandardWebhook } from "./standard-webhook.js";
 
 /**
@@ -34,25 +27,13 @@ function header(request: IncomingMessage, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function readPayload(
-  body: unknown,
-): { phone: string; otp: string } | undefined {
+function readPayload(body: unknown): { phone: string; otp: string } | undefined {
   if (typeof body !== "object" || body === null) return undefined;
   // A phone change carries the new number in sms.phone; user.phone still holds the old one, if any.
-  const { user, sms } = body as {
-    user?: { phone?: unknown };
-    sms?: { otp?: unknown; phone?: unknown };
-  };
-  const phone =
-    typeof sms?.phone === "string" && sms.phone !== ""
-      ? sms.phone
-      : user?.phone;
+  const { user, sms } = body as { user?: { phone?: unknown }; sms?: { otp?: unknown; phone?: unknown } };
+  const phone = typeof sms?.phone === "string" && sms.phone !== "" ? sms.phone : user?.phone;
   const otp = sms?.otp;
-  return typeof phone === "string" &&
-    typeof otp === "string" &&
-    /^\d{4,10}$/.test(otp)
-    ? { phone, otp }
-    : undefined;
+  return typeof phone === "string" && typeof otp === "string" && /^\d{4,10}$/.test(otp) ? { phone, otp } : undefined;
 }
 
 /**
@@ -76,8 +57,7 @@ export class SendSmsHookController {
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<Record<string, never> | HookError> {
     const secret = this.config.sendSmsHookSecret;
-    if (secret === undefined)
-      return hookError(503, "短信服务尚未开通，请改用邮箱登录。");
+    if (secret === undefined) return hookError(503, "短信服务尚未开通，请改用邮箱登录。");
 
     const signed =
       request.rawBody !== undefined &&
@@ -99,21 +79,15 @@ export class SendSmsHookController {
     const payload = readPayload(request.body);
     if (payload === undefined) return hookError(400, "Malformed hook payload.");
     const mainland = MAINLAND_MOBILE.exec(payload.phone)?.[1];
-    if (mainland === undefined)
-      return hookError(400, "目前只支持中国大陆手机号。");
+    if (mainland === undefined) return hookError(400, "目前只支持中国大陆手机号。");
 
     try {
       await this.sender.sendCode(mainland, payload.otp);
       return {};
     } catch (error) {
-      this.logger.write("warn", "Send SMS hook could not deliver a code", {
-        error: serializeError(error),
-      });
+      this.logger.write("warn", "Send SMS hook could not deliver a code", { error: serializeError(error) });
       if (error instanceof SmsRecipientLimitedError) {
-        return hookError(
-          429,
-          "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。",
-        );
+        return hookError(429, "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。");
       }
       return hookError(503, "短信暂时发不出去，请稍后再试或改用邮箱登录。");
     }

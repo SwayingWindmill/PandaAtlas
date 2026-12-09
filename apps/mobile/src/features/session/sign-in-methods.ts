@@ -16,8 +16,8 @@ export class SignInMethodError extends Error {
 
 function bindMessage(error: { status?: number; code?: string; message: string }): string {
   if (error.code === "phone_exists") return "这个手机号已经是另一个账号的登录方式。请先用它登录那个账号并注销，或换一个号码。";
-  if (error.status === 429 || error.code?.startsWith("over_")) return "请求太频繁，请稍后再试。";
   if (/\p{Script=Han}/u.test(error.message)) return error.message;
+  if (error.status === 429 || error.code?.startsWith("over_")) return "请求太频繁，请稍后再试。";
   if (error.code === "validation_failed") return "手机号格式不对。";
   return "没能完成，请稍后再试。";
 }
