@@ -1,6 +1,6 @@
 {
   "version": "2026.12.09.1",
-  "updatedAt": "2026-12-07T12:00:00+08:00",
+  "updatedAt": "2026-12-09T12:00:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -2725,8 +2725,8 @@
       "currentResidency": {
         "placeSlug": "beijing-zoo",
         "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-09",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
       }
     },
@@ -2735,8 +2735,8 @@
       "currentResidency": {
         "placeSlug": "beijing-zoo",
         "startPrecision": "unknown",
-        "status": "confirmed",
-        "lastVerifiedOn": "2026-12-09",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
       }
     },
