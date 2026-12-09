@@ -73,3 +73,26 @@
 ```bash
 python scripts/curation/validate_panda_enrichment.py
 ```
+
+## 照片授权台账（`photos.json`）
+
+`data/curation/panda-enrichment/photos.json` 记录头部熊猫的开放授权照片，一张照片一条。它是授权台账：商用前按 `commercialUse` 筛选即可。CI 用 `scripts/curation/validate_panda_photos.py` 校验。
+
+| 字段 | 说明 |
+|---|---|
+| `pandaSlug` | 已发布目录（`data/curation/learning/published-pandas.json`）里的规范 `slug` |
+| `sourceUrl` | 照片在 Wikimedia Commons 的文件页 |
+| `assetUrl` | `upload.wikimedia.org` 上的原图 |
+| `author` / `credit` | 作者，以及 App 里显示的署名（如 `O01326 / Wikimedia Commons`） |
+| `licenseId` / `licenseUrl` | 授权，只收 CC0、公有领域、CC BY、CC BY-SA；NC 可以收但 `commercialUse` 必须为 `false`；ND 和无法核实的授权一律不收 |
+| `commercialUse` | 授权是否允许商用，必须与 `licenseId` 一致 |
+| `checkedOn` | 核对授权的日期 |
+| `identityEvidence` | 来源页里点名这只熊猫的原文或说明；合影要写明 |
+| `altZh` / `altEn` | 中英文说明 |
+
+规则：
+
+- 来源页的标题、描述或分类必须点名这只熊猫，并且时间、场馆与这只熊猫的档案一致。同名熊猫（如香港新旧两只安安、佳佳）最容易认错。
+- 拿不准、只能靠猜的照片不收，记在 `.audit/panda-photos.tsv`。
+- 不收水印图、社交媒体转载、AI 生成或修改过的照片。
+- 已经发布的照片不要重复登记。
