@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.07.3",
+  "version": "2026.12.09.1",
   "updatedAt": "2026-12-07T12:00:00+08:00",
   "sources": [
     {
@@ -1026,6 +1026,54 @@
       "accessState": "accessible",
       "evidenceTier": "secondary",
       "publicSummary": "报道点名晴晴、香竹、念念、玖玖、春俏、胖妞六只大熊猫在扬州世博园中心岛熊猫馆。"
+    },
+    {
+      "key": "cctv-2026-07-24-chongqing-yuke-yuai-birthday",
+      "publisher": "央视网",
+      "title": "重庆大熊猫双胞胎迎来四岁生日",
+      "url": "https://live.ipanda.com/2026/07/24/VIDE9DQazCpR54Z8C3IzvZte260724.shtml",
+      "publishedOn": "2026-07-24",
+      "lastVerifiedOn": "2026-12-09",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "重庆动物园大熊猫双胞胎渝可、渝爱在园内过 4 岁生日，游客专程到场。"
+    },
+    {
+      "key": "dzwww-2026-02-01-chongqing-zoo-pandas",
+      "publisher": "大众网",
+      "title": "重庆：大熊猫吃果果嬉戏玩耍",
+      "url": "https://jinan.dzwww.com/xinwenzhutu/ztjj/202602/t20260201_17384625.html",
+      "publishedOn": "2026-02-01",
+      "lastVerifiedOn": "2026-12-09",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "图片报道：2026 年 1 月 31 日在重庆动物园，莽灿灿、双双、喜喜、庆庆、渝爱进食、爬树、晒太阳。"
+    },
+    {
+      "key": "cctv-2026-06-28-chongqing-qiying-birthday",
+      "publisher": "央视网",
+      "title": "重庆动物园大熊猫“奇颖”迎2周岁生日",
+      "url": "https://photo.cctv.com/2026/06/28/PHOAk5RV5NnEafxXND8Fdfdo260628.shtml",
+      "publishedOn": "2026-06-28",
+      "lastVerifiedOn": "2026-12-09",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "重庆动物园大熊猫奇颖在园内过 2 岁生日。"
+    },
+    {
+      "key": "chinanews-2026-06-04-shenshuping-breeding",
+      "publisher": "中国新闻网",
+      "title": "探访四川卧龙神树坪基地：大熊猫“两情相悦”有门道",
+      "url": "https://www.chinanews.com/sh/2026/06-04/10634148.shtml",
+      "publishedOn": "2026-06-04",
+      "lastVerifiedOn": "2026-12-09",
+      "languageTag": "zh",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "记者在卧龙神树坪基地见到乔乔、泰山、红豆等数十只大熊猫。"
     }
   ],
   "items": [
@@ -2117,9 +2165,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
       }
     },
     {
@@ -2127,9 +2175,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
       }
     },
     {
@@ -2137,9 +2185,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
       }
     },
     {
@@ -2157,9 +2205,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["cq-cgj-2025-youth-panda-visit"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-youth-panda-visit"]
       }
     },
     {
@@ -2167,9 +2215,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["cq-cgj-2025-qiying-football-ambassador"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["cctv-2026-06-28-chongqing-qiying-birthday", "cq-cgj-2025-qiying-football-ambassador"]
       }
     },
     {
@@ -2567,9 +2615,9 @@
       "currentResidency": {
         "placeSlug": "ccrcgp-wolong-shenshuping-base",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["chinanews-2026-06-04-shenshuping-breeding", "chinanews-2025-07-17-ccrcgp-wolong-shenshuping-base"]
       }
     },
     {
@@ -2657,9 +2705,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["news-2025-11-28-chongqing-zoo"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "dzwww-2026-02-01-chongqing-zoo-pandas", "news-2025-11-28-chongqing-zoo"]
       }
     },
     {
@@ -2667,9 +2715,9 @@
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["news-2025-11-28-chongqing-zoo"]
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
+        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "news-2025-11-28-chongqing-zoo"]
       }
     },
     {
@@ -2677,8 +2725,8 @@
       "currentResidency": {
         "placeSlug": "beijing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
         "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
       }
     },
@@ -2687,8 +2735,8 @@
       "currentResidency": {
         "placeSlug": "beijing-zoo",
         "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-09",
         "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
       }
     },
