@@ -328,6 +328,15 @@ const commands = [
     effect: "read-only",
   },
   {
+    id: "curation.panda-photos-check",
+    category: "verification",
+    description: "Validate the panda photo licence ledger.",
+    command: "python",
+    args: ["scripts/curation/validate_panda_photos.py"],
+    requires: ["python"],
+    effect: "read-only",
+  },
+  {
     id: "curation.learning-check",
     category: "verification",
     description: "Validate learning content.",
@@ -531,6 +540,7 @@ export const DEVELOPMENT_SCOPE_COMMAND_IDS = Object.freeze({
     "curation.overseas-status-check",
     "curation.comparisons-check",
     "curation.panda-enrichment-check",
+    "curation.panda-photos-check",
     "curation.learning-check",
     "curation.panda-data-lint",
     "curation.panda-data-test",
