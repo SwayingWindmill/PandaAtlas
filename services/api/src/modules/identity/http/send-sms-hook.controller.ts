@@ -3,11 +3,21 @@ import { ApiExcludeController } from "@nestjs/swagger";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Public } from "../../../platform/auth/public.decorator.js";
 import { AppConfig } from "../../../platform/config/app-config.js";
-import { serializeError, StructuredLoggerService } from "../../../platform/observability/structured-logger.service.js";
-import { SMS_SENDER, SmsRecipientLimitedError, type SmsSender } from "../application/sms-sender.port.js";
+import {
+  serializeError,
+  StructuredLoggerService,
+} from "../../../platform/observability/structured-logger.service.js";
+import {
+  SMS_SENDER,
+  SmsRecipientLimitedError,
+  type SmsSender,
+} from "../application/sms-sender.port.js";
 import { verifyStandardWebhook } from "./standard-webhook.js";
 
-/** Supabase Auth's hook error body; Auth shows `message` to the app and answers with `http_code`. */
+/**
+ * Supabase Auth's hook error body. Auth reads it only from a 200 response, then answers the app with `http_code`
+ * and `message`; any other status reaches the app as a bare 500.
+ */
 interface HookError {
   error: { http_code: number; message: string };
 }
@@ -15,8 +25,7 @@ interface HookError {
 /** Supabase stores phones as digits without "+"; only mainland mobiles (+86 1xx xxxx xxxx) can get a code. */
 const MAINLAND_MOBILE = /^\+?86(1[3-9]\d{9})$/;
 
-function hookError(response: ServerResponse, status: number, message: string): HookError {
-  response.statusCode = status;
+function hookError(status: number, message: string): HookError {
   return { error: { http_code: status, message } };
 }
 
@@ -25,12 +34,25 @@ function header(request: IncomingMessage, name: string): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-function readPayload(body: unknown): { phone: string; otp: string } | undefined {
+function readPayload(
+  body: unknown,
+): { phone: string; otp: string } | undefined {
   if (typeof body !== "object" || body === null) return undefined;
-  const { user, sms } = body as { user?: { phone?: unknown }; sms?: { otp?: unknown } };
-  const phone = user?.phone;
+  // A phone change carries the new number in sms.phone; user.phone still holds the old one, if any.
+  const { user, sms } = body as {
+    user?: { phone?: unknown };
+    sms?: { otp?: unknown; phone?: unknown };
+  };
+  const phone =
+    typeof sms?.phone === "string" && sms.phone !== ""
+      ? sms.phone
+      : user?.phone;
   const otp = sms?.otp;
-  return typeof phone === "string" && typeof otp === "string" && /^\d{4,10}$/.test(otp) ? { phone, otp } : undefined;
+  return typeof phone === "string" &&
+    typeof otp === "string" &&
+    /^\d{4,10}$/.test(otp)
+    ? { phone, otp }
+    : undefined;
 }
 
 /**
@@ -54,7 +76,8 @@ export class SendSmsHookController {
     @Res({ passthrough: true }) response: ServerResponse,
   ): Promise<Record<string, never> | HookError> {
     const secret = this.config.sendSmsHookSecret;
-    if (secret === undefined) return hookError(response, 503, "短信服务尚未开通，请改用邮箱登录。");
+    if (secret === undefined)
+      return hookError(503, "短信服务尚未开通，请改用邮箱登录。");
 
     const signed =
       request.rawBody !== undefined &&
@@ -68,22 +91,31 @@ export class SendSmsHookController {
         request.rawBody,
         Math.floor(Date.now() / 1_000),
       );
-    if (!signed) return hookError(response, 401, "Invalid hook signature.");
+    if (!signed) {
+      response.statusCode = 401;
+      return hookError(401, "Invalid hook signature.");
+    }
 
     const payload = readPayload(request.body);
-    if (payload === undefined) return hookError(response, 400, "Malformed hook payload.");
+    if (payload === undefined) return hookError(400, "Malformed hook payload.");
     const mainland = MAINLAND_MOBILE.exec(payload.phone)?.[1];
-    if (mainland === undefined) return hookError(response, 400, "目前只支持中国大陆手机号。");
+    if (mainland === undefined)
+      return hookError(400, "目前只支持中国大陆手机号。");
 
     try {
       await this.sender.sendCode(mainland, payload.otp);
       return {};
     } catch (error) {
-      this.logger.write("warn", "Send SMS hook could not deliver a code", { error: serializeError(error) });
+      this.logger.write("warn", "Send SMS hook could not deliver a code", {
+        error: serializeError(error),
+      });
       if (error instanceof SmsRecipientLimitedError) {
-        return hookError(response, 429, "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。");
+        return hookError(
+          429,
+          "这个号码收到的验证码太多了，请稍后再试或改用邮箱登录。",
+        );
       }
-      return hookError(response, 503, "短信暂时发不出去，请稍后再试或改用邮箱登录。");
+      return hookError(503, "短信暂时发不出去，请稍后再试或改用邮箱登录。");
     }
   }
 }
