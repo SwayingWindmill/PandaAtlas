@@ -13,6 +13,7 @@
 | 海外大熊猫状态（归国熊猫） | `data/curation/overseas-status/overseas-status.json` | [SCHEMA.md](../../data/curation/overseas-status/SCHEMA.md) | `curation.content` |
 | 比一比（发现页） | `data/curation/comparisons/comparisons.json` | [SCHEMA.md](../../data/curation/comparisons/SCHEMA.md) | `curation.content` |
 | 头部大熊猫档案补全（事实、当前常驻场馆、确认血统） | `data/curation/panda-enrichment/top-pandas.json` | [SCHEMA.md](../../data/curation/panda-enrichment/SCHEMA.md) | `curation.content`（需先跑 `institutions.json`，之后再跑 `release.publish` 和 `curation.guess-questions`） |
+| 熊猫照片（开放授权照片及其授权台账） | `data/curation/panda-enrichment/photos.json` | [SCHEMA.md](../../data/curation/panda-enrichment/SCHEMA.md) | `media.import-photos`（之后再跑 `release.publish`，并同步 `apps/web/worker/published-photo-keys.json`） |
 | 科普、认脸挑战、月度挑战主题 | `data/curation/learning/learning.json` | [ARTICLE_SCHEMA.md](../../data/curation/learning/ARTICLE_SCHEMA.md) | `curation.learning` |
 | 熊猫档案、照片 | `data/curation/pandas/*.csv` | [README.md](../../data/curation/pandas/README.md) | 研究流水线和 `release.publish` |
 

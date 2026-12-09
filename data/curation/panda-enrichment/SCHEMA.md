@@ -96,3 +96,5 @@ python scripts/curation/validate_panda_enrichment.py
 - 拿不准、只能靠猜的照片不收，记在 `.audit/panda-photos.tsv`。
 - 不收水印图、社交媒体转载、AI 生成或修改过的照片。
 - 已经发布的照片不要重复登记。
+
+合并后由批处理操作 `media.import-photos` 导入：每张照片转成 1200 px WebP 上传到媒体桶，写入 `media.assets`（带授权字段）并关联到熊猫。同一来源页只导入一次，重跑不会重复。之后跑 `release.publish` 才会上线。
