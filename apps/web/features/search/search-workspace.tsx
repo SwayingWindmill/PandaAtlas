@@ -1,14 +1,12 @@
 "use client";
 
-import { Command as CommandPrimitive } from "cmdk";
-import { Search } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { ArchiveResultRow, type ArchiveSearchResult } from "@/components/command-menu-04";
-import { Command, CommandGroup, CommandList } from "@/components/ui/command";
+import { Command, CommandGroup, CommandInput, CommandList } from "@/components/ui/command";
 import type { PublicLocale } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
@@ -115,22 +113,24 @@ export function SearchWorkspace({
           }}
           shouldFilter={false}
         >
-          <div className={cn("flex min-h-16 items-center gap-3 px-4 sm:px-5", results.length && "border-b border-[rgb(24_49_42/14%)]")}>
-            <Search className="size-5 shrink-0 text-[#486158]" aria-hidden="true" />
-            <CommandPrimitive.Input
-              autoFocus={!state.q}
-              className="min-w-0 flex-1 bg-transparent py-4 text-base outline-none placeholder:text-[#6b7f77]"
-              enterKeyHint="search"
-              maxLength={SEARCH_QUERY_MAX_LENGTH}
-              name="q"
-              onValueChange={setQuery}
-              placeholder={t.placeholder}
-              value={query}
-            />
-          </div>
+          <CommandInput
+            autoFocus={!state.q}
+            className="h-auto min-w-0 flex-1 bg-transparent py-4 text-base outline-none placeholder:text-[#6b7f77]"
+            enterKeyHint="search"
+            iconClassName="size-5 text-[#486158] opacity-100"
+            maxLength={SEARCH_QUERY_MAX_LENGTH}
+            name="q"
+            onValueChange={setQuery}
+            placeholder={t.placeholder}
+            value={query}
+            wrapperClassName={cn(
+              "h-auto min-h-16 gap-3 border-b-0 px-4 sm:px-5",
+              results.length > 0 && "border-b border-[rgb(24_49_42/14%)]",
+            )}
+          />
 
-          {results.length ? (
-            <CommandList className="max-h-none px-1 py-2">
+          <CommandList className="max-h-none px-1 py-2" open={results.length > 0}>
+            {results.length > 0 ? (
               <CommandGroup
                 heading={t.results}
                 className="p-0 **:[[cmdk-group-heading]]:sr-only"
@@ -150,8 +150,8 @@ export function SearchWorkspace({
                   />
                 ))}
               </CommandGroup>
-            </CommandList>
-          ) : null}
+            ) : null}
+          </CommandList>
         </Command>
       </form>
 

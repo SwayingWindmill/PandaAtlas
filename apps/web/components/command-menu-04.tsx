@@ -6,7 +6,6 @@
  * command-dialog, filter row, keyboard navigation, and result-row structure.
  */
 
-import { Command as CommandPrimitive } from "cmdk";
 import {
   Library,
   MapPin,
@@ -23,11 +22,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  Command,
   CommandDialog,
   CommandGroup,
+  CommandInput,
   CommandItem,
   CommandList,
+  CommandStatus,
+  CommandToolbar,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
@@ -180,114 +181,124 @@ export function GlobalArchiveSearch({
     setFilter("all");
   };
 
+  const visibleResults = needle ? matches : results.slice(0, 10);
+  const hasListItems = visibleResults.length > 0 || Boolean(needle);
+
   return (
     <CommandDialog
       className="top-1/2 -translate-y-1/2 rounded-[var(--pa-radius-lg)] sm:max-w-[720px]"
+      commandProps={{ shouldFilter: false }}
       description={zh ? "搜索熊猫、家族、地点和专题" : "Search pandas, families, places, and collections"}
       onOpenChange={(next) => {
         if (!next) reset();
         onOpenChange(next);
       }}
       open={open}
+      showCloseButton={false}
       title={zh ? "搜索熊猫世界" : "Search ZhiPanda"}
     >
-      <Command shouldFilter={false}>
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b-[0.5px] border-[var(--pa-color-line)] px-5">
-          <Search className="size-4 shrink-0 text-[var(--pa-color-ink-muted)]" aria-hidden="true" />
-          <CommandPrimitive.Input
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
-            onValueChange={setQuery}
-            placeholder={zh ? "输入熊猫、家族、地点或专题..." : "Search pandas, families, places, or collections..."}
-            value={query}
-          />
-          {query ? (
+      <CommandInput
+        className="h-auto! min-w-0 flex-1 bg-transparent py-0 text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
+        endAdornment={
+          <>
+            {query ? (
+              <button
+                className="min-h-11 px-2 text-xs text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)]"
+                onClick={reset}
+                type="button"
+              >
+                {zh ? "清除" : "Clear"}
+              </button>
+            ) : null}
             <button
-              className="min-h-11 px-2 text-xs text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)]"
-              onClick={reset}
+              aria-label={zh ? "关闭搜索" : "Close search"}
+              className="flex size-11 items-center justify-center rounded-full text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]"
+              onClick={() => onOpenChange(false)}
               type="button"
             >
-              {zh ? "清除" : "Clear"}
+              <X className="size-5" aria-hidden="true" />
             </button>
-          ) : null}
-          <button
-            aria-label={zh ? "关闭搜索" : "Close search"}
-            className="flex size-11 items-center justify-center rounded-full text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]"
-            onClick={() => onOpenChange(false)}
-            type="button"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-        </div>
+          </>
+        }
+        iconClassName="text-[var(--pa-color-ink-muted)] opacity-100"
+        onValueChange={setQuery}
+        placeholder={zh ? "输入熊猫、家族、地点或专题..." : "Search pandas, families, places, or collections..."}
+        value={query}
+        wrapperClassName="h-16! shrink-0 gap-3 border-b-[0.5px] border-[var(--pa-color-line)] px-5"
+      />
 
-        <CommandList className="max-h-[28rem] pb-3">
-          <div
-            aria-label={zh ? "搜索类型筛选" : "Search result filters"}
-            className="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)] px-5 py-3"
-            role="tablist"
-          >
-            {filters.map((option) => {
-              const selected = option.value === filter;
-              return (
-                <button
-                  aria-selected={selected}
-                  className={cn(
-                    "min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold",
-                    selected
-                      ? "bg-[var(--pa-color-accent)] text-[var(--pa-color-on-accent)]"
-                      : "text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]",
-                  )}
-                  key={option.value}
-                  onClick={() => setFilter(option.value)}
-                  role="tab"
-                  type="button"
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+      <CommandToolbar
+        aria-label={zh ? "搜索类型筛选" : "Search result filters"}
+        className="shrink-0 gap-1 border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)] px-5 py-3"
+      >
+        {filters.map((option) => {
+          const selected = option.value === filter;
+          return (
+            <button
+              aria-pressed={selected}
+              className={cn(
+                "min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold",
+                selected
+                  ? "bg-[var(--pa-color-accent)] text-[var(--pa-color-on-accent)]"
+                  : "text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]",
+              )}
+              key={option.value}
+              onClick={() => setFilter(option.value)}
+              type="button"
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </CommandToolbar>
 
-          {loading ? (
-            <p className="py-6 text-center text-base text-[var(--pa-color-ink-muted)]">
-              {zh ? "正在加载搜索…" : "Loading search…"}
-            </p>
-          ) : needle && !matches.length ? (
-            <p className="py-6 text-center text-base">{zh ? `没有找到“${query}”` : `No results for “${query}”`}</p>
-          ) : null}
+      <CommandStatus>
+        {loading ? (
+          <p className="py-6 text-center text-base text-[var(--pa-color-ink-muted)]">
+            {zh ? "正在加载搜索…" : "Loading search…"}
+          </p>
+        ) : needle && !matches.length ? (
+          <p className="py-6 text-center text-base text-[var(--pa-color-ink)]">
+            {zh ? `没有找到“${query}”` : `No results for “${query}”`}
+          </p>
+        ) : null}
+      </CommandStatus>
 
+      <CommandList className="max-h-[28rem] pb-3" open={hasListItems}>
+        {visibleResults.length > 0 ? (
           <CommandGroup
             heading={needle ? (zh ? "搜索结果" : "Search results") : (zh ? "从这里开始" : "Start here")}
             className="p-0 **:[[cmdk-group-heading]]:px-5 **:[[cmdk-group-heading]]:py-3 **:[[cmdk-group-heading]]:font-normal **:[[cmdk-group-heading]]:text-xs"
           >
-            {(needle ? matches : results.slice(0, 10)).map((result) => (
+            {visibleResults.map((result) => (
               <ArchiveResultRow key={result.id} result={result} needle={needle} onSelect={onSelect} />
             ))}
           </CommandGroup>
+        ) : null}
 
-          {needle ? (
-            <CommandGroup className="p-0">
-              <CommandItem
-                className="mx-2 min-h-12 gap-3 rounded-[var(--pa-radius-sm)] px-3 py-2 text-base"
-                onSelect={() => onSelect({
-                  id: "search-page",
-                  kind: "collection",
-                  title: query.trim(),
-                  snippet: "",
-                  href: `/${locale}/search?${new URLSearchParams({ q: query.trim() })}`,
-                })}
-                value="search-page"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--pa-color-surface-subtle)] text-[var(--pa-color-ink-muted)]">
-                  <Search className="size-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[var(--pa-color-ink)]">
-                  {zh ? `在搜索页查看“${query.trim()}”的全部结果` : `See all results for “${query.trim()}”`}
-                </span>
-              </CommandItem>
-            </CommandGroup>
-          ) : null}
-        </CommandList>
-      </Command>
+        {needle ? (
+          <CommandGroup className="p-0">
+            <CommandItem
+              className="mx-2 min-h-12 gap-3 rounded-[var(--pa-radius-sm)] px-3 py-2 text-base"
+              onSelect={() => onSelect({
+                id: "search-page",
+                kind: "collection",
+                title: query.trim(),
+                snippet: "",
+                href: `/${locale}/search?${new URLSearchParams({ q: query.trim() })}`,
+              })}
+              value="search-page"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--pa-color-surface-subtle)] text-[var(--pa-color-ink-muted)]">
+                <Search className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-[var(--pa-color-ink)]">
+                {zh ? `在搜索页查看“${query.trim()}”的全部结果` : `See all results for “${query.trim()}”`}
+              </span>
+            </CommandItem>
+          </CommandGroup>
+        ) : null}
+      </CommandList>
     </CommandDialog>
   );
 }
