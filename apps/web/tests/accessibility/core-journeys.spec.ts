@@ -226,6 +226,77 @@ test("panda map dots open a place card from the keyboard", async ({ page }, test
   await expect(card).toHaveCount(0);
 });
 
+test("learn article term tooltip is hoverable, dismissible with Escape, and re-openable", async ({ page }) => {
+  await page.goto("/zh/learn/articles/black-eye-patches");
+  await page.waitForLoadState("networkidle");
+
+  const termLink = page.locator("article a[aria-describedby]").first();
+  await expect(termLink).toBeVisible();
+  const tooltipId = await termLink.getAttribute("aria-describedby");
+  expect(tooltipId).toBeTruthy();
+  const termCard = page.locator(`#${tooltipId}`);
+
+  await expect(termCard).toBeHidden();
+
+  // Hover the term link and move the pointer across the 8px gap onto the tooltip card.
+  await termLink.hover();
+  await expect(termCard).toBeVisible();
+
+  const linkBox = await termLink.boundingBox();
+  const cardBox = await termCard.boundingBox();
+  expect(linkBox).not.toBeNull();
+  expect(cardBox).not.toBeNull();
+
+  await page.mouse.move(
+    linkBox!.x + linkBox!.width / 2,
+    linkBox!.y + linkBox!.height / 2,
+  );
+  // Step slowly across the gap between the link and card to verify the CSS hover bridge.
+  await page.mouse.move(
+    cardBox!.x + Math.min(24, cardBox!.width / 2),
+    cardBox!.y + Math.min(20, cardBox!.height / 2),
+    { steps: 10 },
+  );
+  await expect(termCard).toBeVisible();
+
+  // Move back onto the link itself and press Escape without keyboard focus.
+  await page.mouse.move(
+    linkBox!.x + linkBox!.width / 2,
+    linkBox!.y + linkBox!.height / 2,
+  );
+  await expect(termCard).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(termCard).toBeHidden();
+  await expect(termLink).toHaveAttribute("data-dismissed", "true");
+
+  // Move away and re-hover to confirm the tooltip opens again.
+  await page.mouse.move(0, 0);
+  await expect(termLink).not.toHaveAttribute("data-dismissed", "true");
+  await termLink.hover();
+  await expect(termCard).toBeVisible();
+
+  // Move pointer away and verify keyboard focus-visible + Escape dismissal keeps focus on the link.
+  await page.mouse.move(0, 0);
+  await expect(termCard).toBeHidden();
+
+  await page.keyboard.press("Tab");
+  await termLink.focus();
+  await expect(termLink).toBeFocused();
+  await expect(termCard).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(termCard).toBeHidden();
+  await expect(termLink).toBeFocused();
+  await expect(termLink).toHaveAttribute("data-dismissed", "true");
+
+  // Blur and re-focus to confirm the tooltip opens again.
+  await page.keyboard.press("Tab");
+  await expect(termLink).not.toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(termLink).toBeFocused();
+  await expect(termCard).toBeVisible();
+});
+
 test("reduced-motion removes nonessential animation from core journeys", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 

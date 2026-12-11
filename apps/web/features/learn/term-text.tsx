@@ -1,10 +1,9 @@
 import type { Route } from "next";
-import Link from "next/link";
 
 import type { PublicLocale } from "@/lib/locales";
 
 import { learningText, parseTermMarkup, termLocale, type LearningTerm } from "./learning";
-import styles from "./learn.module.css";
+import { TermTooltipLink } from "./term-tooltip-link";
 
 /** Renders `[[term|label]]` marks as links to the term page, with its definition on hover or focus. */
 export function TermText({
@@ -25,18 +24,14 @@ export function TermText({
     if (!term) return piece.value;
     const tooltipId = `${idPrefix}-${piece.slug}-${index}`;
     return (
-      <Link
+      <TermTooltipLink
         key={tooltipId}
         href={`/${termLocale(term, locale)}/learn/terms/${term.slug}` as Route}
-        className={styles.term}
-        aria-describedby={tooltipId}
-      >
-        {piece.value}
-        <span id={tooltipId} aria-hidden="true" className={styles.termCard}>
-          <strong>{learningText(term.term, locale)}</strong>
-          <span>{learningText(term.definition, locale)}</span>
-        </span>
-      </Link>
+        label={piece.value}
+        termTitle={learningText(term.term, locale)}
+        definition={learningText(term.definition, locale)}
+        tooltipId={tooltipId}
+      />
     );
   });
 }
