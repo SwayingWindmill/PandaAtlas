@@ -95,7 +95,7 @@ test("private Inbox renders current notifications and supports read and email-pr
   await page.getByRole("button", { name: "Mark as read" }).click();
   await expect(page.getByText(/Unread:\s*0/)).toBeVisible();
 
-  await page.getByRole("listitem").filter({ hasText: "Birthday Activity" }).getByRole("button", { name: "Enable email" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Birthday Activity" }).getByRole("button", { name: "Email notifications: Birthday Activity" }).click();
   await expect(page.getByRole("status")).toContainText("Preference saved");
 });
 

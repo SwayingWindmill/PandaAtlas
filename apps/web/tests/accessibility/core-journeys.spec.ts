@@ -106,8 +106,8 @@ test("bilingual profile content declares its language", async ({ page }) => {
 });
 
 for (const { locale, path, buttonName, pressedButtonName } of [
-  { locale: "zh", path: "/zh/pandas/mei-xiang", buttonName: /^收藏/, pressedButtonName: /^取消收藏/ },
-  { locale: "en", path: "/en/pandas/mei-xiang", buttonName: /^Favorite /, pressedButtonName: /^Remove .* from favorites$/ },
+  { locale: "zh", path: "/zh/pandas/mei-xiang", buttonName: /^收藏/, pressedButtonName: /^已收藏：/ },
+  { locale: "en", path: "/en/pandas/mei-xiang", buttonName: /^Favorite /, pressedButtonName: /^Favorited: / },
 ]) {
   test(`${locale} profile Favorite is keyboard operable and remains accessible`, async ({ page }, testInfo) => {
     test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
