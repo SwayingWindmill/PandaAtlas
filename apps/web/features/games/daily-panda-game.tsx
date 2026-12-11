@@ -377,22 +377,24 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
                 disabled={guess.isPending}
                 className="focus-visible:shadow-none!"
               />
-              {search.trim() !== "" ? (
-                <CommandList>
-                  <CommandEmpty>{t.noMatch}</CommandEmpty>
-                  {pandas.filter((panda) => !guessedIds.has(panda.id)).map((panda) => (
-                    <CommandItem
-                      key={panda.id}
-                      value={panda.id}
-                      keywords={[panda.name, panda.alternateName ?? "", panda.slug]}
-                      onSelect={() => choose(panda.id)}
-                    >
-                      <span className="font-semibold">{panda.name}</span>
-                      {panda.alternateName ? <span className="text-[var(--muted)]">{panda.alternateName}</span> : null}
-                    </CommandItem>
-                  ))}
-                </CommandList>
-              ) : null}
+              <CommandList open={search.trim() !== ""}>
+                {search.trim() !== "" ? (
+                  <>
+                    <CommandEmpty>{t.noMatch}</CommandEmpty>
+                    {pandas.filter((panda) => !guessedIds.has(panda.id)).map((panda) => (
+                      <CommandItem
+                        key={panda.id}
+                        value={panda.id}
+                        keywords={[panda.name, panda.alternateName ?? "", panda.slug]}
+                        onSelect={() => choose(panda.id)}
+                      >
+                        <span className="font-semibold">{panda.name}</span>
+                        {panda.alternateName ? <span className="text-[var(--muted)]">{panda.alternateName}</span> : null}
+                      </CommandItem>
+                    ))}
+                  </>
+                ) : null}
+              </CommandList>
             </Command>
             {guess.isError ? <p className="mt-3 text-sm" role="alert">{t.guessError}</p> : null}
           </div>

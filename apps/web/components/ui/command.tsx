@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Command as CommandPrimitive } from "cmdk"
+import { Command as CommandPrimitive, useCommandState } from "cmdk"
 import { cn } from "@/lib/utils"
 import { SearchIcon } from "lucide-react"
 
@@ -13,19 +13,51 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
+interface CommandListboxContextValue {
+  open: boolean
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>
+}
+
+const CommandListboxContext =
+  React.createContext<CommandListboxContextValue | null>(null)
+
+function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (!ref) continue
+      if (typeof ref === "function") {
+        ref(node)
+      } else {
+        (ref as React.MutableRefObject<T | null>).current = node
+      }
+    }
+  }
+}
+
 function Command({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive>) {
+  const [listOpen, setListOpen] = React.useState(true)
+  const contextValue = React.useMemo(
+    () => ({ open: listOpen, setOpen: setListOpen }),
+    [listOpen]
+  )
+
   return (
-    <CommandPrimitive
-      data-slot="command"
-      className={cn(
-        "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
-        className
-      )}
-      {...props}
-    />
+    <CommandListboxContext.Provider value={contextValue}>
+      <CommandPrimitive
+        data-slot="command"
+        className={cn(
+          "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
+          className
+        )}
+        {...props}
+      />
+    </CommandListboxContext.Provider>
   )
 }
 
@@ -35,24 +67,34 @@ function CommandDialog({
   children,
   className,
   showCloseButton = true,
+  commandProps,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
+  commandProps?: Omit<React.ComponentProps<typeof Command>, "children">
 }) {
+  const { className: commandClassName, ...restCommandProps } = commandProps ?? {}
+
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn("overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
       >
-        <Command className="**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5">
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <Command
+          {...restCommandProps}
+          className={cn(
+            "**:data-[slot=command-input-wrapper]:h-12 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5",
+            commandClassName
+          )}
+        >
           {children}
         </Command>
       </DialogContent>
@@ -62,15 +104,52 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  wrapperClassName,
+  iconClassName,
+  endAdornment,
+  ref,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & {
+  wrapperClassName?: string
+  iconClassName?: string
+  endAdornment?: React.ReactNode
+}) {
+  const context = React.useContext(CommandListboxContext)
+  const isOpen = context?.open ?? true
+  const selectedItemId = useCommandState((state) => state.selectedItemId)
+  const internalRef = React.useRef<HTMLInputElement>(null)
+
+  // cmdk@1.1.1 spreads caller props before its hardcoded aria-expanded={true}
+  // and aria-activedescendant, so synchronize the real DOM attributes post-commit.
+  useIsomorphicLayoutEffect(() => {
+    const input = internalRef.current
+    if (!input) return
+
+    const expectedExpanded = String(isOpen)
+    if (input.getAttribute("aria-expanded") !== expectedExpanded) {
+      input.setAttribute("aria-expanded", expectedExpanded)
+    }
+
+    if (isOpen && selectedItemId && document.getElementById(selectedItemId)) {
+      if (input.getAttribute("aria-activedescendant") !== selectedItemId) {
+        input.setAttribute("aria-activedescendant", selectedItemId)
+      }
+    } else if (input.hasAttribute("aria-activedescendant")) {
+      input.removeAttribute("aria-activedescendant")
+    }
+  })
+
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-9 items-center gap-2 border-b px-3"
+      className={cn("flex h-9 items-center gap-2 border-b px-3", wrapperClassName)}
     >
-      <SearchIcon className="size-4 shrink-0 opacity-50" />
+      <SearchIcon
+        className={cn("size-4 shrink-0 opacity-50", iconClassName)}
+        aria-hidden="true"
+      />
       <CommandPrimitive.Input
+        ref={mergeRefs(internalRef, ref)}
         data-slot="command-input"
         className={cn(
           "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
@@ -78,17 +157,66 @@ function CommandInput({
         )}
         {...props}
       />
+      {endAdornment}
     </div>
+  )
+}
+
+function CommandToolbar({
+  className,
+  role = "group",
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="command-toolbar"
+      role={role}
+      className={cn(
+        "flex items-center gap-1 overflow-x-auto border-b px-3 py-2",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function CommandStatus({
+  className,
+  role = "status",
+  "aria-live": ariaLive = "polite",
+  ...props
+}: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="command-status"
+      role={role}
+      aria-live={ariaLive}
+      className={cn("text-sm text-muted-foreground", className)}
+      {...props}
+    />
   )
 }
 
 function CommandList({
   className,
+  open = true,
+  hidden,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.List>) {
+}: React.ComponentProps<typeof CommandPrimitive.List> & {
+  open?: boolean
+}) {
+  const context = React.useContext(CommandListboxContext)
+  const setOpen = context?.setOpen
+  const isHidden = hidden ?? !open
+
+  useIsomorphicLayoutEffect(() => {
+    setOpen?.(!isHidden)
+  }, [setOpen, isHidden])
+
   return (
     <CommandPrimitive.List
       data-slot="command-list"
+      hidden={isHidden}
       className={cn(
         "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto",
         className
@@ -175,6 +303,8 @@ export {
   Command,
   CommandDialog,
   CommandInput,
+  CommandToolbar,
+  CommandStatus,
   CommandList,
   CommandEmpty,
   CommandGroup,
