@@ -277,3 +277,120 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     expect(movingElements, `${path} retains motion under prefers-reduced-motion`).toEqual([]);
   }
 });
+
+const STRUCTURAL_AXE_RULES = ["region", "page-has-heading-one", "heading-order", "html-has-lang"];
+
+async function scanStructuralRules(page: Page) {
+  const structural = await new AxeBuilder({ page }).withRules(STRUCTURAL_AXE_RULES).analyze();
+  expect(structural.violations, JSON.stringify(structural.violations, null, 2)).toEqual([]);
+}
+
+async function scanStructuralAndWcag(page: Page, testInfo: TestInfo, attachmentName: string) {
+  await scanForWcagViolations(page, testInfo, attachmentName);
+  await scanStructuralRules(page);
+}
+
+test("/auth/login exposes one main#main-content landmark and matching language attributes", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  for (const { path, language } of [
+    { path: "/auth/login", language: "zh-CN" },
+    { path: "/auth/login?next=/en/me", language: "en" },
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    const mains = page.locator("main");
+    await expect(mains).toHaveCount(1);
+    await expect(mains.first()).toHaveAttribute("id", "main-content");
+    await expect(mains.first()).toHaveAttribute("lang", language);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await scanStructuralAndWcag(page, testInfo, `axe-login-${language}`);
+  }
+});
+
+for (const fanRoute of [
+  { path: "/zh/me/memories", heading: "足迹与见过" },
+  { path: "/zh/me/panda-book", heading: "熊猫图鉴" },
+  { path: "/zh/me/game-history", heading: "已保存的猜熊猫记录" },
+  { path: "/zh/me/collections", heading: "收藏与合集" },
+]) {
+  test(`${fanRoute.path} renders a persistent h1 in loading, signed-out, error, and ready states`, async ({ page }, testInfo) => {
+    test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+    testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+
+    // 1. Loading state: hold session request open so loading status renders.
+    let releaseSession!: () => void;
+    const sessionGate = new Promise<void>((resolve) => {
+      releaseSession = resolve;
+    });
+    await page.route("**/api/identity/session", async (route) => {
+      await sessionGate;
+      await route.fulfill({ status: 401, contentType: "application/json", body: '{"detail":"Authentication required"}' });
+    });
+
+    await page.goto(fanRoute.path);
+    await expect(page.getByRole("heading", { level: 1, name: fanRoute.heading })).toBeVisible();
+    await expect(page.locator('main [role="status"]')).toBeVisible();
+    await scanStructuralRules(page);
+
+    // 2. Signed-out state: release 401 session response.
+    releaseSession();
+    await expect(page.getByRole("heading", { level: 1, name: fanRoute.heading })).toBeVisible();
+    await expect(page.locator("main a", { hasText: "登录" })).toBeVisible();
+    await scanStructuralAndWcag(page, testInfo, `axe-fan-signed-out-${fanRoute.path.replaceAll("/", "-")}`);
+
+    // 3. Error state: return 500 for session check.
+    await page.unroute("**/api/identity/session");
+    await page.route("**/api/identity/session", async (route) => {
+      await route.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"Server error"}' });
+    });
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: fanRoute.heading })).toBeVisible();
+    await expect(page.locator('main [role="alert"]')).toBeVisible();
+    await scanStructuralAndWcag(page, testInfo, `axe-fan-error-${fanRoute.path.replaceAll("/", "-")}`);
+
+    // 4. Ready state: mock authenticated session and empty fan payloads.
+    await page.unroute("**/api/identity/session");
+    await page.route("**/api/identity/session", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ accountId: "11111111-1111-1111-1111-111111111111", aal: "aal1", capabilities: [] }),
+      });
+    });
+    await page.route("**/api/engagement/**", async (route) => {
+      const url = route.request().url();
+      const body = url.includes("panda-book")
+        ? JSON.stringify({ knownCount: 0, publishedCount: 10, items: [] })
+        : JSON.stringify({ items: [] });
+      await route.fulfill({ status: 200, contentType: "application/json", body });
+    });
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: fanRoute.heading })).toBeVisible();
+    await scanStructuralAndWcag(page, testInfo, `axe-fan-ready-${fanRoute.path.replaceAll("/", "-")}`);
+  });
+}
+
+test("FooterMinimal uses named nav landmarks without h3 headings and avoids heading skips on /search and /app", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  for (const path of ["/zh/search", "/zh/app"]) {
+    await page.goto(path);
+    const footer = page.locator("footer").last();
+    await expect(footer.locator("h3")).toHaveCount(0);
+    await expect(footer.getByRole("navigation", { name: "浏览" })).toBeVisible();
+    await expect(footer.getByRole("navigation", { name: "我的" })).toBeVisible();
+    if (path === "/zh/app") {
+      await scanStructuralAndWcag(page, testInfo, "axe-footer-structure-zh-app");
+    } else {
+      await scanStructuralRules(page);
+    }
+  }
+});
+
+test("single-facility institution page renders h1 -> h2 -> h3 without skipping to h4", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  await page.goto("/zh/institutions/smithsonian-national-zoo");
+  const guide = page.getByTestId("institution-visit-guide");
+  await expect(guide.locator("h4")).toHaveCount(0);
+  await expect(guide.locator("h3").first()).toBeVisible();
+  await scanStructuralAndWcag(page, testInfo, "axe-institution-heading-order");
+});

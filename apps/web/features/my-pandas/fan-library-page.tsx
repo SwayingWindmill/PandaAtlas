@@ -2,7 +2,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { FolderHeart, Heart, LogIn, Plus, Trash2 } from "lucide-react";
+import { FolderHeart, Heart, Plus, Trash2 } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { collectionsQueryOptions, fanMutationOptions, favoritesQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession } from "@/features/fan/api/session";
 import type { FanCollection } from "@/features/fan/api/types";
+import { FanPageError, FanPageLoading, FanPageShell, FanPageSignedOut } from "@/features/my-pandas/fan-page-shell";
 import type { MyPandasProfileSummary } from "@/features/my-pandas/my-pandas-view-model";
 import type { PublicLocale } from "@/lib/locales";
 import { ApiRequestError } from "@/lib/api/request";
@@ -111,146 +112,134 @@ export function FanLibraryPage({
     rename.mutate({ collectionId: collection.collectionId, name: normalized }, { onError: nameFailed });
   }
 
-  if (status === "loading") {
-    return <p className="py-12 text-sm text-[var(--muted)]" role="status">{locale === "zh" ? "正在读取你的收藏……" : "Loading your favorites…"}</p>;
-  }
-
-  if (status === "signed-out") {
-    return (
-      <section className="my-10 rounded-2xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-6 sm:p-8">
-        <LogIn aria-hidden="true" />
-        <p className="mt-4 text-lg font-semibold">{t.signIn}</p>
-        <Link className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white" href={signInHref(`/${locale}/me/collections`) as Route}>
-          {t.signInAction}
-        </Link>
-      </section>
-    );
-  }
-
-  if (status !== "ready" || favorites.data === undefined || collections.data === undefined) {
-    return <p className="my-10 rounded-xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-5" role="alert">{t.unavailable}</p>;
-  }
-
   return (
-    <div className="grid gap-12 py-10">
-      <header className="max-w-3xl">
-        <p className="text-sm font-semibold text-[var(--accent)]">{t.eyebrow}</p>
-        <h1 className="mt-3 text-4xl sm:text-5xl" style={{ fontFamily: "var(--font-display)" }}>{t.title}</h1>
-        <p className="mt-4 text-base leading-8 text-[var(--muted)]">{t.description}</p>
-      </header>
+    <FanPageShell eyebrow={t.eyebrow} title={t.title} description={t.description}>
+      {status === "loading" ? (
+        <FanPageLoading message={locale === "zh" ? "正在读取你的收藏……" : "Loading your favorites…"} />
+      ) : status === "signed-out" ? (
+        <FanPageSignedOut
+          message={t.signIn}
+          actionLabel={t.signInAction}
+          href={signInHref(`/${locale}/me/collections`) as Route}
+        />
+      ) : status !== "ready" || favorites.data === undefined || collections.data === undefined ? (
+        <FanPageError message={t.unavailable} />
+      ) : (
+        <>
+          {feedback ? <p className="rounded-xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-4" role="status">{feedback}</p> : null}
 
-      {feedback ? <p className="rounded-xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-4" role="status">{feedback}</p> : null}
+          <section aria-labelledby="favorites-title">
+            <div className="flex items-start gap-3">
+              <Heart className="mt-1 h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+              <div>
+                <h2 id="favorites-title" className="text-2xl font-semibold">{t.favorites}</h2>
+                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t.favoritesBody}</p>
+              </div>
+            </div>
+            {favorites.data.length ? (
+              <ul className="mt-6 grid gap-4 md:grid-cols-2">
+                {favorites.data.map((favorite) => {
+                  const profile = profilesById.get(favorite.pandaId);
+                  return (
+                    <li key={favorite.pandaId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5">
+                      <h3 className="text-xl font-semibold">{profile?.name ?? favorite.pandaId}</h3>
+                      {profile ? <p className="mt-1 text-sm text-[var(--muted)]">{profile.currentPlace}</p> : null}
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        {profile ? <Link className="rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold" href={profile.href as Route}>{t.open}</Link> : null}
+                        {collections.data.map((collection) => {
+                          const member = collection.pandaIds.includes(favorite.pandaId);
+                          const busy = membership.isPending
+                            && membership.variables.collectionId === collection.collectionId
+                            && membership.variables.pandaId === favorite.pandaId;
+                          return (
+                            <button
+                              key={collection.collectionId}
+                              type="button"
+                              disabled={busy}
+                              onClick={() => membership.mutate({ collectionId: collection.collectionId, pandaId: favorite.pandaId, member: !member }, { onError: writeFailed })}
+                              className="rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold disabled:opacity-60"
+                            >
+                              {member ? `${t.removeFrom} · ${collection.name}` : `${t.addTo} · ${collection.name}`}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-dashed border-[var(--pa-color-accent-border-22)] p-6">
+                <p>{t.noFavorites}</p>
+                <Link className="mt-4 inline-flex font-semibold text-[var(--accent)] underline underline-offset-4" href={`/${locale}/pandas` as Route}>{t.browse}</Link>
+              </div>
+            )}
+          </section>
 
-      <section aria-labelledby="favorites-title">
-        <div className="flex items-start gap-3">
-          <Heart className="mt-1 h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-          <div>
-            <h2 id="favorites-title" className="text-2xl font-semibold">{t.favorites}</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t.favoritesBody}</p>
-          </div>
-        </div>
-        {favorites.data.length ? (
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {favorites.data.map((favorite) => {
-              const profile = profilesById.get(favorite.pandaId);
-              return (
-                <li key={favorite.pandaId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5">
-                  <h3 className="text-xl font-semibold">{profile?.name ?? favorite.pandaId}</h3>
-                  {profile ? <p className="mt-1 text-sm text-[var(--muted)]">{profile.currentPlace}</p> : null}
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {profile ? <Link className="rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold" href={profile.href as Route}>{t.open}</Link> : null}
-                    {collections.data.map((collection) => {
-                      const member = collection.pandaIds.includes(favorite.pandaId);
-                      const busy = membership.isPending
-                        && membership.variables.collectionId === collection.collectionId
-                        && membership.variables.pandaId === favorite.pandaId;
-                      return (
-                        <button
-                          key={collection.collectionId}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => membership.mutate({ collectionId: collection.collectionId, pandaId: favorite.pandaId, member: !member }, { onError: writeFailed })}
-                          className="rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold disabled:opacity-60"
-                        >
-                          {member ? `${t.removeFrom} · ${collection.name}` : `${t.addTo} · ${collection.name}`}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <div className="mt-6 rounded-2xl border border-dashed border-[var(--pa-color-accent-border-22)] p-6">
-            <p>{t.noFavorites}</p>
-            <Link className="mt-4 inline-flex font-semibold text-[var(--accent)] underline underline-offset-4" href={`/${locale}/pandas` as Route}>{t.browse}</Link>
-          </div>
-        )}
-      </section>
+          <section aria-labelledby="collections-title">
+            <div className="flex items-start gap-3">
+              <FolderHeart className="mt-1 h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+              <div>
+                <h2 id="collections-title" className="text-2xl font-semibold">{t.collections}</h2>
+                <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t.collectionsBody}</p>
+              </div>
+            </div>
 
-      <section aria-labelledby="collections-title">
-        <div className="flex items-start gap-3">
-          <FolderHeart className="mt-1 h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-          <div>
-            <h2 id="collections-title" className="text-2xl font-semibold">{t.collections}</h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t.collectionsBody}</p>
-          </div>
-        </div>
+            <form className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row" onSubmit={createCollection}>
+              <label className="sr-only" htmlFor="new-collection-name">{t.create}</label>
+              <input
+                id="new-collection-name"
+                value={newName}
+                maxLength={80}
+                onChange={(event) => setNewName(event.target.value)}
+                placeholder={t.createPlaceholder}
+                className="min-h-12 flex-1 rounded-xl border border-[var(--pa-color-accent-border-14)] bg-[var(--card)] px-4 py-3"
+              />
+              <button type="submit" disabled={!newName.trim() || create.isPending} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white disabled:opacity-60">
+                <Plus className="h-4 w-4" aria-hidden="true" />{t.createAction}
+              </button>
+            </form>
 
-        <form className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row" onSubmit={createCollection}>
-          <label className="sr-only" htmlFor="new-collection-name">{t.create}</label>
-          <input
-            id="new-collection-name"
-            value={newName}
-            maxLength={80}
-            onChange={(event) => setNewName(event.target.value)}
-            placeholder={t.createPlaceholder}
-            className="min-h-12 flex-1 rounded-xl border border-[var(--pa-color-accent-border-14)] bg-[var(--card)] px-4 py-3"
-          />
-          <button type="submit" disabled={!newName.trim() || create.isPending} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white disabled:opacity-60">
-            <Plus className="h-4 w-4" aria-hidden="true" />{t.createAction}
-          </button>
-        </form>
-
-        {collections.data.length ? (
-          <ul className="mt-6 grid gap-5">
-            {collections.data.map((collection) => (
-              <li key={collection.collectionId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5 sm:p-6">
-                <CollectionHeading
-                  key={collection.updatedAt}
-                  collection={collection}
-                  locale={locale}
-                  busy={rename.isPending && rename.variables.collectionId === collection.collectionId}
-                  onRename={(name) => renameCollection(collection, name)}
-                />
-                <p className="mt-2 text-sm text-[var(--muted)]">{t.memberCount(collection.pandaIds.length)}</p>
-                {collection.pandaIds.length ? (
-                  <ul className="mt-5 flex flex-wrap gap-2">
-                    {collection.pandaIds.map((pandaId) => {
-                      const profile = profilesById.get(pandaId);
-                      return (
-                        <li key={pandaId} className="rounded-full border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm">
-                          {profile?.name ?? pandaId}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : null}
-                <button
-                  type="button"
-                  disabled={remove.isPending && remove.variables === collection.collectionId}
-                  onClick={() => remove.mutate(collection.collectionId, { onError: writeFailed })}
-                  className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold disabled:opacity-60"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />{t.deleteCollection}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="mt-6 rounded-2xl border border-dashed border-[var(--pa-color-accent-border-22)] p-6">{t.emptyCollections}</p>}
-      </section>
-    </div>
+            {collections.data.length ? (
+              <ul className="mt-6 grid gap-5">
+                {collections.data.map((collection) => (
+                  <li key={collection.collectionId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5 sm:p-6">
+                    <CollectionHeading
+                      key={collection.updatedAt}
+                      collection={collection}
+                      locale={locale}
+                      busy={rename.isPending && rename.variables.collectionId === collection.collectionId}
+                      onRename={(name) => renameCollection(collection, name)}
+                    />
+                    <p className="mt-2 text-sm text-[var(--muted)]">{t.memberCount(collection.pandaIds.length)}</p>
+                    {collection.pandaIds.length ? (
+                      <ul className="mt-5 flex flex-wrap gap-2">
+                        {collection.pandaIds.map((pandaId) => {
+                          const profile = profilesById.get(pandaId);
+                          return (
+                            <li key={pandaId} className="rounded-full border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm">
+                              {profile?.name ?? pandaId}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                    <button
+                      type="button"
+                      disabled={remove.isPending && remove.variables === collection.collectionId}
+                      onClick={() => remove.mutate(collection.collectionId, { onError: writeFailed })}
+                      className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--pa-color-accent-border-12)] px-3 py-2 text-sm font-semibold disabled:opacity-60"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />{t.deleteCollection}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="mt-6 rounded-2xl border border-dashed border-[var(--pa-color-accent-border-22)] p-6">{t.emptyCollections}</p>}
+          </section>
+        </>
+      )}
+    </FanPageShell>
   );
 }
 

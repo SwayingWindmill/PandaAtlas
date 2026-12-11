@@ -62,7 +62,13 @@ export async function proxy(request: NextRequest) {
   if (redirect) return redirect;
   const requestHeaders = new Headers(request.headers);
   const pathname = request.nextUrl.pathname;
-  const language = pathname === "/en" || pathname.startsWith("/en/") ? "en" : "zh-CN";
+  const nextPath = pathname === "/auth/login" ? request.nextUrl.searchParams.get("next") : null;
+  const language =
+    pathname === "/en"
+    || pathname.startsWith("/en/")
+    || Boolean(nextPath?.startsWith("/en/"))
+      ? "en"
+      : "zh-CN";
   requestHeaders.set("x-panda-page-language", language);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   const refreshedResponse = requiresSupabaseSessionRefresh(pathname)
