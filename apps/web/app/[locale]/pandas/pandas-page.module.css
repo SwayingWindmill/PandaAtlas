@@ -128,7 +128,7 @@
 /* filters: native selects dressed as pills, so the form works without JavaScript */
 .filters {
   position: sticky;
-  top: 4.5rem;
+  top: var(--pa-header-height);
   z-index: 4;
   min-width: 0;
   margin: 0;
@@ -516,10 +516,6 @@
 
   .search button {
     display: none;
-  }
-
-  .filters {
-    top: 4.25rem;
   }
 
   .grid {

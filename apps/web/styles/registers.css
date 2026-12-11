@@ -20,8 +20,8 @@
 }
 
 .pa-public-main {
-  min-height: calc(100vh - 4.75rem);
-  min-height: calc(100dvh - 4.75rem);
+  min-height: calc(100vh - var(--pa-header-height));
+  min-height: calc(100dvh - var(--pa-header-height));
 }
 
 .pa-section {
