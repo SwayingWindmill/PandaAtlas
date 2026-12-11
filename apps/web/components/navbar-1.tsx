@@ -70,7 +70,7 @@ export function Navbar1({
     [section.href, ...(section.matches ?? [])].some(isActive);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)]">
+    <header className="w-full border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)]">
       <div className="mx-auto flex min-h-[4.5rem] w-[min(var(--pa-content-max),calc(100%-2*var(--pa-space-page)))] items-center gap-4 lg:gap-8">
         <Link
           href={`/${locale}` as Route}
