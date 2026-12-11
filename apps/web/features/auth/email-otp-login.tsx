@@ -6,8 +6,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
+import { normalizeOtpInput } from "@/components/ui/accessibility-helpers";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { StatusRegion } from "@/components/ui/status-region";
 import { ApiRequestError, requestJson } from "@/lib/api/request";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -121,16 +124,24 @@ export function EmailOtpLogin() {
   const [sentAt, setSentAt] = useState(0);
   const [now, setNow] = useState(0);
   const resendIn = secondsUntilResend(sentAt, now);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const shouldFocusEmailRef = useRef(false);
   const otpInputRef = useRef<HTMLInputElement | null>(null);
-  const messageRef = useRef<HTMLParagraphElement | null>(null);
 
   useEffect(() => {
-    if (phase === "otp") otpInputRef.current?.focus();
+    if (phase === "otp") {
+      otpInputRef.current?.focus();
+    } else if (phase === "email" && shouldFocusEmailRef.current) {
+      shouldFocusEmailRef.current = false;
+      emailInputRef.current?.focus();
+    }
   }, [phase]);
 
   useEffect(() => {
-    if (messageKind === "error" && message) messageRef.current?.focus();
-  }, [message, messageKind]);
+    if (messageKind !== "error" || !message) return;
+    if (phase === "email") emailInputRef.current?.focus();
+    else otpInputRef.current?.focus();
+  }, [message, messageKind, phase]);
 
   useEffect(() => {
     if (resendIn === 0) return;
@@ -207,39 +218,57 @@ export function EmailOtpLogin() {
 
         {phase === "email" ? (
           <form className="mt-6 grid gap-4" onSubmit={requestOtp}>
-            <label className="grid gap-2 text-sm font-medium text-stone-900">
-              {t.email}
+            <FormField
+              label={t.email}
+              required
+              error={messageKind === "error" ? message : null}
+              errorRole="alert"
+              labelClassName="text-sm font-medium text-stone-900"
+              errorClassName="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900"
+            >
               <Input
+                ref={emailInputRef}
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 required
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (messageKind === "error") setMessage(null);
+                }}
                 className="min-h-12 text-base"
               />
-            </label>
+            </FormField>
             <Button className="min-h-12 w-full" disabled={busy || !email.trim()} type="submit">
               {busy ? t.sending : t.send}
             </Button>
           </form>
         ) : (
           <form className="mt-6 grid gap-4" onSubmit={verifyOtp}>
-            <label className="grid gap-2 text-sm font-medium text-stone-900">
-              {t.otp}
+            <FormField
+              label={t.otp}
+              required
+              error={messageKind === "error" ? message : null}
+              errorRole="alert"
+              labelClassName="text-sm font-medium text-stone-900"
+              errorClassName="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900"
+            >
               <Input
                 ref={otpInputRef}
                 type="text"
                 autoComplete="one-time-code"
                 inputMode="numeric"
                 pattern="[0-9]{6}"
-                maxLength={6}
                 required
                 value={otp}
-                onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
+                onChange={(event) => {
+                  setOtp(normalizeOtpInput(event.target.value));
+                  if (messageKind === "error") setMessage(null);
+                }}
                 className="min-h-12 text-base tracking-[0.3em]"
               />
-            </label>
+            </FormField>
             <Button className="min-h-12 w-full" disabled={busy || otp.length !== 6} type="submit">
               {busy ? t.verifying : t.verify}
             </Button>
@@ -258,6 +287,7 @@ export function EmailOtpLogin() {
               variant="outline"
               disabled={busy}
               onClick={() => {
+                shouldFocusEmailRef.current = true;
                 setPhase("email");
                 setOtp("");
                 setMessage(null);
@@ -268,16 +298,10 @@ export function EmailOtpLogin() {
           </form>
         )}
 
-        {message ? (
-          <p
-            ref={messageRef}
-            className="mt-4 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-800"
-            role={messageKind === "error" ? "alert" : "status"}
-            tabIndex={-1}
-          >
-            {message}
-          </p>
-        ) : null}
+        <StatusRegion
+          message={messageKind === "status" ? message : ""}
+          className="mt-4 rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-stone-800"
+        />
         {phase === "otp" && localInboxUrl ? (
           <p className="mt-4 text-sm leading-6 text-stone-700">
             本地开发环境的验证码只投递到测试邮箱，不会发送到真实邮箱。

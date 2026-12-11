@@ -6,6 +6,8 @@ import { Heart } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { StatusRegion } from "@/components/ui/status-region";
+import { ToggleButton } from "@/components/ui/toggle-button";
 import { fanMutationOptions, favoritesQueryOptions } from "@/features/fan/api/queries";
 import { beginSignIn, privateReadStatus, redirectedToSignIn, useFanSession } from "@/features/fan/api/session";
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
@@ -21,7 +23,6 @@ const copy = {
   zh: {
     add: (name: string) => `收藏${name}`,
     added: "已收藏",
-    remove: (name: string) => `取消收藏${name}`,
     saved: (name: string) => `已把${name}加入“我的熊猫”。`,
     removed: (name: string) => `已取消收藏${name}。`,
     unavailable: "收藏暂时不可用，请稍后重试。",
@@ -30,7 +31,6 @@ const copy = {
   en: {
     add: (name: string) => `Favorite ${name}`,
     added: "Favorited",
-    remove: (name: string) => `Remove ${name} from favorites`,
     saved: (name: string) => `${name} is now in My Pandas.`,
     removed: (name: string) => `${name} was removed from your favorites.`,
     unavailable: "Favorites are temporarily unavailable. Please try again.",
@@ -61,7 +61,7 @@ export function PandaFavoriteControl({
   const loading = status === "loading";
   const unavailable = status === "blocked" || status === "unavailable";
   const busy = toggle.isPending;
-  const label = favorited ? t.remove(name) : t.add(name);
+  const visibleLabel = favorited ? t.added : t.add(name);
   const message = feedback || (unavailable ? t.unavailable : "");
 
   function toggleFavorite() {
@@ -80,18 +80,17 @@ export function PandaFavoriteControl({
 
   return (
     <div className="flex flex-col gap-2">
-      <button
-        type="button"
+      <ToggleButton
+        pressed={favorited}
+        label={visibleLabel}
+        accessibleContext={favorited ? name : undefined}
+        accessibleContextSeparator={locale === "zh" ? "：" : ": "}
         disabled={busy || loading}
         aria-busy={busy || loading}
-        aria-pressed={favorited}
-        aria-label={label}
         onClick={toggleFavorite}
+        icon={<Heart className={`h-4 w-4 text-[var(--pa-color-highlight)] ${favorited ? "fill-current" : ""}`} aria-hidden="true" />}
         className="inline-flex h-12 items-center justify-center gap-2 self-start rounded-full bg-[var(--pa-color-accent)] px-6 text-base font-semibold text-[var(--pa-color-on-accent)] transition-colors duration-250 ease-out hover:bg-[var(--pa-color-accent-hover)] aria-pressed:bg-[var(--pa-color-surface-subtle)] aria-pressed:text-[var(--pa-color-ink)] aria-pressed:hover:bg-[var(--pa-color-surface-hover)] disabled:cursor-wait disabled:opacity-65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--pa-color-highlight)] focus-visible:ring-offset-2"
-      >
-        <Heart className={`h-4 w-4 text-[var(--pa-color-highlight)] ${favorited ? "fill-current" : ""}`} aria-hidden="true" />
-        {favorited ? t.added : t.add(name)}
-      </button>
+      />
       {favorited ? (
         <Link
           className="self-start text-xs font-semibold underline underline-offset-4"
@@ -100,14 +99,10 @@ export function PandaFavoriteControl({
           {t.collections}
         </Link>
       ) : null}
-      {message ? (
-        <p
-          className="text-xs leading-5 text-[var(--pa-color-ink-muted)]"
-          role="status"
-        >
-          {message}
-        </p>
-      ) : null}
+      <StatusRegion
+        message={message}
+        className="text-xs leading-5 text-[var(--pa-color-ink-muted)]"
+      />
     </div>
   );
 }
