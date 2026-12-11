@@ -4,6 +4,11 @@
   }
 }
 
+html {
+  scroll-padding-top: var(--pa-scroll-padding-top);
+  scroll-padding-bottom: var(--pa-scroll-padding-bottom);
+}
+
 html,
 body {
   min-height: 100%;
