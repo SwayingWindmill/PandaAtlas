@@ -277,3 +277,157 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     expect(movingElements, `${path} retains motion under prefers-reduced-motion`).toEqual([]);
   }
 });
+
+const focusObscurationRoutes = ["/zh", "/zh/pandas/mei-xiang", "/zh/map", "/zh/pandas"] as const;
+const focusObscurationViewports = [
+  { name: "desktop", width: 1280, height: 800 },
+  { name: "mobile", width: 390, height: 844 },
+] as const;
+
+type ObscuredFocusFinding = {
+  direction: "forward" | "backward";
+  step: number;
+  selector: string;
+  reason: string;
+  coveredBy?: string;
+};
+
+for (const viewport of focusObscurationViewports) {
+  test(`keyboard focus is never obscured by overlays at ${viewport.width}x${viewport.height} (${viewport.name})`, async ({ page }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+    for (const path of focusObscurationRoutes) {
+      await page.goto(path);
+      await expect(page.locator("main").first()).toBeVisible();
+
+      const headerPosition = await page.locator("header").first().evaluate((el) => getComputedStyle(el).position);
+      expect(["sticky", "fixed"], `${path} global header must render in normal document flow`).not.toContain(headerPosition);
+
+      const appBar = page.getByTestId("open-in-app-bar");
+      if (await appBar.count()) {
+        const appBarPosition = await appBar.first().evaluate((el) => getComputedStyle(el).position);
+        expect(["sticky", "fixed"], `${path} OpenInAppBar must render in normal document flow`).not.toContain(appBarPosition);
+      }
+
+      const obscured: ObscuredFocusFinding[] = [];
+      const maxSteps = 60;
+
+      const checkActiveElement = async (direction: "forward" | "backward", step: number) => {
+        const result = await page.evaluate(async () => {
+          const active = document.activeElement;
+          if (!active || active === document.body || active === document.documentElement) {
+            return { skip: true };
+          }
+
+          // Wait for focus-triggered smooth scrolling (window or overflow container) to settle.
+          let rect = active.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) {
+            return { skip: true };
+          }
+
+          let prevTop = Math.round(rect.top);
+          let prevLeft = Math.round(rect.left);
+          let stableFrames = 0;
+          for (let frame = 0; frame < 60 && stableFrames < 3; frame += 1) {
+            await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+            rect = active.getBoundingClientRect();
+            const top = Math.round(rect.top);
+            const left = Math.round(rect.left);
+            const inViewport = rect.bottom > 0 && rect.top < window.innerHeight
+              && rect.right > 0 && rect.left < window.innerWidth;
+            if (top === prevTop && left === prevLeft && (inViewport || frame >= 10)) {
+              stableFrames += 1;
+            } else {
+              stableFrames = 0;
+              prevTop = top;
+              prevLeft = left;
+            }
+          }
+
+          const describe = (el: Element) => {
+            const cls = el instanceof HTMLElement && el.classList.length
+              ? `.${Array.from(el.classList).slice(0, 3).join(".")}`
+              : "";
+            return `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}${cls}`;
+          };
+
+          if (
+            rect.bottom <= 0
+            || rect.top >= window.innerHeight
+            || rect.right <= 0
+            || rect.left >= window.innerWidth
+          ) {
+            return {
+              skip: false,
+              obscured: true,
+              selector: describe(active),
+              reason: `focused element is outside viewport (top=${Math.round(rect.top)}, bottom=${Math.round(rect.bottom)}, left=${Math.round(rect.left)}, right=${Math.round(rect.right)})`,
+            };
+          }
+
+          const visibleLeft = Math.max(0, rect.left);
+          const visibleRight = Math.min(window.innerWidth, rect.right);
+          const visibleTop = Math.max(0, rect.top);
+          const visibleBottom = Math.min(window.innerHeight, rect.bottom);
+          const cx = Math.min(window.innerWidth - 1, Math.max(0, (visibleLeft + visibleRight) / 2));
+          const cy = Math.min(window.innerHeight - 1, Math.max(0, (visibleTop + visibleBottom) / 2));
+
+          const hitStack = document.elementsFromPoint(cx, cy);
+          const topEl = hitStack[0];
+          if (!topEl) {
+            return { skip: false, obscured: false };
+          }
+
+          const isSelfOrRelated = topEl === active || active.contains(topEl) || topEl.contains(active);
+          if (isSelfOrRelated) {
+            return { skip: false, obscured: false };
+          }
+
+          const coveringOverlay = hitStack.find((el) => {
+            if (el === active || active.contains(el) || el.contains(active)) return false;
+            const pos = getComputedStyle(el).position;
+            return pos === "fixed" || pos === "sticky" || el.tagName === "HEADER" || el.hasAttribute("data-open-in-app-bar");
+          });
+
+          if (coveringOverlay) {
+            return {
+              skip: false,
+              obscured: true,
+              selector: describe(active),
+              reason: "focused element is covered by a fixed/sticky overlay or global chrome",
+              coveredBy: describe(coveringOverlay),
+            };
+          }
+
+          return { skip: false, obscured: false };
+        });
+
+        if (!result.skip && result.obscured) {
+          obscured.push({
+            direction,
+            step,
+            selector: result.selector ?? "unknown",
+            reason: result.reason ?? "obscured",
+            coveredBy: result.coveredBy,
+          });
+        }
+      };
+
+      for (let step = 1; step <= maxSteps; step += 1) {
+        await page.keyboard.press("Tab");
+        await checkActiveElement("forward", step);
+      }
+
+      for (let step = 1; step <= maxSteps; step += 1) {
+        await page.keyboard.press("Shift+Tab");
+        await checkActiveElement("backward", step);
+      }
+
+      expect(
+        obscured,
+        `${path} at ${viewport.width}x${viewport.height} had obscured focused elements`,
+      ).toEqual([]);
+    }
+  });
+}
