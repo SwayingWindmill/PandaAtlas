@@ -105,6 +105,128 @@ test("bilingual profile content declares its language", async ({ page }) => {
   }
 });
 
+test("desktop locale switching syncs html lang, portaled search dialog, and shell language attributes", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/zh");
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(true);
+  await page.evaluate(() => {
+    (window as Window & { __paClientNav?: boolean }).__paClientNav = true;
+  });
+
+  const zhBanner = page.getByRole("banner");
+  const zhFooter = page.getByRole("contentinfo");
+  const toEnglishLink = zhBanner.getByRole("link", { name: "English", exact: true });
+  await expect(toEnglishLink).toHaveAttribute("hreflang", "en");
+  await expect(toEnglishLink).toHaveAttribute("lang", "en");
+
+  const zhHeaderHome = zhBanner.getByRole("link", { name: "吱熊猫首页", exact: true });
+  await expect(zhHeaderHome).toHaveAttribute("aria-label", "吱熊猫首页");
+  await expect(zhHeaderHome.locator('strong[lang="zh-CN"]')).toHaveText("吱熊猫");
+
+  const zhFooterHome = zhFooter.getByRole("link", { name: "吱熊猫首页", exact: true });
+  await expect(zhFooterHome).toHaveAttribute("aria-label", "吱熊猫首页");
+  await expect(zhFooterHome.locator('strong[lang="zh-CN"]')).toHaveText("吱熊猫");
+
+  await toEnglishLink.click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(false);
+  expect(await page.evaluate(() => (window as Window & { __paClientNav?: boolean }).__paClientNav)).toBe(true);
+
+  const toChineseLink = page.getByRole("banner").getByRole("link", { name: "中文", exact: true });
+  await expect(toChineseLink).toHaveAttribute("hreflang", "zh-CN");
+  await expect(toChineseLink).toHaveAttribute("lang", "zh-CN");
+
+  const enHeaderHome = page.getByRole("banner").getByRole("link", { name: "吱熊猫 ZhiPanda home", exact: true });
+  await expect(enHeaderHome).toHaveAttribute("aria-label", "吱熊猫 ZhiPanda home");
+  await expect(enHeaderHome.locator('strong[lang="zh-CN"]')).toHaveText("吱熊猫");
+
+  const enFooterHome = page.getByRole("contentinfo").getByRole("link", { name: "吱熊猫 ZhiPanda home", exact: true });
+  await expect(enFooterHome).toHaveAttribute("aria-label", "吱熊猫 ZhiPanda home");
+  await expect(enFooterHome.locator('strong[lang="zh-CN"]')).toHaveText("吱熊猫");
+
+  await page.getByRole("banner").getByRole("button", { name: "Search" }).click();
+  const enSearchDialog = page.getByRole("dialog");
+  await expect(enSearchDialog).toBeVisible();
+  expect(await enSearchDialog.evaluate((el) => el.closest("[lang]")?.getAttribute("lang"))).toBe("en");
+  await page.keyboard.press("Escape");
+  await expect(enSearchDialog).toHaveCount(0);
+
+  await toChineseLink.click();
+  await expect(page).toHaveURL(/\/zh$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(true);
+  expect(await page.evaluate(() => (window as Window & { __paClientNav?: boolean }).__paClientNav)).toBe(true);
+
+  await page.getByRole("banner").getByRole("button", { name: "搜索" }).click();
+  const zhSearchDialog = page.getByRole("dialog");
+  await expect(zhSearchDialog).toBeVisible();
+  expect(await zhSearchDialog.evaluate((el) => el.closest("[lang]")?.getAttribute("lang"))).toBe("zh-CN");
+  await page.keyboard.press("Escape");
+  await expect(zhSearchDialog).toHaveCount(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/zh$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(true);
+});
+
+test("mobile locale switching syncs html lang, portaled sheet, and switcher attributes", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/zh");
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(true);
+  await page.evaluate(() => {
+    (window as Window & { __paClientNav?: boolean }).__paClientNav = true;
+  });
+
+  await page.getByRole("button", { name: "打开导航" }).click();
+  const zhSheet = page.getByRole("dialog");
+  await expect(zhSheet).toBeVisible();
+  expect(await zhSheet.evaluate((el) => el.closest("[lang]")?.getAttribute("lang"))).toBe("zh-CN");
+
+  const toEnglishMobile = zhSheet.getByRole("link", { name: "English", exact: true });
+  await expect(toEnglishMobile).toHaveAttribute("hreflang", "en");
+  await expect(toEnglishMobile).toHaveAttribute("lang", "en");
+
+  await toEnglishMobile.click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(false);
+  expect(await page.evaluate(() => (window as Window & { __paClientNav?: boolean }).__paClientNav)).toBe(true);
+
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const enSheet = page.getByRole("dialog");
+  await expect(enSheet).toBeVisible();
+  expect(await enSheet.evaluate((el) => el.closest("[lang]")?.getAttribute("lang"))).toBe("en");
+
+  const toChineseMobile = enSheet.getByRole("link", { name: "中文", exact: true });
+  await expect(toChineseMobile).toHaveAttribute("hreflang", "zh-CN");
+  await expect(toChineseMobile).toHaveAttribute("lang", "zh-CN");
+
+  await toChineseMobile.click();
+  await expect(page).toHaveURL(/\/zh$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  expect(await page.evaluate(() => document.documentElement.matches('html[lang="zh-CN"]'))).toBe(true);
+  expect(await page.evaluate(() => (window as Window & { __paClientNav?: boolean }).__paClientNav)).toBe(true);
+
+  await page.getByRole("button", { name: "打开导航" }).click();
+  const reopenedZhSheet = page.getByRole("dialog");
+  await expect(reopenedZhSheet).toBeVisible();
+  expect(await reopenedZhSheet.evaluate((el) => el.closest("[lang]")?.getAttribute("lang"))).toBe("zh-CN");
+});
+
 for (const { locale, path, buttonName, pressedButtonName } of [
   { locale: "zh", path: "/zh/pandas/mei-xiang", buttonName: /^收藏/, pressedButtonName: /^取消收藏/ },
   { locale: "en", path: "/en/pandas/mei-xiang", buttonName: /^Favorite /, pressedButtonName: /^Remove .* from favorites$/ },

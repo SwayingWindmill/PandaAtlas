@@ -46,6 +46,7 @@ export function ZhiPandaLogo({
       <ZhiPandaMark className="h-7 w-[3.15rem] sm:h-8 sm:w-[3.6rem]" inverse={inverse} />
       {compact ? null : (
         <strong
+          lang="zh-CN"
           className={cn("text-[1.25rem] font-black tracking-[-0.02em]", ink)}
           style={{ fontFamily: "var(--zp-font-display-cjk)" }}
         >

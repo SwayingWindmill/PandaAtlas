@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { ZhiPandaLogo } from "@/components/brand/zhipanda-logo";
+import { brandHomeLabel } from "@/lib/locales";
 
 export default function FooterMinimal({
   locale,
@@ -43,7 +44,7 @@ export default function FooterMinimal({
             <Link
               href={`/${locale}` as Route}
               className="inline-flex"
-              aria-label={zh ? "吱熊猫首页" : "吱熊猫 ZhiPanda home"}
+              aria-label={brandHomeLabel(locale)}
             >
               <ZhiPandaLogo locale={locale} />
             </Link>
