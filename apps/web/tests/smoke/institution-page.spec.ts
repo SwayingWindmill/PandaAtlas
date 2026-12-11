@@ -9,7 +9,7 @@ test("an institution page shows its pandas, visit guide and sources", async ({ p
 
   const guide = page.getByTestId("institution-visit-guide");
   await expect(guide.getByText("Usually 8 a.m. to 4 p.m., last entry 3 p.m.")).toBeVisible();
-  await expect(guide.getByRole("heading", { level: 4, name: "When to go" })).toBeVisible();
+  await expect(guide.getByRole("heading", { level: 3, name: "When to go" })).toBeVisible();
   await expect(guide.getByText("Checked 2026-10-23")).toBeVisible();
 
   await expect(page.getByRole("link", { name: "Mei Xiang" })).toHaveAttribute("href", "/en/pandas/mei-xiang");

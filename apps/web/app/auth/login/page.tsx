@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<main className="page-shell py-12">正在准备登录…</main>}>
+    <Suspense fallback={<main id="main-content" className="page-shell py-12">正在准备登录…</main>}>
       <EmailOtpLogin />
     </Suspense>
   );
