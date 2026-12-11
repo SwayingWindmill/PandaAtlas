@@ -48,8 +48,32 @@ main {
   box-shadow: var(--pa-focus-ring);
 }
 
+.pa-inline-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--pa-link-underline-color);
+  text-decoration-thickness: var(--pa-link-underline-thickness);
+  text-underline-offset: var(--pa-link-underline-offset);
+  text-decoration-skip-ink: auto;
+}
+
+.pa-inline-link:is(:hover, :focus-visible) {
+  text-decoration-thickness: var(--pa-link-underline-thickness-hover);
+}
+
 @layer base {
   .pa-public-register button {
     cursor: pointer;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href] {
+    text-decoration-line: underline;
+    text-decoration-color: var(--pa-link-underline-color);
+    text-decoration-thickness: var(--pa-link-underline-thickness);
+    text-underline-offset: var(--pa-link-underline-offset);
+    text-decoration-skip-ink: auto;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href]:is(:hover, :focus-visible) {
+    text-decoration-thickness: var(--pa-link-underline-thickness-hover);
   }
 }

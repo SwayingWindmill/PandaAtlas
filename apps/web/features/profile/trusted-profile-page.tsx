@@ -341,7 +341,7 @@ export function TrustedProfilePage({
                   {parents.length ? parents.map((item) => (
                     <span key={item.id}>
                       {item.href
-                        ? <Link href={item.href as Route} lang={item.nameLanguage}>{item.name}</Link>
+                        ? <Link href={item.href as Route} lang={item.nameLanguage} className="pa-inline-link">{item.name}</Link>
                         : <span lang={item.nameLanguage}>{item.name}</span>}
                     </span>
                   )) : t.unknown}
