@@ -26,10 +26,23 @@
   white-space: normal;
 }
 
+.termCard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+
 .term:hover .termCard,
 .term:focus-visible .termCard {
   display: grid;
   gap: 4px;
+}
+
+.term[data-dismissed="true"] .termCard {
+  display: none;
 }
 
 @media (hover: none) {
