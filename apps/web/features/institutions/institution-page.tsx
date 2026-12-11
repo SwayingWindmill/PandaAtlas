@@ -79,7 +79,7 @@ function SourceLinks({ urls, label, locale }: { urls: string[]; label: string; l
       {urls.map((url, index) => (
         <span key={url}>
           {index ? (locale === "zh" ? "、" : ", ") : null}
-          <a href={url} target="_blank" rel="noreferrer">{hostname(url)}</a>
+          <a href={url} target="_blank" rel="noreferrer" className="pa-inline-link">{hostname(url)}</a>
         </span>
       ))}
     </span>

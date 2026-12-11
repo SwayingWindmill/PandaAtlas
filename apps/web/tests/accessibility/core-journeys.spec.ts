@@ -277,3 +277,62 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     expect(movingElements, `${path} retains motion under prefers-reduced-motion`).toEqual([]);
   }
 });
+
+test("inline content links keep a resting underline while navigation and action links do not", async ({ page }) => {
+  await page.goto("/zh/learn/articles/black-eye-patches");
+  await expect(page.locator("main").first()).toBeVisible();
+
+  const readDecoration = (locator: ReturnType<Page["locator"]>) => locator.first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      line: style.textDecorationLine,
+      thickness: style.textDecorationThickness,
+      offset: style.textUnderlineOffset,
+      skipInk: style.textDecorationSkipInk,
+    };
+  });
+
+  const refMark = page.locator("sup a");
+  const refTitle = page.locator("#references + ol a");
+  const termLink = page.locator("p a[aria-describedby]");
+  const learnBreadcrumb = page.locator("article nav a");
+
+  expect(await readDecoration(refMark)).toEqual({
+    line: "underline",
+    thickness: "1px",
+    offset: "3px",
+    skipInk: "auto",
+  });
+  expect(await readDecoration(refTitle)).toEqual({
+    line: "underline",
+    thickness: "1px",
+    offset: "3px",
+    skipInk: "auto",
+  });
+  expect(await readDecoration(termLink)).toEqual({
+    line: "underline",
+    thickness: "1.5px",
+    offset: "3px",
+    skipInk: "auto",
+  });
+  expect((await readDecoration(learnBreadcrumb)).line).toBe("none");
+
+  await refTitle.first().hover();
+  expect((await readDecoration(refTitle)).thickness).toBe("1.5px");
+
+  await page.goto("/en/institutions/smithsonian-national-zoo");
+  await expect(page.locator("main").first()).toBeVisible();
+
+  const sourceLink = page.locator("main a.pa-inline-link");
+  const institutionBreadcrumb = page.locator("main nav a");
+  const heroAction = page.locator("main header a");
+
+  expect(await readDecoration(sourceLink)).toEqual({
+    line: "underline",
+    thickness: "1px",
+    offset: "3px",
+    skipInk: "auto",
+  });
+  expect((await readDecoration(institutionBreadcrumb)).line).toBe("none");
+  expect((await readDecoration(heroAction)).line).toBe("none");
+});

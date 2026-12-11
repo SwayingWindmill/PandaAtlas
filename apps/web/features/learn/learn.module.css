@@ -4,7 +4,8 @@
   text-decoration-line: underline;
   text-decoration-color: var(--pa-color-highlight);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
+  text-underline-offset: var(--pa-link-underline-offset);
+  text-decoration-skip-ink: auto;
 }
 
 .termCard {
