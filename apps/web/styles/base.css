@@ -16,6 +16,21 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+html {
+  scroll-padding-top: var(--pa-scroll-padding-top);
+  scroll-padding-bottom: var(--pa-scroll-padding-bottom);
+}
+
+html:has([data-sticky-subbar]) {
+  scroll-padding-top: calc(var(--pa-scroll-padding-top) + var(--pa-sticky-subbar-height));
+}
+
+html:has([data-open-in-app-bar]) {
+  scroll-padding-bottom: calc(
+    var(--pa-scroll-padding-bottom) + var(--pa-open-in-app-bar-height) + env(safe-area-inset-bottom, 0px)
+  );
+}
+
 main {
   position: relative;
   z-index: 1;
@@ -40,7 +55,7 @@ main {
 
 /* The open-in-app bar is fixed to the bottom; keep the footer's last row above it. */
 .pa-public-register:has([data-open-in-app-bar]) {
-  padding-bottom: 4rem;
+  padding-bottom: calc(var(--pa-open-in-app-bar-height) + env(safe-area-inset-bottom, 0px));
 }
 
 .pa-public-register :where(a, button, input):focus-visible {
