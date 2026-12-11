@@ -39,3 +39,64 @@ test("renders searchable results without JavaScript", async ({ browser }) => {
   await expect(page.getByRole("link", { name: /Mei Xiang/ })).toHaveAttribute("href", "/en/pandas/mei-xiang");
   await context.close();
 });
+
+test("submits and resets filters without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/en/pandas");
+
+  await page.getByLabel("Status").selectOption("alive");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/\/en\/pandas\?status=alive$/);
+  await expect(page.getByLabel("Status")).toHaveValue("alive");
+
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/en\/pandas$/);
+  await expect(page.getByLabel("Status")).toHaveValue("all");
+  await context.close();
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+]) {
+  for (const path of ["/zh/pandas?status=alive", "/en/pandas?status=alive"]) {
+    test(`wraps all filter controls inside ${viewport.width}x${viewport.height} viewport on ${path}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(path);
+
+      const measurements = await page.evaluate(() => {
+        const fieldset = document.querySelector("fieldset");
+        const container = fieldset?.querySelector(":scope > div");
+        if (!fieldset || !container) throw new Error("Missing filter fieldset or container");
+
+        const fieldsetStyle = getComputedStyle(fieldset);
+        const controls = Array.from(container.children).map((element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName.toLowerCase(),
+            text: element.textContent?.trim() ?? "",
+            left: rect.left,
+            right: rect.right,
+          };
+        });
+
+        return {
+          position: fieldsetStyle.position,
+          scrollWidth: container.scrollWidth,
+          clientWidth: container.clientWidth,
+          viewportWidth: window.innerWidth,
+          controls,
+        };
+      });
+
+      expect(measurements.position).toBe("static");
+      expect(measurements.scrollWidth).toBeLessThanOrEqual(measurements.clientWidth);
+      expect(measurements.controls).toHaveLength(6);
+      for (const control of measurements.controls) {
+        expect(control.left).toBeGreaterThanOrEqual(0);
+        expect(control.right).toBeLessThanOrEqual(measurements.viewportWidth + 0.5);
+      }
+    });
+  }
+}

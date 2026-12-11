@@ -33,14 +33,29 @@
 
 .stage {
   overflow-x: auto;
-  scrollbar-width: none;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--pa-color-highlight);
+  outline-offset: -2px;
+}
+
+.panControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-top: var(--pa-border) solid var(--pa-color-line);
+  background: var(--pa-color-canvas);
 }
 
 .canvas {
   position: relative;
 }
 
-.map svg {
+.canvas > svg {
   display: block;
   width: 100%;
   height: auto;
