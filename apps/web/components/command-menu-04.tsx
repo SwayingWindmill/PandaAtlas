@@ -195,7 +195,7 @@ export function GlobalArchiveSearch({
         <div className="flex h-16 shrink-0 items-center gap-3 border-b-[0.5px] border-[var(--pa-color-line)] px-5">
           <Search className="size-4 shrink-0 text-[var(--pa-color-ink-muted)]" aria-hidden="true" />
           <CommandPrimitive.Input
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
+            className="min-w-0 flex-1 rounded-[var(--pa-radius-sm)] bg-transparent py-1 text-base placeholder:text-[var(--pa-color-ink-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-transparent focus-visible:shadow-[var(--pa-focus-ring)]"
             onValueChange={setQuery}
             placeholder={zh ? "输入熊猫、家族、地点或专题..." : "Search pandas, families, places, or collections..."}
             value={query}
