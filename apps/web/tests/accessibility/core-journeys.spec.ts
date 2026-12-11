@@ -33,6 +33,10 @@ const coreJourneys = [
   { name: "English trusted profile", path: "/en/pandas/mei-xiang" },
   { name: "Chinese panda map", path: "/zh/map" },
   { name: "English panda map", path: "/en/map" },
+  { name: "Chinese Daily Panda game", path: "/zh/games/daily" },
+  { name: "English Daily Panda game", path: "/en/games/daily" },
+  { name: "Chinese Guess Panda game", path: "/zh/games/guess" },
+  { name: "English Guess Panda game", path: "/en/games/guess" },
   { name: "Chinese place entity", path: "/zh/places/wolong-shenshuping-base" },
   { name: "English place entity", path: "/en/places/wolong-shenshuping-base" },
   { name: "Chinese institution page", path: "/zh/institutions/smithsonian-national-zoo" },
@@ -211,19 +215,175 @@ test("bilingual Home tolerates a simulated 200-percent text-only resize", async 
   }
 });
 
-test("panda map dots open a place card from the keyboard", async ({ page }, testInfo) => {
+test("panda map marker buttons open a place popover with Space/Enter and manage focus", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/map");
   await page.waitForLoadState("networkidle");
-  const dot = page.getByTestId("panda-world-map").getByRole("link", { name: /^Zoo Atlanta, Smithsonian's National Zoo/ });
+
+  const map = page.getByTestId("panda-world-map");
+  const dot = map.getByRole("button", { name: /^Zoo Atlanta, Smithsonian's National Zoo/ });
+  await expect(dot).toHaveAttribute("aria-expanded", "false");
+
+  // Activate with Space
   await dot.focus();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
   const card = page.getByRole("dialog");
+  await expect(card).toBeVisible();
+  await expect(dot).toHaveAttribute("aria-expanded", "true");
+  await expect(dot).toHaveAttribute("data-selected", "true");
+
+  // Non-color selected cue (outline) is applied to the dot mark
+  const selectedOutlineStyle = await dot.locator("span").evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(selectedOutlineStyle).not.toBe("none");
+
+  // Focus moves inside the popover dialog
+  const activeInsideDialog = await page.evaluate(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement));
+  });
+  expect(activeInsideDialog).toBe(true);
+
   await expect(card.getByRole("link", { name: /Smithsonian's National Zoo/ })).toHaveAttribute("href", "/en/institutions/smithsonian-national-zoo");
   await expect(card.getByRole("link", { name: /Zoo Atlanta/ })).toHaveAttribute("href", "/en/places/zoo-atlanta");
   await scanForWcagViolations(page, testInfo, "axe-mobile-panda-map-card");
+
+  // Escape closes popover and returns focus to triggering marker button
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
+  await expect(dot).toHaveAttribute("aria-expanded", "false");
+  await expect(dot).toBeFocused();
+
+  // Activate with Enter and close via Close button, verifying focus return
+  await page.keyboard.press("Enter");
+  await expect(card).toBeVisible();
+  await card.getByRole("button", { name: "Close" }).click();
+  await expect(card).toHaveCount(0);
+  await expect(dot).toBeFocused();
+});
+
+test("Daily Panda retains input focus while pending, announces updates, and focuses result heading", async ({ page }, testInfo) => {
+  await page.goto("/en/games/daily");
+  await expect(page.getByText("Sex: female")).toBeVisible();
+
+  const politeRegion = page.locator('[data-slot="live-announcer-polite"][role="status"][aria-live="polite"][aria-atomic="true"]');
+  const assertiveRegion = page.locator('[data-slot="live-announcer-assertive"][role="alert"][aria-live="assertive"]');
+  await expect(politeRegion).toHaveCount(1);
+  await expect(assertiveRegion).toHaveCount(1);
+
+  // Delay the first guess so we can assert focus retention during pending state
+  let firstGuessPending = true;
+  await page.route("**/api/games/daily-panda/guesses", async (route) => {
+    if (firstGuessPending) {
+      firstGuessPending = false;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    await route.continue();
+  });
+
+  const input = page.getByPlaceholder("Type a panda's name");
+  await input.click();
+  await input.fill("Mei Xiang");
+  await page.keyboard.press("Enter");
+
+  // Input stays focused (not blurred to body) while pending
+  await expect(input).toHaveAttribute("aria-disabled", "true");
+  await expect(input).toHaveAttribute("readonly", "");
+  await expect(input).toBeFocused();
+
+  // Wait for wrong guess result and live announcement
+  await expect(page.getByText("Born in 2016", { exact: true })).toBeVisible();
+  await expect(politeRegion).toContainText("5 guesses left");
+  await expect(politeRegion).toContainText("Born in 2016");
+  await expect(page.locator("li .sr-only", { hasText: /^Incorrect$/ })).toHaveCount(1);
+
+  // Submit correct guess and verify result heading receives focus
+  await input.fill("Xi Lun");
+  await page.keyboard.press("Enter");
+  const resultHeading = page.getByRole("heading", { level: 3, name: /Solved in 2 guesses!/ });
+  await expect(resultHeading).toBeVisible();
+  await expect(resultHeading).toBeFocused();
+  await expect(politeRegion).toContainText("Solved in 2 guesses!");
+  await expect(page.locator("li .sr-only", { hasText: /^Correct$/ })).toHaveCount(1);
+  await scanForWcagViolations(page, testInfo, "axe-daily-panda-finished");
+});
+
+test("Guess Panda preserves focus across Start, Answer, and Next transitions and announces outcomes", async ({ page }, testInfo) => {
+  const XI_LUN_ID = "00000000-0000-4000-8000-000000000101";
+  const MEI_XIANG_ID = "2939c16f-1938-5629-928c-b36b1d5cd6ed";
+  let questionCount = 0;
+
+  await page.route("**/api/games/guess/question*", async (route) => {
+    questionCount += 1;
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        questionId: `q-${questionCount}`,
+        difficulty: "medium",
+        imageUrl: "/media/pandas/photos/xi-lun.png",
+        imageAlt: "Published panda photo to identify",
+        options: [
+          { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
+          { pandaId: XI_LUN_ID, name: "Xi Lun" },
+        ],
+      }),
+    });
+  });
+
+  await page.route("**/api/games/guess/answer", async (route) => {
+    const body = route.request().postDataJSON() as { selectedPandaId: string };
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    const correct = body.selectedPandaId === XI_LUN_ID;
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        correct,
+        answer: { pandaId: XI_LUN_ID, slug: "xi-lun", name: "Xi Lun" },
+        recognitionTips: ["Look at the upturned eye patches."],
+      }),
+    });
+  });
+
+  await page.goto("/en/games/guess");
+  await page.waitForLoadState("networkidle");
+
+  const politeRegion = page.locator('[data-slot="live-announcer-polite"][role="status"][aria-live="polite"][aria-atomic="true"]');
+  await expect(politeRegion).toHaveCount(1);
+
+  // Start round: focus must not drop to body while loading, then moves to question heading
+  const startButton = page.getByRole("button", { name: "Start guessing" });
+  await startButton.focus();
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+
+  const questionHeading = page.getByRole("heading", { level: 2, name: "Can you recognize this panda from a photo?" });
+  await expect(questionHeading).toBeVisible();
+  await expect(questionHeading).toBeFocused();
+
+  // Answer wrong: focus must not drop to body while pending, then moves to outcome heading
+  const wrongChoice = page.getByRole("button", { name: "Mei Xiang" });
+  await wrongChoice.focus();
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+
+  const outcomeHeading = page.getByRole("heading", { level: 3, name: /Not this time — this is Xi Lun\./ });
+  await expect(outcomeHeading).toBeVisible();
+  await expect(outcomeHeading).toBeFocused();
+  await expect(politeRegion).toContainText("Not this time — this is Xi Lun.");
+  await expect(page.locator("button .sr-only", { hasText: /^Correct$/ })).toHaveCount(1);
+  await expect(page.locator("button .sr-only", { hasText: /^Incorrect$/ })).toHaveCount(1);
+  await scanForWcagViolations(page, testInfo, "axe-guess-panda-answered");
+
+  // Next panda: focus must not drop to body while loading, then returns to question heading
+  const nextButton = page.getByRole("button", { name: "Next panda" });
+  await nextButton.focus();
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+  await expect(outcomeHeading).toHaveCount(0);
+  await expect(questionHeading).toBeFocused();
 });
 
 test("reduced-motion removes nonessential animation from core journeys", async ({ page }) => {
