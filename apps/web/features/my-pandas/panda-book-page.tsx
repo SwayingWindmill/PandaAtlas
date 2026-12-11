@@ -8,6 +8,7 @@ import { useMemo } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { FramedPhoto } from "@/components/ui/framed-photo";
 import { Progress } from "@/components/ui/progress";
 import { pandaBookQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession } from "@/features/fan/api/session";
@@ -38,6 +39,7 @@ const copy = {
     signInAction: "登录",
     loading: "正在打开图鉴……",
     unavailable: "图鉴暂时无法读取。",
+    photoLoadFailed: "图片暂时无法加载",
     met: (date: string, game: PandaBookEntry["firstGame"]) =>
       `${date} 在${game === "daily_panda" ? "每日一猫" : "猜熊猫"}里认识`,
     timesMet: (count: number) => `遇到过 ${count} 次`,
@@ -56,6 +58,7 @@ const copy = {
     signInAction: "Sign in",
     loading: "Opening your panda book…",
     unavailable: "Your panda book is temporarily unavailable.",
+    photoLoadFailed: "Image could not be loaded",
     met: (date: string, game: PandaBookEntry["firstGame"]) =>
       `Met on ${date} in ${game === "daily_panda" ? "Daily Panda" : "Guess Panda"}`,
     timesMet: (count: number) => `Met ${count} times`,
@@ -126,16 +129,13 @@ export function PandaBookPage({ locale, pandas }: { locale: PublicLocale; pandas
               <li key={entry.pandaId}>
                 <Link href={panda.href as Route} className="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
                   <Card className="h-full gap-4 overflow-hidden pt-0">
-                    {panda.imageUrl ? (
-                      <div
-                        role="img"
-                        aria-label={panda.imageAlt}
-                        className="aspect-[4/3] bg-[var(--pa-color-accent-border-10)] bg-cover bg-center"
-                        style={{ backgroundImage: `url(${JSON.stringify(panda.imageUrl)})` }}
-                      />
-                    ) : (
-                      <div className="aspect-[4/3] bg-[var(--pa-color-accent-border-10)]" aria-hidden="true" />
-                    )}
+                    <FramedPhoto
+                      src={panda.imageUrl}
+                      alt={panda.imageAlt}
+                      fallbackText={t.photoLoadFailed}
+                      loading="lazy"
+                      className="aspect-[4/3]"
+                    />
                     <CardHeader>
                       <CardTitle className="text-lg">{panda.name}</CardTitle>
                       {panda.alternateName ? <CardDescription>{panda.alternateName}</CardDescription> : null}

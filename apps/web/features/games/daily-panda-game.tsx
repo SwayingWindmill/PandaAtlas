@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { FramedPhoto } from "@/components/ui/framed-photo";
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import { beginSignIn, signInRequired } from "@/features/fan/api/session";
 import type { DailyPandaGuessFeedback, DailyPandaGuessResult, DailyPandaPuzzle } from "@/features/fan/api/types";
@@ -103,6 +104,7 @@ const copy = {
       name_initial: (value: string) => `名字的第一个字：${value}`,
       photo: "TA 的公开照片",
     },
+    photoLoadFailed: "图片暂时无法加载",
     guessError: "这次没能提交，请再试一次。",
     save: "收进熊猫图鉴",
     saving: "正在收进图鉴…",
@@ -142,6 +144,7 @@ const copy = {
       name_initial: (value: string) => `First character of the Chinese name: ${value}`,
       photo: "A published photo of this panda",
     },
+    photoLoadFailed: "Image could not be loaded",
     guessError: "That guess could not be sent. Please try again.",
     save: "Add to my panda book",
     saving: "Adding…",
@@ -305,11 +308,12 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
             if (clue.kind === "photo") {
               return (
                 <li key={index} className="overflow-hidden rounded-xl border border-[var(--pa-color-accent-border-14)]">
-                  <div
-                    role="img"
-                    aria-label={t.clue.photo}
-                    className="min-h-[18rem] bg-cover bg-center sm:min-h-[24rem]"
-                    style={{ backgroundImage: `url(${JSON.stringify(clue.imageUrl)})` }}
+                  <FramedPhoto
+                    src={clue.imageUrl}
+                    alt={t.clue.photo}
+                    fallbackText={t.photoLoadFailed}
+                    loading="eager"
+                    className="h-[18rem] sm:h-[24rem]"
                   />
                 </li>
               );
