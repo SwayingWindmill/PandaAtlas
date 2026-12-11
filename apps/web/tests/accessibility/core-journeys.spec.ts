@@ -226,6 +226,82 @@ test("panda map dots open a place card from the keyboard", async ({ page }, test
   await expect(card).toHaveCount(0);
 });
 
+for (const { locale, path, searchTrigger, searchClose, menuTrigger, menuClose } of [
+  {
+    locale: "zh",
+    path: "/zh",
+    searchTrigger: "搜索",
+    searchClose: "关闭搜索",
+    menuTrigger: "打开导航",
+    menuClose: "关闭导航",
+  },
+  {
+    locale: "en",
+    path: "/en",
+    searchTrigger: "Search",
+    searchClose: "Close search",
+    menuTrigger: "Open navigation",
+    menuClose: "Close navigation",
+  },
+]) {
+  test(`${locale} global search dialog exposes a single 44px localized close button`, async ({ page }, testInfo) => {
+    testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.locator("header").getByRole("button", { name: searchTrigger }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[data-slot="dialog-close"]')).toHaveCount(0);
+
+    const closeButton = dialog.getByRole("button", { name: searchClose });
+    await expect(closeButton).toHaveCount(1);
+    await expect(closeButton).toBeVisible();
+    await expect(closeButton.locator("svg")).toHaveAttribute("aria-hidden", "true");
+
+    const box = await closeButton.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+
+    const targetSizeScan = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
+    expect(targetSizeScan.violations, JSON.stringify(targetSizeScan.violations, null, 2)).toEqual([]);
+
+    await closeButton.click();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test(`${locale} mobile navigation drawer exposes a 44px localized close button`, async ({ page }, testInfo) => {
+    testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.locator("header").getByRole("button", { name: menuTrigger }).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const closeButton = dialog.getByRole("button", { name: menuClose });
+    await expect(closeButton).toHaveCount(1);
+    await expect(closeButton).toBeVisible();
+    await expect(closeButton.locator("svg")).toHaveAttribute("aria-hidden", "true");
+
+    const [dialogBox, closeBox] = await Promise.all([dialog.boundingBox(), closeButton.boundingBox()]);
+    expect(dialogBox).not.toBeNull();
+    expect(closeBox).not.toBeNull();
+    expect(closeBox!.width).toBeGreaterThanOrEqual(44);
+    expect(closeBox!.height).toBeGreaterThanOrEqual(44);
+    expect(closeBox!.x).toBeGreaterThanOrEqual(dialogBox!.x + 4);
+    expect(closeBox!.y).toBeGreaterThanOrEqual(dialogBox!.y + 4);
+    expect(closeBox!.x + closeBox!.width).toBeLessThanOrEqual(dialogBox!.x + dialogBox!.width - 4);
+
+    await scanForWcagViolations(page, testInfo, `axe-mobile-nav-drawer-${locale}`);
+
+    await closeButton.click();
+    await expect(dialog).toHaveCount(0);
+  });
+}
+
 test("reduced-motion removes nonessential animation from core journeys", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 
