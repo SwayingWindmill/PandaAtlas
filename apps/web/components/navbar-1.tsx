@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { brandHomeLabel } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
 type NavSection = {
@@ -75,7 +76,7 @@ export function Navbar1({
         <Link
           href={`/${locale}` as Route}
           className="flex min-h-11 shrink-0 items-center text-[var(--pa-color-ink)]"
-          aria-label={zh ? "吱熊猫首页" : "吱熊猫 ZhiPanda home"}
+          aria-label={brandHomeLabel(locale)}
         >
           <ZhiPandaLogo locale={locale} />
         </Link>
@@ -115,10 +116,11 @@ export function Navbar1({
           <Link
             href={languageDestination as Route}
             hrefLang={languageHrefLang}
-            aria-label={zh ? "EN English" : "中文"}
+            lang={languageHrefLang}
+            aria-label={zh ? "English" : "中文"}
             className="hidden min-h-11 items-center px-2 text-base font-medium text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)] lg:inline-flex"
           >
-            {zh ? "EN" : "中文"}
+            {zh ? "English" : "中文"}
           </Link>
           {notificationsEnabled ? (
             <Link
@@ -188,6 +190,7 @@ export function Navbar1({
                     <Link
                       href={languageDestination as Route}
                       hrefLang={languageHrefLang}
+                      lang={languageHrefLang}
                       className="inline-flex min-h-12 items-center text-base text-[var(--pa-color-ink-muted)]"
                     >
                       {zh ? "English" : "中文"}
