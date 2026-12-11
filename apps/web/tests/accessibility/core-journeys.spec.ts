@@ -72,6 +72,10 @@ const coreJourneys = [
   { name: "Chinese learn article", path: "/zh/learn/articles/black-eye-patches" },
   { name: "English learn term", path: "/en/learn/terms/eye-patch" },
   { name: "Chinese app download", path: "/zh/app" },
+  { name: "Chinese archive search", path: "/zh/search" },
+  { name: "English archive search", path: "/en/search" },
+  { name: "Chinese Daily Panda game", path: "/zh/games/daily" },
+  { name: "English Daily Panda game", path: "/en/games/daily" },
 ];
 
 for (const journey of coreJourneys) {
@@ -224,6 +228,90 @@ test("panda map dots open a place card from the keyboard", async ({ page }, test
   await scanForWcagViolations(page, testInfo, "axe-mobile-panda-map-card");
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
+});
+
+test("global search dialog exposes accessible combobox semantics and passes WCAG checks", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  for (const { locale, path, triggerName, filterName, query, viewport, suffix } of [
+    { locale: "zh", path: "/zh", triggerName: "搜索", filterName: "熊猫", query: "美香", viewport: { width: 1280, height: 720 }, suffix: "desktop" },
+    { locale: "en", path: "/en", triggerName: "Search", filterName: "Pandas", query: "Mei", viewport: { width: 1280, height: 720 }, suffix: "desktop" },
+    { locale: "zh", path: "/zh", triggerName: "搜索", filterName: "熊猫", query: "美香", viewport: { width: 390, height: 844 }, suffix: "mobile" },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto(path, { waitUntil: "networkidle" });
+    await expect(page.locator("[data-slot='dialog-title']")).toHaveCount(0);
+
+    await page.getByRole("banner").getByRole("button", { name: triggerName }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    const combobox = dialog.getByRole("combobox");
+    await expect(combobox).toBeVisible();
+
+    const toolbar = dialog.locator("[data-slot='command-toolbar']");
+    await expect(toolbar).toHaveAttribute("role", "group");
+    await expect(dialog.getByRole("listbox").locator("[data-slot='command-toolbar']")).toHaveCount(0);
+
+    const filterButton = toolbar.getByRole("button", { name: filterName });
+    await expect(filterButton).toHaveAttribute("aria-pressed", "false");
+    await filterButton.click();
+    await expect(filterButton).toHaveAttribute("aria-pressed", "true");
+
+    await combobox.fill(query);
+    await expect(combobox).toHaveAttribute("aria-expanded", "true");
+    const listId = await combobox.getAttribute("aria-controls");
+    expect(listId).toBeTruthy();
+    await expect(dialog.locator(`#${listId}`)).toHaveAttribute("role", "listbox");
+
+    const initialActive = await combobox.getAttribute("aria-activedescendant");
+    expect(initialActive).toBeTruthy();
+
+    await combobox.press("ArrowDown");
+    const nextActive = await combobox.getAttribute("aria-activedescendant");
+    expect(nextActive).toBeTruthy();
+
+    await scanForWcagViolations(page, testInfo, `axe-global-search-dialog-${locale}-${suffix}`);
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  }
+});
+
+test("search workspace and daily game comboboxes maintain valid ARIA state across closed, open, and empty states", async ({ page }, testInfo) => {
+  testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
+  await page.goto("/zh/search", { waitUntil: "networkidle" });
+  const searchInput = page.getByRole("combobox");
+  await expect(searchInput).toHaveAttribute("aria-expanded", "false");
+  await expect(searchInput).not.toHaveAttribute("aria-controls");
+  await expect(searchInput).not.toHaveAttribute("aria-activedescendant");
+
+  await searchInput.fill("美香");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await expect(searchInput).toHaveAttribute("aria-expanded", "true");
+  const searchListId = await searchInput.getAttribute("aria-controls");
+  expect(searchListId).toBeTruthy();
+  await expect(page.locator(`#${searchListId}`)).toHaveAttribute("role", "listbox");
+  await scanForWcagViolations(page, testInfo, "axe-search-open-results");
+
+  await page.goto("/zh/games/daily", { waitUntil: "networkidle" });
+  const guessInput = page.getByRole("combobox");
+  await expect(guessInput).toHaveAttribute("aria-expanded", "false");
+  await expect(guessInput).not.toHaveAttribute("aria-controls");
+  await expect(guessInput).not.toHaveAttribute("aria-activedescendant");
+
+  await guessInput.fill("美香");
+  await expect(guessInput).toHaveAttribute("aria-expanded", "true");
+  const dailyListId = await guessInput.getAttribute("aria-controls");
+  expect(dailyListId).toBeTruthy();
+  await expect(page.locator(`#${dailyListId}`)).toHaveAttribute("role", "listbox");
+  await scanForWcagViolations(page, testInfo, "axe-daily-game-open-options");
+
+  await guessInput.fill("zzzz-no-such-panda");
+  await expect(guessInput).toHaveAttribute("aria-expanded", "false");
+  await expect(guessInput).not.toHaveAttribute("aria-controls");
+  await expect(page.locator("[data-slot='command-empty']")).toHaveAttribute("role", "status");
+  await expect(page.locator("[data-slot='command-empty']")).toContainText("没有找到这只熊猫");
+  await scanForWcagViolations(page, testInfo, "axe-daily-game-empty-state");
 });
 
 test("reduced-motion removes nonessential animation from core journeys", async ({ page }) => {
