@@ -43,12 +43,13 @@ main {
   padding-bottom: 4rem;
 }
 
-.pa-public-register :where(a, button, input):focus-visible {
-  outline: none;
-  box-shadow: var(--pa-focus-ring);
-}
-
 @layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="tab"]):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--pa-focus-ring);
+  }
+
   .pa-public-register button {
     cursor: pointer;
   }
