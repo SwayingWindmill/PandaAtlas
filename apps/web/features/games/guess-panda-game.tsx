@@ -4,7 +4,10 @@ import type { Route } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, RefreshCcw, X } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { LiveAnnouncer, useLiveAnnouncer } from "@/components/ui/live-announcer";
+import { useFocusReturn, useFocusTransition } from "@/components/ui/use-focus-return";
 
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import { beginSignIn, signInRequired } from "@/features/fan/api/session";
@@ -39,6 +42,8 @@ const copy = {
     pandaBook: "打开熊猫图鉴",
     tips: "识别提示",
     loading: "正在抽取题目…",
+    correctStatus: "正确",
+    incorrectStatus: "错误",
   },
   en: {
     eyebrow: "Guess Panda",
@@ -62,6 +67,8 @@ const copy = {
     pandaBook: "Open panda book",
     tips: "Recognition tips",
     loading: "Choosing a question…",
+    correctStatus: "Correct",
+    incorrectStatus: "Incorrect",
   },
 } as const;
 
@@ -73,21 +80,35 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
   const [answered, setAnswered] = useState(0);
   const [gameError, setGameError] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [questionSeq, setQuestionSeq] = useState(0);
+  const [answerSeq, setAnswerSeq] = useState(0);
   const engagementEnabled = isEngagementUiEnabled();
   const t = copy[locale];
+  const { polite, assertive, announcePolite, announceAssertive } = useLiveAnnouncer();
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
+  const outcomeHeadingRef = useRef<HTMLHeadingElement>(null);
+  const scoreRef = useRef(0);
+  const answeredRef = useRef(0);
 
   const nextQuestion = useMutation({
     ...fanMutationOptions.getGuessQuestion(),
     onMutate: () => {
       setGameError(false);
+    },
+    onSuccess: (received) => {
       setSelectedId(null);
       setAnswerResult(null);
       setSaveState("idle");
+      setQuestion(received);
+      setQuestionSeq((value) => value + 1);
     },
-    onSuccess: (received) => setQuestion(received),
     onError: () => {
+      setSelectedId(null);
+      setAnswerResult(null);
+      setSaveState("idle");
       setQuestion(null);
       setGameError(true);
+      announceAssertive(t.unavailable);
     },
   });
   const answer = useMutation({
@@ -97,13 +118,22 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
       setGameError(false);
     },
     onSuccess: (result) => {
+      const nextAnswered = answeredRef.current + 1;
+      const nextScore = scoreRef.current + (result.correct ? 1 : 0);
+      answeredRef.current = nextAnswered;
+      scoreRef.current = nextScore;
       setAnswerResult(result);
-      setAnswered((value) => value + 1);
-      if (result.correct) setScore((value) => value + 1);
+      setAnswered(nextAnswered);
+      setScore(nextScore);
+      setAnswerSeq((value) => value + 1);
+      const outcome = result.correct ? t.correct(result.answer.name) : t.wrong(result.answer.name);
+      const separator = locale === "zh" ? "，" : ", ";
+      announcePolite(`${outcome} ${t.score}: ${nextScore}${separator}${t.rounds}: ${nextAnswered}`);
     },
     onError: () => {
       setSelectedId(null);
       setGameError(true);
+      announceAssertive(t.unavailable);
     },
   });
   // Saving needs the session. The attempt is kept until the server has it: a visitor who chose to
@@ -114,6 +144,7 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
       onSuccess: () => {
         window.sessionStorage.removeItem(pendingAttemptKey);
         setSaveState("saved");
+        announcePolite(t.saved);
       },
       onError: (error) => {
         if (signInRequired(error)) {
@@ -122,9 +153,10 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
         }
         window.sessionStorage.removeItem(pendingAttemptKey);
         setSaveState("error");
+        announceAssertive(t.saveError);
       },
     });
-  }, [locale, saveMutation]);
+  }, [announceAssertive, announcePolite, locale, saveMutation, t.saveError, t.saved]);
 
   useEffect(() => {
     if (!engagementEnabled) return;
@@ -140,7 +172,16 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
     persistAttempt(payload, false);
   }, [engagementEnabled, persistAttempt]);
 
+  useFocusReturn(Boolean(question), { targetRef: questionHeadingRef });
+  useFocusTransition(questionHeadingRef, questionSeq, Boolean(question) && questionSeq > 0);
+  useFocusTransition(outcomeHeadingRef, answerSeq, Boolean(answerResult) && answerSeq > 0);
+
   const loading = nextQuestion.isPending || answer.isPending;
+
+  function loadNextQuestion() {
+    if (loading) return;
+    nextQuestion.mutate(locale);
+  }
 
   function submitAnswer(pandaId: string) {
     if (!question || answerResult || loading) return;
@@ -164,127 +205,141 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
 
   if (!question) {
     return (
-      <section className="rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-6 sm:p-10">
-        <p className="text-sm font-semibold text-[var(--accent)]">{t.eyebrow}</p>
-        <h2 className="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl" style={{ fontFamily: "var(--font-display)" }}>
-          {t.title}
-        </h2>
-        <p className="mt-5 max-w-2xl text-base leading-8 text-[var(--muted)]">{t.body}</p>
-        {gameError ? <p className="mt-4 text-sm" role="alert">{t.unavailable}</p> : null}
-        {saveState === "saved" ? <p className="mt-4 text-sm font-semibold text-[var(--accent)]" role="status">{t.saved}</p> : null}
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => nextQuestion.mutate(locale)}
-          className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white disabled:opacity-60"
-        >
-          {loading ? t.loading : t.start}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </section>
+      <>
+        <LiveAnnouncer polite={polite} assertive={assertive} />
+        <section className="rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-6 sm:p-10">
+          <p className="text-sm font-semibold text-[var(--accent)]">{t.eyebrow}</p>
+          <h2 className="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl" style={{ fontFamily: "var(--font-display)" }}>
+            {t.title}
+          </h2>
+          <p className="mt-5 max-w-2xl text-base leading-8 text-[var(--muted)]">{t.body}</p>
+          {gameError ? <p className="mt-4 text-sm">{t.unavailable}</p> : null}
+          {saveState === "saved" ? <p className="mt-4 text-sm font-semibold text-[var(--accent)]">{t.saved}</p> : null}
+          <button
+            type="button"
+            aria-disabled={loading}
+            onClick={loadNextQuestion}
+            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white aria-disabled:opacity-60"
+          >
+            {loading ? t.loading : t.start}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </section>
+      </>
     );
   }
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:items-start">
-      <div className="overflow-hidden rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)]">
-        <div
-          role="img"
-          aria-label={question.imageAlt || t.mysteryAlt}
-          className="min-h-[24rem] bg-cover bg-center sm:min-h-[34rem]"
-          style={{ backgroundImage: `url(${JSON.stringify(question.imageUrl)})` }}
-        />
-      </div>
-
-      <div className="rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-6 sm:p-8">
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted)]" aria-label={t.scoreLabel}>
-          <span>{t.score}: <strong className="text-[var(--fg)]">{score}</strong></span>
-          <span>{t.rounds}: <strong className="text-[var(--fg)]">{answered}</strong></span>
-          <span>{question.difficulty}</span>
-        </div>
-        <h2 className="mt-5 text-2xl font-semibold">{t.title}</h2>
-        <div className="mt-6 grid gap-3">
-          {question.options.map((choice) => {
-            const isAnswer = answerResult?.answer.pandaId === choice.pandaId;
-            const isSelected = choice.pandaId === selectedId;
-            const icon = answerResult && isAnswer
-              ? <Check className="h-4 w-4" aria-hidden="true" />
-              : answerResult && isSelected
-                ? <X className="h-4 w-4" aria-hidden="true" />
-                : null;
-            return (
-              <button
-                key={choice.pandaId}
-                type="button"
-                disabled={Boolean(answerResult) || loading}
-                onClick={() => submitAnswer(choice.pandaId)}
-                className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[var(--pa-color-accent-border-14)] px-4 py-3 text-left font-semibold disabled:cursor-default disabled:opacity-100"
-              >
-                <span>{choice.name}</span>{icon}
-              </button>
-            );
-          })}
+    <>
+      <LiveAnnouncer polite={polite} assertive={assertive} />
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:items-start">
+        <div className="overflow-hidden rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)]">
+          <div
+            role="img"
+            aria-label={question.imageAlt || t.mysteryAlt}
+            className="min-h-[24rem] bg-cover bg-center sm:min-h-[34rem]"
+            style={{ backgroundImage: `url(${JSON.stringify(question.imageUrl)})` }}
+          />
         </div>
 
-        {gameError ? <p className="mt-4 text-sm" role="alert">{t.unavailable}</p> : null}
-        {answerResult ? (
-          <div className="mt-6 rounded-2xl bg-[var(--surface-muted)] p-5" role="status">
-            <p className="font-semibold">
-              {answerResult.correct ? t.correct(answerResult.answer.name) : t.wrong(answerResult.answer.name)}
-            </p>
-            {answerResult.recognitionTips.length ? (
-              <div className="mt-4">
-                <strong className="text-sm">{t.tips}</strong>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--muted)]">
-                  {answerResult.recognitionTips.map((tip) => <li key={tip}>{tip}</li>)}
-                </ul>
-              </div>
-            ) : null}
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => nextQuestion.mutate(locale)}
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white"
-              >
-                <RefreshCcw className="h-4 w-4" aria-hidden="true" />{t.next}
-              </button>
-              <Link
-                href={`/${locale}/pandas/${answerResult.answer.slug}` as Route}
-                className="inline-flex min-h-12 items-center rounded-xl border border-[var(--pa-color-accent-border-14)] px-5 py-3 font-semibold"
-              >
-                {t.open}
-              </Link>
-              {engagementEnabled ? (
+        <div className="rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-6 sm:p-8">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--muted)]" aria-label={t.scoreLabel}>
+            <span>{t.score}: <strong className="text-[var(--fg)]">{score}</strong></span>
+            <span>{t.rounds}: <strong className="text-[var(--fg)]">{answered}</strong></span>
+            <span>{question.difficulty}</span>
+          </div>
+          <h2 ref={questionHeadingRef} tabIndex={-1} className="mt-5 text-2xl font-semibold focus:outline-none">
+            {t.title}
+          </h2>
+          <div className="mt-6 grid gap-3">
+            {question.options.map((choice) => {
+              const isAnswer = answerResult?.answer.pandaId === choice.pandaId;
+              const isSelected = choice.pandaId === selectedId;
+              const icon = answerResult && isAnswer ? (
+                <>
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">{t.correctStatus}</span>
+                </>
+              ) : answerResult && isSelected ? (
+                <>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span className="sr-only">{t.incorrectStatus}</span>
+                </>
+              ) : null;
+              return (
+                <button
+                  key={choice.pandaId}
+                  type="button"
+                  aria-disabled={Boolean(answerResult) || loading}
+                  onClick={() => submitAnswer(choice.pandaId)}
+                  className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[var(--pa-color-accent-border-14)] px-4 py-3 text-left font-semibold aria-disabled:cursor-default"
+                >
+                  <span>{choice.name}</span>{icon}
+                </button>
+              );
+            })}
+          </div>
+
+          {gameError ? <p className="mt-4 text-sm">{t.unavailable}</p> : null}
+          {answerResult ? (
+            <div className="mt-6 rounded-2xl bg-[var(--surface-muted)] p-5">
+              <h3 ref={outcomeHeadingRef} tabIndex={-1} className="font-semibold focus:outline-none">
+                {answerResult.correct ? t.correct(answerResult.answer.name) : t.wrong(answerResult.answer.name)}
+              </h3>
+              {answerResult.recognitionTips.length ? (
+                <div className="mt-4">
+                  <strong className="text-sm">{t.tips}</strong>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[var(--muted)]">
+                    {answerResult.recognitionTips.map((tip) => <li key={tip}>{tip}</li>)}
+                  </ul>
+                </div>
+              ) : null}
+              <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   type="button"
-                  disabled={saveState === "saving" || saveState === "saved"}
-                  onClick={saveAttempt}
-                  className="inline-flex min-h-12 items-center rounded-xl border border-[var(--pa-color-accent-border-14)] px-5 py-3 font-semibold disabled:opacity-60"
+                  aria-disabled={loading}
+                  onClick={loadNextQuestion}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white aria-disabled:opacity-60"
                 >
-                  {saveState === "saving" ? t.saving : saveState === "saved" ? t.saved : t.save}
+                  <RefreshCcw className="h-4 w-4" aria-hidden="true" />{t.next}
                 </button>
-              ) : null}
-              {saveState === "saved" ? (
                 <Link
-                  href={`/${locale}/me/panda-book` as Route}
-                  className="inline-flex min-h-12 items-center rounded-xl px-2 py-3 font-semibold text-[var(--accent)] underline underline-offset-4"
+                  href={`/${locale}/pandas/${answerResult.answer.slug}` as Route}
+                  className="inline-flex min-h-12 items-center rounded-xl border border-[var(--pa-color-accent-border-14)] px-5 py-3 font-semibold"
                 >
-                  {t.pandaBook}
+                  {t.open}
                 </Link>
-              ) : null}
-              {engagementEnabled ? (
-                <Link
-                  href={`/${locale}/me/game-history` as Route}
-                  className="inline-flex min-h-12 items-center rounded-xl px-2 py-3 font-semibold text-[var(--accent)] underline underline-offset-4"
-                >
-                  {t.history}
-                </Link>
-              ) : null}
+                {engagementEnabled ? (
+                  <button
+                    type="button"
+                    disabled={saveState === "saving" || saveState === "saved"}
+                    onClick={saveAttempt}
+                    className="inline-flex min-h-12 items-center rounded-xl border border-[var(--pa-color-accent-border-14)] px-5 py-3 font-semibold disabled:opacity-60"
+                  >
+                    {saveState === "saving" ? t.saving : saveState === "saved" ? t.saved : t.save}
+                  </button>
+                ) : null}
+                {saveState === "saved" ? (
+                  <Link
+                    href={`/${locale}/me/panda-book` as Route}
+                    className="inline-flex min-h-12 items-center rounded-xl px-2 py-3 font-semibold text-[var(--accent)] underline underline-offset-4"
+                  >
+                    {t.pandaBook}
+                  </Link>
+                ) : null}
+                {engagementEnabled ? (
+                  <Link
+                    href={`/${locale}/me/game-history` as Route}
+                    className="inline-flex min-h-12 items-center rounded-xl px-2 py-3 font-semibold text-[var(--accent)] underline underline-offset-4"
+                  >
+                    {t.history}
+                  </Link>
+                ) : null}
+              </div>
+              {saveState === "error" ? <p className="mt-3 text-sm">{t.saveError}</p> : null}
             </div>
-            {saveState === "error" ? <p className="mt-3 text-sm" role="alert">{t.saveError}</p> : null}
-          </div>
-        ) : null}
-      </div>
-    </section>
+          ) : null}
+        </div>
+      </section>
+    </>
   );
 }

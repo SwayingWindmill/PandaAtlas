@@ -52,13 +52,17 @@
   stroke-width: 0.6;
 }
 
-/* The link is the tap target; the mark inside it is the visible dot. */
+/* The button is the tap target; the mark inside it is the visible dot. */
 .dot {
   position: absolute;
   display: grid;
+  padding: 0;
+  border: 0;
   place-items: center;
   border-radius: var(--pa-radius-pill);
-  text-decoration: none;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
   transform: translate(-50%, -50%);
 }
 
@@ -84,16 +88,28 @@
   background: var(--pa-color-accent-hover);
 }
 
+.dot[data-selected="true"] .dotMark {
+  border-width: 3px;
+  outline: 2px solid var(--pa-color-ink);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .dot[data-selected="true"] .dotMark {
+    outline: 2px solid Highlight;
+  }
+}
+
 .dot:focus-visible {
   outline: none;
   box-shadow: var(--pa-focus-ring);
 }
 
 .popover {
-  position: absolute;
-  z-index: 2;
+  position: relative;
+  z-index: 40;
   width: 18rem;
-  max-height: calc(100% - 1.5rem);
+  max-height: min(24rem, calc(100vh - 2rem));
   overflow: auto;
   border: var(--pa-border) solid var(--pa-color-line);
   border-radius: var(--pa-radius-lg);
@@ -279,12 +295,18 @@
   }
 
   /* On a phone the card sits along the bottom of the map instead of beside the dot. */
+  .map :global([data-radix-popper-content-wrapper]) {
+    position: absolute !important;
+    inset: auto 0.5rem 0.5rem 0.5rem !important;
+    z-index: 2 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    transform: none !important;
+  }
+
   .popover {
-    right: 0.5rem;
-    bottom: 0.5rem !important;
-    left: 0.5rem !important;
-    top: auto !important;
-    width: auto;
+    width: 100%;
+    max-height: calc(100% - 1rem);
   }
 
   .popoverItem img {
