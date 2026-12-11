@@ -189,6 +189,7 @@ export function GlobalArchiveSearch({
         onOpenChange(next);
       }}
       open={open}
+      showCloseButton={false}
       title={zh ? "搜索熊猫世界" : "Search ZhiPanda"}
     >
       <Command shouldFilter={false}>

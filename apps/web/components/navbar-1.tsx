@@ -150,6 +150,7 @@ export function Navbar1({
             </SheetTrigger>
             <SheetContent
               side="bottom"
+              closeLabel={zh ? "关闭导航" : "Close navigation"}
               className="h-dvh max-h-dvh rounded-none border-0 bg-[var(--pa-color-surface)] px-0 pb-6 text-[var(--pa-color-ink)]"
             >
               <SheetHeader className="border-b-[0.5px] border-[var(--pa-color-line)] px-6 pb-5 pt-7 text-left">
