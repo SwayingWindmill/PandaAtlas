@@ -6,7 +6,6 @@
  * command-dialog, filter row, keyboard navigation, and result-row structure.
  */
 
-import { Command as CommandPrimitive } from "cmdk";
 import {
   Library,
   MapPin,
@@ -23,11 +22,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
-  Command,
   CommandDialog,
   CommandGroup,
+  CommandInput,
   CommandItem,
   CommandList,
+  CommandStatus,
+  CommandToolbar,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
@@ -175,6 +176,19 @@ export function GlobalArchiveSearch({
         .includes(needle),
   );
 
+  const displayedResults = needle
+    ? matches
+    : (filter === "all" ? results : matches).slice(0, 10);
+  const hasListboxItems = displayedResults.length > 0 || Boolean(needle);
+  const showVisibleStatus = loading || (Boolean(needle) && !matches.length);
+  const statusMessage = loading
+    ? (zh ? "正在加载搜索…" : "Loading search…")
+    : needle && !matches.length
+      ? (zh ? `没有找到“${query}”` : `No results for “${query}”`)
+      : needle
+        ? (zh ? `找到 ${matches.length} 个结果` : `${matches.length} ${matches.length === 1 ? "result" : "results"}`)
+        : "";
+
   const reset = () => {
     setQuery("");
     setFilter("all");
@@ -183,86 +197,90 @@ export function GlobalArchiveSearch({
   return (
     <CommandDialog
       className="top-1/2 -translate-y-1/2 rounded-[var(--pa-radius-lg)] sm:max-w-[720px]"
+      commandProps={{ shouldFilter: false }}
       description={zh ? "搜索熊猫、家族、地点和专题" : "Search pandas, families, places, and collections"}
       onOpenChange={(next) => {
         if (!next) reset();
         onOpenChange(next);
       }}
       open={open}
+      showCloseButton={false}
       title={zh ? "搜索熊猫世界" : "Search ZhiPanda"}
     >
-      <Command shouldFilter={false}>
-        <div className="flex h-16 shrink-0 items-center gap-3 border-b-[0.5px] border-[var(--pa-color-line)] px-5">
-          <Search className="size-4 shrink-0 text-[var(--pa-color-ink-muted)]" aria-hidden="true" />
-          <CommandPrimitive.Input
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
-            onValueChange={setQuery}
-            placeholder={zh ? "输入熊猫、家族、地点或专题..." : "Search pandas, families, places, or collections..."}
-            value={query}
-          />
-          {query ? (
-            <button
-              className="min-h-11 px-2 text-xs text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)]"
-              onClick={reset}
-              type="button"
-            >
-              {zh ? "清除" : "Clear"}
-            </button>
-          ) : null}
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b-[0.5px] border-[var(--pa-color-line)] px-5">
+        <Search className="size-4 shrink-0 text-[var(--pa-color-ink-muted)]" aria-hidden="true" />
+        <CommandInput
+          bare
+          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
+          onValueChange={setQuery}
+          placeholder={zh ? "输入熊猫、家族、地点或专题..." : "Search pandas, families, places, or collections..."}
+          value={query}
+        />
+        {query ? (
           <button
-            aria-label={zh ? "关闭搜索" : "Close search"}
-            className="flex size-11 items-center justify-center rounded-full text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]"
-            onClick={() => onOpenChange(false)}
+            className="min-h-11 px-2 text-xs text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)]"
+            onClick={reset}
             type="button"
           >
-            <X className="size-5" aria-hidden="true" />
+            {zh ? "清除" : "Clear"}
           </button>
-        </div>
+        ) : null}
+        <button
+          aria-label={zh ? "关闭搜索" : "Close search"}
+          className="flex size-11 items-center justify-center rounded-full text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]"
+          onClick={() => onOpenChange(false)}
+          type="button"
+        >
+          <X className="size-5" aria-hidden="true" />
+        </button>
+      </div>
 
+      <CommandToolbar
+        aria-label={zh ? "搜索类型筛选" : "Search result filters"}
+        className="flex gap-1 overflow-x-auto border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)] px-5 py-3"
+      >
+        {filters.map((option) => {
+          const selected = option.value === filter;
+          return (
+            <button
+              aria-pressed={selected}
+              className={cn(
+                "min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold",
+                selected
+                  ? "bg-[var(--pa-color-accent)] text-[var(--pa-color-on-accent)]"
+                  : "text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]",
+              )}
+              key={option.value}
+              onClick={() => setFilter(option.value)}
+              type="button"
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </CommandToolbar>
+
+      <CommandStatus
+        className={cn(
+          showVisibleStatus ? "py-6 text-center text-base" : "sr-only",
+          loading && "text-[var(--pa-color-ink-muted)]",
+        )}
+      >
+        {statusMessage}
+      </CommandStatus>
+
+      {hasListboxItems ? (
         <CommandList className="max-h-[28rem] pb-3">
-          <div
-            aria-label={zh ? "搜索类型筛选" : "Search result filters"}
-            className="sticky top-0 z-10 flex gap-1 overflow-x-auto border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)] px-5 py-3"
-            role="tablist"
-          >
-            {filters.map((option) => {
-              const selected = option.value === filter;
-              return (
-                <button
-                  aria-selected={selected}
-                  className={cn(
-                    "min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold",
-                    selected
-                      ? "bg-[var(--pa-color-accent)] text-[var(--pa-color-on-accent)]"
-                      : "text-[var(--pa-color-ink-muted)] hover:bg-[var(--pa-color-surface-subtle)] hover:text-[var(--pa-color-ink)]",
-                  )}
-                  key={option.value}
-                  onClick={() => setFilter(option.value)}
-                  role="tab"
-                  type="button"
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {loading ? (
-            <p className="py-6 text-center text-base text-[var(--pa-color-ink-muted)]">
-              {zh ? "正在加载搜索…" : "Loading search…"}
-            </p>
-          ) : needle && !matches.length ? (
-            <p className="py-6 text-center text-base">{zh ? `没有找到“${query}”` : `No results for “${query}”`}</p>
+          {displayedResults.length > 0 ? (
+            <CommandGroup
+              heading={needle ? (zh ? "搜索结果" : "Search results") : (zh ? "从这里开始" : "Start here")}
+              className="p-0 [&_[data-slot=command-group-heading]]:px-5 [&_[data-slot=command-group-heading]]:py-3 [&_[data-slot=command-group-heading]]:font-normal [&_[data-slot=command-group-heading]]:text-xs"
+            >
+              {displayedResults.map((result) => (
+                <ArchiveResultRow key={result.id} result={result} needle={needle} onSelect={onSelect} />
+              ))}
+            </CommandGroup>
           ) : null}
-
-          <CommandGroup
-            heading={needle ? (zh ? "搜索结果" : "Search results") : (zh ? "从这里开始" : "Start here")}
-            className="p-0 **:[[cmdk-group-heading]]:px-5 **:[[cmdk-group-heading]]:py-3 **:[[cmdk-group-heading]]:font-normal **:[[cmdk-group-heading]]:text-xs"
-          >
-            {(needle ? matches : results.slice(0, 10)).map((result) => (
-              <ArchiveResultRow key={result.id} result={result} needle={needle} onSelect={onSelect} />
-            ))}
-          </CommandGroup>
 
           {needle ? (
             <CommandGroup className="p-0">
@@ -287,7 +305,7 @@ export function GlobalArchiveSearch({
             </CommandGroup>
           ) : null}
         </CommandList>
-      </Command>
+      ) : null}
     </CommandDialog>
   );
 }
