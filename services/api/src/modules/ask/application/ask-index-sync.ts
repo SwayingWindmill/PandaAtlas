@@ -29,10 +29,21 @@ export class AskIndexSync {
   ) {}
 
   public async run(index: AskSearchIndex): Promise<AskIndexSyncResult> {
+    const sourceVersionBefore = (await this.corpus.sourceVersion?.()) ?? null;
+    if (sourceVersionBefore !== null && this.repository.sourceVersion !== undefined) {
+      if ((await this.repository.sourceVersion()) === sourceVersionBefore) {
+        return { status: "current", uploaded: 0, deleted: 0, pending: 0 };
+      }
+    }
+
     // Building the corpus is a handful of reads; comparing its hash skips every write when nothing changed.
     const documents = await this.corpus.documents();
     const fingerprint = corpusFingerprint(documents);
     if ((await this.repository.fingerprint()) === fingerprint) {
+      if (sourceVersionBefore !== null) {
+        const stableVersion = await this.confirmedSourceVersion(sourceVersionBefore);
+        await this.repository.saveFingerprint(fingerprint, stableVersion);
+      }
       return { status: "current", uploaded: 0, deleted: 0, pending: 0 };
     }
     const wanted = new Map(documents.map((document) => [document.key, document]));
@@ -74,9 +85,16 @@ export class AskIndexSync {
 
     const pending = stale.length - deleted + changed.length - uploaded;
     if (pending === 0) {
-      await this.repository.saveFingerprint(fingerprint);
+      const stableVersion = await this.confirmedSourceVersion(sourceVersionBefore);
+      await this.repository.saveFingerprint(fingerprint, stableVersion);
       return { status: "complete", uploaded, deleted, pending };
     }
     return { status: "partial", uploaded, deleted, pending };
+  }
+
+  private async confirmedSourceVersion(before: string | null): Promise<string | null> {
+    if (before === null) return null;
+    const after = (await this.corpus.sourceVersion?.()) ?? null;
+    return after === before ? before : null;
   }
 }

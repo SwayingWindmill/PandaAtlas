@@ -905,6 +905,7 @@ CREATE TABLE IF NOT EXISTS "ask"."index_state" (
     "state_id" smallint DEFAULT 1 NOT NULL,
     "fingerprint" "text" NOT NULL,
     "synced_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "source_version" "text",
     CONSTRAINT "ask_index_state_singleton" CHECK (("state_id" = 1))
 );
 
