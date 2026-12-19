@@ -127,6 +127,150 @@ describe("buildMapView", () => {
   it("is empty when nothing is published", () => {
     expect(buildMapView([], [], [], [])).toEqual({ items: [], clusters: [], groups: [] });
   });
+
+  it("preserves place order, falls back to first place country, and deduplicates residents across multi-place institutions", () => {
+    const view = buildMapView(
+      [institution({ countryCode: undefined })],
+      [
+        place({ placeId: "place-a", slug: "hall-a", countryCode: "JP", longitude: undefined, latitude: undefined }),
+        place({ placeId: "place-b", slug: "hall-b", countryCode: "CN", ...yaan }),
+        place({ placeId: "place-c", slug: "hall-c", countryCode: "US", ...beijing }),
+      ],
+      [
+        residency("bao", "place-b", "2022-05-01"),
+        residency("bao", "place-a", "2019-03-01"),
+        residency("lan", "place-c", "2020-01-01"),
+      ],
+      [panda("bao", "宝"), panda("lan", "兰")],
+    );
+
+    expect(view.items).toHaveLength(1);
+    const item = view.items[0]!;
+    expect(item.placeIds).toEqual(["place-a", "place-b", "place-c"]);
+    expect(item.where).toBe("日本");
+    expect(item.overseas).toBe(true);
+    expect(item.coordinates).toEqual(yaan);
+    expect(item.residentCount).toBe(2);
+    expect(item.residents.map((resident) => resident.id)).toEqual(["bao", "lan"]);
+  });
+
+  it("treats empty-string endOn as open, sorts missing startOn first, and skips unknown pandas", () => {
+    const view = buildMapView(
+      [institution()],
+      [place()],
+      [
+        { pandaId: "dated", placeId: "place-1", startOn: "2021-01-01", endOn: "" },
+        { pandaId: "undated", placeId: "place-1" },
+        { pandaId: "closed", placeId: "place-1", startOn: "2018-01-01", endOn: "2020-01-01" },
+        { pandaId: "ghost", placeId: "place-1", startOn: "2017-01-01", endOn: "" },
+      ],
+      [panda("dated", "有日期"), panda("undated", "无日期"), panda("closed", "已离开")],
+    );
+
+    const item = view.items[0]!;
+    expect(item.residentCount).toBe(2);
+    expect(item.residents.map((resident) => resident.id)).toEqual(["undated", "dated"]);
+  });
+
+  it("keeps places with an unknown institutionId as standalone items", () => {
+    const view = buildMapView(
+      [institution({ institutionId: "inst-1" })],
+      [
+        place({ placeId: "place-1", institutionId: "inst-1" }),
+        place({
+          placeId: "orphan-place",
+          institutionId: "missing-inst",
+          slug: "orphan-zoo",
+          nameZh: "孤立动物园",
+          countryCode: "US",
+          longitude: -117.149,
+          latitude: 32.7353,
+        }),
+      ],
+      [residency("bao", "orphan-place", "2023-01-01")],
+      [panda("bao", "宝")],
+    );
+
+    expect(view.items.map((item) => ({ kind: item.kind, slug: item.slug, residentCount: item.residentCount }))).toEqual([
+      { kind: "place", slug: "orphan-zoo", residentCount: 1 },
+      { kind: "institution", slug: "chengdu-base", residentCount: 0 },
+    ]);
+  });
+
+  it("scales linearly on hundreds of institutions, places, and thousands of historical residencies", () => {
+    const institutionCount = 300;
+    const placesPerInstitution = 3;
+    const standaloneCount = 100;
+    const residencyCount = 15_000;
+    const pandaCount = 1_500;
+
+    const institutions: MapInstitutionInput[] = [];
+    const places: MapPlaceInput[] = [];
+    const pandas: MapPandaInput[] = [];
+    const residencies: MapResidencyInput[] = [];
+
+    for (let i = 0; i < institutionCount; i++) {
+      institutions.push(
+        institution({
+          institutionId: `inst-${i}`,
+          slug: `inst-${i}`,
+          nameZh: `机构${i}`,
+          countryCode: i % 5 === 0 ? "JP" : "CN",
+        }),
+      );
+      for (let j = 0; j < placesPerInstitution; j++) {
+        places.push(
+          place({
+            placeId: `place-${i}-${j}`,
+            institutionId: `inst-${i}`,
+            slug: `place-${i}-${j}`,
+            nameZh: `场馆${i}-${j}`,
+            countryCode: i % 5 === 0 ? "JP" : "CN",
+            longitude: 100 + ((i * 7 + j) % 40) * 0.5,
+            latitude: 25 + ((i * 11 + j) % 20) * 0.5,
+          }),
+        );
+      }
+    }
+
+    for (let i = 0; i < standaloneCount; i++) {
+      places.push(
+        place({
+          placeId: `standalone-${i}`,
+          institutionId: i % 2 === 0 ? undefined : `orphan-${i}`,
+          slug: `standalone-${i}`,
+          nameZh: `独立馆${i}`,
+          countryCode: "US",
+          longitude: -120 + (i % 40) * 0.5,
+          latitude: 30 + (i % 20) * 0.5,
+        }),
+      );
+    }
+
+    for (let i = 0; i < pandaCount; i++) {
+      pandas.push(panda(`panda-${i}`, `熊猫${i}`));
+    }
+
+    const mappableCount = institutionCount * placesPerInstitution + standaloneCount;
+    for (let i = 0; i < residencyCount; i++) {
+      const target = places[i % mappableCount]!;
+      residencies.push({
+        pandaId: `panda-${i % pandaCount}`,
+        placeId: target.placeId,
+        startOn: `20${10 + (i % 15)}-0${1 + (i % 9)}-0${1 + (i % 9)}`,
+        endOn: i % 5 === 0 ? undefined : `20${11 + (i % 15)}-01-01`,
+      });
+    }
+
+    const start = performance.now();
+    const view = buildMapView(institutions, places, residencies, pandas);
+    const elapsedMs = performance.now() - start;
+
+    expect(view.items).toHaveLength(institutionCount + standaloneCount);
+    expect(view.groups.map((group) => group.id)).toEqual(["china", "overseas"]);
+    expect(view.items.reduce((sum, item) => sum + item.residentCount, 0)).toBeGreaterThan(0);
+    expect(elapsedMs).toBeLessThan(1_000);
+  });
 });
 
 describe("buildPlacePage", () => {

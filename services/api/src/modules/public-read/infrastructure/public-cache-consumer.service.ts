@@ -16,11 +16,17 @@ export interface PublicCacheConsumerResult {
 // succeeds, so a failed purge is retried once their visibility timeout expires. A message that names
 // no event is covered by the purge too, so it is archived without a receipt rather than blocking.
 export class PublicCacheConsumerService {
+  private readonly invalidators: (() => void)[] = [];
+
   public constructor(
     private readonly database: DatabaseService,
     private readonly pgmq: PgmqService,
     private readonly publicReadCache: PublicReadCache,
   ) {}
+
+  public registerInvalidator(invalidate: () => void): void {
+    this.invalidators.push(invalidate);
+  }
 
   public async processBatch(publicCache: PublicCachePort, limit = 25): Promise<PublicCacheConsumerResult> {
     const messages = await this.pgmq.read(this.database.db, QUEUE, 120, limit);
@@ -29,6 +35,9 @@ export class PublicCacheConsumerService {
     // Drop cached public reads before the edge purge, so the render that refills
     // the page cache cannot store the release that was just replaced.
     await this.publicReadCache.invalidate();
+    for (const invalidate of this.invalidators) {
+      invalidate();
+    }
     await publicCache.purge();
     let duplicates = 0;
     await this.database.transaction(async (transaction) => {
