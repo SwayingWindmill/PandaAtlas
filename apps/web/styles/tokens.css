@@ -77,6 +77,10 @@
   --pa-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
   --pa-duration: 250ms;
   --pa-focus-ring: 0 0 0 0.125rem var(--pa-color-canvas), 0 0 0 0.25rem var(--pa-color-highlight-text);
+  --pa-link-underline-thickness: 1px;
+  --pa-link-underline-thickness-hover: 1.5px;
+  --pa-link-underline-offset: 3px;
+  --pa-link-underline-color: currentColor;
   --pa-scroll-padding-buffer: 1rem;
   --pa-scroll-padding-top: calc(4.5rem + var(--pa-scroll-padding-buffer));
   --pa-scroll-padding-bottom: var(--pa-scroll-padding-buffer);

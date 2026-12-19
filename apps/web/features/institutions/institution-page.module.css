@@ -5,7 +5,7 @@
 }
 
 .page a {
-  text-underline-offset: 3px;
+  text-underline-offset: var(--pa-link-underline-offset);
 }
 
 .crumbs {

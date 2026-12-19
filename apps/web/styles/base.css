@@ -48,6 +48,20 @@ main {
   padding-bottom: 4rem;
 }
 
+@layer components {
+  .pa-inline-link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--pa-link-underline-color);
+    text-decoration-thickness: var(--pa-link-underline-thickness);
+    text-underline-offset: var(--pa-link-underline-offset);
+    text-decoration-skip-ink: auto;
+  }
+
+  .pa-inline-link:is(:hover, :focus-visible) {
+    text-decoration-thickness: var(--pa-link-underline-thickness-hover);
+  }
+}
+
 @layer base {
   :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="tab"]):focus-visible {
     outline: 2px solid transparent;
@@ -57,5 +71,17 @@ main {
 
   .pa-public-register button {
     cursor: pointer;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href] {
+    text-decoration-line: underline;
+    text-decoration-color: var(--pa-link-underline-color);
+    text-decoration-thickness: var(--pa-link-underline-thickness);
+    text-underline-offset: var(--pa-link-underline-offset);
+    text-decoration-skip-ink: auto;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href]:is(:hover, :focus-visible) {
+    text-decoration-thickness: var(--pa-link-underline-thickness-hover);
   }
 }
