@@ -199,6 +199,7 @@ export function InstitutionPage({ locale, view, covers }: InstitutionPageProps) 
         </div>
         {view.facilities.map((facility) => {
           const hasGuide = facility.basics.length > 0 || facility.tips.length > 0;
+          const TipHeading = view.facilities.length > 1 ? "h4" : "h3";
           return (
             <article key={facility.placeId} className={styles.facility}>
               {view.facilities.length > 1 ? <h3 className={styles.facilityName}>{facility.name}</h3> : null}
@@ -220,7 +221,10 @@ export function InstitutionPage({ locale, view, covers }: InstitutionPageProps) 
                         const Icon = tipIcons[tip.topic];
                         return (
                           <li key={`${tip.topic}:${tip.text}`}>
-                            <h4><span aria-hidden="true"><Icon size={16} /></span>{t.tips[tip.topic]}</h4>
+                            <TipHeading className={styles.tipHeading}>
+                              <span aria-hidden="true"><Icon size={16} /></span>
+                              {t.tips[tip.topic]}
+                            </TipHeading>
                             <p>{tip.text}</p>
                           </li>
                         );
