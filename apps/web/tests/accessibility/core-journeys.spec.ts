@@ -33,8 +33,6 @@ const coreJourneys = [
   { name: "English trusted profile", path: "/en/pandas/mei-xiang" },
   { name: "Chinese panda map", path: "/zh/map" },
   { name: "English panda map", path: "/en/map" },
-  { name: "Chinese Daily Panda game", path: "/zh/games/daily" },
-  { name: "English Daily Panda game", path: "/en/games/daily" },
   { name: "Chinese Guess Panda game", path: "/zh/games/guess" },
   { name: "English Guess Panda game", path: "/en/games/guess" },
   { name: "Chinese place entity", path: "/zh/places/wolong-shenshuping-base" },
