@@ -62,6 +62,7 @@ describe("High-frequency query indexes against local Supabase PostgreSQL", () =>
     const expected = [
       { schemaname: "engagement", tablename: "collections", indexname: "idx_engagement_collections_account_updated" },
       { schemaname: "engagement", tablename: "favorites", indexname: "idx_engagement_favorites_time_panda" },
+      { schemaname: "engagement", tablename: "venue_follows", indexname: "idx_engagement_venue_follows_institution" },
       { schemaname: "privacy", tablename: "subject_requests", indexname: "idx_privacy_subject_requests_account_time" },
       { schemaname: "public_read", tablename: "life_events", indexname: "idx_public_read_life_events_release_order" },
       { schemaname: "public_read", tablename: "media", indexname: "idx_public_read_media_panda" },
@@ -93,6 +94,10 @@ describe("High-frequency query indexes against local Supabase PostgreSQL", () =>
       {
         expectedIndex: "idx_engagement_favorites_time_panda",
         query: `select panda_id, count(distinct account_id) from engagement.favorites where favorited_at >= now() - interval '30 days' group by panda_id`,
+      },
+      {
+        expectedIndex: "idx_engagement_venue_follows_institution",
+        query: `select distinct account_id from engagement.venue_follows where institution_id in ('${ZERO_UUID}'::uuid) order by account_id`,
       },
       {
         expectedIndex: "idx_privacy_subject_requests_account_time",

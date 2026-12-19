@@ -37,6 +37,19 @@ describe("environment validation", () => {
     });
   });
 
+  it("defaults CATALOG_CACHE_TTL_SECONDS to 60 and validates bounds", () => {
+    expect(validateEnvironment({ APP_ENV: "test" })).toMatchObject({ CATALOG_CACHE_TTL_SECONDS: 60 });
+    expect(validateEnvironment({ APP_ENV: "test", CATALOG_CACHE_TTL_SECONDS: "120" })).toMatchObject({
+      CATALOG_CACHE_TTL_SECONDS: 120,
+    });
+    expect(validateEnvironment({ APP_ENV: "test", CATALOG_CACHE_TTL_SECONDS: "0" })).toMatchObject({
+      CATALOG_CACHE_TTL_SECONDS: 0,
+    });
+    expect(() => validateEnvironment({ APP_ENV: "test", CATALOG_CACHE_TTL_SECONDS: "-1" })).toThrow(
+      "CATALOG_CACHE_TTL_SECONDS must be an integer between 0 and 3600",
+    );
+  });
+
   it("rejects an unclear ask switch", () => {
     expect(() => validateEnvironment({ APP_ENV: "test", ASK_ENABLED: "yes" })).toThrow("ASK_ENABLED must be true or false");
   });

@@ -56,6 +56,7 @@ export interface EnvironmentConfig {
   APPLE_REVOKE_ENDPOINT: string;
   ASK_ENABLED: boolean;
   ASK_GLOBAL_DAILY_CAP: number;
+  CATALOG_CACHE_TTL_SECONDS: number;
   NEWS_INGEST_TOKEN: string | undefined;
   NEWS_AUTO_PUBLISH_TIERS: NewsSourceTier[];
   OPS_ALERT_WEBHOOK_URL: string | undefined;
@@ -352,6 +353,13 @@ export function validateEnvironment(
     // 问问熊猫 stays off unless a deploy turns it on; the cap bounds paid model and search use.
     ASK_ENABLED: parseBoolean(input.ASK_ENABLED, false, "ASK_ENABLED"),
     ASK_GLOBAL_DAILY_CAP: parseInteger(input.ASK_GLOBAL_DAILY_CAP, 30, "ASK_GLOBAL_DAILY_CAP", 0, 10_000),
+    CATALOG_CACHE_TTL_SECONDS: parseInteger(
+      input.CATALOG_CACHE_TTL_SECONDS,
+      60,
+      "CATALOG_CACHE_TTL_SECONDS",
+      0,
+      3_600,
+    ),
     NEWS_INGEST_TOKEN: parseNewsIngestToken(input.NEWS_INGEST_TOKEN),
     NEWS_AUTO_PUBLISH_TIERS: parseNewsAutoPublishTiers(input.NEWS_AUTO_PUBLISH_TIERS),
     OPS_ALERT_WEBHOOK_URL: parseOpsAlertWebhookUrl(input.OPS_ALERT_WEBHOOK_URL, appEnv),
@@ -469,6 +477,10 @@ export class AppConfig {
 
   public get askGlobalDailyCap(): number {
     return this.config.get("ASK_GLOBAL_DAILY_CAP", { infer: true });
+  }
+
+  public get catalogCacheTtlSeconds(): number {
+    return this.config.get("CATALOG_CACHE_TTL_SECONDS", { infer: true });
   }
 
   public get newsIngestToken(): string | undefined {
