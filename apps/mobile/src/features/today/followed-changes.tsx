@@ -9,42 +9,15 @@ import { Text } from "@/components/ui/text";
 import { useFollowed } from "@/features/engagement/favorites";
 import { localToday, shortDay } from "@/features/engagement/seen";
 import { openPanda } from "@/features/pandas/panda-row";
-import { type PandaListItem, loadPandaIndex } from "@/features/pandas/pandas";
 import { useSession } from "@/features/session/session";
-import { api } from "@/lib/api";
-import { fetchLifeEvents, fetchLineage, fetchResidencies } from "@/lib/public-data";
 import { HAIRLINE } from "@/lib/surface";
-import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
 
 import {
-  type Owners,
-  type Update,
   followedChanges,
   followedChangesViewState,
   shouldLoadFollowedChanges,
 } from "./changes";
-
-interface Sources {
-  updates: Update[];
-  owners: Owners;
-  pandas: Map<string, PandaListItem>;
-}
-
-async function loadSources(): Promise<Sources> {
-  const [updates, lineage, residencies, events, pandas] = await Promise.all([
-    api.GET("/api/v2/updates", { params: { query: { limit: 10 } } }),
-    fetchLineage(),
-    fetchResidencies(),
-    fetchLifeEvents(),
-    loadPandaIndex(),
-  ]);
-  if (!updates.data) throw new Error("Updates unavailable");
-  return {
-    updates: updates.data,
-    owners: { lineage, residencies, events },
-    pandas: new Map(pandas.map((panda) => [panda.id, panda])),
-  };
-}
+import { followedChangesQueryOptions } from "./followed-changes-data";
 
 const THUMB = 44;
 const SEPARATOR_INSET = { marginLeft: 16 + THUMB + 12 } as const;
@@ -55,14 +28,10 @@ export function FollowedChanges() {
   const followed = useFollowed();
   const followedCount = followed?.size ?? null;
   const shouldLoad = shouldLoadFollowedChanges(state.status, followedCount);
-  const { data: sources = null, isError: failed, refetch } = useQuery({
-    queryKey: ["public", "followed-changes"],
-    queryFn: loadSources,
+  const { data: sources = null, isError: failed } = useQuery({
+    ...followedChangesQueryOptions(),
     enabled: shouldLoad,
-    staleTime: 0,
-    networkMode: "always",
   });
-  useRefetchOnFocus(refetch, shouldLoad);
 
   const changes = useMemo(
     () => (sources && followed ? followedChanges(sources.updates, followed, sources.owners) : []),

@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { type PandaListItem, loadPandaIndex } from "@/features/pandas/pandas";
 import { api } from "@/lib/api";
-import { fetchLifeEvents, fetchResidencies } from "@/lib/public-data";
+import { loadLifeEvents, loadResidencies } from "@/lib/public-data";
 
 import { type WeekDigest, weekDigest } from "./week";
 
@@ -15,14 +15,14 @@ export interface Week {
 const UPDATES_READ = 30;
 
 /**
- * This week's releases and the lists that map them to pandas, read afresh each time so a release published
- * while the app is open counts. The panda index is the set of pandas on record now.
+ * This week's releases and the cached public lists that map them to pandas. Pull-to-refresh invalidates
+ * `["public"]` so newly published catalog entries reload on demand.
  */
 export async function loadWeek(now = new Date()): Promise<Week> {
   const [updates, residencies, events, index] = await Promise.all([
     api.GET("/api/v2/updates", { params: { query: { limit: UPDATES_READ } } }),
-    fetchResidencies(),
-    fetchLifeEvents(),
+    loadResidencies(),
+    loadLifeEvents(),
     loadPandaIndex(),
   ]);
   if (!updates.data) throw new Error("Updates unavailable");
