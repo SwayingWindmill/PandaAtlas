@@ -6,6 +6,7 @@ import type { MediaPublicationPort } from "../../media/application/media-publica
 import type { PandaPublicationPort } from "../../panda/application/panda-publication.application.js";
 import type { PlacesPublicationPort } from "../../places/application/places-publication.application.js";
 import type { DatabaseService, DatabaseTransaction } from "../../../platform/database/database.service.js";
+import { insertInChunks, MAX_BIND_PARAMETERS } from "../../../platform/database/insert-in-chunks.js";
 import type { Json as PublicReadJson } from "../../../platform/database/database.public-read.generated.js";
 import { sha256Content } from "../../../platform/integrity/content-digest.js";
 import type { IntegrationOutboxService } from "../../../platform/integration/integration-outbox.service.js";
@@ -47,25 +48,7 @@ function actorSystemKey(context: PublicationCommandContext): string | null {
   return context.actor.kind === "system" ? context.actor.systemKey : null;
 }
 
-/**
- * A PostgreSQL statement binds at most 65,535 parameters, and a release's projection rows exceed that
- * (6,461 evidence sources at 11 columns already do). Each column of a row binds one parameter, so rows
- * go in batches below the limit; the batches share the build transaction, which still commits or not
- * as a whole.
- */
-export const MAX_BIND_PARAMETERS = 60_000;
-
-export async function insertInChunks<Row extends object>(
-  rows: readonly Row[],
-  insert: (chunk: Row[]) => Promise<unknown>,
-): Promise<void> {
-  const [first] = rows;
-  if (first === undefined) return;
-  const size = Math.max(1, Math.floor(MAX_BIND_PARAMETERS / Object.keys(first).length));
-  for (let start = 0; start < rows.length; start += size) {
-    await insert(rows.slice(start, start + size));
-  }
-}
+export { insertInChunks, MAX_BIND_PARAMETERS };
 
 export class PostgresPublicationCoordinator implements PublicationCoordinator {
   public constructor(
