@@ -8,6 +8,7 @@ import {
   DEFAULT_PHOTO_KEYS_PATH,
   PublishedPhotoKeysError,
   diffPhotoKeys,
+  extractCanonicalPhotoKey,
   extractPhotoKeysFromExport,
   fetchPhotoKeysFromApi,
   formatPublishedPhotoKeys,
@@ -33,21 +34,36 @@ test("normalizePublishedPhotoKeys deduplicates, sorts lexicographically, and rej
   assert.throws(() => validatePublishedPhotoKeysText(JSON.stringify([KEY_A, KEY_A], null, 2)), PublishedPhotoKeysError);
 });
 
-test("extractPhotoKeysFromExport extracts photo keys, ignores external links, and detects then repairs drift", async () => {
+test("extractCanonicalPhotoKey accepts bare keys and HTTP(S) media URLs, ignores non-photo paths, and rejects malformed keys", () => {
+  assert.equal(extractCanonicalPhotoKey(KEY_A), KEY_A);
+  assert.equal(extractCanonicalPhotoKey(`https://zhipanda.com/media/${KEY_A}`), KEY_A);
+  assert.equal(extractCanonicalPhotoKey(`http://127.0.0.1:8787/media/${KEY_B}?v=1#top`), KEY_B);
+  assert.equal(extractCanonicalPhotoKey(`https://cdn.example.test/${KEY_C}`), KEY_C);
+  assert.equal(extractCanonicalPhotoKey("https://example.com/external.jpg"), null);
+  assert.equal(extractCanonicalPhotoKey("videos/clip.mp4"), null);
+  assert.equal(extractCanonicalPhotoKey(`ftp://cdn.example.test/media/${KEY_A}`), null);
+  assert.equal(extractCanonicalPhotoKey(null), null);
+  assert.throws(() => extractCanonicalPhotoKey("pandas/photos/not-a-sha.webp"), PublishedPhotoKeysError);
+  assert.throws(() => extractCanonicalPhotoKey("https://cdn.example.test/media/pandas/photos/not-a-sha.webp"), PublishedPhotoKeysError);
+  assert.throws(() => extractCanonicalPhotoKey(`https://cdn.example.test/media/${KEY_A}/extra`), PublishedPhotoKeysError);
+});
+
+test("extractPhotoKeysFromExport extracts bare and legacy URL keys, deduplicates, sorts canonically, and detects then repairs drift", async () => {
   const workDir = await mkdtemp(path.join(tmpdir(), "photo-keys-"));
   try {
     const jsonl = [
       JSON.stringify({
         panda: { pandaId: "1" },
         media: [
+          { objectKey: `https://zhipanda.com/media/${KEY_C}` },
           { objectKey: KEY_B },
           { objectKey: "https://example.com/external.jpg" },
-          { objectKey: KEY_A },
+          { objectKey: `http://legacy.example.test/media/${KEY_A}?v=1` },
         ],
       }),
       JSON.stringify({
         panda: { pandaId: "2" },
-        media: [{ objectKey: KEY_B }, { objectKey: KEY_C }],
+        media: [{ objectKey: `https://cdn.example.test/${KEY_B}` }, { objectKey: KEY_C }],
       }),
     ].join("\n");
     await writeFile(path.join(workDir, "panda-details.jsonl"), `${jsonl}\n`, "utf8");
@@ -67,12 +83,19 @@ test("extractPhotoKeysFromExport extracts photo keys, ignores external links, an
     await runCli(["--write", "--from-export", workDir, "--file", manifestPath]);
     const verified = await runCli(["--check", "--from-export", workDir, "--file", manifestPath]);
     assert.equal(verified.count, 3);
+
+    await writeFile(
+      path.join(workDir, "panda-details.jsonl"),
+      `${JSON.stringify({ panda: { pandaId: "3" }, media: [{ objectKey: "https://cdn.example.test/media/pandas/photos/bad.webp" }] })}\n`,
+      "utf8",
+    );
+    await assert.rejects(extractPhotoKeysFromExport(workDir), PublishedPhotoKeysError);
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }
 });
 
-test("fetchPhotoKeysFromApi collects active release photo keys and rejects mid-run release switches", async () => {
+test("fetchPhotoKeysFromApi collects active release bare and legacy URL photo keys and rejects mid-run release switches", async () => {
   const release = { releaseId: "r-1", version: "2026.11.20.1" };
   let calls = 0;
   const fetchJson = async (url, switchMidRun = false) => {
@@ -82,9 +105,12 @@ test("fetchPhotoKeysFromApi collects active release photo keys and rejects mid-r
     if (route === "/api/v2/pandas") return { release, items: [{ canonicalSlug: "bao-li" }, { canonicalSlug: "xi-lun" }] };
     const current = switchMidRun && calls > 3 ? { releaseId: "r-2", version: "2026.11.20.2" } : release;
     if (route === "/api/v2/pandas/bao-li") {
-      return { release: current, media: [{ objectKey: KEY_B }, { objectKey: "videos/clip.mp4" }] };
+      return {
+        release: current,
+        media: [{ objectKey: `https://zhipanda.com/media/${KEY_B}` }, { objectKey: "videos/clip.mp4" }],
+      };
     }
-    return { release: current, media: [{ objectKey: KEY_A }] };
+    return { release: current, media: [{ objectKey: KEY_A }, { objectKey: KEY_B }] };
   };
 
   assert.deepEqual(await fetchPhotoKeysFromApi({ base: "https://api.example.test", fetchJson }), [KEY_A, KEY_B]);
