@@ -36,6 +36,23 @@ const listingPandaColumns = [
   "listing_facts",
 ] as const;
 
+const coverMediaColumns = [
+  "asset_id",
+  "panda_id",
+  "source_id",
+  "usage_role",
+  "display_order",
+  "object_key",
+  "content_sha256",
+  "media_type",
+  "title",
+  "creator",
+  "copyright_text",
+  "license",
+  "attribution_text",
+  "taken_at",
+] as const;
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface DeliveryControls {
@@ -141,15 +158,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         .select(["place_id", "slug", "place_type", "name_zh", "name_en", "country_code", "region"])
         .where("release_id", "=", release.releaseId)
         .execute(),
-      this.database.db
-        .selectFrom("public_read.media")
-        .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
-        .where("release_id", "=", release.releaseId)
-        .where("media_type", "like", "image/%")
-        .orderBy("panda_id")
-        .orderBy("display_order")
-        .orderBy("asset_id")
-        .execute(),
+      this.fetchCoverMediaForFullBleed(release.releaseId, controls),
     ]);
     const placesById = new Map(
       placeRows
@@ -175,12 +184,24 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     const snapshot = await this.snapshot();
     if (snapshot === undefined) return { kind: "unavailable" };
     const { release, controls } = snapshot;
-    const rows = await this.database.db
+    const deliverablePandaIds = pandaIds.filter((pandaId) => !controls.panda.has(pandaId));
+    if (deliverablePandaIds.length === 0) {
+      return { kind: "ok", value: { release, items: [] } };
+    }
+    let query = this.database.db
       .selectFrom("public_read.media")
-      .selectAll()
+      .distinctOn("panda_id")
+      .select(coverMediaColumns)
       .where("release_id", "=", release.releaseId)
-      .where("panda_id", "in", [...pandaIds])
-      .where("media_type", "like", "image/%")
+      .where("panda_id", "in", deliverablePandaIds)
+      .where("media_type", "like", "image/%");
+    if (controls.media.size > 0) {
+      query = query.where("asset_id", "not in", [...controls.media]);
+    }
+    if (controls.panda.size > 0) {
+      query = query.where("panda_id", "not in", [...controls.panda]);
+    }
+    const rows = await query
       .orderBy("panda_id")
       .orderBy("display_order")
       .orderBy("asset_id")
@@ -394,16 +415,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         .where("panda_id", "in", pandaIds)
         .orderBy("canonical_slug")
         .execute(),
-      this.database.db
-        .selectFrom("public_read.media")
-        .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
-        .where("release_id", "=", release.releaseId)
-        .where("panda_id", "in", pandaIds)
-        .where("media_type", "like", "image/%")
-        .orderBy("panda_id")
-        .orderBy("display_order")
-        .orderBy("asset_id")
-        .execute(),
+      this.fetchCoverMediaForFullBleed(release.releaseId, controls, pandaIds),
     ]);
     const placesById = new Map(deliverablePlaceRows.map((place) => [place.place_id, this.mapCurrentPlace(place)]));
     const currentPlaces = pickCurrentPlaces(
@@ -865,6 +877,33 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       ...(row.evidence_tier === null ? {} : { evidenceTier: row.evidence_tier }),
       ...(row.public_summary === null ? {} : { publicSummary: row.public_summary }),
     };
+  }
+
+  private fetchCoverMediaForFullBleed(
+    releaseId: string,
+    controls: DeliveryControls,
+    pandaIds?: readonly string[],
+  ) {
+    let query = this.database.db
+      .selectFrom("public_read.media")
+      .distinctOn("panda_id")
+      .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
+      .where("release_id", "=", releaseId)
+      .where("media_type", "like", "image/%");
+    if (pandaIds !== undefined) {
+      query = query.where("panda_id", "in", [...pandaIds]);
+    }
+    if (controls.media.size > 0) {
+      query = query.where("asset_id", "not in", [...controls.media]);
+    }
+    if (controls.panda.size > 0) {
+      query = query.where("panda_id", "not in", [...controls.panda]);
+    }
+    return query
+      .orderBy("panda_id")
+      .orderBy("display_order")
+      .orderBy("asset_id")
+      .execute();
   }
 
   private mapMedia(row: {
