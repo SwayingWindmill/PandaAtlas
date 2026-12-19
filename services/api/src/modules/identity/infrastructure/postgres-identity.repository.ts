@@ -1,6 +1,7 @@
 import { sql } from "kysely";
 import type { DatabaseTransaction } from "../../../platform/database/database.service.js";
 import type { DatabaseService } from "../../../platform/database/database.service.js";
+import { chunkByLimit, MAX_BIND_PARAMETERS } from "../../../platform/database/sql-batch.js";
 import type {
   AssuranceLevel,
   AuthorizationSnapshot,
@@ -79,6 +80,33 @@ export class PostgresIdentityRepository
     if (row === undefined || row.state !== "active" || row.email === null) return undefined;
     const email = row.email.trim();
     return email === "" ? undefined : email;
+  }
+
+  public async listDeliverableEmails(
+    transaction: DatabaseTransaction,
+    accountIds: readonly string[],
+  ): Promise<Map<string, string>> {
+    const emails = new Map<string, string>();
+    const uniqueAccountIds = [...new Set(accountIds)];
+    if (uniqueAccountIds.length === 0) return emails;
+
+    for (const chunk of chunkByLimit(uniqueAccountIds, MAX_BIND_PARAMETERS - 1)) {
+      const rows = await transaction
+        .selectFrom("identity.accounts")
+        .select(["account_id", "email"])
+        .where("account_id", "in", chunk)
+        .where("state", "=", "active")
+        .where("email", "is not", null)
+        .execute();
+      for (const row of rows) {
+        if (row.email === null) continue;
+        const email = row.email.trim();
+        if (email !== "") {
+          emails.set(row.account_id, email);
+        }
+      }
+    }
+    return emails;
   }
 
   public async exportPrivacySubject(
