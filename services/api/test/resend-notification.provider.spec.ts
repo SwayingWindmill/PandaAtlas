@@ -154,4 +154,30 @@ describe("ResendNotificationProvider", () => {
       invalidJson.sendEmail({ jobId: "j-bad-json", to: "fan@example.test", subject: "S", text: "T" }),
     ).rejects.toBeInstanceOf(NotificationProviderError);
   });
+
+  it("classifies TimeoutError and AbortError while reading response body as retryable resend_transport", async () => {
+    const cfg = configStub({ resendApiKey: "re_test_key", resendFromEmail: "noreply@pandaatlas.test" });
+
+    const timeoutBody = new ResendNotificationProvider(cfg, () =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.reject(Object.assign(new Error("timed out"), { name: "TimeoutError" })),
+      } as Response),
+    );
+    await expect(
+      timeoutBody.sendEmail({ jobId: "j-body-timeout", to: "fan@example.test", subject: "S", text: "T" }),
+    ).rejects.toMatchObject({ code: "resend_transport", retryable: true, message: "timed out" });
+
+    const abortedBody = new ResendNotificationProvider(cfg, () =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: () => Promise.reject(Object.assign(new Error("aborted"), { name: "AbortError" })),
+      } as Response),
+    );
+    await expect(
+      abortedBody.sendEmail({ jobId: "j-body-abort", to: "fan@example.test", subject: "S", text: "T" }),
+    ).rejects.toMatchObject({ code: "resend_transport", retryable: true, message: "aborted" });
+  });
 });

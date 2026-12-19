@@ -84,7 +84,10 @@ export class ResendNotificationProvider implements NotificationProviderPort {
     let parsed: unknown;
     try {
       parsed = await response.json();
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+        throw new NotificationProviderError("resend_transport", true, error.message);
+      }
       throw new NotificationProviderError("resend_invalid_response", false, "Resend did not return a message id");
     }
 

@@ -64,16 +64,28 @@ export class ExpoPushNotificationProvider implements NotificationPushProviderPor
     } else {
       chunkTickets = new Array<ExpoPushTicket[]>(chunks.length);
       let nextChunkIndex = 0;
+      let failed = false;
+      let firstError: { chunkIndex: number; error: unknown } | undefined;
       const workerCount = Math.min(EXPO_CHUNK_CONCURRENCY, chunks.length);
-      await Promise.all(
+      await Promise.allSettled(
         Array.from({ length: workerCount }, async () => {
-          while (nextChunkIndex < chunks.length) {
+          while (!failed && nextChunkIndex < chunks.length) {
             const chunkIndex = nextChunkIndex;
             nextChunkIndex += 1;
-            chunkTickets[chunkIndex] = await this.sendChunk(chunks[chunkIndex]!, input);
+            try {
+              chunkTickets[chunkIndex] = await this.sendChunk(chunks[chunkIndex]!, input);
+            } catch (error) {
+              failed = true;
+              if (firstError === undefined || chunkIndex < firstError.chunkIndex) {
+                firstError = { chunkIndex, error };
+              }
+            }
           }
         }),
       );
+      if (firstError !== undefined) {
+        throw firstError.error;
+      }
     }
 
     const deliveredTicketIds: string[] = [];

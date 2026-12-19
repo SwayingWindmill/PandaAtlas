@@ -215,6 +215,14 @@ function createWorkerHarness(options: FakeHarnessOptions) {
     getDeliverableEmail(_tx, accountId) {
       return Promise.resolve(options.emails?.[accountId]);
     },
+    listDeliverableEmails(_tx, accountIds) {
+      const resolved = new Map<string, string>();
+      for (const accountId of accountIds) {
+        const email = options.emails?.[accountId];
+        if (email !== undefined) resolved.set(accountId, email);
+      }
+      return Promise.resolve(resolved);
+    },
   };
 
   const worker = new NotificationProviderWorkerService(

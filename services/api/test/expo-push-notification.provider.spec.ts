@@ -248,4 +248,32 @@ describe("ExpoPushNotificationProvider", () => {
       message: "Chunk 1 rate limit",
     });
   });
+
+  it("stops claiming further chunks after a chunk throws and waits for in-flight workers to settle", async () => {
+    const dispatchedChunks: number[] = [];
+    let siblingFinished = false;
+    const fetchMock: typeof fetch = async (_url, init) => {
+      const payload = JSON.parse(requestBodyString(init)) as Array<{ to: string }>;
+      const firstTokenMatch = /device-(\d+)/.exec(payload[0]?.to ?? "");
+      const chunkIndex = Math.floor(Number(firstTokenMatch?.[1] ?? 0) / 100);
+      dispatchedChunks.push(chunkIndex);
+      if (chunkIndex === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        return jsonResponse({ errors: [{ message: "Internal error" }] }, 500);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      siblingFinished = true;
+      return jsonResponse({ data: payload.map((item) => ({ status: "ok", id: `t-${item.to}` })) });
+    };
+
+    const provider = new ExpoPushNotificationProvider(configStub(), fetchMock);
+    const tokens = Array.from({ length: 500 }, (_, i) => `ExponentPushToken[device-${i}]`);
+
+    await expect(
+      provider.sendPush({ jobId: "j-stop-on-err", toTokens: tokens, title: "T", body: "B", data: {} }),
+    ).rejects.toMatchObject({ code: "expo_http_500", retryable: true });
+
+    expect(siblingFinished).toBe(true);
+    expect(dispatchedChunks.sort((a, b) => a - b)).toEqual([0, 1, 2]);
+  });
 });
