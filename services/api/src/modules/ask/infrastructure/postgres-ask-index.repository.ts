@@ -100,11 +100,23 @@ export class PostgresAskIndexRepository implements AskIndexRepository {
     return row?.fingerprint ?? null;
   }
 
-  public async saveFingerprint(fingerprint: string): Promise<void> {
+  public async sourceVersion(): Promise<string | null> {
+    const row = await this.database.db
+      .selectFrom("ask.index_state")
+      .select("source_version")
+      .where("state_id", "=", 1)
+      .executeTakeFirst();
+    return row?.source_version ?? null;
+  }
+
+  public async saveFingerprint(fingerprint: string, sourceVersion: string | null = null): Promise<void> {
+    const syncedAt = new Date();
     await this.database.db
       .insertInto("ask.index_state")
-      .values({ state_id: 1, fingerprint, synced_at: new Date() })
-      .onConflict((conflict) => conflict.column("state_id").doUpdateSet({ fingerprint, synced_at: new Date() }))
+      .values({ state_id: 1, fingerprint, source_version: sourceVersion, synced_at: syncedAt })
+      .onConflict((conflict) =>
+        conflict.column("state_id").doUpdateSet({ fingerprint, source_version: sourceVersion, synced_at: syncedAt }),
+      )
       .execute();
   }
 }

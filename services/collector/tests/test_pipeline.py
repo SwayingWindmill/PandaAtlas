@@ -325,3 +325,86 @@ async def test_run_forever_claims_only_free_slots_per_adapter(store: Store) -> N
     stop.set()
     await loop
     assert len(started) == 3 and housekeeping_calls > 1
+
+
+async def test_run_forever_background_housekeeping_single_flight_and_graceful_stop(
+    store: Store, caplog: pytest.LogCaptureFixture
+) -> None:
+    first_target = make_target("rss", "a")
+    second_target = make_target("rss", "b")
+    await store.sync_targets([first_target])
+
+    fetched: list[str] = []
+    second_fetched = asyncio.Event()
+
+    class TrackingAdapter(FakeAdapter):
+        async def fetch(self, target: Target, cursor: JsonDict | None, ctx: FetchContext) -> Page:
+            fetched.append(target.id)
+            if target.id == second_target.id:
+                second_fetched.set()
+            return Page([])
+
+    scheduler = Scheduler(
+        store,
+        {"rss": TrackingAdapter("rss", [])},
+        tagger,
+        concurrency={"rss": 2},
+    )
+
+    first_hk_started = asyncio.Event()
+    release_first_hk = asyncio.Event()
+    second_hk_failed = asyncio.Event()
+    shutdown_hk_started = asyncio.Event()
+    release_shutdown_hk = asyncio.Event()
+    shutdown_hk_finished = asyncio.Event()
+    hk_calls = 0
+    hk_active = 0
+    max_hk_active = 0
+
+    async def housekeeping() -> None:
+        nonlocal hk_calls, hk_active, max_hk_active
+        hk_calls += 1
+        call_num = hk_calls
+        hk_active += 1
+        max_hk_active = max(max_hk_active, hk_active)
+        try:
+            if call_num == 1:
+                first_hk_started.set()
+                await release_first_hk.wait()
+            elif call_num == 2:
+                second_hk_failed.set()
+                raise RuntimeError("transient housekeeping error")
+            elif call_num == 3:
+                shutdown_hk_started.set()
+                await release_shutdown_hk.wait()
+                shutdown_hk_finished.set()
+        finally:
+            hk_active -= 1
+
+    stop = asyncio.Event()
+    loop = asyncio.create_task(scheduler.run_forever(housekeeping, poll_seconds=0.05, stop=stop))
+
+    await asyncio.wait_for(first_hk_started.wait(), timeout=2)
+    # Add a newly due target while housekeeping is blocked; run_forever must claim it next tick.
+    await store.sync_targets([first_target, second_target])
+    await asyncio.wait_for(second_fetched.wait(), timeout=2)
+    # Wait several poll intervals to prove single-flight prevents overlapping housekeeping tasks.
+    await asyncio.sleep(0.2)
+    assert hk_calls == 1
+    assert max_hk_active == 1
+
+    release_first_hk.set()
+    await asyncio.wait_for(second_hk_failed.wait(), timeout=2)
+    await asyncio.wait_for(shutdown_hk_started.wait(), timeout=2)
+
+    stop.set()
+    await asyncio.sleep(0.1)
+    assert not loop.done()
+    assert not shutdown_hk_finished.is_set()
+
+    release_shutdown_hk.set()
+    await asyncio.wait_for(loop, timeout=2)
+
+    assert shutdown_hk_finished.is_set()
+    assert max_hk_active == 1
+    assert "housekeeping failed" in caplog.text

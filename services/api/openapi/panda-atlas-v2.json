@@ -3550,6 +3550,8 @@
             "format": "date"
           },
           "sourceKeys": {
+            "minItems": 1,
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "string"
@@ -3619,12 +3621,16 @@
             "type": "string"
           },
           "assertions": {
+            "minItems": 1,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContributionAssertionDto"
             }
           },
           "sources": {
+            "minItems": 1,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContributionSourceDto"

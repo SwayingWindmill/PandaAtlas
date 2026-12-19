@@ -16,12 +16,20 @@ export class CachingPublicReadRepository implements PublicReadPort {
     return this.remember("currentRelease", () => this.inner.currentRelease());
   }
 
+  public corpusVersion() {
+    return this.remember("corpusVersion", () => this.inner.corpusVersion());
+  }
+
   public listPandas() {
     return this.remember("listPandas", () => this.inner.listPandas());
   }
 
   public getPanda(slug: string) {
     return this.remember(`panda:${slug}`, () => this.inner.getPanda(slug));
+  }
+
+  public getPandaSummary(pandaId: string) {
+    return this.remember(`pandaSummary:${pandaId}`, () => this.inner.getPandaSummary(pandaId));
   }
 
   public listPandaCovers(pandaIds: readonly string[]) {
