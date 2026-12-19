@@ -14,8 +14,8 @@ import {
   type PandaBookRepository,
 } from "../src/modules/game/application/panda-book.application.js";
 import type {
-  PublicPandaDetail,
   PublicPandaSummary,
+  PublicPandaSummaryDetail,
   PublicReadPort,
 } from "../src/modules/public-read/application/public-read.application.js";
 
@@ -40,32 +40,35 @@ const older = panda("b", { sex: "male", birth_date: "2010-08-01" });
 const sameYear = panda("c", { sex: "female", birth_date: "2016-01-30" });
 const noBirth = panda("d", { sex: "male" });
 
-function publicRead(items: PublicPandaSummary[]): PublicReadPort {
-  const detail = (summary: PublicPandaSummary): PublicPandaDetail => ({
+function publicRead(items: PublicPandaSummary[]): PublicReadPort & { getPandaCalls: number; getPandaSummaryCalls: number } {
+  const summary = (item: PublicPandaSummary): PublicPandaSummaryDetail => ({
     release: RELEASE,
-    panda: summary,
-    relatives: [],
-    lineage: [],
-    residencies: [],
-    events: [],
-    media: [{
-      assetId: `asset-${summary.pandaId}`,
-      pandaId: summary.pandaId,
+    panda: item,
+    cover: {
+      assetId: `asset-${item.pandaId}`,
+      pandaId: item.pandaId,
       usageRole: "profile",
       displayOrder: 0,
-      objectKey: `pandas/${summary.pandaId}.webp`,
+      objectKey: `pandas/${item.pandaId}.webp`,
       contentSha256: "0".repeat(64),
       mediaType: "image/webp",
-    }],
-    evidence: [],
-  });
-  return {
-    listPandas: () => Promise.resolve({ kind: "ok", value: { release: RELEASE, items } }),
-    getPanda: (slug: string) => {
-      const found = items.find((item) => item.pandaId === slug);
-      return Promise.resolve(found === undefined ? { kind: "not_found" } : { kind: "ok", value: detail(found) });
     },
-  } as unknown as PublicReadPort;
+  });
+  const port = {
+    getPandaCalls: 0,
+    getPandaSummaryCalls: 0,
+    listPandas: () => Promise.resolve({ kind: "ok", value: { release: RELEASE, items } }),
+    getPanda: () => {
+      port.getPandaCalls += 1;
+      throw new Error("DailyPandaApplication.loadDay should call getPandaSummary instead of getPanda");
+    },
+    getPandaSummary: (pandaId: string) => {
+      port.getPandaSummaryCalls += 1;
+      const found = items.find((item) => item.pandaId === pandaId);
+      return Promise.resolve(found === undefined ? { kind: "not_found" } : { kind: "ok", value: summary(found) });
+    },
+  };
+  return port as unknown as PublicReadPort & { getPandaCalls: number; getPandaSummaryCalls: number };
 }
 
 function memoryRepository(initial: Record<string, string> = {}): DailyPandaRepository & { days: Map<string, string> } {
@@ -182,6 +185,23 @@ describe("DailyPandaApplication", () => {
   it("is unavailable when no panda qualifies", async () => {
     const application = new DailyPandaApplication(memoryRepository(), publicRead([noBirth]), NOW);
     expect(await application.today()).toEqual({ kind: "unavailable" });
+  });
+
+  it("loads the day via getPandaSummary and never calls getPanda", async () => {
+    const read = publicRead([answer, older]);
+    const application = new DailyPandaApplication(memoryRepository({ "2026-10-23": "a" }), read, NOW);
+
+    const today = await application.today();
+    const guessed = await application.guess(["b", "a"]);
+
+    expect(today.kind).toBe("ok");
+    expect(guessed.kind).toBe("ok");
+    if (guessed.kind === "ok") {
+      expect(guessed.result.clues.some((clue) => clue.kind === "birthplace" && clue.value === "Chengdu Research Base")).toBe(true);
+      expect(guessed.result.clues.some((clue) => clue.kind === "photo" && clue.assetId === "asset-a")).toBe(true);
+    }
+    expect(read.getPandaSummaryCalls).toBe(2);
+    expect(read.getPandaCalls).toBe(0);
   });
 });
 

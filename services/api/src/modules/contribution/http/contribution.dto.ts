@@ -1,10 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { Type, Transform } from "class-transformer";
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   ArrayUnique,
   IsArray,
-  IsDefined,
   IsIn,
   IsOptional,
   IsString,
@@ -12,17 +12,40 @@ import {
   Matches,
   MaxLength,
   MinLength,
+  Validate,
   ValidateNested,
+  ValidatorConstraint,
+  type ValidatorConstraintInterface,
 } from "class-validator";
 import type {
   ContributionCertainty,
   ContributionSourceKind,
   ContributionSubmissionType,
 } from "../application/contribution.application.js";
-import { CONTRIBUTOR_STATUSES, type ContributorStatus } from "../application/contribution.application.js";
+import {
+  CONTRIBUTOR_STATUSES,
+  MAX_ASSERTION_SOURCE_KEYS,
+  MAX_ASSERTION_VALUE_BYTES,
+  MAX_ASSERTION_VALUE_DEPTH,
+  MAX_CONTRIBUTION_ASSERTIONS,
+  MAX_CONTRIBUTION_SOURCES,
+  validateAssertionValue,
+  type ContributorStatus,
+} from "../application/contribution.application.js";
 
 function trim(value: unknown): unknown {
   return typeof value === "string" ? value.trim() : value;
+}
+
+@ValidatorConstraint({ name: "assertionValueBounds", async: false })
+class AssertionValueBoundsConstraint implements ValidatorConstraintInterface {
+  public validate(value: unknown): boolean {
+    return validateAssertionValue(value) === undefined;
+  }
+
+  public defaultMessage(): string {
+    return `value must be valid JSON within ${MAX_ASSERTION_VALUE_BYTES} UTF-8 bytes and nesting depth ${MAX_ASSERTION_VALUE_DEPTH}`;
+  }
 }
 
 export class ContributionAssertionDto {
@@ -49,7 +72,7 @@ export class ContributionAssertionDto {
       { type: "null" },
     ],
   })
-  @IsDefined()
+  @Validate(AssertionValueBoundsConstraint)
   public value!: unknown;
 
   @ApiProperty({ enum: ["confirmed", "provisional"] })
@@ -60,9 +83,10 @@ export class ContributionAssertionDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   public lastVerifiedOn!: string;
 
-  @ApiProperty({ type: String, isArray: true })
+  @ApiProperty({ type: String, isArray: true, minItems: 1, maxItems: MAX_ASSERTION_SOURCE_KEYS })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_ASSERTION_SOURCE_KEYS)
   @ArrayUnique()
   @IsString({ each: true })
   @Matches(/^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$/, { each: true })
@@ -123,17 +147,29 @@ export class SubmitContributionDto {
   @MaxLength(255)
   public publicVersionSeen!: string;
 
-  @ApiProperty({ type: () => ContributionAssertionDto, isArray: true })
+  @ApiProperty({
+    type: () => ContributionAssertionDto,
+    isArray: true,
+    minItems: 1,
+    maxItems: MAX_CONTRIBUTION_ASSERTIONS,
+  })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_CONTRIBUTION_ASSERTIONS)
   @ArrayUnique((assertion: ContributionAssertionDto) => assertion.assertionKey)
   @ValidateNested({ each: true })
   @Type(() => ContributionAssertionDto)
   public assertions!: ContributionAssertionDto[];
 
-  @ApiProperty({ type: () => ContributionSourceDto, isArray: true })
+  @ApiProperty({
+    type: () => ContributionSourceDto,
+    isArray: true,
+    minItems: 1,
+    maxItems: MAX_CONTRIBUTION_SOURCES,
+  })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_CONTRIBUTION_SOURCES)
   @ArrayUnique((source: ContributionSourceDto) => source.sourceKey)
   @ValidateNested({ each: true })
   @Type(() => ContributionSourceDto)

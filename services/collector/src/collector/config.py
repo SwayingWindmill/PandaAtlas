@@ -59,6 +59,7 @@ class Settings:
     alert_webhook: str | None = None
     alert_format: str = "feishu"
     rss_concurrency: int = 4
+    llm_concurrency: int = 8
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -100,6 +101,7 @@ class Settings:
             alert_webhook=_env("COLLECTOR_ALERT_WEBHOOK"),
             alert_format=_env("COLLECTOR_ALERT_FORMAT", "feishu") or "feishu",
             rss_concurrency=int(_env("COLLECTOR_RSS_CONCURRENCY", "4") or 4),
+            llm_concurrency=max(1, int(_env("COLLECTOR_LLM_CONCURRENCY", "8") or 8)),
         )
 
 

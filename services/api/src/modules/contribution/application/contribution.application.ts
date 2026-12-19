@@ -2,6 +2,45 @@ import type { DatabaseTransaction } from "../../../platform/database/database.se
 import { DomainError } from "../../../platform/errors/domain-error.js";
 import type { PandaReferencePort } from "../../panda/application/panda.application.js";
 
+export const MAX_CONTRIBUTION_ASSERTIONS = 50;
+export const MAX_CONTRIBUTION_SOURCES = 50;
+export const MAX_ASSERTION_SOURCE_KEYS = 20;
+export const MAX_ASSERTION_VALUE_BYTES = 16_384;
+export const MAX_ASSERTION_VALUE_DEPTH = 10;
+
+export type AssertionValueViolation = "missing" | "unserializable" | "too_large" | "too_deep";
+
+const UTF8_ENCODER = new TextEncoder();
+
+function exceedsJsonDepth(value: unknown, depth: number, ancestors: Set<object>): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  if (depth >= MAX_ASSERTION_VALUE_DEPTH || ancestors.has(value)) return true;
+  ancestors.add(value);
+  try {
+    const children = Array.isArray(value) ? value : Object.values(value);
+    for (const child of children) {
+      if (exceedsJsonDepth(child, depth + 1, ancestors)) return true;
+    }
+    return false;
+  } finally {
+    ancestors.delete(value);
+  }
+}
+
+export function validateAssertionValue(value: unknown): AssertionValueViolation | undefined {
+  if (value === undefined) return "missing";
+  let serialized: string | undefined;
+  try {
+    serialized = JSON.stringify(value);
+  } catch {
+    return "unserializable";
+  }
+  if (typeof serialized !== "string") return "unserializable";
+  if (UTF8_ENCODER.encode(serialized).byteLength > MAX_ASSERTION_VALUE_BYTES) return "too_large";
+  if (exceedsJsonDepth(value, 0, new Set())) return "too_deep";
+  return undefined;
+}
+
 export type ContributionSubmissionType = "correction" | "sourced_information";
 export type ContributionSourceKind = "url" | "publication" | "document" | "other";
 export type ContributionCertainty = "confirmed" | "provisional";
@@ -123,8 +162,22 @@ export class ContributionApplication implements ContributionPort, ContributionRe
     if (input.assertions.length === 0) {
       throw new DomainError("invalid", "contribution.assertionsRequired", "A contribution requires at least one assertion.");
     }
+    if (input.assertions.length > MAX_CONTRIBUTION_ASSERTIONS) {
+      throw new DomainError(
+        "invalid",
+        "contribution.tooManyAssertions",
+        `A contribution may include at most ${MAX_CONTRIBUTION_ASSERTIONS} assertions.`,
+      );
+    }
     if (input.sources.length === 0) {
       throw new DomainError("invalid", "contribution.sourcesRequired", "A contribution requires at least one source.");
+    }
+    if (input.sources.length > MAX_CONTRIBUTION_SOURCES) {
+      throw new DomainError(
+        "invalid",
+        "contribution.tooManySources",
+        `A contribution may include at most ${MAX_CONTRIBUTION_SOURCES} sources.`,
+      );
     }
     const keys = input.assertions.map((assertion) => assertion.assertionKey);
     if (new Set(keys).size !== keys.length) {
@@ -143,18 +196,32 @@ export class ContributionApplication implements ContributionPort, ContributionRe
       );
     }
     const knownSourceKeys = new Set(sourceKeys);
-    if (
-      input.assertions.some(
-        (assertion) =>
-          assertion.sourceKeys.length === 0 ||
-          assertion.sourceKeys.some((sourceKey) => !knownSourceKeys.has(sourceKey)),
-      )
-    ) {
-      throw new DomainError(
-        "invalid",
-        "contribution.unknownSource",
-        "Every contribution assertion must cite at least one of the contribution's sources.",
-      );
+    for (const assertion of input.assertions) {
+      if (assertion.sourceKeys.length > MAX_ASSERTION_SOURCE_KEYS) {
+        throw new DomainError(
+          "invalid",
+          "contribution.tooManyAssertionSourceKeys",
+          `Each contribution assertion may cite at most ${MAX_ASSERTION_SOURCE_KEYS} sources.`,
+        );
+      }
+      if (
+        assertion.sourceKeys.length === 0 ||
+        assertion.sourceKeys.some((sourceKey) => !knownSourceKeys.has(sourceKey))
+      ) {
+        throw new DomainError(
+          "invalid",
+          "contribution.unknownSource",
+          "Every contribution assertion must cite at least one of the contribution's sources.",
+        );
+      }
+      const valueViolation = validateAssertionValue(assertion.value);
+      if (valueViolation !== undefined) {
+        throw new DomainError(
+          "invalid",
+          "contribution.invalidAssertionValue",
+          `Assertion value must be valid JSON within ${MAX_ASSERTION_VALUE_BYTES} UTF-8 bytes and nesting depth ${MAX_ASSERTION_VALUE_DEPTH}.`,
+        );
+      }
     }
     if (!(await this.pandas.exists(input.targetPandaId))) {
       throw new DomainError("not_found", "contribution.targetNotFound", "The contributed panda does not exist.");

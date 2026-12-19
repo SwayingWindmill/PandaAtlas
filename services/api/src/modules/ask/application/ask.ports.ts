@@ -60,9 +60,11 @@ export interface AskIndexRepository {
   saveUploaded(document: AskIndexedDocument, itemId: string): Promise<void>;
   remove(itemKey: string): Promise<void>;
   fingerprint(): Promise<string | null>;
-  saveFingerprint(fingerprint: string): Promise<void>;
+  sourceVersion?(): Promise<string | null>;
+  saveFingerprint(fingerprint: string, sourceVersion?: string | null): Promise<void>;
 }
 
 export interface AskCorpusSource {
   documents(): Promise<AskIndexedDocument[]>;
+  sourceVersion?(): Promise<string | null>;
 }
