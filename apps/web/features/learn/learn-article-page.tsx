@@ -46,7 +46,7 @@ function RefMarks({ refs, numbers }: { refs: string[]; numbers: ReadonlyMap<stri
       {marks.map((number, index) => (
         <span key={number}>
           {index ? "," : "["}
-          <a href={`#ref-${number}`}>{number}</a>
+          <a href={`#ref-${number}`} className="pa-inline-link">{number}</a>
         </span>
       ))}
       ]
@@ -152,7 +152,7 @@ export function LearnArticlePage({
           <ol className="grid list-decimal gap-2 pl-5 text-sm text-[var(--pa-color-ink-muted)]">
             {article.references.map((reference, index) => (
               <li key={reference.id} id={`ref-${index + 1}`}>
-                <a href={reference.url} rel="noreferrer" className="text-[var(--pa-color-ink)] hover:underline">{reference.title}</a>
+                <a href={reference.url} rel="noreferrer" className="pa-inline-link text-[var(--pa-color-ink)]">{reference.title}</a>
                 <span className="ml-2">{reference.publisher}</span>
                 <span className="ml-2">{t.citedOn} {reference.citedOn}</span>
               </li>

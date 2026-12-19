@@ -122,7 +122,6 @@
 
 .popover {
   position: relative;
-  z-index: 40;
   width: 18rem;
   max-height: min(24rem, calc(100vh - 2rem));
   overflow: auto;
@@ -314,14 +313,18 @@
     position: absolute !important;
     inset: auto 0.5rem 0.5rem 0.5rem !important;
     z-index: 2 !important;
+    display: flex;
+    flex-direction: column;
     min-width: 0 !important;
     max-width: none !important;
+    max-height: calc(100% - 1rem) !important;
     transform: none !important;
   }
 
   .popover {
     width: 100%;
-    max-height: calc(100% - 1rem);
+    min-height: 0;
+    max-height: none;
   }
 
   .popoverItem img {

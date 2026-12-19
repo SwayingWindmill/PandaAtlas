@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { FramedPhoto } from "@/components/ui/framed-photo";
 import { LiveAnnouncer, useLiveAnnouncer } from "@/components/ui/live-announcer";
 import { useFocusTransition } from "@/components/ui/use-focus-return";
 import { fanMutationOptions } from "@/features/fan/api/queries";
@@ -105,6 +106,7 @@ const copy = {
       name_initial: (value: string) => `名字的第一个字：${value}`,
       photo: "TA 的公开照片",
     },
+    photoLoadFailed: "图片暂时无法加载",
     guessError: "这次没能提交，请再试一次。",
     correctStatus: "正确",
     incorrectStatus: "错误",
@@ -147,6 +149,7 @@ const copy = {
       name_initial: (value: string) => `First character of the Chinese name: ${value}`,
       photo: "A published photo of this panda",
     },
+    photoLoadFailed: "Image could not be loaded",
     guessError: "That guess could not be sent. Please try again.",
     correctStatus: "Correct",
     incorrectStatus: "Incorrect",
@@ -198,14 +201,18 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousClueCountRef = useRef(0);
   const maxGuessesRef = useRef(6);
+  const restoringStoredGuessesRef = useRef(false);
 
   const guess = useMutation({
     ...fanMutationOptions.guessDailyPanda(),
     onSuccess: (received) => {
+      const wasRestoring = restoringStoredGuessesRef.current;
+      restoringStoredGuessesRef.current = false;
       const prevClueCount = previousClueCountRef.current;
       previousClueCountRef.current = received.clues.length;
       setResult(received);
       storeGuesses(received.puzzleDate, received.guesses.map((item) => item.pandaId));
+      if (wasRestoring) return;
 
       if (received.finished) {
         const answerName = received.answer ? pandasById.get(received.answer.pandaId)?.name : undefined;
@@ -232,6 +239,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
       announcePolite(parts.join(locale === "zh" ? "，" : ". "));
     },
     onError: () => {
+      restoringStoredGuessesRef.current = false;
       announceAssertive(t.guessError);
     },
   });
@@ -268,7 +276,10 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
       maxGuessesRef.current = received.maxGuesses;
       setPuzzle(received);
       const stored = readStoredGuesses(received.puzzleDate);
-      if (stored.length > 0) submitGuesses(stored);
+      if (stored.length > 0) {
+        restoringStoredGuessesRef.current = true;
+        submitGuesses(stored);
+      }
       const pending = engagementEnabled ? readPendingSave() : null;
       if (pending?.puzzleDate === received.puzzleDate) persistSave(pending, false);
       else if (pending !== null) writePendingSave(null);
@@ -317,6 +328,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
   function choose(pandaId: string) {
     if (finished || guess.isPending || guessedIds.has(pandaId)) return;
     setSearch("");
+    restoringStoredGuessesRef.current = false;
     submitGuesses([...guesses.map((item) => item.pandaId), pandaId]);
   }
 
@@ -361,11 +373,12 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
             if (clue.kind === "photo") {
               return (
                 <li key={index} className="overflow-hidden rounded-xl border border-[var(--pa-color-accent-border-14)]">
-                  <div
-                    role="img"
-                    aria-label={t.clue.photo}
-                    className="min-h-[18rem] bg-cover bg-center sm:min-h-[24rem]"
-                    style={{ backgroundImage: `url(${JSON.stringify(clue.imageUrl)})` }}
+                  <FramedPhoto
+                    src={clue.imageUrl}
+                    alt={t.clue.photo}
+                    fallbackText={t.photoLoadFailed}
+                    loading="eager"
+                    className="h-[18rem] sm:h-[24rem]"
                   />
                 </li>
               );
@@ -438,22 +451,24 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
                 readOnly={guess.isPending}
                 className="focus-visible:shadow-none!"
               />
-              {search.trim() !== "" ? (
-                <CommandList>
-                  <CommandEmpty>{t.noMatch}</CommandEmpty>
-                  {pandas.filter((panda) => !guessedIds.has(panda.id)).map((panda) => (
-                    <CommandItem
-                      key={panda.id}
-                      value={panda.id}
-                      keywords={[panda.name, panda.alternateName ?? "", panda.slug]}
-                      onSelect={() => choose(panda.id)}
-                    >
-                      <span className="font-semibold">{panda.name}</span>
-                      {panda.alternateName ? <span className="text-[var(--muted)]">{panda.alternateName}</span> : null}
-                    </CommandItem>
-                  ))}
-                </CommandList>
-              ) : null}
+              <CommandList open={search.trim() !== ""}>
+                {search.trim() !== "" ? (
+                  <>
+                    <CommandEmpty>{t.noMatch}</CommandEmpty>
+                    {pandas.filter((panda) => !guessedIds.has(panda.id)).map((panda) => (
+                      <CommandItem
+                        key={panda.id}
+                        value={panda.id}
+                        keywords={[panda.name, panda.alternateName ?? "", panda.slug]}
+                        onSelect={() => choose(panda.id)}
+                      >
+                        <span className="font-semibold">{panda.name}</span>
+                        {panda.alternateName ? <span className="text-[var(--muted)]">{panda.alternateName}</span> : null}
+                      </CommandItem>
+                    ))}
+                  </>
+                ) : null}
+              </CommandList>
             </Command>
             {guess.isError ? <p className="mt-3 text-sm">{t.guessError}</p> : null}
           </div>

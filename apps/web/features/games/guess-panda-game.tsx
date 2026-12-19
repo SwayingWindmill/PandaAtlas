@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveAnnouncer, useLiveAnnouncer } from "@/components/ui/live-announcer";
 import { useFocusReturn, useFocusTransition } from "@/components/ui/use-focus-return";
 
+import { FramedPhoto } from "@/components/ui/framed-photo";
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import { beginSignIn, signInRequired } from "@/features/fan/api/session";
 import type { GameAttemptInput, GuessAnswer, GuessQuestion } from "@/features/fan/api/types";
@@ -33,6 +34,7 @@ const copy = {
     open: "打开熊猫资料",
     unavailable: "当前没有可玩的已发布题目，请稍后再来。",
     mysteryAlt: "待猜熊猫的公开照片",
+    photoLoadFailed: "图片暂时无法加载",
     scoreLabel: "本次游戏成绩",
     save: "保存本次结果",
     saving: "正在保存…",
@@ -58,6 +60,7 @@ const copy = {
     open: "Open panda profile",
     unavailable: "There are no published questions available right now.",
     mysteryAlt: "Published panda photo to identify",
+    photoLoadFailed: "Image could not be loaded",
     scoreLabel: "Current game score",
     save: "Save this result",
     saving: "Saving…",
@@ -85,6 +88,7 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
   const engagementEnabled = isEngagementUiEnabled();
   const t = copy[locale];
   const { polite, assertive, announcePolite, announceAssertive } = useLiveAnnouncer();
+  const startButtonRef = useRef<HTMLButtonElement>(null);
   const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const outcomeHeadingRef = useRef<HTMLHeadingElement>(null);
   const scoreRef = useRef(0);
@@ -172,7 +176,7 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
     persistAttempt(payload, false);
   }, [engagementEnabled, persistAttempt]);
 
-  useFocusReturn(Boolean(question), { targetRef: questionHeadingRef });
+  useFocusReturn(Boolean(question), { targetRef: questionHeadingRef, returnToRef: startButtonRef });
   useFocusTransition(questionHeadingRef, questionSeq, Boolean(question) && questionSeq > 0);
   useFocusTransition(outcomeHeadingRef, answerSeq, Boolean(answerResult) && answerSeq > 0);
 
@@ -216,6 +220,7 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
           {gameError ? <p className="mt-4 text-sm">{t.unavailable}</p> : null}
           {saveState === "saved" ? <p className="mt-4 text-sm font-semibold text-[var(--accent)]">{t.saved}</p> : null}
           <button
+            ref={startButtonRef}
             type="button"
             aria-disabled={loading}
             onClick={loadNextQuestion}
@@ -233,11 +238,13 @@ export function GuessPandaGame({ locale }: { locale: PublicLocale }) {
       <LiveAnnouncer polite={polite} assertive={assertive} />
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(20rem,0.95fr)] lg:items-start">
         <div className="overflow-hidden rounded-[2rem] border border-[var(--pa-color-accent-border-10)] bg-[var(--card)]">
-          <div
-            role="img"
-            aria-label={question.imageAlt || t.mysteryAlt}
-            className="min-h-[24rem] bg-cover bg-center sm:min-h-[34rem]"
-            style={{ backgroundImage: `url(${JSON.stringify(question.imageUrl)})` }}
+          <FramedPhoto
+            src={question.imageUrl}
+            alt={question.imageAlt || t.mysteryAlt}
+            fallbackText={t.photoLoadFailed}
+            loading="eager"
+            fetchPriority="high"
+            className="h-[24rem] sm:h-[34rem]"
           />
         </div>
 

@@ -48,13 +48,40 @@ main {
   padding-bottom: 4rem;
 }
 
-.pa-public-register :where(a, button, input):focus-visible {
-  outline: none;
-  box-shadow: var(--pa-focus-ring);
+@layer components {
+  .pa-inline-link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--pa-link-underline-color);
+    text-decoration-thickness: var(--pa-link-underline-thickness);
+    text-underline-offset: var(--pa-link-underline-offset);
+    text-decoration-skip-ink: auto;
+  }
+
+  .pa-inline-link:is(:hover, :focus-visible) {
+    text-decoration-thickness: var(--pa-link-underline-thickness-hover);
+  }
 }
 
 @layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="tab"]):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--pa-focus-ring);
+  }
+
   .pa-public-register button {
     cursor: pointer;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href] {
+    text-decoration-line: underline;
+    text-decoration-color: var(--pa-link-underline-color);
+    text-decoration-thickness: var(--pa-link-underline-thickness);
+    text-underline-offset: var(--pa-link-underline-offset);
+    text-decoration-skip-ink: auto;
+  }
+
+  :where(.pa-public-register) :where(p, dd, sup) a[href]:is(:hover, :focus-visible) {
+    text-decoration-thickness: var(--pa-link-underline-thickness-hover);
   }
 }

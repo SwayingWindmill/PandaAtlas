@@ -2,12 +2,13 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { Gamepad2, LogIn } from "lucide-react";
+import { Gamepad2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { gameAttemptsQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession } from "@/features/fan/api/session";
+import { FanPageError, FanPageLoading, FanPageShell, FanPageSignedOut } from "@/features/my-pandas/fan-page-shell";
 import type { PublicLocale } from "@/lib/locales";
 
 interface PandaReference {
@@ -54,58 +55,53 @@ export function GameHistoryPage({ locale, pandas }: { locale: PublicLocale; pand
   const t = copy[locale];
   const status = privateReadStatus(session.status, attempts);
 
-  if (status === "loading") {
-    return <p className="py-12 text-sm text-[var(--muted)]" role="status">{locale === "zh" ? "正在读取游戏历史……" : "Loading game history…"}</p>;
-  }
-
-  if (status === "signed-out") {
-    return (
-      <section className="my-10 rounded-2xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-6 sm:p-8">
-        <LogIn aria-hidden="true" />
-        <p className="mt-4 text-lg font-semibold">{t.signIn}</p>
-        <Link href={signInHref(`/${locale}/me/game-history`) as Route} className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white">
-          {t.signInAction}
-        </Link>
-      </section>
-    );
-  }
-
-  if (status !== "ready" || attempts.data === undefined) {
-    return <p className="my-10 rounded-xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-5" role="alert">{t.unavailable}</p>;
-  }
-
   return (
-    <div className="grid gap-9 py-10 sm:py-14">
-      <header className="max-w-3xl">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]"><Gamepad2 className="h-4 w-4" aria-hidden="true" />{t.eyebrow}</div>
-        <h1 className="mt-3 text-4xl font-semibold sm:text-5xl" style={{ fontFamily: "var(--font-display)" }}>{t.title}</h1>
-        <p className="mt-4 text-base leading-8 text-[var(--muted)]">{t.body}</p>
-      </header>
-
-      {attempts.data.length ? (
-        <ol className="grid gap-4">
-          {attempts.data.map((attempt) => {
-            const selected = pandaById.get(attempt.selectedPandaId);
-            return (
-              <li key={attempt.attemptId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5 sm:p-6">
-                <strong className="text-lg">{attempt.correct ? t.correct : t.wrong}</strong>
-                <p className="mt-1 text-sm text-[var(--muted)]">{new Date(attempt.attemptedAt).toLocaleString(locale === "zh" ? "zh-CN" : "en")}</p>
-                <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-                  <div><dt className="font-semibold">{t.answer}</dt><dd className="mt-1 text-[var(--muted)]">{selected ? <Link href={selected.href as Route} className="underline underline-offset-4">{selected.name}</Link> : t.unknown}</dd></div>
-                </dl>
-              </li>
-            );
-          })}
-        </ol>
+    <FanPageShell
+      className="grid gap-9 py-10 sm:py-14"
+      titleClassName="mt-3 text-4xl font-semibold sm:text-5xl"
+      eyebrow={t.eyebrow}
+      eyebrowIcon={<Gamepad2 className="h-4 w-4" aria-hidden="true" />}
+      title={t.title}
+      description={t.body}
+    >
+      {status === "loading" ? (
+        <FanPageLoading message={locale === "zh" ? "正在读取游戏历史……" : "Loading game history…"} />
+      ) : status === "signed-out" ? (
+        <FanPageSignedOut
+          message={t.signIn}
+          actionLabel={t.signInAction}
+          href={signInHref(`/${locale}/me/game-history`) as Route}
+        />
+      ) : status !== "ready" || attempts.data === undefined ? (
+        <FanPageError message={t.unavailable} />
       ) : (
-        <div className="rounded-2xl border border-dashed border-[var(--pa-color-accent-border-18)] p-6">
-          <p>{t.empty}</p>
-        </div>
-      )}
+        <>
+          {attempts.data.length ? (
+            <ol className="grid gap-4">
+              {attempts.data.map((attempt) => {
+                const selected = pandaById.get(attempt.selectedPandaId);
+                return (
+                  <li key={attempt.attemptId} className="rounded-2xl border border-[var(--pa-color-accent-border-10)] bg-[var(--card)] p-5 sm:p-6">
+                    <strong className="text-lg">{attempt.correct ? t.correct : t.wrong}</strong>
+                    <p className="mt-1 text-sm text-[var(--muted)]">{new Date(attempt.attemptedAt).toLocaleString(locale === "zh" ? "zh-CN" : "en")}</p>
+                    <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+                      <div><dt className="font-semibold">{t.answer}</dt><dd className="mt-1 text-[var(--muted)]">{selected ? <Link href={selected.href as Route} className="underline underline-offset-4">{selected.name}</Link> : t.unknown}</dd></div>
+                    </dl>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[var(--pa-color-accent-border-18)] p-6">
+              <p>{t.empty}</p>
+            </div>
+          )}
 
-      <Link href={`/${locale}/games/guess` as Route} className="inline-flex min-h-12 items-center justify-self-start rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white">
-        {t.play}
-      </Link>
-    </div>
+          <Link href={`/${locale}/games/guess` as Route} className="inline-flex min-h-12 items-center justify-self-start rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white">
+            {t.play}
+          </Link>
+        </>
+      )}
+    </FanPageShell>
   );
 }

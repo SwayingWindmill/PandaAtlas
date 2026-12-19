@@ -10,6 +10,11 @@ export function publicLanguageTag(locale: PublicLocale): "zh-CN" | "en" {
   return locale === "zh" ? "zh-CN" : "en";
 }
 
+// Include the visible 吱熊猫 wordmark on English home links to satisfy WCAG 2.5.3 (Label in Name).
+export function brandHomeLabel(locale: PublicLocale): string {
+  return locale === "zh" ? "吱熊猫首页" : "吱熊猫 ZhiPanda home";
+}
+
 export function localizedPath(locale: PublicLocale, path = ""): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return normalized === "/" ? `/${locale}` : `/${locale}${normalized}`;
