@@ -6,7 +6,7 @@ import type { MediaPublicationPort } from "../../media/application/media-publica
 import type { PandaPublicationPort } from "../../panda/application/panda-publication.application.js";
 import type { PlacesPublicationPort } from "../../places/application/places-publication.application.js";
 import type { DatabaseService, DatabaseTransaction } from "../../../platform/database/database.service.js";
-import { insertInChunks, MAX_BIND_PARAMETERS } from "../../../platform/database/insert-in-chunks.js";
+import { insertInChunks, MAX_BIND_PARAMETERS } from "../../../platform/database/sql-batch.js";
 import type { Json as PublicReadJson } from "../../../platform/database/database.public-read.generated.js";
 import { sha256Content } from "../../../platform/integrity/content-digest.js";
 import type { IntegrationOutboxService } from "../../../platform/integration/integration-outbox.service.js";

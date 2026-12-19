@@ -23,7 +23,7 @@ import { PostgresContributionRepository } from "../src/modules/contribution/infr
 import { setActorContext } from "../src/modules/identity/http/request-actor.js";
 import type { PandaReferencePort } from "../src/modules/panda/application/panda.application.js";
 import { ConfigModule } from "../src/platform/config/config.module.js";
-import { MAX_BIND_PARAMETERS } from "../src/platform/database/insert-in-chunks.js";
+import { MAX_BIND_PARAMETERS } from "../src/platform/database/sql-batch.js";
 import type { DatabaseService } from "../src/platform/database/database.service.js";
 import { DomainError } from "../src/platform/errors/domain-error.js";
 import { HttpPlatformModule } from "../src/platform/http/http-platform.module.js";

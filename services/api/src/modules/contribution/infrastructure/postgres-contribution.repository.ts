@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { sql } from "kysely";
 import type { DatabaseService } from "../../../platform/database/database.service.js";
-import { insertInChunks } from "../../../platform/database/insert-in-chunks.js";
+import { insertInChunks } from "../../../platform/database/sql-batch.js";
 import type {
   ContributionRecord,
   ContributionRepository,
