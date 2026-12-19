@@ -140,20 +140,17 @@
 
 .filters > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.filters > div::-webkit-scrollbar {
-  display: none;
 }
 
 .select {
   position: relative;
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   height: 2.5rem;
   border: var(--pa-border) solid var(--pa-color-line-strong);
@@ -171,14 +168,17 @@
 }
 
 .select > span {
+  flex: none;
   padding-left: 1rem;
   color: var(--pa-color-ink-muted);
   white-space: nowrap;
 }
 
 .select select {
+  flex: 0 1 auto;
   height: 100%;
-  max-width: 14rem;
+  min-width: 0;
+  max-width: min(14rem, 100%);
   field-sizing: content;
   padding: 0 2.25rem 0 0.375rem;
   border: 0;
@@ -189,6 +189,7 @@
   color: var(--pa-color-ink);
   font: inherit;
   font-weight: 600;
+  overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
 }
@@ -209,12 +210,16 @@
 
 .apply {
   height: 2.5rem;
-  margin-left: 0.25rem;
+  max-width: 100%;
   font-size: var(--pa-text-meta);
 }
 
 .reset {
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  min-height: 2.5rem;
+  max-width: 100%;
   padding: 0 0.5rem;
   color: var(--pa-color-ink-muted);
   font-size: var(--pa-text-meta);
@@ -519,7 +524,8 @@
   }
 
   .filters {
-    top: 4.25rem;
+    position: static;
+    top: auto;
   }
 
   .grid {

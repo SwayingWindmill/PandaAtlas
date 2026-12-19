@@ -72,6 +72,7 @@ export function OpenInAppBar({ locale, links, message }: { locale: PublicLocale;
       aria-label={copy.title}
       data-testid="open-in-app-bar"
       data-open-in-app-bar=""
+      data-sticky-chrome="bottom"
       className="fixed inset-x-0 bottom-0 z-40 border-t-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-surface)] pb-[env(safe-area-inset-bottom)]"
     >
       <div className="pa-shell flex items-center gap-3 py-2.5">

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from collector.config import REPO_ROOT, ConfigError, load_targets
+from collector.config import REPO_ROOT, ConfigError, Settings, load_targets
 from collector.lexicon import Lexicon
 from collector.models import Role, TargetKind, Tier
 
@@ -158,3 +158,22 @@ def test_every_account_in_targets_yaml_has_a_role_and_a_known_institution() -> N
     assert [t.id for t in accounts if t.role is None] == []
     assert [t.id for t in targets if t.kind is not TargetKind.ACCOUNT and t.role] == []
     assert {t.institution for t in accounts if t.institution} <= slugs
+
+
+def test_settings_from_env_parses_llm_concurrency_and_clamps_minimum(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("COLLECTOR_LLM_CONCURRENCY", raising=False)
+    assert Settings.from_env().llm_concurrency == 8
+
+    monkeypatch.setenv("COLLECTOR_LLM_CONCURRENCY", "12")
+    assert Settings.from_env().llm_concurrency == 12
+
+    monkeypatch.setenv("COLLECTOR_LLM_CONCURRENCY", "0")
+    assert Settings.from_env().llm_concurrency == 1
+
+    monkeypatch.setenv("COLLECTOR_LLM_CONCURRENCY", "-4")
+    assert Settings.from_env().llm_concurrency == 1
+
+    monkeypatch.setenv("COLLECTOR_LLM_CONCURRENCY", "   ")
+    assert Settings.from_env().llm_concurrency == 8

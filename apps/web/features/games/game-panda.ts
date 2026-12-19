@@ -1,5 +1,5 @@
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail, PublicPandaMediaAsset } from "@/lib/types";
+import type { PandaListItem, PublicPandaMediaAsset } from "@/lib/types";
 
 export interface GamePanda {
   id: string;
@@ -12,15 +12,17 @@ export interface GamePanda {
   currentLocation: string | null;
 }
 
-function imageAsset(panda: PandaDetail): PublicPandaMediaAsset | null {
-  const available = panda.media.filter((asset) => asset.status === "available");
+type GamePandaInput = PandaListItem & { media?: PublicPandaMediaAsset[] };
+
+function imageAsset(panda: GamePandaInput): PublicPandaMediaAsset | null {
+  const available = (panda.media ?? []).filter((asset) => asset.status === "available");
   return available.find((asset) =>
     asset.url === panda.cover_image_url
     || asset.derivatives.some((derivative) => derivative.url === panda.cover_image_url),
   ) ?? available[0] ?? null;
 }
 
-export function buildGamePandas(pandas: PandaDetail[], locale: PublicLocale): GamePanda[] {
+export function buildGamePandas(pandas: readonly GamePandaInput[], locale: PublicLocale): GamePanda[] {
   return pandas.map((panda) => {
     const asset = imageAsset(panda);
     const derivative = asset?.derivatives

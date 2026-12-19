@@ -2,12 +2,19 @@
 
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { FormField } from "@/components/ui/form-field";
 import { fanMutationOptions, submissionQueryOptions } from "@/features/fan/api/queries";
 import { redirectedToSignIn } from "@/features/fan/api/session";
 
 import type { Locale, SubmissionType, V2ContributionInput } from "./types";
+import {
+  firstInvalidContributionField,
+  validateContributionFields,
+  type ContributionFieldErrors,
+  type ContributionFieldKey,
+} from "./validation";
 
 interface PandaOption {
   id: string;
@@ -48,6 +55,14 @@ const copy = {
     submit: "提交审核",
     submitting: "正在提交…",
     required: "请完整填写熊猫、字段、建议值、核验日期、来源标题和来源定位。",
+    fieldErrors: {
+      targetPandaId: "请选择目标熊猫。",
+      fieldKey: "请填写要更正或补充的字段。",
+      value: "请填写建议值。",
+      lastVerifiedOn: "请选择最后核验日期。",
+      sourceTitle: "请填写来源标题。",
+      sourceLocator: "请填写来源链接或书目定位。",
+    },
     unavailable: "当前公开版本不可用，暂时无法提交。",
     detailTitle: "提交详情",
     status: "状态",
@@ -87,6 +102,14 @@ const copy = {
     submit: "Submit for review",
     submitting: "Submitting…",
     required: "Complete the panda, field, proposed value, verification date, source title, and source locator.",
+    fieldErrors: {
+      targetPandaId: "Select a target panda.",
+      fieldKey: "Enter the field to correct or add.",
+      value: "Enter the proposed value.",
+      lastVerifiedOn: "Enter the last verified date.",
+      sourceTitle: "Enter the source title.",
+      sourceLocator: "Enter the source URL or bibliographic locator.",
+    },
     unavailable: "The current public release is unavailable, so contributions cannot be submitted right now.",
     detailTitle: "Submission details",
     status: "Status",
@@ -111,6 +134,7 @@ export function ContributionEditor({
   const t = copy[locale];
   const submission = useQuery({ ...submissionQueryOptions(submissionId ?? ""), enabled: Boolean(submissionId) });
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ContributionFieldErrors>({});
   const submit = useMutation(fanMutationOptions.submitContribution());
   const [submissionType, setSubmissionType] = useState<SubmissionType>("correction");
   const [targetPandaId, setTargetPandaId] = useState("");
@@ -123,21 +147,60 @@ export function ContributionEditor({
   const [sourceLocator, setSourceLocator] = useState("");
   const [publisher, setPublisher] = useState("");
   const [publishedOn, setPublishedOn] = useState("");
+  const pandaSelectRef = useRef<HTMLSelectElement | null>(null);
+  const fieldKeyInputRef = useRef<HTMLInputElement | null>(null);
+  const valueTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const lastVerifiedOnInputRef = useRef<HTMLInputElement | null>(null);
+  const sourceTitleInputRef = useRef<HTMLInputElement | null>(null);
+  const sourceLocatorInputRef = useRef<HTMLInputElement | null>(null);
   const pandaLabel = useMemo(() => new Map(pandas.map((panda) => [panda.id, panda.label])), [pandas]);
+
+  function clearFieldError(key: ContributionFieldKey) {
+    setFieldErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function focusField(key: ContributionFieldKey) {
+    const refMap: Record<ContributionFieldKey, React.RefObject<HTMLElement | null>> = {
+      targetPandaId: pandaSelectRef,
+      fieldKey: fieldKeyInputRef,
+      value: valueTextareaRef,
+      lastVerifiedOn: lastVerifiedOnInputRef,
+      sourceTitle: sourceTitleInputRef,
+      sourceLocator: sourceLocatorInputRef,
+    };
+    refMap[key].current?.focus();
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (
-      !publicVersion ||
-      !targetPandaId ||
-      !fieldKey.trim() ||
-      !value.trim() ||
-      !lastVerifiedOn ||
-      !sourceTitle.trim() ||
-      !sourceLocator.trim()
-    ) {
-      setError(publicVersion ? t.required : t.unavailable);
+    if (!publicVersion) {
+      setError(t.unavailable);
+      return;
+    }
+
+    const nextFieldErrors = validateContributionFields(
+      {
+        targetPandaId,
+        fieldKey,
+        value,
+        lastVerifiedOn,
+        sourceTitle,
+        sourceLocator,
+      },
+      t.fieldErrors,
+    );
+    setFieldErrors(nextFieldErrors);
+
+    const firstInvalid = firstInvalidContributionField(nextFieldErrors);
+    if (firstInvalid) {
+      setError(t.required);
+      focusField(firstInvalid);
       return;
     }
 
@@ -221,7 +284,7 @@ export function ContributionEditor({
       {!publicVersion ? <p className="contribution-message contribution-message--notice">{t.unavailable}</p> : null}
       {error ? <p className="contribution-message contribution-message--error" role="alert">{error}</p> : null}
 
-      <form className="contribution-form" onSubmit={handleSubmit}>
+      <form className="contribution-form" onSubmit={handleSubmit} noValidate>
         <label>
           <span>{t.type}</span>
           <select value={submissionType} onChange={(event) => setSubmissionType(event.target.value as SubmissionType)}>
@@ -229,62 +292,140 @@ export function ContributionEditor({
             <option value="sourced_information">{t.sourced}</option>
           </select>
         </label>
-        <label>
-          <span>{t.panda}</span>
-          <select required value={targetPandaId} onChange={(event) => setTargetPandaId(event.target.value)}>
+        <FormField
+          label={t.panda}
+          required
+          error={fieldErrors.targetPandaId}
+          errorClassName="contribution-field-error"
+        >
+          <select
+            ref={pandaSelectRef}
+            required
+            value={targetPandaId}
+            onChange={(event) => {
+              setTargetPandaId(event.target.value);
+              clearFieldError("targetPandaId");
+            }}
+          >
             <option value="">—</option>
             {pandas.map((panda) => <option key={panda.id} value={panda.id}>{panda.label}</option>)}
           </select>
-        </label>
+        </FormField>
         <fieldset className="contribution-fieldset">
           <legend>{t.information}</legend>
+          <FormField
+            label={t.field}
+            required
+            error={fieldErrors.fieldKey}
+            errorClassName="contribution-field-error"
+          >
+            <input
+              ref={fieldKeyInputRef}
+              required
+              maxLength={160}
+              value={fieldKey}
+              onChange={(event) => {
+                setFieldKey(event.target.value);
+                clearFieldError("fieldKey");
+              }}
+              placeholder="birth_date"
+            />
+          </FormField>
+          <FormField
+            label={t.value}
+            required
+            error={fieldErrors.value}
+            errorClassName="contribution-field-error"
+          >
+            <textarea
+              ref={valueTextareaRef}
+              required
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                clearFieldError("value");
+              }}
+              rows={3}
+            />
+          </FormField>
           <label>
-            <span>{t.field}</span>
-          <input required maxLength={160} value={fieldKey} onChange={(event) => setFieldKey(event.target.value)} placeholder="birth_date" />
-        </label>
-        <label>
-          <span>{t.value}</span>
-          <textarea required value={value} onChange={(event) => setValue(event.target.value)} rows={3} />
-        </label>
-        <label>
-          <span>{t.certainty}</span>
-          <select value={certainty} onChange={(event) => setCertainty(event.target.value as "confirmed" | "provisional")}>
-            <option value="confirmed">{t.confirmed}</option>
-            <option value="provisional">{t.provisional}</option>
-          </select>
-        </label>
-        <label>
-          <span>{t.verified}</span>
-          <input required type="date" value={lastVerifiedOn} onChange={(event) => setLastVerifiedOn(event.target.value)} />
-        </label>
+            <span>{t.certainty}</span>
+            <select value={certainty} onChange={(event) => setCertainty(event.target.value as "confirmed" | "provisional")}>
+              <option value="confirmed">{t.confirmed}</option>
+              <option value="provisional">{t.provisional}</option>
+            </select>
+          </label>
+          <FormField
+            label={t.verified}
+            required
+            error={fieldErrors.lastVerifiedOn}
+            errorClassName="contribution-field-error"
+          >
+            <input
+              ref={lastVerifiedOnInputRef}
+              required
+              type="date"
+              value={lastVerifiedOn}
+              onChange={(event) => {
+                setLastVerifiedOn(event.target.value);
+                clearFieldError("lastVerifiedOn");
+              }}
+            />
+          </FormField>
         </fieldset>
         <fieldset className="contribution-fieldset">
           <legend>{t.sources}</legend>
           <label>
             <span>{t.sourceKind}</span>
-          <select value={sourceKind} onChange={(event) => setSourceKind(event.target.value as typeof sourceKind)}>
-            <option value="url">URL</option>
-            <option value="publication">Publication</option>
-            <option value="document">Document</option>
-            <option value="other">Other</option>
-          </select>
-        </label>
-        <label>
-          <span>{t.sourceTitle}</span>
-          <input required maxLength={500} value={sourceTitle} onChange={(event) => setSourceTitle(event.target.value)} />
-        </label>
-        <label>
-          <span>{t.sourceLocator}</span>
-          <input required maxLength={2000} value={sourceLocator} onChange={(event) => setSourceLocator(event.target.value)} />
-        </label>
-        <label>
-          <span>{t.publisher}</span>
-          <input maxLength={500} value={publisher} onChange={(event) => setPublisher(event.target.value)} />
-        </label>
-        <label>
-          <span>{t.publishedOn}</span>
-          <input type="date" value={publishedOn} onChange={(event) => setPublishedOn(event.target.value)} />
-        </label>
+            <select value={sourceKind} onChange={(event) => setSourceKind(event.target.value as typeof sourceKind)}>
+              <option value="url">URL</option>
+              <option value="publication">Publication</option>
+              <option value="document">Document</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <FormField
+            label={t.sourceTitle}
+            required
+            error={fieldErrors.sourceTitle}
+            errorClassName="contribution-field-error"
+          >
+            <input
+              ref={sourceTitleInputRef}
+              required
+              maxLength={500}
+              value={sourceTitle}
+              onChange={(event) => {
+                setSourceTitle(event.target.value);
+                clearFieldError("sourceTitle");
+              }}
+            />
+          </FormField>
+          <FormField
+            label={t.sourceLocator}
+            required
+            error={fieldErrors.sourceLocator}
+            errorClassName="contribution-field-error"
+          >
+            <input
+              ref={sourceLocatorInputRef}
+              required
+              maxLength={2000}
+              value={sourceLocator}
+              onChange={(event) => {
+                setSourceLocator(event.target.value);
+                clearFieldError("sourceLocator");
+              }}
+            />
+          </FormField>
+          <label>
+            <span>{t.publisher}</span>
+            <input maxLength={500} value={publisher} onChange={(event) => setPublisher(event.target.value)} />
+          </label>
+          <label>
+            <span>{t.publishedOn}</span>
+            <input type="date" value={publishedOn} onChange={(event) => setPublishedOn(event.target.value)} />
+          </label>
         </fieldset>
         <fieldset className="contribution-fieldset">
           <legend>{t.privateEvidence}</legend>

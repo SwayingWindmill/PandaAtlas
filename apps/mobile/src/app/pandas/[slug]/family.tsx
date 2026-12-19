@@ -1,4 +1,4 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
 import { HeaderBackButton } from "expo-router/react-navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -13,10 +13,9 @@ import { PandaThumb } from "@/components/panda-thumb";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import { type Family, type FamilyMember, loadFamily } from "@/features/family/family";
+import { type Family, type FamilyMember, familyPageQuery } from "@/features/family/family";
 import { FamilyTree } from "@/features/family/family-tree";
 import type { GenerationGroup, Kin, Lineage } from "@/features/family/lineage";
-import { loadLineageFor } from "@/features/family/lineage-load";
 import { openPanda } from "@/features/pandas/panda-row";
 import { RelationshipContent } from "@/features/relationship/relationship-content";
 import { useBackToClose } from "@/lib/use-back-to-close";
@@ -41,19 +40,6 @@ function rowDetail(row: Row): string {
   ]
     .filter(Boolean)
     .join("　");
-}
-
-/** The tree and the 家谱 lists of one panda, kept while fresh so stepping back to a family needs no request. */
-function familyPageQuery(slug: string) {
-  return queryOptions({
-    queryKey: ["public", "family-page", slug],
-    queryFn: async () => {
-      const family = await loadFamily(slug);
-      return { family, lineage: await loadLineageFor(family.focus.id) };
-    },
-    staleTime: 300_000,
-    networkMode: "always",
-  });
 }
 
 function GenerationSection({ title, rows, missing }: { title: string; rows: Row[]; missing: number }) {
