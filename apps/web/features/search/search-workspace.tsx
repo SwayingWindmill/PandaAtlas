@@ -115,7 +115,7 @@ export function SearchWorkspace({
         >
           <CommandInput
             autoFocus={!state.q}
-            className="h-auto min-w-0 flex-1 bg-transparent py-4 text-base outline-none placeholder:text-[#6b7f77]"
+            className="h-auto min-w-0 flex-1 bg-transparent py-4 text-base placeholder:text-[#6b7f77]"
             enterKeyHint="search"
             iconClassName="size-5 text-[#486158] opacity-100"
             maxLength={SEARCH_QUERY_MAX_LENGTH}
