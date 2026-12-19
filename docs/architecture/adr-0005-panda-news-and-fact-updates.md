@@ -1,6 +1,6 @@
 # ADR 0005：熊猫动态与事实更新
 
-- 状态：提议（2026-11-06）
+- 状态：已接受（2026-12-20，按方案 B 落地；原提议于 2026-11-06）
 - 修订：ADR-0004 的第 4 层（智能处理层）和"部署"；ADR-0003 对机器事实变更和定时发布的适用方式
 - 不变：ADR-0001。`services/api` 仍是唯一写入 Supabase 的地方
 
@@ -18,7 +18,25 @@ ADR-0004 把采集结果推给 AIHOT，但没有说处理完的内容去哪里�
 6. **发布有固定成本。** 构建会快照全部当前事实，在 GitHub Actions 里直连数据库运行；每次激活都会清空整个边缘缓存。在 Worker 的 15 分钟定时任务里每小时发布一次，既跑不动，也会让 24 小时缓存失效。
 7. **事实变更的量很小。** 出生、去世、转移、命名，一年几百条，平均每天不到一条。
 
-## 决定
+## 实际落地：方案 B（PR #941，提交 `84556eab`）
+
+2026-11-28 合并的 `#941` 选择并落地了**方案 B**：跳过对独立 AIHOT 服务的强依赖，改由 `services/collector` 直接完成单次大模型结构化抽取，再推送到 `services/api` 的新闻入库接口与人工事实审校队列。下文 `## 决定` 保留 2026-11-06 原方案 A（AIHOT）与完整事实事务设计供参照；凡涉及 AIHOT 模块、自动生效与定时发布处，以本节与当前代码为准。
+
+### 已落地
+
+- **采集与抽取（`services/collector`）**：新增 `extractor.py`、`news_ingest.py` 与只读公开小组适配器 `adapters/douban_group.py`（剥离非 T1 图片与评论 PII，移除了非商用 `mediacrawler.py`），通过兼容 OpenAI 格式的大模型接口做单次结构化抽取，并带 `ZHIPANDA_NEWS_INGEST_TOKEN` 推送至 `POST /api/v2/news/ingest`（部署与变量见 `services/collector/README.md`）。
+- **入库与鉴权（`services/api/src/modules/news/`）**：`NewsIngestGuard`（`http/news-ingest.guard.ts`）以常量时间比对 `NEWS_INGEST_TOKEN`；迁移 `infra/supabase/migrations/0098_news_pipeline_and_fact_candidates.sql` 创建 `news.items` 与 `news.fact_candidates`。
+- **接口与审校队列**：`http/news.controller.ts` 提供 `GET /api/v2/news`（游标分页公开读取）、`POST /api/v2/news/ingest`、`GET/POST /api/v2/news/review/items...`（人工发布/驳回/隐藏）与 `GET/POST /api/v2/news/review/fact-candidates...`；配套运营脚本见 `scripts/development/ops-news-review.mjs`。`VenueNewsController`（`services/api/src/modules/catalog/http/catalog.controllers.ts`）在静态目录基础上合并已发布的 `source_tier = 'institution'` 实时动态。
+- **实体解析与门禁**：`application/news-entity-resolution.ts` 与 `application/news-fact-gate.ts` 按 `needs_identification`、`conflict`、`insufficient_source`、`eligible_institution_source` 分类；首批 30 天灰度期内，所有候选均强制锁定在 `reviewState = "pending_review"`，等待人工确认，不自动写入核心事实表。封面仅保留 `source_tier = 'institution'` 的 `https://` 外链。
+
+### 未完成
+
+1. **自托管采集器 V1 部署**：52 个默认目标（2 个 `bjzoo` + 3 个 `douban_group` + 47 个 `weibo_rsshub`）的线上主机部署尚未执行（模板见 `infra/collector/compose.minimal.yml` 与 `docs/runbooks/collector-v1-deployment.md`）。
+2. **事实更新事务命令与定时发布**：`decideFactCandidate` 目前只更新 `review_state` 并写 `news.fact_candidate.reviewed` outbox 事件；`birth`/`death`/`transfer`/`naming` 的单事务多表写入命令、按种类撤销、自动生效开关与系统账号 `news-facts` 定时 `release.publish` 尚未实现。
+3. **事实键登记表与重复键合并迁移**：统一事实键登记表以及合并现存重复键（如 `birth_date` 与 `birth.date`）的迁移尚未编写。
+4. **封面转存与事件页**：将机构封面转存至 R2（`news/<sha256>`）以及事件页短缓存路由、分享图与站点地图尚未实现。
+
+## 决定（原方案 A 设计稿）
 
 ### 1. 分工
 
