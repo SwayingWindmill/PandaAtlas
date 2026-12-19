@@ -1,7 +1,11 @@
+import { queryOptions } from "@tanstack/react-query";
 import type { components } from "@zhipanda/api-client";
 
 import { sourcedLinks } from "@/features/family/lineage";
-import { api, publicMediaUrl } from "@/lib/api";
+import { loadLineageFor } from "@/features/family/lineage-load";
+import { loadPandaIndex } from "@/features/pandas/pandas";
+import { publicMediaUrl } from "@/lib/api";
+import { loadPandaCovers } from "@/lib/covers";
 import { displayName, pandaBirthDate, pandaIsDeceased, pandaSex } from "@/lib/panda";
 import { loadLineage } from "@/lib/public-data";
 import { loadPandaDetail } from "@/lib/public-panda";
@@ -58,10 +62,12 @@ function siblingRelation(sibling: FamilyMember, focus: FamilyMember, twin: boole
 export function buildFamily(
   detail: Schemas["PublicPandaDetailDto"],
   lineage: Lineage[],
-  covers: Schemas["PublicMediaSummaryDto"][],
+  covers: Schemas["PublicMediaSummaryDto"][] | ReadonlyMap<string, string | null>,
 ): Family {
   const pandas = new Map([detail.panda, ...detail.relatives].map((panda) => [panda.pandaId, panda]));
-  const photos = new Map(covers.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
+  const photos: ReadonlyMap<string, string | null> = Array.isArray(covers)
+    ? new Map(covers.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]))
+    : covers;
   const member = (id: string, relation: string): FamilyMember | null => {
     const panda = pandas.get(id);
     if (!panda) return null;
@@ -135,23 +141,53 @@ export function buildFamily(
   };
 }
 
-async function withCovers(detail: Schemas["PublicPandaDetailDto"], lineage: Lineage[]): Promise<Family> {
-  const ids = [detail.panda, ...detail.relatives].map((panda) => panda.pandaId).slice(0, 50);
+export function familyCoverIds(detail: Schemas["PublicPandaDetailDto"]): string[] {
+  return [detail.panda, ...detail.relatives].map((panda) => panda.pandaId).slice(0, 50);
+}
+
+async function withCovers(
+  detail: Schemas["PublicPandaDetailDto"],
+  lineage: Lineage[] | Promise<Lineage[]>,
+  covers: ReadonlyMap<string, string | null> | Promise<ReadonlyMap<string, string | null>> = loadPandaCovers(
+    familyCoverIds(detail),
+  ),
+): Promise<Family> {
+  const [resolvedLineage, resolvedCovers] = await Promise.all([lineage, covers]);
   // The 家谱 draws a relation only when a published source backs it.
-  const links = sourcedLinks(lineage);
-  // Photos are a nicety: the tree still renders with initials when covers fail.
-  const covers = await api.GET("/api/v2/panda-covers", { params: { query: { ids: ids.join(",") } } }).catch(() => null);
-  return buildFamily(detail, links, covers?.data?.items ?? []);
+  const links = sourcedLinks(resolvedLineage);
+  return buildFamily(detail, links, resolvedCovers);
 }
 
 /** The family of a panda whose detail the caller already has. */
-export async function familyOf(detail: Schemas["PublicPandaDetailDto"]): Promise<Family> {
-  return withCovers(detail, await loadLineage());
+export async function familyOf(
+  detail: Schemas["PublicPandaDetailDto"],
+  lineage?: Lineage[] | Promise<Lineage[]>,
+  covers?: ReadonlyMap<string, string | null> | Promise<ReadonlyMap<string, string | null>>,
+): Promise<Family> {
+  const coversPromise = covers ?? loadPandaCovers(familyCoverIds(detail));
+  const lineagePromise = lineage ?? loadLineage();
+  return withCovers(detail, lineagePromise, coversPromise);
 }
 
 export async function loadFamily(slug: string): Promise<Family> {
-  const [detail, lineage] = await Promise.all([loadPandaDetail(slug), loadLineage()]);
-  return withCovers(detail, lineage);
+  const lineagePromise = loadLineage();
+  // Prevent unhandled rejection if detail fails before lineage is awaited.
+  lineagePromise.catch(() => undefined);
+  const detail = await loadPandaDetail(slug);
+  return withCovers(detail, lineagePromise);
+}
+
+/** The tree and the 家谱 lists of one panda, kept while fresh so stepping back to a family needs no request. */
+export function familyPageQuery(slug: string) {
+  return queryOptions({
+    queryKey: ["public", "family-page", slug],
+    queryFn: async () => {
+      const [family] = await Promise.all([loadFamily(slug), loadPandaIndex()]);
+      return { family, lineage: await loadLineageFor(family.focus.id) };
+    },
+    staleTime: 300_000,
+    networkMode: "always",
+  });
 }
 
 /** Everyone in the family except the focus panda: parents, siblings in birth order, children. */

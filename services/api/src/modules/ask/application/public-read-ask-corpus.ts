@@ -1,5 +1,11 @@
+import { createHash } from "node:crypto";
 import type { PublicLearningCatalog } from "../../catalog/application/learning-catalog.js";
-import type { PublicPandaSummary, PublicReadPort } from "../../public-read/application/public-read.application.js";
+import type {
+  PublicLineageSummary,
+  PublicPandaSummary,
+  PublicReadPort,
+  PublicResidencySummary,
+} from "../../public-read/application/public-read.application.js";
 import {
   type AskIndexedDocument,
   type AskPandaFacts,
@@ -10,8 +16,10 @@ import {
 } from "./ask-corpus.js";
 import type { AskCorpusSource } from "./ask.ports.js";
 
+const CORPUS_FORMAT_VERSION = "v1";
+
 // Only these facts are indexed. The many local.* facts carry curation notes, not answers.
-const CORE_FACTS = [
+const CORE_FACTS = new Set([
   "sex",
   "birth_date",
   "birth_date_precision",
@@ -20,7 +28,7 @@ const CORE_FACTS = [
   "death_date",
   "current_facility",
   "current_coarse_location",
-];
+]);
 const SHOWN_STATUSES = new Set(["confirmed", "provisional"]);
 
 function primaryName(panda: Pick<PublicPandaSummary, "names">, language: "zh" | "en"): string | null {
@@ -35,12 +43,40 @@ function stringFact(value: unknown): string | null {
 /** Builds the 问问熊猫 corpus through owner ports without cross-schema queries. */
 export class PublicReadAskCorpus implements AskCorpusSource {
   public constructor(
-    private readonly learning: { published(): Promise<PublicLearningCatalog> },
+    private readonly learning: {
+      published(): Promise<PublicLearningCatalog>;
+      version?(): Promise<{ version: string; updatedAt: string } | null>;
+    },
     private readonly publicRead: Pick<
       PublicReadPort,
       "listPandas" | "listLineage" | "listResidencies" | "listPlaces" | "getDeliverableCorpusSources"
-    >,
+    > &
+      Partial<Pick<PublicReadPort, "corpusVersion">>,
   ) {}
+
+  public async sourceVersion(): Promise<string | null> {
+    if (this.learning.version === undefined || this.publicRead.corpusVersion === undefined) {
+      return null;
+    }
+    const [learningVersion, publicVersion] = await Promise.all([
+      this.learning.version(),
+      this.publicRead.corpusVersion(),
+    ]);
+    const payload = JSON.stringify({
+      format: CORPUS_FORMAT_VERSION,
+      learning: learningVersion === null ? null : { version: learningVersion.version, updatedAt: learningVersion.updatedAt },
+      publicRead:
+        publicVersion.kind === "ok"
+          ? {
+              kind: "ok",
+              releaseId: publicVersion.value.release.releaseId,
+              version: publicVersion.value.release.version,
+              controlsSha256: publicVersion.value.controlsSha256,
+            }
+          : { kind: publicVersion.kind },
+    });
+    return createHash("sha256").update(payload).digest("hex");
+  }
 
   public async documents(): Promise<AskIndexedDocument[]> {
     const catalog = await this.learning.published();
@@ -85,17 +121,45 @@ export class PublicReadAskCorpus implements AskCorpusSource {
         .map((source) => [source.sourceId, { title: source.title, publisher: source.publisher, url: source.url }]),
     );
 
+    const parentsByChildId = new Map<string, PublicLineageSummary[]>();
+    const offspringByParentId = new Map<string, PublicLineageSummary[]>();
+    for (const item of lineage.value.items) {
+      let parents = parentsByChildId.get(item.childId);
+      if (parents === undefined) {
+        parents = [];
+        parentsByChildId.set(item.childId, parents);
+      }
+      parents.push(item);
+
+      let offspring = offspringByParentId.get(item.parentId);
+      if (offspring === undefined) {
+        offspring = [];
+        offspringByParentId.set(item.parentId, offspring);
+      }
+      offspring.push(item);
+    }
+
+    const residenciesByPandaId = new Map<string, PublicResidencySummary[]>();
+    for (const item of residencies.value.items) {
+      let homes = residenciesByPandaId.get(item.pandaId);
+      if (homes === undefined) {
+        homes = [];
+        residenciesByPandaId.set(item.pandaId, homes);
+      }
+      homes.push(item);
+    }
+
     return corpus.value.pandas.flatMap((bundle) => {
       const panda = deliverable.get(bundle.pandaId);
       if (panda === undefined) return [];
       const facts = new Map<string, { value: unknown; status: string }>();
       for (const fact of bundle.facts) {
-        if (!CORE_FACTS.includes(fact.fieldKey) || !SHOWN_STATUSES.has(fact.status)) continue;
+        if (!CORE_FACTS.has(fact.fieldKey) || !SHOWN_STATUSES.has(fact.status)) continue;
         facts.set(fact.fieldKey, { value: fact.value, status: fact.status });
       }
-      const parents = lineage.value.items.filter((item) => item.childId === bundle.pandaId);
-      const offspring = lineage.value.items.filter((item) => item.parentId === bundle.pandaId);
-      const homes = residencies.value.items.filter((item) => item.pandaId === bundle.pandaId);
+      const parents = parentsByChildId.get(bundle.pandaId) ?? [];
+      const offspring = offspringByParentId.get(bundle.pandaId) ?? [];
+      const homes = residenciesByPandaId.get(bundle.pandaId) ?? [];
       const sourceIds = new Set<string>(bundle.evidenceSourceIds);
       for (const item of [...parents, ...offspring]) for (const id of item.sourceIds) sourceIds.add(id);
       for (const item of homes) for (const id of item.sourceIds) sourceIds.add(id);

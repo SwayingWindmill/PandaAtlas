@@ -9,16 +9,13 @@ import {
 } from "@/lib/feature-flags";
 import { MyPandasPassportIsland } from "@/features/my-pandas/my-pandas-passport-island";
 import type { MyPandasViewModel } from "@/features/my-pandas/my-pandas-view-model";
-import type {
-  PublicAtlasDataset,
-  PublicContentEnvelope,
-} from "@/features/public-content/public-release";
+import type { PublicContentEnvelope } from "@/features/public-content/public-release";
 import type { PublicLocale } from "@/lib/locales";
 
 interface MyPandasPageProps {
   locale: PublicLocale;
   view: MyPandasViewModel;
-  envelope: PublicContentEnvelope<PublicAtlasDataset>;
+  envelope: PublicContentEnvelope<unknown>;
 }
 
 export function MyPandasPage({ locale, view, envelope }: MyPandasPageProps) {

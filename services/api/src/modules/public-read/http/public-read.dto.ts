@@ -508,6 +508,20 @@ export class PublicFormerResidentSummaryDto {
   public declare bornHere: boolean;
 }
 
+export class PublicInstitutionStayDto {
+  @ApiProperty({ format: "uuid" })
+  public declare pandaId: string;
+
+  @ApiProperty({ format: "uuid" })
+  public declare placeId: string;
+
+  @ApiPropertyOptional({ format: "date" })
+  public declare startOn?: string;
+
+  @ApiPropertyOptional({ format: "date" })
+  public declare endOn?: string;
+}
+
 export class PublicInstitutionDetailDto {
   @ApiProperty({ type: () => PublicReadReleaseDto })
   public declare release: PublicReadReleaseDto;
@@ -523,6 +537,9 @@ export class PublicInstitutionDetailDto {
 
   @ApiProperty({ type: () => PublicFormerResidentSummaryDto, isArray: true })
   public declare former: PublicFormerResidentSummaryDto[];
+
+  @ApiProperty({ type: () => PublicInstitutionStayDto, isArray: true })
+  public declare stays: PublicInstitutionStayDto[];
 
   @ApiProperty({ minimum: 0 })
   public declare bornHereCount: number;

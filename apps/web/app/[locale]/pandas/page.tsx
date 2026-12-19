@@ -203,7 +203,7 @@ export default async function LocalizedPandasPage({ params, searchParams }: Loca
           </div>
         </section>
 
-        <fieldset className={styles.filters}>
+        <fieldset className={styles.filters} data-sticky-chrome="top">
           <legend className="sr-only">{t.filters}</legend>
           <div className="pa-shell">
             <label className={styles.select}>

@@ -8,6 +8,7 @@ import {
 
 const EXPO_BATCH_LIMIT = 100;
 const EXPO_REQUEST_TIMEOUT_MS = 10_000;
+const EXPO_CHUNK_CONCURRENCY = 3;
 
 interface ExpoTicketError {
   code?: string;
@@ -52,13 +53,48 @@ export class ExpoPushNotificationProvider implements NotificationPushProviderPor
       return { provider: "expo", deliveredTicketIds: [], unregisteredTokens: [] };
     }
 
+    const chunks: string[][] = [];
+    for (let offset = 0; offset < input.toTokens.length; offset += EXPO_BATCH_LIMIT) {
+      chunks.push(input.toTokens.slice(offset, offset + EXPO_BATCH_LIMIT));
+    }
+
+    let chunkTickets: ExpoPushTicket[][];
+    if (chunks.length === 1) {
+      chunkTickets = [await this.sendChunk(chunks[0]!, input)];
+    } else {
+      chunkTickets = new Array<ExpoPushTicket[]>(chunks.length);
+      let nextChunkIndex = 0;
+      let failed = false;
+      let firstError: { chunkIndex: number; error: unknown } | undefined;
+      const workerCount = Math.min(EXPO_CHUNK_CONCURRENCY, chunks.length);
+      await Promise.allSettled(
+        Array.from({ length: workerCount }, async () => {
+          while (!failed && nextChunkIndex < chunks.length) {
+            const chunkIndex = nextChunkIndex;
+            nextChunkIndex += 1;
+            try {
+              chunkTickets[chunkIndex] = await this.sendChunk(chunks[chunkIndex]!, input);
+            } catch (error) {
+              failed = true;
+              if (firstError === undefined || chunkIndex < firstError.chunkIndex) {
+                firstError = { chunkIndex, error };
+              }
+            }
+          }
+        }),
+      );
+      if (firstError !== undefined) {
+        throw firstError.error;
+      }
+    }
+
     const deliveredTicketIds: string[] = [];
     const unregisteredTokens: string[] = [];
     let firstFailure: { code: string; retryable: boolean; message: string } | undefined;
 
-    for (let offset = 0; offset < input.toTokens.length; offset += EXPO_BATCH_LIMIT) {
-      const chunk = input.toTokens.slice(offset, offset + EXPO_BATCH_LIMIT);
-      const tickets = await this.sendChunk(chunk, input);
+    for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex += 1) {
+      const chunk = chunks[chunkIndex]!;
+      const tickets = chunkTickets[chunkIndex]!;
 
       tickets.forEach((ticket, index) => {
         const token = chunk[index]!;

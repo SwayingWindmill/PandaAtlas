@@ -15,6 +15,7 @@ export function usePullToRefresh() {
   async function refresh() {
     setRefreshing(true);
     try {
+      await queryClient.invalidateQueries({ queryKey: ["public"], refetchType: "none" });
       await queryClient.refetchQueries({ type: "active" });
     } finally {
       setRefreshing(false);
