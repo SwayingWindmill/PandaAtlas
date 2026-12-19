@@ -277,3 +277,240 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     expect(movingElements, `${path} retains motion under prefers-reduced-motion`).toEqual([]);
   }
 });
+
+async function waitForScrollToSettle(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let lastY = window.scrollY;
+        let stableFrames = 0;
+        let frames = 0;
+        const step = () => {
+          frames += 1;
+          if (Math.abs(window.scrollY - lastY) < 0.5) {
+            stableFrames += 1;
+            if (stableFrames >= 2 || frames >= 30) {
+              resolve();
+              return;
+            }
+          } else {
+            lastY = window.scrollY;
+            stableFrames = 0;
+          }
+          if (frames >= 30) {
+            resolve();
+            return;
+          }
+          window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+      }),
+  );
+}
+
+async function detectObscuredFocusedElement(page: Page) {
+  return page.evaluate(() => {
+    const active = document.activeElement;
+    if (!(active instanceof HTMLElement) || active === document.body || active === document.documentElement) {
+      return null;
+    }
+
+    const activeRect = active.getBoundingClientRect();
+    if (activeRect.width <= 0 || activeRect.height <= 0) {
+      return null;
+    }
+
+    const chromeElements = Array.from(document.querySelectorAll<HTMLElement>("[data-sticky-chrome]"));
+    for (const chrome of chromeElements) {
+      if (chrome === active || chrome.contains(active)) continue;
+      const style = getComputedStyle(chrome);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      if (style.position !== "sticky" && style.position !== "fixed") continue;
+
+      const chromeRect = chrome.getBoundingClientRect();
+      if (chromeRect.width <= 0 || chromeRect.height <= 0) continue;
+
+      const overlapLeft = Math.max(activeRect.left, chromeRect.left);
+      const overlapRight = Math.min(activeRect.right, chromeRect.right);
+      const overlapTop = Math.max(activeRect.top, chromeRect.top);
+      const overlapBottom = Math.min(activeRect.bottom, chromeRect.bottom);
+      const overlapX = overlapRight - overlapLeft;
+      const overlapY = overlapBottom - overlapTop;
+      if (overlapX > 1 && overlapY > 1) {
+        const sampleX = overlapLeft + overlapX / 2;
+        const sampleY = overlapTop + overlapY / 2;
+        const stack = document.elementsFromPoint(sampleX, sampleY);
+        const chromeIndex = stack.findIndex((element) => element === chrome || chrome.contains(element));
+        const activeIndex = stack.findIndex((element) => element === active || active.contains(element));
+        if (chromeIndex === -1 || (activeIndex !== -1 && activeIndex < chromeIndex)) {
+          continue;
+        }
+        return {
+          tag: active.tagName.toLowerCase(),
+          text: active.textContent?.trim().slice(0, 60) ?? "",
+          activeTop: Math.round(activeRect.top),
+          activeBottom: Math.round(activeRect.bottom),
+          chromeEdge: chrome.getAttribute("data-sticky-chrome"),
+          chromeTop: Math.round(chromeRect.top),
+          chromeBottom: Math.round(chromeRect.bottom),
+        };
+      }
+    }
+
+    return null;
+  });
+}
+
+async function applySimulated200PercentTextResize(page: Page) {
+  await page.locator("body").evaluate((body) => {
+    const elements = [body, ...body.querySelectorAll<HTMLElement>("*")];
+    const originalFontSizes = elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+
+    elements.forEach((element, index) => {
+      const originalFontSize = originalFontSizes[index];
+      if (Number.isFinite(originalFontSize) && originalFontSize > 0) {
+        element.style.fontSize = `${originalFontSize * 2}px`;
+      }
+    });
+  });
+
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve()));
+      }),
+  );
+}
+
+const focusObscurationRoutes = ["/zh", "/zh/pandas/mei-xiang", "/zh/map", "/zh/pandas"];
+const focusObscurationScenarios = [
+  { name: "desktop 1280x800", width: 1280, height: 800, textZoom200: false },
+  { name: "mobile 390x844", width: 390, height: 844, textZoom200: false },
+  { name: "simulated 200-percent text resize", width: 1280, height: 800, textZoom200: true },
+];
+
+for (const scenario of focusObscurationScenarios) {
+  test(`keyboard Tab and Shift+Tab focus stays unobscured (${scenario.name})`, async ({ page }, testInfo) => {
+    testInfo.setTimeout(120_000);
+    await page.setViewportSize({ width: scenario.width, height: scenario.height });
+
+    for (const path of focusObscurationRoutes) {
+      await page.goto(path);
+      await expect(page.locator("main").first()).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-top").trim()))
+        .not.toBe("");
+
+      if (scenario.textZoom200) {
+        await applySimulated200PercentTextResize(page);
+      }
+
+      const obscured: Array<Record<string, unknown>> = [];
+
+      // Forward Tab sweep from the top of the page.
+      for (let step = 0; step < 15; step += 1) {
+        await page.keyboard.press("Tab");
+        await waitForScrollToSettle(page);
+        const hit = await detectObscuredFocusedElement(page);
+        if (hit) obscured.push({ scenario: scenario.name, path, direction: "Tab", step, ...hit });
+      }
+
+      // Focus the last focusable link in the footer, then Shift+Tab upward through page content.
+      const footerLinks = page.locator("footer a[href]");
+      const footerLinkCount = await footerLinks.count();
+      if (footerLinkCount > 0) {
+        await footerLinks.nth(footerLinkCount - 1).focus();
+        await waitForScrollToSettle(page);
+      }
+
+      for (let step = 0; step < 20; step += 1) {
+        await page.keyboard.press("Shift+Tab");
+        await waitForScrollToSettle(page);
+        const hit = await detectObscuredFocusedElement(page);
+        if (hit) obscured.push({ scenario: scenario.name, path, direction: "Shift+Tab", step, ...hit });
+      }
+
+      expect(obscured, `${path} (${scenario.name}) had obscured focused elements`).toEqual([]);
+    }
+  });
+}
+
+test("ScrollPaddingSync updates for stacked sticky chrome, route transitions, and bottom bar removal", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/zh");
+  await expect(page.locator("main").first()).toBeVisible();
+
+  const headerHeight = await page.locator('header[data-sticky-chrome="top"]').evaluate(
+    (element) => Math.ceil(element.getBoundingClientRect().height),
+  );
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-top").trim()))
+    .toBe(`${headerHeight + 16}px`);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-bottom").trim()))
+    .toBe("16px");
+
+  // Client-side App Router navigation to /zh/pandas where .filters stacks below Navbar1.
+  await page.locator('header[data-sticky-chrome="top"] a[href="/zh/pandas"]').first().click();
+  await expect(page).toHaveURL(/\/zh\/pandas/);
+  await expect(page.locator('fieldset[data-sticky-chrome="top"]')).toBeVisible();
+
+  const stackedTopHeight = await page.evaluate(() => {
+    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-sticky-chrome="top"]'));
+    return elements.reduce((sum, element) => sum + Math.ceil(element.getBoundingClientRect().height), 0);
+  });
+  expect(stackedTopHeight).toBeGreaterThan(headerHeight);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-top").trim()))
+    .toBe(`${stackedTopHeight + 16}px`);
+
+  // Navigating back to /zh cleanly disconnects the route-specific .filters observer.
+  await page.locator('header[data-sticky-chrome="top"] a[href="/zh"]').first().click();
+  await expect(page).toHaveURL(/\/zh$/);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-top").trim()))
+    .toBe(`${headerHeight + 16}px`);
+
+  // Dynamic bottom chrome mount/unmount updates and resets --pa-scroll-padding-bottom.
+  await page.goto("/zh/pandas/mei-xiang");
+  await expect(page.locator("main").first()).toBeVisible();
+  await page.evaluate(() => {
+    const bar = document.createElement("aside");
+    bar.id = "test-dynamic-bottom-chrome";
+    bar.setAttribute("data-sticky-chrome", "bottom");
+    bar.style.position = "fixed";
+    bar.style.insetInline = "0";
+    bar.style.bottom = "0";
+    bar.style.height = "64px";
+    document.body.appendChild(bar);
+  });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-bottom").trim()))
+    .toBe("80px");
+
+  await page.evaluate(() => {
+    document.getElementById("test-dynamic-bottom-chrome")?.remove();
+  });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-bottom").trim()))
+    .toBe("16px");
+});
+
+test("SSR document applies fallback scroll-padding without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+  try {
+    await page.goto("/zh");
+    const padding = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        top: Number.parseFloat(style.scrollPaddingTop),
+        bottom: Number.parseFloat(style.scrollPaddingBottom),
+      };
+    });
+    expect(padding.top).toBeGreaterThanOrEqual(80);
+    expect(padding.bottom).toBeGreaterThanOrEqual(16);
+  } finally {
+    await context.close();
+  }
+});
