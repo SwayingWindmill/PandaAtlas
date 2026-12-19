@@ -2,7 +2,7 @@ import type { Route } from "next";
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 
 export const dynamic = "force-dynamic";
@@ -17,8 +17,7 @@ export default async function RandomPandaPage({ params }: RandomPandaPageProps) 
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const pandas = envelope.data.pandas;
+  const { pandas } = await loadV2PublicPandaList();
   if (!pandas.length) redirect(`/${locale}/pandas` as Route);
   const panda = pandas[Math.floor(Math.random() * pandas.length)];
   redirect(`/${locale}/pandas/${panda.slug}` as Route);

@@ -5,6 +5,18 @@
 // (the API Worker is pinned to one) see the new generation on their next read.
 
 const GENERATION_URL = "https://public-read.internal/generation";
+const DEFAULT_MAX_ENTRIES = 512;
+const DEFAULT_MAX_KEY_LENGTH = 256;
+
+export interface PublicReadCacheOptions {
+  maxEntries?: number;
+  maxKeyLength?: number;
+}
+
+function normalizeLimit(value: number | undefined, fallback: number): number {
+  if (value === undefined || !Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.floor(value));
+}
 
 interface SharedCache {
   match(request: Request): Promise<Response | undefined>;
@@ -58,26 +70,42 @@ async function bumpSharedGeneration(): Promise<string> {
 }
 
 export class PublicReadCache {
+  public readonly maxEntries: number;
+  public readonly maxKeyLength: number;
   private generation = "0";
   private readonly values = new Map<string, Cached<unknown>>();
   private readonly loads = new Map<string, Promise<unknown>>();
+
+  public constructor(options: PublicReadCacheOptions = {}) {
+    this.maxEntries = normalizeLimit(options.maxEntries, DEFAULT_MAX_ENTRIES);
+    this.maxKeyLength = normalizeLimit(options.maxKeyLength, DEFAULT_MAX_KEY_LENGTH);
+  }
+
+  public get size(): number {
+    return this.values.size;
+  }
 
   public async remember<T>(
     key: string,
     load: () => Promise<T>,
     retain: (value: T) => boolean = () => true,
   ): Promise<T> {
+    if (key.length > this.maxKeyLength) return load();
     const generation = await this.currentGeneration();
     const scoped = `${generation}\n${key}`;
     const existing = this.values.get(scoped) as Cached<T> | undefined;
-    if (existing) return existing.value;
+    if (existing !== undefined) {
+      this.values.delete(scoped);
+      this.values.set(scoped, existing);
+      return existing.value;
+    }
     const pending = this.loads.get(scoped) as Promise<T> | undefined;
     if (pending) return pending;
     const promise = load()
       .then((value) => {
         // A missing release is not retained: the next request must see a
         // release that was published after this read, before the purge runs.
-        if (this.generation === generation && retain(value)) this.values.set(scoped, { value });
+        if (this.generation === generation && retain(value)) this.setCached(scoped, value);
         return value;
       })
       .finally(() => {
@@ -94,6 +122,20 @@ export class PublicReadCache {
     this.generation = await bumpSharedGeneration();
     this.values.clear();
     this.loads.clear();
+  }
+
+  private setCached(scoped: string, value: unknown): void {
+    if (this.maxEntries <= 0) return;
+    if (this.values.has(scoped)) {
+      this.values.delete(scoped);
+    } else {
+      while (this.values.size >= this.maxEntries) {
+        const oldest = this.values.keys().next().value;
+        if (oldest === undefined) break;
+        this.values.delete(oldest);
+      }
+    }
+    this.values.set(scoped, { value });
   }
 
   private async currentGeneration(): Promise<string> {

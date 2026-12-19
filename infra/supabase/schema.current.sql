@@ -905,6 +905,7 @@ CREATE TABLE IF NOT EXISTS "ask"."index_state" (
     "state_id" smallint DEFAULT 1 NOT NULL,
     "fingerprint" "text" NOT NULL,
     "synced_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "source_version" "text",
     CONSTRAINT "ask_index_state_singleton" CHECK (("state_id" = 1))
 );
 
@@ -3184,6 +3185,8 @@ CREATE INDEX "idx_engagement_location_checkins_account_date" ON "engagement"."lo
 CREATE INDEX "idx_engagement_seen_pandas_account_date" ON "engagement"."seen_pandas" USING "btree" ("account_id", "seen_on" DESC NULLS LAST, "first_seen_at" DESC);
 
 CREATE INDEX "idx_engagement_venue_follows_account_time" ON "engagement"."venue_follows" USING "btree" ("account_id", "followed_at" DESC, "institution_id");
+
+CREATE INDEX "idx_engagement_venue_follows_institution" ON "engagement"."venue_follows" USING "btree" ("institution_id", "account_id");
 
 CREATE INDEX "idx_evidence_attachments_source" ON "evidence"."attachments" USING "btree" ("source_id");
 

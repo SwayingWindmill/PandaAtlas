@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { components } from "@zhipanda/api-client";
 
 import { localToday } from "@/features/engagement/seen";
-import { type Family, familyOf } from "@/features/family/family";
+import { type Family, familyCoverIds, familyOf } from "@/features/family/family";
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { memoryPlaces } from "@/features/on-this-day/load";
 import { type Memory, memoriesOn } from "@/features/on-this-day/on-this-day";
@@ -11,11 +11,14 @@ import { currentPlaceId, loadPlaces, placeName } from "@/features/pandas/pandas"
 import { type PlaceLived, type Stat, type UnifiedMetric, headlineStats, infobox, placesLived, unifiedMetrics } from "@/features/pandas/profile-facts";
 import { type RichProfileFacts, extractRichFacts } from "@/features/pandas/rich-facts";
 import { publicMediaUrl } from "@/lib/api";
+import { loadPandaCovers } from "@/lib/covers";
 import { type MilestoneKind, describeEvent } from "@/features/timeline/timeline";
 import { displayName, englishName, pandaBirthDate, pandaDeathDate, pandaFactStatus, pandaIsDeceased, pandaSex } from "@/lib/panda";
+import { loadLineage } from "@/lib/public-data";
 import { loadPandaDetail } from "@/lib/public-panda";
 
 type Schemas = components["schemas"];
+type Institution = Schemas["PublicInstitutionSummaryDto"];
 type LifeEvent = Schemas["PublicLifeEventSummaryDto"];
 type Place = Schemas["PublicPlaceSummaryDto"];
 
@@ -81,9 +84,12 @@ export interface Source {
   lastVerifiedOn: string;
 }
 
-async function visitOf(place: Place | undefined): Promise<Profile["visit"]> {
+async function visitOf(
+  place: Place | undefined,
+  prefetchedInstitutions?: Institution[],
+): Promise<Profile["visit"]> {
   if (!place?.institutionId) return null;
-  const institutions = await loadInstitutionList().catch(() => []);
+  const institutions = prefetchedInstitutions ?? (await loadInstitutionList().catch(() => []));
   const institution = institutions.find((item) => item.institutionId === place.institutionId);
   const name = placeName(place);
   if (!institution || !name) return null;
@@ -209,7 +215,20 @@ export const profileQueryOptions = (slug: string) =>
   });
 
 export async function loadProfile(slug: string): Promise<Profile> {
-  const [detail, places] = await Promise.all([loadPandaDetail(slug), loadPlaces()]);
+  const placesPromise = loadPlaces();
+  const lineagePromise = loadLineage().catch(() => null);
+  const institutionsPromise = loadInstitutionList().catch(() => [] as Institution[]);
+  // Prevent unhandled rejection if detail fails before places is awaited.
+  placesPromise.catch(() => undefined);
+
+  const detail = await loadPandaDetail(slug);
+  const coversPromise = loadPandaCovers(familyCoverIds(detail));
+  const [places, lineage, institutions, covers] = await Promise.all([
+    placesPromise,
+    lineagePromise,
+    institutionsPromise,
+    coversPromise,
+  ]);
   const { panda, residencies, events, media, evidence } = detail;
   const place = (id: string | undefined) => placeName(id ? places.get(id) : undefined);
 
@@ -219,7 +238,7 @@ export async function loadProfile(slug: string): Promise<Profile> {
   const deathDate = pandaDeathDate(panda);
   const currentPlaceRecord = deceased ? undefined : places.get(currentPlaceId(residencies) ?? "");
   const currentPlace = placeName(currentPlaceRecord);
-  const family = await familyOf(detail).catch(() => null);
+  const family = lineage ? await familyOf(detail, lineage, covers).catch(() => null) : null;
   const completed = events
     .filter((event): event is DatedEvent => event.eventStatus === "completed" && Boolean(event.occurredOn))
     .sort((a, b) => a.occurredOn.localeCompare(b.occurredOn));
@@ -228,7 +247,7 @@ export async function loadProfile(slug: string): Promise<Profile> {
     (event) => event.eventStatus === "completed" && describeEvent(event, place, birthDate)?.kind === "birth",
   );
   const lived = placesLived(residencies, (id) => place(id));
-  const visit = await visitOf(currentPlaceRecord);
+  const visit = await visitOf(currentPlaceRecord, institutions);
   const short = shortPlace(currentPlaceRecord) ?? (currentPlace ? { short: currentPlace, sub: null } : null);
   const today = localToday();
   const birthCertainty = birthDate ? pandaFactStatus(panda, "birth_date") : null;

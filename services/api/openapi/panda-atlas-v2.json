@@ -3550,6 +3550,8 @@
             "format": "date"
           },
           "sourceKeys": {
+            "minItems": 1,
+            "maxItems": 20,
             "type": "array",
             "items": {
               "type": "string"
@@ -3619,12 +3621,16 @@
             "type": "string"
           },
           "assertions": {
+            "minItems": 1,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContributionAssertionDto"
             }
           },
           "sources": {
+            "minItems": 1,
+            "maxItems": 50,
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ContributionSourceDto"
@@ -5974,6 +5980,31 @@
           "bornHere"
         ]
       },
+      "PublicInstitutionStayDto": {
+        "type": "object",
+        "properties": {
+          "pandaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "placeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "pandaId",
+          "placeId"
+        ]
+      },
       "PublicInstitutionDetailDto": {
         "type": "object",
         "properties": {
@@ -6002,6 +6033,12 @@
               "$ref": "#/components/schemas/PublicFormerResidentSummaryDto"
             }
           },
+          "stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicInstitutionStayDto"
+            }
+          },
           "bornHereCount": {
             "type": "number",
             "minimum": 0
@@ -6013,6 +6050,7 @@
           "places",
           "residents",
           "former",
+          "stays",
           "bornHereCount"
         ]
       },

@@ -1,6 +1,13 @@
-import type { PublicAtlasDataset } from "@/features/public-content/public-release";
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail } from "@/lib/types";
+import type { PandaDetail, PandaListItem } from "@/lib/types";
+
+type MyPandasInputPanda = Pick<PandaListItem, "id" | "slug" | "name_zh" | "name_en" | "status" | "current_location"> & {
+  legacy_slugs?: readonly string[];
+  identity?: PandaDetail["identity"];
+  current_place?:
+    | { coarse_location?: string | null; region?: string; countryCode?: string }
+    | null;
+};
 
 export interface MyPandasProfileSummary {
   id: string;
@@ -111,7 +118,7 @@ const copy = {
   },
 } as const satisfies Record<PublicLocale, MyPandasCopy>;
 
-function localizedName(panda: PandaDetail, locale: PublicLocale): { name: string; alternateName: string | null } {
+function localizedName(panda: MyPandasInputPanda, locale: PublicLocale): { name: string; alternateName: string | null } {
   if (locale === "zh") return { name: panda.name_zh, alternateName: panda.name_en };
   return {
     name: panda.name_en ?? panda.name_zh,
@@ -119,28 +126,30 @@ function localizedName(panda: PandaDetail, locale: PublicLocale): { name: string
   };
 }
 
-function statusLabel(status: PandaDetail["status"], locale: PublicLocale): string {
+function statusLabel(status: MyPandasInputPanda["status"], locale: PublicLocale): string {
   const labels = locale === "zh"
     ? { alive: "存活", deceased: "已死亡", unknown: "状态未公开" }
     : { alive: "Alive", deceased: "Deceased", unknown: "Status unavailable" };
   return labels[status];
 }
 
-function currentPlaceLabel(panda: PandaDetail, locale: PublicLocale): string {
+function currentPlaceLabel(panda: MyPandasInputPanda, locale: PublicLocale): string {
   return panda.current_place?.coarse_location
+    ?? panda.current_place?.region
+    ?? panda.current_place?.countryCode
     ?? panda.current_location
     ?? (locale === "zh" ? "当前地点未公开" : "Current place not published");
 }
 
-function storageAliases(panda: PandaDetail): string[] {
+function storageAliases(panda: MyPandasInputPanda): string[] {
   return Array.from(new Set([
     panda.slug,
-    ...(panda.identity?.legacy_slugs.map((item) => item.value) ?? []),
+    ...(panda.legacy_slugs ?? panda.identity?.legacy_slugs.map((item) => item.value) ?? []),
   ]));
 }
 
 export function buildMyPandasViewModel(
-  dataset: PublicAtlasDataset,
+  dataset: { pandas: readonly MyPandasInputPanda[] },
   locale: PublicLocale,
 ): MyPandasViewModel {
   return {

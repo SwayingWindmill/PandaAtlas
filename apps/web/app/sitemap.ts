@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 
 import {
-  loadV2PublicAtlasDataset,
   loadV2PublicInstitutionSlugs,
+  loadV2PublicPandaList,
   loadV2PublicPlaceSlugs,
 } from "@/features/public-content/public-v2";
 import { articleLocale, loadLearningCatalog, termLocale } from "@/features/learn/learning";
@@ -11,9 +11,10 @@ import { listFamilyStories } from "@/features/public-experiences/stories";
 const siteUrl = (process.env.SITE_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [institutionSlugs, placeSlugs, learning] = await Promise.all([
+  const [institutionSlugs, placeSlugs, pandaList, learning] = await Promise.all([
     loadV2PublicInstitutionSlugs(),
     loadV2PublicPlaceSlugs(),
+    loadV2PublicPandaList(),
     loadLearningCatalog(),
   ]);
   const familySlugs = listFamilyStories().map((story) => story.slug);
@@ -53,8 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const slug of familySlugs) {
       entries.push({ url: `${siteUrl}/${locale}/families/${slug}`, changeFrequency: "monthly", priority: 0.6 });
     }
-    const envelope = await loadV2PublicAtlasDataset(locale);
-    for (const panda of envelope.data.pandas) {
+    for (const panda of pandaList.pandas) {
       entries.push({
         url: `${siteUrl}/${locale}/pandas/${panda.slug}`,
         changeFrequency: "monthly",

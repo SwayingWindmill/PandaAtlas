@@ -16,6 +16,10 @@ export class CachingPublicReadRepository implements PublicReadPort {
     return this.remember("currentRelease", () => this.inner.currentRelease());
   }
 
+  public corpusVersion() {
+    return this.remember("corpusVersion", () => this.inner.corpusVersion());
+  }
+
   public listPandas() {
     return this.remember("listPandas", () => this.inner.listPandas());
   }
@@ -24,9 +28,14 @@ export class CachingPublicReadRepository implements PublicReadPort {
     return this.remember(`panda:${slug}`, () => this.inner.getPanda(slug));
   }
 
+  public getPandaSummary(pandaId: string) {
+    return this.remember(`pandaSummary:${pandaId}`, () => this.inner.getPandaSummary(pandaId));
+  }
+
   public listPandaCovers(pandaIds: readonly string[]) {
-    const key = [...pandaIds].sort().join(",");
-    return this.remember(`covers:${key}`, () => this.inner.listPandaCovers(pandaIds));
+    // Callers can request arbitrary UUID subsets; caching by subset key lets
+    // unauthenticated permutations multiply entries in isolate memory.
+    return this.inner.listPandaCovers(pandaIds);
   }
 
   public listPlaces() {
@@ -71,6 +80,6 @@ export class CachingPublicReadRepository implements PublicReadPort {
   }
 
   private remember<T>(key: string, load: () => Promise<PublicReadResult<T>>): Promise<PublicReadResult<T>> {
-    return this.cache.remember(key, load, (result) => result.kind !== "unavailable");
+    return this.cache.remember(key, load, (result) => result.kind === "ok");
   }
 }

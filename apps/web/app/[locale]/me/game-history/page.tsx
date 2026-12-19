@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { GameHistoryPage } from "@/features/my-pandas/game-history-page";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -39,8 +39,8 @@ export default async function GameHistoryRoute({ params }: GameHistoryRouteProps
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const pandas = envelope.data.pandas.map((panda) => ({
+  const { pandas: list } = await loadV2PublicPandaList();
+  const pandas = list.map((panda) => ({
     id: panda.id,
     name: locale === "zh" ? panda.name_zh : panda.name_en ?? panda.name_zh,
     href: `/${locale}/pandas/${panda.slug}`,
