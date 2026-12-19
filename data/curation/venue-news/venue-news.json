@@ -1,6 +1,78 @@
 {
-  "version": "2026.11.22.1",
+  "version": "2026.12.20.1",
   "items": [
+    {
+      "id": "2026-12-15-beauval-twins-final-lunch",
+      "status": "published",
+      "institutionSlug": "zooparc-de-beauval",
+      "kind": "event",
+      "headline": "Yuandudu and Huanlili: a final, emotional lunch at Beauval!",
+      "pandaSlugs": ["yuandudu", "huanlili"],
+      "sourceUrl": "https://actus.zoobeauval.com/en/yuandudu-and-huanlili-a-final-emotional-lunch-at-beauval/",
+      "sourcePublisher": "ZooParc de Beauval",
+      "publishedOn": "2026-12-15",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-12-10-zoo-atlanta-pandacam-launch",
+      "status": "published",
+      "institutionSlug": "zoo-atlanta",
+      "kind": "event",
+      "headline": "Announcing the launch of Pandacam Presented by Cricket Wireless",
+      "pandaSlugs": ["ping-ping-atlanta", "fu-shuang-atlanta"],
+      "sourceUrl": "https://zooatlanta.org/press-release/announcing-the-launch-of-pandacam-presented-by-cricket-wireless/",
+      "sourcePublisher": "Zoo Atlanta",
+      "publishedOn": "2026-12-10",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-12-01-beauval-ziyu-xingyun-announcement",
+      "status": "published",
+      "institutionSlug": "zooparc-de-beauval",
+      "kind": "arrival",
+      "headline": "Ziyu and Xingyun, the new pandas coming soon to Beauval: 2027 is shaping up to be a cracking year!",
+      "pandaSlugs": [],
+      "sourceUrl": "https://actus.zoobeauval.com/en/ziyu-xingyun-new-pandas-beauval/",
+      "sourcePublisher": "ZooParc de Beauval",
+      "publishedOn": "2026-12-01",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-11-28-ccrcgp-ran-ran-pairi-daiza",
+      "status": "published",
+      "institutionSlug": "ccrcgp",
+      "kind": "departure",
+      "headline": "大熊猫“冉冉”今日前往比利时天堂公园",
+      "pandaSlugs": ["ran-ran-1062"],
+      "sourceUrl": "https://www.forestry.gov.cn/c/dxm/tpbd/699780.jhtml",
+      "sourcePublisher": "中国大熊猫保护研究中心",
+      "publishedOn": "2026-11-28",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-11-12-madrid-global-panda-partners-2026",
+      "status": "published",
+      "institutionSlug": "zoo-aquarium-madrid",
+      "kind": "event",
+      "headline": "Zoo Aquarium de Madrid refuerza en China su compromiso con la conservación internacional del panda gigante",
+      "pandaSlugs": ["jin-xi-madrid", "zhu-yu-madrid"],
+      "sourceUrl": "https://www.zoomadrid.com/sala-de-prensa/buscador-prensa/zoo-aquarium-de-madrid-refuerza-en-china-su-compromiso-con--la-c",
+      "sourcePublisher": "Zoo Aquarium Madrid",
+      "publishedOn": "2026-11-12",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-11-06-zoo-atlanta-panda-grove-open",
+      "status": "published",
+      "institutionSlug": "zoo-atlanta",
+      "kind": "enclosure",
+      "headline": "Now Open: Arthur M. Blank Panda Grove",
+      "pandaSlugs": ["ping-ping-atlanta", "fu-shuang-atlanta"],
+      "sourceUrl": "https://zooatlanta.org/press-release/now-open-arthur-m-blank-panda-grove/",
+      "sourcePublisher": "Zoo Atlanta",
+      "publishedOn": "2026-11-06",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
     {
       "id": "2026-11-03-everland-shubao-debut",
       "status": "published",
@@ -14,8 +86,32 @@
       "updatedAt": "2026-11-22T17:00:00+08:00"
     },
     {
-      "id": "2026-10-15-beauval-twins-return",
+      "id": "2026-11-03-berlin-naptime-panda-garden",
       "status": "published",
+      "institutionSlug": "berlin-zoo",
+      "kind": "other",
+      "headline": "Naptime in the Panda Garden",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.zoo-berlin.de/en/latest/news/detail/naptime-im-panda-garden",
+      "sourcePublisher": "Zoo Berlin",
+      "publishedOn": "2026-11-03",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-10-27-vienna-pandas-autumn-mood",
+      "status": "published",
+      "institutionSlug": "tiergarten-schonbrunn",
+      "kind": "other",
+      "headline": "Große Pandas in Herbstlaune",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.zoovienna.at/de/news/grosse-pandas-herbstlaune/",
+      "sourcePublisher": "Tiergarten Schönbrunn",
+      "publishedOn": "2026-10-27",
+      "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-10-15-beauval-twins-return",
+      "status": "draft",
       "institutionSlug": "zooparc-de-beauval",
       "kind": "departure",
       "headline": "Yuandudu and Huanlili will return to China on 17 December: the pandas’ story continues at Beauval",
@@ -27,7 +123,7 @@
     },
     {
       "id": "2026-10-13-everland-twins-return",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "everland",
       "kind": "departure",
       "headline": "A New Chapter Ahead: Everland’s Twin Pandas Rui Bao and Hui Bao Set for December Move to China",
@@ -39,7 +135,7 @@
     },
     {
       "id": "2026-09-17-ueno-panda-day",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "ueno-zoo",
       "kind": "event",
       "headline": "Ueno Zoo will be holding a Panda Day event! (Updated 11/13: Archive streaming of the Panda Day commemorative lecture has begun.)",
@@ -51,7 +147,7 @@
     },
     {
       "id": "2026-08-21-berlin-twins-second-birthday",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "berlin-zoo",
       "kind": "event",
       "headline": "Panda Party Times Two",
@@ -63,7 +159,7 @@
     },
     {
       "id": "2026-06-10-everland-new-cub",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "everland",
       "kind": "arrival",
       "headline": "Everland Welcomes New Baby Panda as Panda Conservation Research Marks 10 Years",
@@ -75,7 +171,7 @@
     },
     {
       "id": "2026-03-05-ueno-twins-return-journey",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "ueno-zoo",
       "kind": "departure",
       "headline": "The journey to the return of Giant Panda Xiao Xiao and Lei Lei",
@@ -87,7 +183,7 @@
     },
     {
       "id": "2026-02-06-ueno-panda-forest-walkthrough",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "ueno-zoo",
       "kind": "enclosure",
       "headline": "2/10〜3/1「パンダのもり」ジャイアントパンダの観覧通路を開放します",
@@ -99,7 +195,7 @@
     },
     {
       "id": "2026-01-31-ueno-twins-arrival-yaan",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "ueno-zoo",
       "kind": "departure",
       "headline": "Giant Panda Xiao Xiao and Lei Lei arrive at the Ya'an Base of the China Conservation and Research Center Giant Panda (Photos added of the quarantine facility at the Ya'an Base in China)",
@@ -111,7 +207,7 @@
     },
     {
       "id": "2025-09-22-beauval-huan-huan-yuan-zi-return",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "zooparc-de-beauval",
       "kind": "departure",
       "headline": "The first giant pandas to be housed at Beauval, Huan Huan and Yuan Zi, are soon to return to China",
@@ -123,7 +219,7 @@
     },
     {
       "id": "2025-08-04-smithsonian-bao-li-birthday",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "smithsonian-national-zoo",
       "kind": "event",
       "headline": "#DCPandas: Happy 4th Birthday, Bao Li",
@@ -135,7 +231,7 @@
     },
     {
       "id": "2025-04-23-vienna-new-pair-arrival",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "tiergarten-schonbrunn",
       "kind": "arrival",
       "headline": "Panda-Paar ist angekommen",
@@ -147,7 +243,7 @@
     },
     {
       "id": "2025-01-24-smithsonian-debut",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "smithsonian-national-zoo",
       "kind": "arrival",
       "headline": "Two New Giant Pandas Debut at Smithsonian’s National Zoo and Conservation Biology Institute",
@@ -159,7 +255,7 @@
     },
     {
       "id": "2024-12-06-berlin-twins-naming",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "berlin-zoo",
       "kind": "event",
       "headline": "Naming Ceremony of Panda Twins at Zoo Berlin",
@@ -171,7 +267,7 @@
     },
     {
       "id": "2024-10-15-smithsonian-arrival",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "smithsonian-national-zoo",
       "kind": "arrival",
       "headline": "Giant Pandas Arrive at Smithsonian’s National Zoo and Conservation Biology Institute From China",
@@ -183,7 +279,7 @@
     },
     {
       "id": "2024-09-29-ueno-ri-ri-shin-shin-return",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "ueno-zoo",
       "kind": "departure",
       "headline": "Regarding the return of Giant Panda \"Ri Ri\" and \"Shin Shin\" (Arrival at the Bifengxia Base of the China Giant Panda Conservation and Research Center)",
@@ -195,7 +291,7 @@
     },
     {
       "id": "2024-08-08-san-diego-panda-ridge-debut",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "san-diego-zoo",
       "kind": "enclosure",
       "headline": "Giant Pandas Make Public Debut During Historic Day at San Diego Zoo",
@@ -207,7 +303,7 @@
     },
     {
       "id": "2024-04-24-madrid-new-pair-arrival",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "zoo-aquarium-madrid",
       "kind": "arrival",
       "headline": "A new pair of pandas will arrive at Zoo Aquarium Madrid at the end of April",
@@ -219,7 +315,7 @@
     },
     {
       "id": "2023-11-12-river-wonders-le-le-return",
-      "status": "published",
+      "status": "draft",
       "institutionSlug": "river-wonders",
       "kind": "departure",
       "headline": "Giant Panda cub Le Le to return to China in January 2024",
