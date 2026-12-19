@@ -4,7 +4,8 @@
   text-decoration-line: underline;
   text-decoration-color: var(--pa-color-highlight);
   text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
+  text-underline-offset: var(--pa-link-underline-offset);
+  text-decoration-skip-ink: auto;
 }
 
 .termCard {
@@ -26,10 +27,23 @@
   white-space: normal;
 }
 
+.termCard::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+
 .term:hover .termCard,
 .term:focus-visible .termCard {
   display: grid;
   gap: 4px;
+}
+
+.term[data-dismissed="true"] .termCard {
+  display: none;
 }
 
 @media (hover: none) {

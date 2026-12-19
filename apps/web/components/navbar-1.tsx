@@ -17,6 +17,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { brandHomeLabel } from "@/lib/locales";
 import { cn } from "@/lib/utils";
 
 type NavSection = {
@@ -70,12 +71,15 @@ export function Navbar1({
     [section.href, ...(section.matches ?? [])].some(isActive);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)]">
+    <header
+      data-sticky-chrome="top"
+      className="sticky top-0 z-50 w-full border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)]"
+    >
       <div className="mx-auto flex min-h-[4.5rem] w-[min(var(--pa-content-max),calc(100%-2*var(--pa-space-page)))] items-center gap-4 lg:gap-8">
         <Link
           href={`/${locale}` as Route}
           className="flex min-h-11 shrink-0 items-center text-[var(--pa-color-ink)]"
-          aria-label={zh ? "吱熊猫首页" : "吱熊猫 ZhiPanda home"}
+          aria-label={brandHomeLabel(locale)}
         >
           <ZhiPandaLogo locale={locale} />
         </Link>
@@ -93,7 +97,7 @@ export function Navbar1({
                     href={section.href as Route}
                     aria-current={isSectionActive(section) ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-10 items-center rounded-full px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] outline-none transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
+                      "inline-flex min-h-10 items-center rounded-full px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
                       isSectionActive(section) && "bg-[var(--pa-color-surface-subtle)] font-semibold text-[var(--pa-color-ink)]",
                     )}
                   >
@@ -115,10 +119,11 @@ export function Navbar1({
           <Link
             href={languageDestination as Route}
             hrefLang={languageHrefLang}
-            aria-label={zh ? "EN English" : "中文"}
+            lang={languageHrefLang}
+            aria-label={zh ? "English" : "中文"}
             className="hidden min-h-11 items-center px-2 text-base font-medium text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)] lg:inline-flex"
           >
-            {zh ? "EN" : "中文"}
+            {zh ? "English" : "中文"}
           </Link>
           {notificationsEnabled ? (
             <Link
@@ -150,6 +155,7 @@ export function Navbar1({
             </SheetTrigger>
             <SheetContent
               side="bottom"
+              closeLabel={zh ? "关闭导航" : "Close navigation"}
               className="h-dvh max-h-dvh rounded-none border-0 bg-[var(--pa-color-surface)] px-0 pb-6 text-[var(--pa-color-ink)]"
             >
               <SheetHeader className="border-b-[0.5px] border-[var(--pa-color-line)] px-6 pb-5 pt-7 text-left">
@@ -188,6 +194,7 @@ export function Navbar1({
                     <Link
                       href={languageDestination as Route}
                       hrefLang={languageHrefLang}
+                      lang={languageHrefLang}
                       className="inline-flex min-h-12 items-center text-base text-[var(--pa-color-ink-muted)]"
                     >
                       {zh ? "English" : "中文"}

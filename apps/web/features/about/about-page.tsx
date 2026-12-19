@@ -141,7 +141,7 @@ export function AboutPage({ locale, correctionsEnabled }: { locale: PublicLocale
                     <p>
                       <Link
                         href={`/${locale}/contribute` as Route}
-                        className="inline-flex min-h-10 items-center rounded-full bg-[var(--pa-color-surface-subtle)] px-4 text-sm font-bold hover:bg-[var(--pa-color-surface-hover)]"
+                        className="inline-flex min-h-10 items-center rounded-full bg-[var(--pa-color-surface-subtle)] px-4 text-sm font-bold no-underline hover:bg-[var(--pa-color-surface-hover)]"
                       >
                         {copy.correctionLink}
                       </Link>

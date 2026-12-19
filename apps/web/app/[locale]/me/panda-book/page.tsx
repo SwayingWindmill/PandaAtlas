@@ -15,10 +15,11 @@ async function loadAllPandaCovers(pandaIds: readonly string[]) {
   for (let index = 0; index < uniqueIds.length; index += PANDA_COVERS_BATCH_SIZE) {
     batches.push(uniqueIds.slice(index, index + PANDA_COVERS_BATCH_SIZE));
   }
-  const results = await Promise.all(batches.map((batch) => loadV2PandaCovers(batch)));
+  const results = await Promise.allSettled(batches.map((batch) => loadV2PandaCovers(batch)));
   const merged = new Map<string, Awaited<ReturnType<typeof loadV2PandaCovers>> extends Map<string, infer V> ? V : never>();
-  for (const batchResult of results) {
-    for (const [pandaId, asset] of batchResult) merged.set(pandaId, asset);
+  for (const result of results) {
+    if (result.status !== "fulfilled") continue;
+    for (const [pandaId, asset] of result.value) merged.set(pandaId, asset);
   }
   return merged;
 }
