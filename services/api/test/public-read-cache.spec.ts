@@ -1,9 +1,15 @@
+import { ExpressAdapter, type NestExpressApplication } from "@nestjs/platform-express";
+import { Test } from "@nestjs/testing";
 import { describe, expect, it } from "vitest";
 
+import { AppModule } from "../src/app.module.js";
+import { configureApplication } from "../src/bootstrap.js";
 import type { PublicReadPort } from "../src/modules/public-read/application/public-read.application.js";
 import { CachingPublicReadRepository } from "../src/modules/public-read/infrastructure/caching-public-read.repository.js";
 import { PostgresPublicReadRepository } from "../src/modules/public-read/infrastructure/postgres-public-read.repository.js";
 import { PublicReadCache } from "../src/modules/public-read/infrastructure/public-read-cache.js";
+import { DatabaseService } from "../src/platform/database/database.service.js";
+import { injectHttp } from "./inject-http.js";
 
 const RELEASE = { releaseId: "release-1", version: "2026.10.28.1" };
 
@@ -101,20 +107,96 @@ describe("PublicReadCache", () => {
       else (globalThis as { caches?: unknown }).caches = previous;
     }
   });
+
+  it("bounds entries to maxEntries and evicts the least-recently-used key", async () => {
+    const cache = new PublicReadCache({ maxEntries: 3 });
+    const calls = new Map<string, number>();
+    const load = (key: string) => {
+      const next = (calls.get(key) ?? 0) + 1;
+      calls.set(key, next);
+      return Promise.resolve(`${key}:${next}`);
+    };
+
+    await cache.remember("snapshot", () => load("snapshot"));
+    await cache.remember("panda:a", () => load("panda:a"));
+    await cache.remember("panda:b", () => load("panda:b"));
+    expect(cache.size).toBe(3);
+
+    // Touch "snapshot" so "panda:a" becomes the least-recently-used entry.
+    await expect(cache.remember("snapshot", () => load("snapshot"))).resolves.toBe("snapshot:1");
+    expect(calls.get("snapshot")).toBe(1);
+
+    await cache.remember("panda:c", () => load("panda:c"));
+    expect(cache.size).toBe(3);
+
+    // "snapshot" and "panda:b" remain cached; "panda:a" was evicted and reloads.
+    await expect(cache.remember("snapshot", () => load("snapshot"))).resolves.toBe("snapshot:1");
+    await expect(cache.remember("panda:b", () => load("panda:b"))).resolves.toBe("panda:b:1");
+    await expect(cache.remember("panda:a", () => load("panda:a"))).resolves.toBe("panda:a:2");
+    expect(cache.size).toBe(3);
+  });
+
+  it("skips caching keys longer than maxKeyLength", async () => {
+    const cache = new PublicReadCache({ maxEntries: 10, maxKeyLength: 16 });
+    let calls = 0;
+    const longKey = "panda:" + "x".repeat(32);
+
+    await expect(cache.remember(longKey, () => Promise.resolve(++calls))).resolves.toBe(1);
+    await expect(cache.remember(longKey, () => Promise.resolve(++calls))).resolves.toBe(2);
+    expect(cache.size).toBe(0);
+  });
+
+  it("cleans up in-flight loads when a loader rejects or retention is declined", async () => {
+    const cache = new PublicReadCache({ maxEntries: 10 });
+    let attempts = 0;
+
+    await expect(
+      cache.remember("flaky", () => {
+        attempts += 1;
+        return Promise.reject(new Error("boom"));
+      }),
+    ).rejects.toThrow("boom");
+
+    await expect(
+      cache.remember(
+        "flaky",
+        () => {
+          attempts += 1;
+          return Promise.resolve("skip");
+        },
+        () => false,
+      ),
+    ).resolves.toBe("skip");
+
+    await expect(
+      cache.remember("flaky", () => {
+        attempts += 1;
+        return Promise.resolve("ok");
+      }),
+    ).resolves.toBe("ok");
+
+    expect(attempts).toBe(3);
+    expect(cache.size).toBe(1);
+  });
 });
 
 describe("CachingPublicReadRepository", () => {
-  it("does not repeat a public read, including one Daily Panda makes for every guess", async () => {
+  it("caches positive public reads while not retaining not_found or unavailable results", async () => {
     let lists = 0;
-    let details = 0;
+    let foundDetails = 0;
+    let missingDetails = 0;
     let releases = 0;
     const inner = {
       listPandas: () => {
         lists += 1;
         return Promise.resolve({ kind: "ok", value: { release: RELEASE, items: [] } });
       },
-      getPanda: () => {
-        details += 1;
+      getPanda: (slug: string) => {
+        if (slug === "hua-hua") {
+          foundDetails += 1;
+          return Promise.resolve({ kind: "ok", value: { release: RELEASE, panda: { canonicalSlug: slug } } });
+        }
+        missingDetails += 1;
         return Promise.resolve({ kind: "not_found" });
       },
       currentRelease: () => {
@@ -122,18 +204,49 @@ describe("CachingPublicReadRepository", () => {
         return Promise.resolve({ kind: "unavailable" });
       },
     } as unknown as PublicReadPort;
-    const repository = new CachingPublicReadRepository(inner, new PublicReadCache());
+    const cache = new PublicReadCache();
+    const repository = new CachingPublicReadRepository(inner, cache);
 
     await repository.listPandas();
     await repository.listPandas();
     await repository.getPanda("hua-hua");
     await repository.getPanda("hua-hua");
+    await repository.getPanda("does-not-exist");
+    await repository.getPanda("does-not-exist");
     await repository.currentRelease();
     await repository.currentRelease();
 
     expect(lists).toBe(1);
-    expect(details).toBe(1);
+    expect(foundDetails).toBe(1);
+    expect(missingDetails).toBe(2);
     expect(releases).toBe(2);
+    expect(cache.size).toBe(2);
+  });
+
+  it("does not retain not_found responses across detail lookups or cache cover UUID subsets", async () => {
+    let coverCalls = 0;
+    const inner = {
+      getPanda: () => Promise.resolve({ kind: "not_found" }),
+      getPlace: () => Promise.resolve({ kind: "not_found" }),
+      getInstitution: () => Promise.resolve({ kind: "not_found" }),
+      getEvidence: () => Promise.resolve({ kind: "not_found" }),
+      listPandaCovers: () => {
+        coverCalls += 1;
+        return Promise.resolve({ kind: "ok", value: { release: RELEASE, items: [] } });
+      },
+    } as unknown as PublicReadPort;
+    const cache = new PublicReadCache();
+    const repository = new CachingPublicReadRepository(inner, cache);
+
+    await repository.getPanda("missing-panda");
+    await repository.getPlace("missing-place");
+    await repository.getInstitution("missing-institution");
+    await repository.getEvidence("missing-source");
+    await repository.listPandaCovers(["00000000-0000-4000-8000-000000000001"]);
+    await repository.listPandaCovers(["00000000-0000-4000-8000-000000000001"]);
+
+    expect(coverCalls).toBe(2);
+    expect(cache.size).toBe(0);
   });
 
   it("delegates corpus source reads directly without pinning the full corpus in isolate memory", async () => {
@@ -150,6 +263,62 @@ describe("CachingPublicReadRepository", () => {
     await repository.getDeliverableCorpusSources();
 
     expect(corpusReads).toBe(2);
+  });
+
+  it("keeps PublicReadCache bounded across 1500 nonexistent panda probes and 1500 cover UUID probes over HTTP", async () => {
+    process.env.APP_ENV = "test";
+    process.env.CORS_ALLOW_ORIGINS = "http://localhost:3000";
+    delete process.env.DATABASE_URL;
+    delete process.env.SUPABASE_URL;
+
+    const db = chain((table, many) => {
+      if (table.startsWith("publication.current_release")) {
+        return { release_id: RELEASE.releaseId, version: RELEASE.version, lifecycle_state: "sealed" };
+      }
+      return many ? [] : undefined;
+    });
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(DatabaseService)
+      .useValue({ db })
+      .compile();
+
+    const app = await configureApplication(
+      moduleRef.createNestApplication<NestExpressApplication>(new ExpressAdapter(), {
+        bufferLogs: true,
+        rawBody: true,
+      }),
+    );
+
+    try {
+      const cache = app.get(PublicReadCache);
+
+      for (let i = 0; i < 1500; i += 1) {
+        const res = await injectHttp(app, {
+          method: "GET",
+          url: `/api/v2/pandas/probe-nonexistent-${String(i).padStart(5, "0")}`,
+        });
+        expect(res.statusCode).toBe(404);
+      }
+      const afterNotFoundSize = cache.size;
+      expect(afterNotFoundSize).toBe(1);
+
+      for (let i = 0; i < 1500; i += 1) {
+        const uuid = `00000000-0000-4000-8000-${i.toString(16).padStart(12, "0")}`;
+        const res = await injectHttp(app, {
+          method: "GET",
+          url: `/api/v2/panda-covers?ids=${uuid}`,
+        });
+        expect(res.statusCode).toBe(200);
+      }
+      const finalSize = cache.size;
+      expect(finalSize).toBeLessThanOrEqual(cache.maxEntries);
+      expect(finalSize).toBe(1);
+    } finally {
+      await app.close();
+    }
   });
 });
 

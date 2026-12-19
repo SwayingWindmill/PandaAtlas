@@ -47,6 +47,9 @@ describe("PublicCacheConsumerService", () => {
       } as never,
       { invalidate: () => { order.push("invalidate"); return Promise.resolve(); } } as never,
     );
+    consumer.registerInvalidator(() => {
+      order.push("invalidate-catalog");
+    });
 
     await consumer.processBatch({
       purge: () => {
@@ -55,7 +58,7 @@ describe("PublicCacheConsumerService", () => {
       },
     });
 
-    expect(order).toEqual(["read", "invalidate", "purge", "archive", "claim", "archive-message"]);
+    expect(order).toEqual(["read", "invalidate", "invalidate-catalog", "purge", "archive", "claim", "archive-message"]);
   });
 
   it("leaves the queue message in place when the purge fails", async () => {

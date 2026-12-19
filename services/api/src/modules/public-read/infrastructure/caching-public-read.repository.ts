@@ -25,8 +25,9 @@ export class CachingPublicReadRepository implements PublicReadPort {
   }
 
   public listPandaCovers(pandaIds: readonly string[]) {
-    const key = [...pandaIds].sort().join(",");
-    return this.remember(`covers:${key}`, () => this.inner.listPandaCovers(pandaIds));
+    // Callers can request arbitrary UUID subsets; caching by subset key lets
+    // unauthenticated permutations multiply entries in isolate memory.
+    return this.inner.listPandaCovers(pandaIds);
   }
 
   public listPlaces() {
@@ -71,6 +72,6 @@ export class CachingPublicReadRepository implements PublicReadPort {
   }
 
   private remember<T>(key: string, load: () => Promise<PublicReadResult<T>>): Promise<PublicReadResult<T>> {
-    return this.cache.remember(key, load, (result) => result.kind !== "unavailable");
+    return this.cache.remember(key, load, (result) => result.kind === "ok");
   }
 }

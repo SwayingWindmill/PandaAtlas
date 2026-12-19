@@ -14,6 +14,26 @@ import type {
   PublicProfileRecord,
 } from "@/features/public-content/public-release";
 import { findPlaceByReference } from "@/features/public-content/place-reference";
+import {
+  BIRTH_DATE_FIELD_KEYS,
+  EMPTY_EVIDENCE_MAP,
+  buildCorePandas,
+  buildPanda,
+  indexLineageParents,
+  mapMedia,
+  mapSource,
+  pandaIdsForPlace,
+  pandaSex,
+  pandaStatus,
+  primaryName,
+  textFact,
+  type V2CoreDataset,
+  type V2Lineage,
+  type V2Panda,
+  type V2Place,
+  type V2Release,
+  type V2Residency,
+} from "@/features/public-content/public-v2-hydration";
 import type { MomentQuery, PublicMomentOccurrence } from "@/features/public-experiences/moments";
 import type { PublicLocale } from "@/lib/locales";
 import { publicMediaUrl } from "@/lib/media/public-media";
@@ -32,25 +52,8 @@ import type {
   PublicSourceSummary,
 } from "@/lib/types";
 
-type V2Release = components["schemas"]["PublicReadReleaseDto"];
-type V2Panda = components["schemas"]["PublicPandaSummaryDto"];
-type V2Place = components["schemas"]["PublicPlaceSummaryDto"];
-type V2Residency = components["schemas"]["PublicResidencySummaryDto"];
-type V2Event = components["schemas"]["PublicLifeEventSummaryDto"];
-type V2Lineage = components["schemas"]["PublicLineageSummaryDto"];
-type V2Evidence = components["schemas"]["PublicEvidenceSummaryDto"];
-type V2Media = components["schemas"]["PublicMediaSummaryDto"];
 export type V2Institution = components["schemas"]["PublicInstitutionSummaryDto"];
 export type V2InstitutionPlace = components["schemas"]["PublicPlaceSummaryDto"];
-
-interface V2CoreDataset {
-  release: V2Release;
-  pandas: V2Panda[];
-  places: V2Place[];
-  residencies: V2Residency[];
-  events: V2Event[];
-  lineage: V2Lineage[];
-}
 
 export interface V2MomentDataset {
   release: V2Release;
@@ -61,38 +64,6 @@ export interface V2MomentDataset {
 
 export interface V2MomentQuery extends MomentQuery {
   location?: string;
-}
-
-
-function factFor(panda: V2Panda, ...fieldKeys: string[]) {
-  const wanted = new Set(fieldKeys);
-  return panda.facts.find((fact) => wanted.has(fact.fieldKey));
-}
-
-function textFact(panda: V2Panda, ...fieldKeys: string[]): string | null {
-  const value = factFor(panda, ...fieldKeys)?.value;
-  return typeof value === "string" && value.trim() ? value : null;
-}
-
-function primaryName(panda: V2Panda, locale: "zh" | "en"): string | null {
-  const languageMatches = locale === "zh"
-    ? new Set(["zh", "zh-CN", "zh-Hans", "zh-Hant"])
-    : new Set(["en", "en-US", "en-GB"]);
-  return panda.names.find((name) => name.isPrimary && languageMatches.has(name.languageTag))?.value
-    ?? panda.names.find((name) => languageMatches.has(name.languageTag))?.value
-    ?? null;
-}
-
-function pandaSex(panda: V2Panda): PandaDetail["gender"] {
-  const value = textFact(panda, "identity.sex", "sex")?.toLocaleLowerCase();
-  if (value === "male" || value === "female") return value;
-  return "unknown";
-}
-
-function pandaStatus(panda: V2Panda): PandaDetail["status"] {
-  const value = textFact(panda, "life_status", "identity.life_status", "status")?.toLocaleLowerCase();
-  if (value === "alive" || value === "deceased" || value === "unknown") return value;
-  return textFact(panda, "identity.death_date", "death_date") ? "deceased" : "unknown";
 }
 
 function placeNames(place: V2Place) {
@@ -135,201 +106,6 @@ function mapFacility(place: V2Place): PublicFacilitySummary {
     country_code: place.countryCode ?? null,
     locality: place.region ?? null,
     facility_type: place.placeType,
-  };
-}
-
-function normalizeResidencyStatus(status: string): PandaDetail["residencies"][number]["status"] {
-  if (status === "provisional") return "provisional";
-  if (status === "confirmed_country_level") return "confirmed_country_level";
-  return "confirmed";
-}
-
-function normalizeDatePrecision(value: string | undefined): "day" | "month" | "year" {
-  return value === "month" || value === "year" ? value : "day";
-}
-
-function normalizeEventType(value: string): PandaDetail["events"][number]["event_type"] {
-  const allowed = new Set([
-    "birth",
-    "arrival",
-    "transfer",
-    "return",
-    "naming",
-    "public_debut",
-    "selection",
-    "announcement",
-    "observation",
-    "death",
-  ]);
-  return allowed.has(value)
-    ? value as PandaDetail["events"][number]["event_type"]
-    : "observation";
-}
-
-function normalizeEventStatus(value: string): PandaDetail["events"][number]["event_status"] {
-  if (value === "completed" || value === "cancelled" || value === "disputed") return value;
-  return "announced";
-}
-
-function mapSource(source: V2Evidence): PublicSourceSummary {
-  return {
-    id: source.sourceId,
-    publisher: source.publisher,
-    title: source.title,
-    url: source.url,
-    published_at: source.publishedOn ?? null,
-    last_verified_at: source.lastVerifiedOn,
-    language: source.languageTag,
-    access_state: source.accessState,
-    evidence_tier: source.evidenceTier ?? null,
-  };
-}
-
-function mapMedia(media: V2Media, evidenceById: Map<string, V2Evidence>): PandaDetail["media"][number] {
-  const source = media.sourceId ? evidenceById.get(media.sourceId) : undefined;
-  return {
-    id: media.assetId,
-    panda_id: media.pandaId,
-    url: publicMediaUrl(media.objectKey),
-    source_url: source?.url ?? null,
-    rights: media.license ?? media.copyrightText ?? null,
-    credit: media.attributionText ?? media.creator ?? null,
-    alt_zh: media.title ?? null,
-    alt_en: media.title ?? null,
-    status: "available",
-    sha256: media.contentSha256,
-    mime_type: media.mediaType,
-    width: null,
-    height: null,
-    bytes: null,
-    derivatives: [],
-    source_ids: media.sourceId ? [media.sourceId] : [],
-    title: media.title ?? null,
-    photographer: media.creator ?? null,
-  };
-}
-
-function buildPanda(
-  panda: V2Panda,
-  placesById: Map<string, V2Place>,
-  residencies: V2Residency[],
-  events: V2Event[],
-  lineage: V2Lineage[],
-  release: V2Release,
-  media: V2Media[] = [],
-  evidence: V2Evidence[] = [],
-): PandaDetail {
-  const pandaResidencies = residencies.filter((item) => item.pandaId === panda.pandaId && item.startOn);
-  const currentResidency = pandaResidencies.find((item) => !item.endOn) ?? null;
-  const currentPlace = currentResidency ? placesById.get(currentResidency.placeId) ?? null : null;
-  const pandaEvents = events.filter((event) => event.participantIds.includes(panda.pandaId) && event.occurredOn);
-  const fatherId = lineage.find((item) => item.childId === panda.pandaId && item.parentRole === "father")?.parentId ?? null;
-  const motherId = lineage.find((item) => item.childId === panda.pandaId && item.parentRole === "mother")?.parentId ?? null;
-  const names = panda.names.map((name) => ({
-    value: name.value,
-    language: name.languageTag,
-    kind: name.nameKind,
-    primary: name.isPrimary,
-    source_ids: [],
-  }));
-  const evidenceById = new Map(evidence.map((item) => [item.sourceId, item]));
-  const mappedMedia = media.map((item) => mapMedia(item, evidenceById));
-  const birthDate = textFact(panda, "identity.birth_date", "birth_date");
-  const nameZh = primaryName(panda, "zh") ?? primaryName(panda, "en") ?? panda.canonicalSlug;
-  const nameEn = primaryName(panda, "en");
-  const currentLocation = currentPlace?.region ?? currentPlace?.countryCode ?? null;
-
-  return {
-    id: panda.pandaId,
-    slug: panda.canonicalSlug,
-    name_zh: nameZh,
-    name_en: nameEn,
-    gender: pandaSex(panda),
-    status: pandaStatus(panda),
-    birth_date: birthDate,
-    current_location: currentLocation,
-    cover_image_url: mappedMedia[0]?.url ?? null,
-    search_terms: [panda.canonicalSlug, ...panda.legacySlugs, ...panda.names.map((name) => name.value)],
-    intro: null,
-    birthplace: null,
-    tags: [],
-    father_id: fatherId,
-    mother_id: motherId,
-    habitats: [],
-    media: mappedMedia,
-    identity: {
-      stable_id: panda.pandaId,
-      canonical_slug: panda.canonicalSlug,
-      names,
-      aliases: names.filter((name) => !name.primary),
-      legacy_slugs: panda.legacySlugs.map((value) => ({ value, source_ids: [] })),
-      external_identifiers: [],
-    },
-    conclusions: panda.facts.map((fact) => ({
-      field: fact.fieldKey.startsWith("identity.") ? fact.fieldKey.slice("identity.".length) : fact.fieldKey,
-      value: fact.value ?? null,
-      status: fact.status === "provisional" || fact.status === "disputed" ? fact.status : "confirmed",
-      last_verified_at: fact.lastVerifiedOn,
-      assertion_ids: [],
-      source_ids: [],
-      candidate_values: [],
-      superseded_values: [],
-    })),
-    sources: evidence.map(mapSource),
-    current_place: currentResidency
-      ? {
-          facility_id: currentResidency.placeId,
-          coarse_location: currentLocation,
-          status: normalizeResidencyStatus(currentResidency.status),
-          last_verified_at: null,
-        }
-      : null,
-    residencies: pandaResidencies.map((residency) => {
-      const place = placesById.get(residency.placeId);
-      return {
-        id: residency.residencyId,
-        facility_id: residency.placeId,
-        coarse_location: place?.region ?? place?.countryCode ?? null,
-        status: normalizeResidencyStatus(residency.status),
-        last_verified_at: null,
-        residency_type: residency.residencyType as PandaDetail["residencies"][number]["residency_type"],
-        start_date: residency.startOn!,
-        start_precision: normalizeDatePrecision(residency.startPrecision),
-        end_date: residency.endOn ?? null,
-        end_precision: residency.endOn ? normalizeDatePrecision(residency.endPrecision) : null,
-        source_ids: residency.sourceIds,
-      };
-    }),
-    events: pandaEvents.map((event) => ({
-      id: event.eventId,
-      event_type: normalizeEventType(event.eventType),
-      event_status: normalizeEventStatus(event.eventStatus),
-      event_date: event.occurredOn!,
-      event_date_precision: normalizeDatePrecision(event.occurredPrecision),
-      participants: event.participantIds,
-      from_facility_id: event.fromPlaceId ?? null,
-      from_coarse_location: event.fromPlaceId
-        ? placesById.get(event.fromPlaceId)?.region ?? placesById.get(event.fromPlaceId)?.countryCode ?? null
-        : null,
-      to_facility_id: event.toPlaceId ?? null,
-      to_coarse_location: event.toPlaceId
-        ? placesById.get(event.toPlaceId)?.region ?? placesById.get(event.toPlaceId)?.countryCode ?? null
-        : null,
-      source_ids: event.sourceIds,
-      changes_current_residency: ["arrival", "transfer", "return"].includes(event.eventType),
-    })),
-    record_tier: null,
-    localized_content: [],
-    media_release: {
-      license_state: mappedMedia.length ? "licensed" : "no_licensed_media",
-      display_mode: mappedMedia.length ? "gallery" : "designed_empty_state",
-      source_ids: [...new Set(mappedMedia.flatMap((item) => item.source_ids))],
-    },
-    public_revision: {
-      data_version: release.version,
-      public_schema_version: "v2",
-      summaries: [],
-    },
   };
 }
 
@@ -429,19 +205,6 @@ const loadCore = cache(async (): Promise<V2CoreDataset> => {
   };
 });
 
-function buildCorePandas(core: V2CoreDataset, pandaIds?: ReadonlySet<string>): PandaDetail[] {
-  const placesById = new Map(core.places.map((place) => [place.placeId, place]));
-  const pandas = pandaIds ? core.pandas.filter((panda) => pandaIds.has(panda.pandaId)) : core.pandas;
-  return pandas.map((panda) => buildPanda(
-    panda,
-    placesById,
-    core.residencies,
-    core.events,
-    core.lineage,
-    core.release,
-  ));
-}
-
 export const loadV2PublicAtlasDataset = cache(async (locale: PublicLocale): Promise<PublicContentEnvelope<PublicAtlasDataset>> => {
   const core = await loadCore();
   const pandas = buildCorePandas(core);
@@ -484,7 +247,7 @@ function mapPandaListItem(panda: V2Panda): V2PublicPandaListItem {
     name_en: nameEn,
     gender: pandaSex(panda),
     status: pandaStatus(panda),
-    birth_date: textFact(panda, "identity.birth_date", "birth_date"),
+    birth_date: textFact(panda, BIRTH_DATE_FIELD_KEYS),
     current_location: currentPlace?.region ?? currentPlace?.countryCode ?? null,
     current_place: currentPlace,
     cover_image_url: null,
@@ -562,7 +325,7 @@ export const loadV2SiteSearchIndex = cache(async (): Promise<V2SiteSearchIndex> 
       slug: panda.canonicalSlug,
       nameZh: primaryName(panda, "zh") ?? primaryName(panda, "en") ?? panda.canonicalSlug,
       nameEn: primaryName(panda, "en"),
-      birthYear: textFact(panda, "identity.birth_date", "birth_date")?.slice(0, 4) ?? null,
+      birthYear: textFact(panda, BIRTH_DATE_FIELD_KEYS)?.slice(0, 4) ?? null,
     })),
     places: places.items.map((place) => ({
       id: place.placeId,
@@ -580,7 +343,7 @@ const loadPandaCoversByKey = cache(async (idsKey: string): Promise<Map<string, P
     params: { query: { ids: idsKey } },
   }));
   const covers = requirePublicCollection(result);
-  return new Map(covers.items.map((media) => [media.pandaId, mapMedia(media, new Map())]));
+  return new Map(covers.items.map((media) => [media.pandaId, mapMedia(media, EMPTY_EVIDENCE_MAP, publicMediaUrl)]));
 });
 
 export function loadV2PandaCovers(pandaIds: readonly string[]): Promise<Map<string, PandaDetail["media"][number]>> {
@@ -641,22 +404,28 @@ export const loadV2PublicPandaProfile = cache(async (
   if (!detail) return null;
   const familyPandas = [detail.panda, ...detail.relatives];
   const placesById = new Map(places.items.map((place) => [place.placeId, place]));
+  const { fatherByChildId, motherByChildId } = indexLineageParents(lineageItems);
+  const detailResidencies = detail.residencies.filter((item) => item.pandaId === detail.panda.pandaId && item.startOn);
+  const detailEvents = detail.events.filter((event) => event.participantIds.includes(detail.panda.pandaId) && event.occurredOn);
   const panda = buildPanda(
     detail.panda,
     placesById,
-    detail.residencies,
-    detail.events,
-    lineageItems,
+    detailResidencies,
+    detailEvents,
+    fatherByChildId.get(detail.panda.pandaId) ?? null,
+    motherByChildId.get(detail.panda.pandaId) ?? null,
     detail.release,
     detail.media,
     detail.evidence,
+    publicMediaUrl,
   );
   const allNodes = familyPandas.map((item) => buildPanda(
     item,
     placesById,
     [],
     [],
-    lineageItems,
+    fatherByChildId.get(item.pandaId) ?? null,
+    motherByChildId.get(item.pandaId) ?? null,
     detail.release,
   ));
   const edges = lineageItems.map((item) => ({ parent_id: item.parentId, child_id: item.childId }));
@@ -713,22 +482,16 @@ export const loadV2PublicPlace = cache(async (
   const placeEvents = events.filter(
     (event) => (event.fromPlaceId === place.placeId || event.toPlaceId === place.placeId) && event.occurredOn,
   );
-  const linkedPandaIds = new Set<string>();
-  for (const residency of placeResidencies) linkedPandaIds.add(residency.pandaId);
-  for (const event of placeEvents) {
-    for (const participantId of event.participantIds) linkedPandaIds.add(participantId);
-  }
-  const placesById = new Map(placesCollection.items.map((item) => [item.placeId, item]));
-  const pandas = pandasCollection.items
-    .filter((panda) => linkedPandaIds.has(panda.pandaId))
-    .map((panda) => buildPanda(
-      panda,
-      placesById,
-      placeResidencies,
-      placeEvents,
-      [],
-      pandasCollection.release,
-    ));
+  const placeCore: V2CoreDataset = {
+    release: pandasCollection.release,
+    pandas: pandasCollection.items,
+    places: placesCollection.items,
+    residencies: placeResidencies,
+    events: placeEvents,
+    lineage: [],
+  };
+  const pandaIds = pandaIdsForPlace(placeCore, place.placeId);
+  const pandas = buildCorePandas(placeCore, pandaIds);
   return v2Envelope(
     { place: mapPlace(place), institutions: [], pandas },
     pandasCollection.release,
@@ -756,7 +519,6 @@ export const loadV2PublicInstitution = cache(async (
   const detail = readPublicResource(detailResult);
   if (!detail) return null;
   const allPandas = [...detail.residents, ...detail.former.map((item) => item.panda)];
-  const placesById = new Map(detail.places.map((place) => [place.placeId, place]));
   const fallbackPlaceId = detail.places[0]?.placeId ?? "";
   const stays: V2Residency[] = detail.stays.map((stay, index) => ({
     residencyId: `${stay.pandaId}:${stay.placeId ?? fallbackPlaceId}:${stay.startOn ?? ""}:${index}`,
@@ -769,14 +531,14 @@ export const loadV2PublicInstitution = cache(async (
     status: "confirmed",
     sourceIds: [],
   }));
-  const pandas = allPandas.map((panda) => buildPanda(
-    panda,
-    placesById,
-    stays,
-    [],
-    [],
-    detail.release,
-  ));
+  const pandas = buildCorePandas({
+    release: detail.release,
+    pandas: allPandas,
+    places: detail.places,
+    residencies: stays,
+    events: [],
+    lineage: [],
+  });
   return v2Envelope(
     { institution: detail.institution, places: detail.places, pandas },
     detail.release,

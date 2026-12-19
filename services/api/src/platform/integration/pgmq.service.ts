@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { Database } from "../database/database.types.js";
 import type { DatabaseTransaction } from "../database/database.service.js";
+import { chunkByLimit, MAX_BIND_PARAMETERS } from "../database/sql-batch.js";
 
 // A single statement does not need an explicit transaction. pg.Pool would
 // otherwise send BEGIN and COMMIT around an empty queue poll.
@@ -61,6 +62,30 @@ export class PgmqService {
       throw new Error("PGMQ did not return a message id");
     }
     return row.msg_id;
+  }
+
+  public async sendBatch(
+    transaction: DatabaseTransaction,
+    queue: PgmqQueue,
+    messages: readonly Record<string, unknown>[],
+    delaySeconds = 0,
+  ): Promise<string[]> {
+    if (messages.length === 0) return [];
+    const msgIds: string[] = [];
+    for (const chunk of chunkByLimit(messages, MAX_BIND_PARAMETERS)) {
+      const result = await sql<{ msg_id: string }>`
+        select msg_id::text as msg_id
+        from pgmq.send_batch(
+          ${queue}::text,
+          array(select jsonb_array_elements(${JSON.stringify(chunk)}::jsonb)),
+          ${delaySeconds}::integer
+        ) as t(msg_id)
+      `.execute(transaction);
+      for (const row of result.rows) {
+        msgIds.push(row.msg_id);
+      }
+    }
+    return msgIds;
   }
 
   public async read(

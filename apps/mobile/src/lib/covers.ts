@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
+import { queryClient } from "@/lib/query-client";
 
 // Queries started in the same frame share one API request, up to the endpoint's limit.
 const BATCH = 50;
+const COVER_STALE_TIME = 300_000;
 const MAX_CACHED_COVERS = 800;
 interface CoverWaiter {
   resolve: (value: string | null) => void;
@@ -99,6 +101,58 @@ export async function fetchAndCachePandaCovers(pandaIds: readonly string[]): Pro
   return urls;
 }
 
+/**
+ * Loads cover URLs for the given panda IDs, reusing fresh React Query entries and falling back to
+ * AsyncStorage offline covers on network failure.
+ */
+export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<string, string | null>> {
+  const uniqueIds = [...new Set(pandaIds.filter(Boolean))];
+  const covers = new Map<string, string | null>();
+  const missing: string[] = [];
+  const now = Date.now();
+
+  for (const id of uniqueIds) {
+    const state = queryClient.getQueryState<string | null>(["public", "panda-cover", id]);
+    if (
+      state &&
+      state.status === "success" &&
+      !state.isInvalidated &&
+      state.dataUpdatedAt > 0 &&
+      now - state.dataUpdatedAt < COVER_STALE_TIME
+    ) {
+      covers.set(id, state.data ?? null);
+    } else {
+      missing.push(id);
+    }
+  }
+
+  if (missing.length === 0) return covers;
+
+  const toPersist = new Map<string, string | null>();
+  for (let start = 0; start < missing.length; start += BATCH) {
+    const chunk = missing.slice(start, start + BATCH);
+    try {
+      const { data, error } = await api.GET("/api/v2/panda-covers", { params: { query: { ids: chunk.join(",") } } });
+      if (error || !data) throw new Error("Covers unavailable");
+      const found = new Map(data.items.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
+      for (const id of chunk) {
+        const url = found.get(id) ?? null;
+        covers.set(id, url);
+        toPersist.set(id, url);
+        queryClient.setQueryData(["public", "panda-cover", id], url);
+      }
+    } catch {
+      const fallback = await loadCoverStore();
+      for (const id of chunk) {
+        covers.set(id, fallback.get(id) ?? null);
+      }
+    }
+  }
+
+  if (toPersist.size > 0) await saveOfflineCovers(toPersist);
+  return covers;
+}
+
 /** Reads a cached cover URL directly from AsyncStorage for offline header fallbacks. */
 export async function readOfflineCover(pandaId: string): Promise<string | null> {
   if (!pandaId) return null;
@@ -158,7 +212,7 @@ export function usePandaCover(pandaId: string | undefined): string | null {
     queryKey: ["public", "panda-cover", pandaId],
     queryFn: () => loadCover(pandaId!),
     enabled: Boolean(pandaId),
-    staleTime: 300_000,
+    staleTime: COVER_STALE_TIME,
     networkMode: "always",
   });
   return data ?? null;
