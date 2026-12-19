@@ -14,7 +14,7 @@ import {
   plainText,
   type LearningArticle,
 } from "@/features/learn/learning";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { appDownloadLinks } from "@/lib/app-download";
 import { parsePublicLocale, type PublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
@@ -53,9 +53,9 @@ export async function generateMetadata({ params }: ArticleRouteProps): Promise<M
 async function articlePandas(article: LearningArticle, locale: PublicLocale) {
   const slugs = articlePandaSlugs(article);
   if (!slugs.length) return [];
-  const { data } = await loadV2PublicAtlasDataset(locale);
+  const { pandas } = await loadV2PublicPandaList();
   return slugs.flatMap((slug) => {
-    const panda = data.pandas.find((item) => item.slug === slug);
+    const panda = pandas.find((item) => item.slug === slug);
     if (!panda) return [];
     return [{ slug, name: locale === "zh" ? panda.name_zh : panda.name_en ?? panda.name_zh }];
   });

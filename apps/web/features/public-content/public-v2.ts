@@ -22,8 +22,9 @@ import {
   indexLineageParents,
   mapMedia,
   mapSource,
-  pandaIdsForInstitutionPlaces,
   pandaIdsForPlace,
+  pandaSex,
+  pandaStatus,
   primaryName,
   textFact,
   type V2CoreDataset,
@@ -31,6 +32,7 @@ import {
   type V2Panda,
   type V2Place,
   type V2Release,
+  type V2Residency,
 } from "@/features/public-content/public-v2-hydration";
 import type { MomentQuery, PublicMomentOccurrence } from "@/features/public-experiences/moments";
 import type { PublicLocale } from "@/lib/locales";
@@ -40,6 +42,7 @@ import { createServerV2Client } from "@/lib/server/v2-api";
 import type {
   PandaDetail,
   PandaLineageRelationship,
+  PandaListItem,
   PublicFamilyStoryRecord,
   PandaLineageResponse,
   PublicFacilitySummary,
@@ -215,6 +218,92 @@ export const loadV2PublicAtlasDataset = cache(async (locale: PublicLocale): Prom
   );
 });
 
+export interface V2PublicPandaListItem extends PandaListItem {
+  legacy_slugs: string[];
+  current_place: V2Panda["currentPlace"] | null;
+}
+
+export interface V2PublicPandaList {
+  release: V2Release;
+  pandas: V2PublicPandaListItem[];
+  lastVerifiedAt: string | null;
+  availableLocales: PublicLocale[];
+}
+
+export interface V2PublicPlaceList {
+  release: V2Release;
+  places: PublicPlaceSummary[];
+}
+
+function mapPandaListItem(panda: V2Panda): V2PublicPandaListItem {
+  const nameZh = primaryName(panda, "zh") ?? primaryName(panda, "en") ?? panda.canonicalSlug;
+  const nameEn = primaryName(panda, "en");
+  const currentPlace = panda.currentPlace ?? null;
+  return {
+    id: panda.pandaId,
+    slug: panda.canonicalSlug,
+    legacy_slugs: panda.legacySlugs,
+    name_zh: nameZh,
+    name_en: nameEn,
+    gender: pandaSex(panda),
+    status: pandaStatus(panda),
+    birth_date: textFact(panda, BIRTH_DATE_FIELD_KEYS),
+    current_location: currentPlace?.region ?? currentPlace?.countryCode ?? null,
+    current_place: currentPlace,
+    cover_image_url: null,
+    search_terms: [panda.canonicalSlug, ...panda.legacySlugs, ...panda.names.map((name) => name.value)],
+  };
+}
+
+export const loadV2PublicPandaList = cache(async (): Promise<V2PublicPandaList> => {
+  const pandasCollection = requirePublicCollection(
+    await settlePublicRead(createServerV2Client().GET("/api/v2/pandas")),
+  );
+  const rawPandas = pandasCollection.items;
+  const lastVerifiedAt = rawPandas.flatMap((panda) => panda.facts.map((fact) => fact.lastVerifiedOn)).sort().at(-1) ?? null;
+  const hasZh = rawPandas.some((panda) => Boolean(primaryName(panda, "zh")));
+  const hasEn = rawPandas.some((panda) => Boolean(primaryName(panda, "en")));
+  const availableLocales: PublicLocale[] = [
+    ...(hasZh ? ["zh" as const] : []),
+    ...(hasEn ? ["en" as const] : []),
+  ];
+  return {
+    release: pandasCollection.release,
+    pandas: rawPandas.map(mapPandaListItem),
+    lastVerifiedAt,
+    availableLocales,
+  };
+});
+
+export function v2PandaListEnvelope(
+  list: V2PublicPandaList,
+  locale: PublicLocale,
+): PublicContentEnvelope<{ pandas: V2PublicPandaListItem[] }> {
+  const hasRequested = list.availableLocales.includes(locale);
+  return {
+    data: { pandas: list.pandas },
+    release: { id: list.release.version, schemaVersion: "v2" },
+    delivery: { state: "live", label: "generated-v2-public-read", lastSuccessfulAt: list.lastVerifiedAt },
+    coverage: { state: "complete", scope: "canonical V2 public pandas" },
+    locale: {
+      requested: locale,
+      available: list.availableLocales,
+      translation: hasRequested ? "reviewed" : "missing",
+    },
+    sources: [],
+  };
+}
+
+export const loadV2PublicPlaceList = cache(async (): Promise<V2PublicPlaceList> => {
+  const placesCollection = requirePublicCollection(
+    await settlePublicRead(createServerV2Client().GET("/api/v2/places")),
+  );
+  return {
+    release: placesCollection.release,
+    places: placesCollection.items.map(mapPlace),
+  };
+});
+
 export interface V2SiteSearchIndex {
   pandas: { id: string; slug: string; nameZh: string; nameEn: string | null; birthYear: string | null }[];
   places: { id: string; slug: string; nameZh: string | null; nameEn: string | null; region: string | null }[];
@@ -376,15 +465,38 @@ export const loadV2PublicPlace = cache(async (
   input: string,
   locale: PublicLocale,
 ): Promise<PublicContentEnvelope<PublicPlaceRecord> | null> => {
-  const core = await loadCore();
-  const place = findPlaceByReference(core.places, input);
+  const client = createServerV2Client();
+  const [placesResult, pandasResult, residenciesResult, eventsResult] = await Promise.all([
+    settlePublicRead(client.GET("/api/v2/places")),
+    settlePublicRead(client.GET("/api/v2/pandas")),
+    settlePublicRead(client.GET("/api/v2/residencies")),
+    settlePublicRead(client.GET("/api/v2/life-events")),
+  ]);
+  const placesCollection = requirePublicCollection(placesResult);
+  const pandasCollection = requirePublicCollection(pandasResult);
+  const residencies = requirePublicCollection(residenciesResult).items;
+  const events = requirePublicCollection(eventsResult).items;
+  const place = findPlaceByReference(placesCollection.items, input);
   if (!place) return null;
-  const pandaIds = pandaIdsForPlace(core, place.placeId);
-  const pandas = buildCorePandas(core, pandaIds);
+  const placeResidencies = residencies.filter((item) => item.placeId === place.placeId && item.startOn);
+  const placeEvents = events.filter(
+    (event) => (event.fromPlaceId === place.placeId || event.toPlaceId === place.placeId) && event.occurredOn,
+  );
+  const placeCore: V2CoreDataset = {
+    release: pandasCollection.release,
+    pandas: pandasCollection.items,
+    places: placesCollection.items,
+    residencies: placeResidencies,
+    events: placeEvents,
+    lineage: [],
+  };
+  const pandaIds = pandaIdsForPlace(placeCore, place.placeId);
+  const pandaResidencies = residencies.filter((item) => item.startOn && pandaIds.has(item.pandaId));
+  const pandas = buildCorePandas({ ...placeCore, residencies: pandaResidencies }, pandaIds);
   return v2Envelope(
     { place: mapPlace(place), institutions: [], pandas },
-    core.release,
-    core.pandas,
+    pandasCollection.release,
+    pandasCollection.items,
     { state: "partial", scope: "canonical V2 public place identity, panda residencies, and life events; institution detail is not published by V2" },
     locale,
   );
@@ -402,20 +514,35 @@ export const loadV2PublicInstitution = cache(async (
   slug: string,
   locale: PublicLocale,
 ): Promise<PublicContentEnvelope<PublicInstitutionRecord> | null> => {
-  const client = createServerV2Client();
-  const [detailResult, core] = await Promise.all([
-    settlePublicRead(client.GET("/api/v2/institutions/{slug}", { params: { path: { slug: slug.trim() } } })),
-    loadCore(),
-  ]);
+  const detailResult = await settlePublicRead(
+    createServerV2Client().GET("/api/v2/institutions/{slug}", { params: { path: { slug: slug.trim() } } }),
+  );
   const detail = readPublicResource(detailResult);
   if (!detail) return null;
-  const placeIds = new Set(detail.places.map((place) => place.placeId));
-  const pandaIds = pandaIdsForInstitutionPlaces(core, placeIds);
-  const pandas = buildCorePandas(core, pandaIds);
+  const allPandas = [...detail.residents, ...detail.former.map((item) => item.panda)];
+  const stays: V2Residency[] = detail.stays.map((stay, index) => ({
+    residencyId: `${stay.pandaId}:${stay.placeId}:${stay.startOn ?? ""}:${index}`,
+    pandaId: stay.pandaId,
+    placeId: stay.placeId,
+    residencyType: "managed_care",
+    ...(stay.startOn ? { startOn: stay.startOn } : {}),
+    startPrecision: "day",
+    ...(stay.endOn ? { endOn: stay.endOn, endPrecision: "day" } : {}),
+    status: "confirmed",
+    sourceIds: [],
+  }));
+  const pandas = buildCorePandas({
+    release: detail.release,
+    pandas: allPandas,
+    places: detail.places,
+    residencies: stays,
+    events: [],
+    lineage: [],
+  });
   return v2Envelope(
     { institution: detail.institution, places: detail.places, pandas },
-    core.release,
-    core.pandas,
+    detail.release,
+    allPandas,
     { state: "complete", scope: "canonical V2 institution profile, facility visit guides, and panda residencies" },
     locale,
   );

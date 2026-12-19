@@ -520,6 +520,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       places,
       residents: [],
       former: [],
+      stays: [],
       bornHereCount: 0,
     };
     if (deliverablePlaceRows.length === 0) return { kind: "ok", value: emptySummary };
@@ -562,6 +563,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     const summary = buildInstitutionResidents(
       deliverableStays.map((stay) => ({
         pandaId: stay.panda_id,
+        placeId: stay.place_id,
         ...(stay.start_on === null ? {} : { startOn: stay.start_on }),
         startPrecision: stay.start_precision,
         ...(stay.end_on === null ? {} : { endOn: stay.end_on }),

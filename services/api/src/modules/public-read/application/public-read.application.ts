@@ -87,6 +87,13 @@ export interface PublicFormerResidentSummary {
   bornHere: boolean;
 }
 
+export interface PublicInstitutionStaySummary {
+  pandaId: string;
+  placeId: string;
+  startOn?: string;
+  endOn?: string;
+}
+
 export interface PublicInstitutionDetail {
   release: PublicReadRelease;
   institution: PublicInstitutionSummary;
@@ -94,6 +101,7 @@ export interface PublicInstitutionDetail {
   places: PublicPlaceSummary[];
   residents: PublicPandaSummary[];
   former: PublicFormerResidentSummary[];
+  stays: PublicInstitutionStaySummary[];
   bornHereCount: number;
 }
 
