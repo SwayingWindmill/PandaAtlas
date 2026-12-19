@@ -210,7 +210,11 @@ export function EmailOtpLogin() {
   }
 
   return (
-    <section className="mx-auto grid min-h-[70vh] max-w-md place-content-center overflow-x-hidden px-4 py-12">
+    <main
+      id="main-content"
+      lang={locale === "en" ? "en" : "zh-CN"}
+      className="mx-auto grid min-h-[70vh] max-w-md place-content-center overflow-x-hidden px-4 py-12"
+    >
       <div className="rounded-2xl border border-stone-300 bg-white p-6 shadow-sm">
         <p className="text-sm font-semibold tracking-wide text-stone-700">{t.account}</p>
         <h1 className="mt-2 text-2xl font-bold text-stone-950">{t.heading}</h1>
@@ -327,6 +331,6 @@ export function EmailOtpLogin() {
           {t.consentAfter}
         </p>
       </div>
-    </section>
+    </main>
   );
 }
