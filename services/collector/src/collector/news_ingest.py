@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 from datetime import UTC, datetime
@@ -143,6 +144,7 @@ async def push(
     token: str,
     targets: list[Target],
     extractor: LlmExtractor,
+    llm_concurrency: int = 8,
 ) -> int:
     """Claim pending collector outbox rows, structure with LLM, and ingest into services/api."""
     rows = await store.claim_outbox(limit=100)
@@ -156,6 +158,7 @@ async def push(
     ingested = 0
 
     try:
+        eligible: list[tuple[tuple[int, int], dict[str, Any], str]] = []
         for row in rows:
             key = (row["item_id"], row["version"])
             url = str(row.get("url") or "").strip()
@@ -167,37 +170,56 @@ async def push(
             if row.get("target_tier") == "backfill" or not valid_url:
                 skip_keys.append(key)
                 continue
+            eligible.append((key, row, url))
 
+        semaphore = asyncio.Semaphore(max(1, llm_concurrency))
+
+        async def _extract_row(
+            key: tuple[int, int], row: dict[str, Any], url: str
+        ) -> (
+            tuple[tuple[int, int], str, dict[str, Any]]
+            | tuple[tuple[int, int], None, None]
+            | None
+        ):
             source_tier, inst_slug = resolve_author_tier(row, account_map, target_map)
             published_at = _iso_timestamp(row.get("published_at") or row.get("first_seen_at"))
             publisher = str(row.get("author_name") or row.get("target_label") or row["platform"])
             try:
-                extracted = await extractor.extract(
-                    title=str(row.get("title") or ""),
-                    body=str(row.get("body") or ""),
-                    published_at=published_at,
-                    source_name=publisher,
-                    url=url,
-                )
+                async with semaphore:
+                    extracted = await extractor.extract(
+                        title=str(row.get("title") or ""),
+                        body=str(row.get("body") or ""),
+                        published_at=published_at,
+                        source_name=publisher,
+                        url=url,
+                    )
             except ExtractionError as exc:
                 await store.mark_push_failed([key], str(exc)[:300])
                 settled.add(key)
-                continue
+                return None
 
             keep = extracted.relevant == "pass" and (
                 extracted.worthy_for_news or extracted.fact_change.kind != "none"
             )
             if not keep:
-                skip_keys.append(key)
-                continue
+                return (key, None, None)
 
-            accepted_payloads.append(
-                (
-                    key,
-                    str(row["target_id"]),
-                    to_ingest_item(row, extracted, source_tier, inst_slug),
-                )
+            return (
+                key,
+                str(row["target_id"]),
+                to_ingest_item(row, extracted, source_tier, inst_slug),
             )
+
+        outcomes = await asyncio.gather(
+            *(_extract_row(key, row, url) for key, row, url in eligible)
+        )
+        for outcome in outcomes:
+            if outcome is None:
+                continue
+            if outcome[1] is None or outcome[2] is None:
+                skip_keys.append(outcome[0])
+                continue
+            accepted_payloads.append((outcome[0], outcome[1], outcome[2]))
 
         if skip_keys:
             await store.mark_pushed(skip_keys)

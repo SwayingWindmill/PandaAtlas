@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import time
 from datetime import UTC, datetime
 from typing import Any
 
@@ -400,3 +402,188 @@ def test_resolve_author_tier_falls_back_to_account_target_for_bjzoo() -> None:
         "target_id": "douban_group:feed:745379",
     }
     assert news_ingest.resolve_author_tier(douban_row, account_map, target_map) == ("fan", None)
+
+
+def _worthy_extraction(title: str = "新动态") -> ExtractionResult:
+    return ExtractionResult(
+        relevant="pass",
+        worthy_for_news=True,
+        scope="single",
+        kind="event",
+        zh_title=title,
+        zh_summary="摘要",
+        panda_names=["和花"],
+        institution_name="成都大熊猫繁育研究基地",
+        fact_change=ExtractedFactChange("none", None, None, None, None, None),
+        evidence_quote="原文原话",
+    )
+
+
+async def test_news_ingest_respects_llm_concurrency_and_preserves_batch_order() -> None:
+    total = 30
+    rows = [
+        _outbox_row(i, url=f"https://weibo.com/1798176285/post-{i}")
+        for i in range(1, total + 1)
+    ]
+    store = FakeStore(rows)
+    ingested_batches: list[dict[str, Any]] = []
+    in_flight = 0
+    max_in_flight = 0
+
+    class FakeExtractor:
+        async def extract(
+            self,
+            *,
+            title: str,
+            body: str,
+            published_at: str,
+            source_name: str,
+            url: str,
+        ) -> ExtractionResult:
+            nonlocal in_flight, max_in_flight
+            in_flight += 1
+            max_in_flight = max(max_in_flight, in_flight)
+            idx = int(url.rsplit("-", 1)[1])
+            # Earlier rows sleep longer so tasks complete out of order.
+            await asyncio.sleep((total - idx + 1) * 0.002)
+            in_flight -= 1
+            return _worthy_extraction(f"动态-{idx}")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v2/news/ingest"
+        ingested_batches.append(json.loads(request.content))
+        return httpx.Response(200, json={"accepted": len(ingested_batches[-1]["items"])})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        pushed = await news_ingest.push(
+            store,  # type: ignore[arg-type]
+            client,
+            api_url="https://api.example.test",
+            token="ingest-secret-token",
+            targets=_targets(),
+            extractor=FakeExtractor(),  # type: ignore[arg-type]
+            llm_concurrency=4,
+        )
+
+    assert pushed == total
+    assert 1 < max_in_flight <= 4
+    assert [len(batch["items"]) for batch in ingested_batches] == [25, 5]
+    external_ids = [
+        item["externalId"] for batch in ingested_batches for item in batch["items"]
+    ]
+    assert external_ids == [f"weibo:post-{i}" for i in range(1, total + 1)]
+    assert store.pushed == [(i, 1) for i in range(1, total + 1)]
+    assert store.failed == []
+    assert store.released == []
+
+
+async def test_news_ingest_concurrent_mixed_errors_skips_and_429() -> None:
+    rows = [
+        _outbox_row(1, url="https://weibo.com/1798176285/post-1"),
+        _outbox_row(2, tier="backfill", url="https://weibo.com/1798176285/post-2"),
+        _outbox_row(3, url="http://insecure.example.org/post-3"),
+        _outbox_row(4, url="https://weibo.com/1798176285/post-4"),
+        _outbox_row(5, url="https://weibo.com/1798176285/post-5"),
+        _outbox_row(6, url="https://weibo.com/1798176285/post-6"),
+    ]
+    store = FakeStore(rows)
+    extracted_urls: list[str] = []
+
+    class MixedExtractor:
+        async def extract(
+            self,
+            *,
+            title: str,
+            body: str,
+            published_at: str,
+            source_name: str,
+            url: str,
+        ) -> ExtractionResult:
+            extracted_urls.append(url)
+            await asyncio.sleep(0.01)
+            if url.endswith("post-4"):
+                raise ExtractionError("LLM timeout")
+            if url.endswith("post-5"):
+                return ExtractionResult(
+                    relevant="pass",
+                    worthy_for_news=False,
+                    scope="single",
+                    kind="other",
+                    zh_title="日常",
+                    zh_summary="粉丝日常",
+                    panda_names=[],
+                    institution_name=None,
+                    fact_change=ExtractedFactChange("none", None, None, None, None, None),
+                    evidence_quote=None,
+                )
+            return _worthy_extraction()
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(429))
+    ) as client:
+        pushed = await news_ingest.push(
+            store,  # type: ignore[arg-type]
+            client,
+            api_url="https://api.example.test",
+            token="ingest-secret-token",
+            targets=_targets(),
+            extractor=MixedExtractor(),  # type: ignore[arg-type]
+            llm_concurrency=4,
+        )
+
+    assert pushed == 0
+    assert sorted(extracted_urls) == [
+        "https://weibo.com/1798176285/post-1",
+        "https://weibo.com/1798176285/post-4",
+        "https://weibo.com/1798176285/post-5",
+        "https://weibo.com/1798176285/post-6",
+    ]
+    assert sorted(store.pushed) == [(2, 1), (3, 1), (5, 1)]
+    assert store.failed == [([(4, 1)], "LLM timeout")]
+    assert sorted(store.released) == [(1, 1), (6, 1)]
+    assert store.alerts == []
+
+
+async def test_news_ingest_concurrent_benchmark_speedup() -> None:
+    row_count = 80
+    delay_seconds = 0.025
+    rows = [
+        _outbox_row(i, url=f"https://weibo.com/1798176285/post-{i}")
+        for i in range(1, row_count + 1)
+    ]
+
+    class DelayedExtractor:
+        async def extract(
+            self,
+            *,
+            title: str,
+            body: str,
+            published_at: str,
+            source_name: str,
+            url: str,
+        ) -> ExtractionResult:
+            await asyncio.sleep(delay_seconds)
+            return _worthy_extraction()
+
+    async def _run(concurrency: int) -> tuple[int, float]:
+        store = FakeStore(rows)
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"accepted": 25}))
+        ) as client:
+            started = time.perf_counter()
+            pushed = await news_ingest.push(
+                store,  # type: ignore[arg-type]
+                client,
+                api_url="https://api.example.test",
+                token="ingest-secret-token",
+                targets=_targets(),
+                extractor=DelayedExtractor(),  # type: ignore[arg-type]
+                llm_concurrency=concurrency,
+            )
+            return pushed, time.perf_counter() - started
+
+    seq_pushed, seq_elapsed = await _run(1)
+    conc_pushed, conc_elapsed = await _run(8)
+    assert seq_pushed == row_count
+    assert conc_pushed == row_count
+    assert seq_elapsed / conc_elapsed >= 5.0

@@ -7,6 +7,7 @@ import logging
 import random
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime, timedelta
+from typing import Any
 
 from collector.adapters.base import Adapter, FetchContext
 from collector.models import ADAPTER_WIDE, CollectError, ErrorKind, Tier
@@ -158,6 +159,14 @@ class Scheduler:
     ) -> None:
         stop = stop or asyncio.Event()
         running: dict[str, set[asyncio.Task[str]]] = {name: set() for name in self.adapters}
+        housekeeping_task: asyncio.Task[None] | None = None
+
+        async def _run_housekeeping() -> None:
+            try:
+                await housekeeping()
+            except Exception:
+                log.exception("housekeeping failed")
+
         while not stop.is_set():
             # Claim per adapter only what can start now. A claim is a lease; a target left
             # queuing behind a slow browser collector would outlive it and be claimed twice.
@@ -167,14 +176,14 @@ class Scheduler:
                     task = asyncio.create_task(self.run_target(state))
                     tasks.add(task)
                     task.add_done_callback(tasks.discard)
-            try:
-                await housekeeping()
-            except Exception:
-                log.exception("housekeeping failed")
+            if housekeeping_task is None or housekeeping_task.done():
+                housekeeping_task = asyncio.create_task(_run_housekeeping())
             try:
                 await asyncio.wait_for(stop.wait(), poll_seconds)
             except TimeoutError:
                 pass
-        remaining = set().union(*running.values())
+        remaining: set[asyncio.Task[Any]] = set().union(*running.values())
+        if housekeeping_task is not None and not housekeeping_task.done():
+            remaining.add(housekeeping_task)
         if remaining:
             await asyncio.wait(remaining)
