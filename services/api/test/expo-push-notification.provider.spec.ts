@@ -182,4 +182,70 @@ describe("ExpoPushNotificationProvider", () => {
     expect(chunkSizes).toEqual([100, 20]);
     expect(result.deliveredTicketIds).toHaveLength(120);
   });
+
+  it("dispatches multiple chunks concurrently up to 3 in flight and preserves deterministic ticket ordering", async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const chunkDelaysMs = [120, 60, 20, 80, 10];
+
+    const fetchMock: typeof fetch = async (_url, init) => {
+      const payload = JSON.parse(requestBodyString(init)) as Array<{ to: string }>;
+      const firstTokenMatch = /device-(\d+)/.exec(payload[0]?.to ?? "");
+      const chunkIndex = Math.floor(Number(firstTokenMatch?.[1] ?? 0) / 100);
+
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, chunkDelaysMs[chunkIndex] ?? 20));
+      inFlight -= 1;
+
+      return jsonResponse({
+        data: payload.map((item) => {
+          if (item.to === "ExponentPushToken[device-50]" || item.to === "ExponentPushToken[device-250]") {
+            return { status: "error", message: "Not registered", details: { error: "DeviceNotRegistered" } };
+          }
+          return { status: "ok", id: `ticket-${item.to}` };
+        }),
+      });
+    };
+
+    const provider = new ExpoPushNotificationProvider(configStub(), fetchMock);
+    const tokens = Array.from({ length: 450 }, (_, i) => `ExponentPushToken[device-${i}]`);
+    const result = await provider.sendPush({ jobId: "j-parallel", toTokens: tokens, title: "T", body: "B", data: {} });
+
+    expect(maxInFlight).toBe(3);
+    expect(result.deliveredTicketIds).toHaveLength(448);
+    expect(result.deliveredTicketIds[0]).toBe("ticket-ExponentPushToken[device-0]");
+    expect(result.deliveredTicketIds[99]).toBe("ticket-ExponentPushToken[device-100]");
+    expect(result.deliveredTicketIds[447]).toBe("ticket-ExponentPushToken[device-449]");
+    expect(result.unregisteredTokens).toEqual([
+      "ExponentPushToken[device-50]",
+      "ExponentPushToken[device-250]",
+    ]);
+  });
+
+  it("selects firstFailure deterministically by original chunk order even when later chunks resolve faster", async () => {
+    const fetchMock: typeof fetch = async (_url, init) => {
+      const payload = JSON.parse(requestBodyString(init)) as Array<{ to: string }>;
+      const isFirstChunk = payload[0]?.to === "ExponentPushToken[device-0]";
+      await new Promise((resolve) => setTimeout(resolve, isFirstChunk ? 80 : 10));
+      return jsonResponse({
+        data: payload.map(() =>
+          isFirstChunk
+            ? { status: "error", message: "Chunk 1 rate limit", details: { error: "MessageRateExceeded" } }
+            : { status: "error", message: "Chunk 2 bad creds", details: { error: "InvalidCredentials" } },
+        ),
+      });
+    };
+
+    const provider = new ExpoPushNotificationProvider(configStub(), fetchMock);
+    const tokens = Array.from({ length: 120 }, (_, i) => `ExponentPushToken[device-${i}]`);
+
+    await expect(
+      provider.sendPush({ jobId: "j-order-err", toTokens: tokens, title: "T", body: "B", data: {} }),
+    ).rejects.toMatchObject({
+      code: "expo_rate_limited",
+      retryable: true,
+      message: "Chunk 1 rate limit",
+    });
+  });
 });
