@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { AppConfig } from "../../platform/config/app-config.js";
+import { ConfigModule } from "../../platform/config/config.module.js";
 import {
   ENGAGEMENT_FOLLOW_COUNT_PORT,
   type EngagementFollowCountPort,
@@ -10,14 +12,23 @@ import { PopularityApplication } from "./application/popularity.application.js";
 import { PopularityController } from "./http/popularity.controller.js";
 
 @Module({
-  imports: [EngagementModule, PublicReadModule],
+  imports: [ConfigModule, EngagementModule, PublicReadModule],
   controllers: [PopularityController],
   providers: [
     {
       provide: PopularityApplication,
-      useFactory: (followCounts: EngagementFollowCountPort, publicRead: PublicReadPort) =>
-        new PopularityApplication(followCounts, publicRead),
-      inject: [ENGAGEMENT_FOLLOW_COUNT_PORT, PUBLIC_READ_PORT],
+      useFactory: (
+        followCounts: EngagementFollowCountPort,
+        publicRead: PublicReadPort,
+        config: AppConfig,
+      ) =>
+        new PopularityApplication(
+          followCounts,
+          publicRead,
+          undefined,
+          config.catalogCacheTtlSeconds * 1_000,
+        ),
+      inject: [ENGAGEMENT_FOLLOW_COUNT_PORT, PUBLIC_READ_PORT, AppConfig],
     },
   ],
 })

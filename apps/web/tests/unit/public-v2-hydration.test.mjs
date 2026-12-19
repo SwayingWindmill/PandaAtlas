@@ -350,16 +350,28 @@ function createSyntheticDataset(pandaCount) {
   return { release: { version: "2026.12.19" }, places, pandas, residencies, events, lineage };
 }
 
-function medianMs(fn, warmups = 3, runs = 9) {
-  for (let i = 0; i < warmups; i += 1) fn();
-  const samples = [];
-  for (let i = 0; i < runs; i += 1) {
-    const start = performance.now();
-    fn();
-    samples.push(performance.now() - start);
+function minPairMs(smallFn, largeFn, warmups = 4, runs = 11) {
+  for (let i = 0; i < warmups; i += 1) {
+    smallFn();
+    largeFn();
   }
-  samples.sort((a, b) => a - b);
-  return samples[Math.floor(samples.length / 2)];
+  let smallMin = Number.POSITIVE_INFINITY;
+  let largeMin = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < runs; i += 1) {
+    const measure = (fn) => {
+      const start = performance.now();
+      fn();
+      return performance.now() - start;
+    };
+    if (i % 2 === 0) {
+      smallMin = Math.min(smallMin, measure(smallFn));
+      largeMin = Math.min(largeMin, measure(largeFn));
+    } else {
+      largeMin = Math.min(largeMin, measure(largeFn));
+      smallMin = Math.min(smallMin, measure(smallFn));
+    }
+  }
+  return { smallMs: smallMin, largeMs: largeMin };
 }
 
 test("buildCorePandas matches baseline PandaDetail output field-for-field", () => {
@@ -413,15 +425,17 @@ test("place and institution pandaIds pre-filtering matches full-catalog filterin
 
 test("buildCorePandas scales linearly rather than quadratically as catalog size grows", () => {
   const small = createSyntheticDataset(500);
-  const large = createSyntheticDataset(2000);
+  const large = createSyntheticDataset(4000);
 
-  const smallMs = medianMs(() => buildCorePandas(small));
-  const largeMs = medianMs(() => buildCorePandas(large));
-  const ratio = largeMs / Math.max(smallMs, 0.05);
+  const { smallMs, largeMs } = minPairMs(
+    () => buildCorePandas(small),
+    () => buildCorePandas(large),
+  );
+  const ratio = largeMs / Math.max(smallMs, 0.1);
 
-  // 4x input size: linear scaling is ~4x, whereas O(N^2) quadratic scaling is ~16x.
+  // 8x input size: linear scaling is ~8x, whereas O(N^2) quadratic scaling is ~64x.
   assert.ok(
-    ratio < 9,
-    `Expected near-linear scaling for 4x input (500 -> 2000 pandas), got ${ratio.toFixed(2)}x (${smallMs.toFixed(2)} ms -> ${largeMs.toFixed(2)} ms)`,
+    ratio < 24,
+    `Expected near-linear scaling for 8x input (500 -> 4000 pandas), got ${ratio.toFixed(2)}x (${smallMs.toFixed(2)} ms -> ${largeMs.toFixed(2)} ms)`,
   );
 });

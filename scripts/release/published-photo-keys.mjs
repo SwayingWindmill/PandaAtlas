@@ -62,6 +62,40 @@ export function validatePublishedPhotoKeysText(text) {
   return parsed;
 }
 
+export function extractCanonicalPhotoKey(raw) {
+  if (typeof raw !== "string") return null;
+  if (raw.startsWith("pandas/photos/")) {
+    if (!PHOTO_KEY_PATTERN.test(raw)) {
+      throw new PublishedPhotoKeysError(`Invalid published photo key: ${raw}`);
+    }
+    return raw;
+  }
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return null;
+  }
+  const markerIndex = parsed.pathname.indexOf("/pandas/photos/");
+  if (markerIndex === -1) return null;
+  const candidate = parsed.pathname.slice(markerIndex + 1);
+  if (!PHOTO_KEY_PATTERN.test(candidate)) {
+    throw new PublishedPhotoKeysError(`Invalid published photo key in URL: ${raw}`);
+  }
+  return candidate;
+}
+
+function collectPhotoKeys(media, collected) {
+  if (!Array.isArray(media)) return;
+  for (const item of media) {
+    const key = extractCanonicalPhotoKey(item?.objectKey);
+    if (key !== null) collected.push(key);
+  }
+}
+
 export async function extractPhotoKeysFromExport(exportDir) {
   const detailsPath = path.join(exportDir, "panda-details.jsonl");
   const content = await readFile(detailsPath, "utf8");
@@ -69,12 +103,7 @@ export async function extractPhotoKeysFromExport(exportDir) {
   for (const line of content.split(/\r?\n/u)) {
     if (line.trim() === "") continue;
     const detail = JSON.parse(line);
-    if (!Array.isArray(detail.media)) continue;
-    for (const item of detail.media) {
-      if (typeof item?.objectKey === "string" && item.objectKey.startsWith("pandas/photos/")) {
-        collected.push(item.objectKey);
-      }
-    }
+    collectPhotoKeys(detail.media, collected);
   }
   return normalizePublishedPhotoKeys(collected);
 }
@@ -129,12 +158,7 @@ export async function fetchPhotoKeysFromApi({ base, fetchJson = defaultFetchJson
   });
   const collected = [];
   for (const detail of details) {
-    if (!Array.isArray(detail.media)) continue;
-    for (const item of detail.media) {
-      if (typeof item?.objectKey === "string" && item.objectKey.startsWith("pandas/photos/")) {
-        collected.push(item.objectKey);
-      }
-    }
+    collectPhotoKeys(detail.media, collected);
   }
   return normalizePublishedPhotoKeys(collected);
 }
