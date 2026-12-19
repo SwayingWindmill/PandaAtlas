@@ -13,11 +13,13 @@
    - `DatabaseService.withRequest()` 在 `AsyncLocalStorage` 中为该请求创建 `new pg.Pool(..., max = 1, min = 0)` 和 `Kysely` 实例，并在 `finally` 中执行 `await db.destroy()`；代码注释明确说明 Hyperdrive origin 上限为 **5 个连接**（单请求单连接，以容纳多请求并发重叠）。
    - `services/api/src/platform/config/app-config.ts` 默认数据库连接超时参数：`DB_POOL_MAX=1`（允许范围 1–10）、`DB_CONNECTION_TIMEOUT_MS=5000`、`DB_IDLE_TIMEOUT_MS=10000`、`DB_MAX_LIFETIME_SECONDS=300`、`DB_STATEMENT_TIMEOUT_MS=10000`、`DB_IDLE_TRANSACTION_TIMEOUT_MS=5000`。
    - 并发隔离行为由 `services/api/test/database-concurrency.spec.ts` 验证。
-3. **`PublicReadCache` 命中路径 vs 直连 Postgres 路由**（见 `services/api/src/modules/public-read/infrastructure/public-read-cache.ts` 与 `services/api/src/modules/public-read/infrastructure/caching-public-read.repository.ts`）：
-   - **实例内存代际缓存路由（热命中不占用 Postgres 连接）**：`/api/v2/release`、`/api/v2/pandas`、`/api/v2/pandas/:slug`、`/api/v2/panda-covers`、`/api/v2/places`、`/api/v2/places/:slug`、`/api/v2/institutions`、`/api/v2/institutions/:slug`、`/api/v2/lineage`、`/api/v2/residencies`、`/api/v2/life-events`、`/api/v2/evidence/:sourceId`、`/api/v2/stats`。上述读取通过代际键与同键单飞去重（`loads` Map）缓存；Kysely 在首次执行 SQL 前不会向 `pg.Pool` 借连接，因此缓存命中时不会消耗 Hyperdrive 的 5 连接配额。
-   - **未进 `PublicReadCache`、每请求查库路由（主要容量瓶颈）**：
-     - `PostgresJsonCatalogStore`（见 `services/api/src/modules/catalog/http/catalog.controllers.ts` 与 `services/api/src/modules/catalog/infrastructure/postgres-json-catalog.store.ts`）：`/api/v2/learning`、`/api/v2/comparisons`、`/api/v2/overseas-status`、`/api/v2/venue-news`。
-     - `/api/v2/popular-pandas`（`PopularityApplication.popular()` 复用缓存的熊猫列表后，仍每次查 `engagement.favorites`）、`/api/v2/updates`、`/ready`、`/api/v2/games/*` 及所有需要鉴权的 `/api/v2/me/*` 路由。
+3. **缓存命中路径 vs 直连 Postgres 路由**（截至 `8ddaf34e`，含 `#974`、`#1000`、`#1004`）：
+   - **`PublicReadCache` 实例内存代际缓存（热命中不占用 Postgres 连接）**（见 `services/api/src/modules/public-read/infrastructure/public-read-cache.ts` 与 `services/api/src/modules/public-read/infrastructure/caching-public-read.repository.ts`）：`/api/v2/release`、`/api/v2/pandas`、`/api/v2/pandas/:slug`、`/api/v2/places`、`/api/v2/places/:slug`、`/api/v2/institutions`、`/api/v2/institutions/:slug`、`/api/v2/lineage`、`/api/v2/residencies`、`/api/v2/life-events`、`/api/v2/evidence/:sourceId`、`/api/v2/stats`（以及内部读取 `corpusVersion`、`getPandaSummary`）。通过代际键与同键单飞去重（`loads` Map）缓存；Kysely 在首次执行 SQL 前不会向 `pg.Pool` 借连接，命中时不消耗 Hyperdrive 的 5 连接配额。
+     - `#974` 起，`PublicReadCache` 增加 LRU 容量上限（默认 `maxEntries = 512`）与键长上限（默认 `maxKeyLength = 256`，超长直接回源不缓存），并且**仅缓存 `result.kind === "ok"`**，不再保留 `not_found` 或 `unavailable` 结果。
+     - `listPandaCovers`（`/api/v2/panda-covers`）**已移出缓存**，避免匿名调用方用任意 UUID 子集组合放大实例内存；`getDeliverableCorpusSources()` 同样不缓存。
+   - **`CachedCatalogReader` 实例内存短 TTL 缓存**（`#1000`，见 `services/api/src/modules/catalog/infrastructure/cached-catalog-reader.ts` 与 `services/api/src/modules/catalog/catalog.module.ts`）：对 `PostgresJsonCatalogStore` 的 4 张只读 JSON 目录表（`learning.catalog`、`place.comparison_catalog`、`place.overseas_status_catalog`、`place.venue_news_catalog`）做已校验投影缓存，默认 TTL **60 秒**（由 `CATALOG_CACHE_TTL_SECONDS` 配置，允许 `0–3600`），带 `inFlight` 单飞去重、仅缓存非空行，并注册到 `PublicCacheConsumerService.registerInvalidator()` 随发布变更失效。因此 `/api/v2/learning`、`/api/v2/comparisons`、`/api/v2/overseas-status` 在热命中期间不再占连接；`/api/v2/venue-news` 仅缓存静态目录 `place.venue_news_catalog`，其合并的实时官方动态查询 `news.listPublishedOfficialVenueNews(institution)` **仍未缓存**。
+   - **`PopularityApplication.popular()` 短 TTL 缓存**（`#1004`，见 `services/api/src/modules/popularity/application/popularity.application.ts` 与 `services/api/src/modules/popularity/popularity.module.ts`）：`/api/v2/popular-pandas` 在复用缓存熊猫列表基础上，增加隔离级 TTL 缓存（默认 **60 秒**，注入 `config.catalogCacheTtlSeconds * 1_000`）与 `inFlight` 单飞去重，仅在 `pandas.kind === "ok"` 时写入缓存。
+   - **仍直连 Postgres 的路由**：`/api/v2/panda-covers`、`/api/v2/venue-news` 中的实时官方动态查询、`/api/v2/news`、`/api/v2/updates`、`/ready`、`/api/v2/games/*` 及所有需要鉴权的 `/api/v2/me/*` 路由。
 
 ## 2. 压测脚本用法与安全护栏 (`scripts/development/load-test-api.mjs`)
 
@@ -42,7 +44,7 @@ node scripts/development/load-test-api.mjs --base-url http://127.0.0.1:3001 --sc
 
 ## 3. 本机 NestJS 实测基线（回环模拟，非生产实测）
 
-> **测试条件说明**：以下数据来自在开发机 Windows 回环端口运行完整编译版 `@zhipanda/api` NestJS 应用（`createApplication()` + `DatabaseService.withRequest()` + `PublicReadCache` + `Kysely`），但在数据库驱动边界使用 **5 槽位信号量**模拟 Hyperdrive 5 连接上限，并为每次 SQL 查询注入 `15ms` 延迟（受 Windows 默认约 `15.6ms` 定时器粒度影响，单次模拟查询实际落点约 `30ms`）。**本数据用于验证缓存旁路效应与 >5 并发排队拐点，不代表真实东京 Cloudflare Worker ↔ Supabase Postgres 的网络/磁盘 I/O 与生产吞吐。**
+> **测试条件说明**：以下历史基线采自 `#974`、`#1000`、`#1004` 合并前，在开发机 Windows 回环端口运行完整编译版 `@zhipanda/api` NestJS 应用（`createApplication()` + `DatabaseService.withRequest()` + `PublicReadCache` + `Kysely`），但在数据库驱动边界使用 **5 槽位信号量**模拟 Hyperdrive 5 连接上限，并为每次 SQL 查询注入 `15ms` 延迟（受 Windows 默认约 `15.6ms` 定时器粒度影响，单次模拟查询实际落点约 `30ms`）。**本数据用于验证缓存旁路效应与 >5 并发排队拐点，不代表真实东京 Cloudflare Worker ↔ Supabase Postgres 的网络/磁盘 I/O 与生产吞吐。** 新基线下 `/api/v2/learning`、`/api/v2/comparisons`、`/api/v2/overseas-status`、`/api/v2/popular-pandas` 热命中已不再查库，`/api/v2/panda-covers` 改为回源查库。
 
 ### 3.1 `public-cached`（先预热 10 次后，每档 100 请求）
 
@@ -86,9 +88,11 @@ node scripts/development/load-test-api.mjs --base-url http://127.0.0.1:3001 --sc
 
 ## 4. 低成本缓存优化与 Supabase Free → Pro 扩容阈值
 
-1. **优先做零成本代码优化（比升级数据库更立竿见影）**：
-   - 将 `PostgresJsonCatalogStore` 读取的 4 张高频只读 JSON 目录表（`learning.catalog`、`place.comparison_catalog`、`place.overseas_status_catalog`、`place.venue_news_catalog`）接入 `PublicReadCache` 或发布代际失效机制；这 4 个接口的内容只在内容批次或发布变更时变化，接入后可直接把首页/科普/对比/新闻页的常规流量从 5 连接池完全移出。
-   - 对 `/api/v2/popular-pandas` 考虑增加短 TTL（例如 60 秒）隔离级汇总缓存，避免突发流量下每次请求都做 `engagement.favorites` 分组聚合。
+1. **低成本代码优化状态与后续项**：
+   - **已完成（`#1000`）**：`PostgresJsonCatalogStore` 的 4 张只读 JSON 目录表已通过 `CachedCatalogReader` 接入隔离级 TTL 缓存（默认 60 秒）并随发布变更失效。
+   - **已完成（`#1004`）**：`/api/v2/popular-pandas` 已接入隔离级 TTL 缓存（默认 60 秒）与 `inFlight` 单飞去重。
+   - **已完成（`#974`）**：`PublicReadCache` 已加 LRU 容量上限（512 条）、键长上限（256 字符），仅缓存 `result.kind === "ok"`，并移除 `/api/v2/panda-covers` 缓存以防内存膨胀。
+   - **后续可选优化**：若实时动态接入后 `/api/v2/venue-news` 或 `/api/v2/news` 成为热点，再为 `news.listPublishedOfficialVenueNews()` 与公开新闻列表补短 TTL 缓存。
 2. **建议升级 Supabase Pro（与提升 Hyperdrive/连接池上限）的明确触发阈值**：
    - **并发排队阈值**：未缓存写库/用户态接口的稳态并发持续超过 **5**，导致生产接口 p95 排队延迟持续高于 **300ms**，或日志出现 `DB_CONNECTION_TIMEOUT_MS`（5000ms）连接超时 / Hyperdrive 池耗尽错误。
    - **Free 配额与运维红线**：接近 Supabase Free 方案额度（500 MB 数据库容量、5 GB 出站流量或 50,000 MAU），或进入公开商业推广期需要每日自动备份与时间点恢复（PITR）能力以保障用户与投稿数据安全。
