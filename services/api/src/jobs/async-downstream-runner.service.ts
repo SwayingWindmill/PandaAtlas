@@ -1,3 +1,8 @@
+import {
+  ANALYTICS_RETENTION_BATCH_SIZE,
+  ANALYTICS_UNAUTHENTICATED_RETENTION_DAYS,
+  type AnalyticsApplication,
+} from "../modules/analytics/application/analytics.application.js";
 import type { AuditEventConsumerService } from "../modules/audit/infrastructure/audit-event-consumer.service.js";
 import type { BirthdayReminderScannerService } from "../modules/notification/infrastructure/birthday-reminder-scanner.service.js";
 import type { NotificationEventConsumerService } from "../modules/notification/infrastructure/notification-event-consumer.service.js";
@@ -35,11 +40,12 @@ export class AsyncDownstreamRunnerService {
     private readonly heartbeat: AsyncDownstreamHeartbeat,
     private readonly logger: Pick<StructuredLoggerService, "write">,
     private readonly birthdayScanner?: Pick<BirthdayReminderScannerService, "scanDueReminders">,
+    private readonly analyticsRetention?: Pick<AnalyticsApplication, "pruneExpiredUnauthenticatedEvents">,
   ) {}
 
   // Runs every stage even when an earlier one fails, so one broken stage cannot hold back the others.
   // The heartbeat records only a cycle in which every stage completed; a failed stage fails the cycle.
-  public async runCycle(effects: AsyncDownstreamEffects) {
+  public async runCycle(effects: AsyncDownstreamEffects, now = new Date()) {
     const failures: Array<{ stage: string; error: unknown }> = [];
     const run = async <T>(stage: string, work: () => Promise<T>): Promise<T | undefined> => {
       try {
@@ -74,6 +80,14 @@ export class AsyncDownstreamRunnerService {
       ? await run("dispatchFinal", () => this.dispatcher.dispatchBatch(50))
       : IDLE_DISPATCH;
     const audit = await run("audit", () => this.audit.processBatch(50));
+    const retention = this.analyticsRetention;
+    const cutoff = new Date(now.getTime() - ANALYTICS_UNAUTHENTICATED_RETENTION_DAYS * 86_400_000);
+    const analyticsRetention =
+      retention === undefined
+        ? { deleted: 0 }
+        : await run("analyticsRetention", () =>
+            retention.pruneExpiredUnauthenticatedEvents(cutoff, ANALYTICS_RETENTION_BATCH_SIZE),
+          );
     const stages = {
       birthdayReminders,
       dispatchInitial,
@@ -85,6 +99,7 @@ export class AsyncDownstreamRunnerService {
       provider,
       dispatchFinal,
       audit,
+      analyticsRetention,
     };
     if (failures.length > 0) {
       const summary = failures

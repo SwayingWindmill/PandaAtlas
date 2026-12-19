@@ -3168,6 +3168,8 @@ CREATE INDEX "idx_engagement_analytics_events_install_occurred" ON "engagement".
 
 CREATE INDEX "idx_engagement_analytics_events_name_occurred" ON "engagement"."analytics_events" USING "btree" ("name", "occurred_at");
 
+CREATE INDEX "idx_engagement_analytics_events_unauth_received" ON "engagement"."analytics_events" USING "btree" ("received_at") WHERE ("account_id" IS NULL);
+
 CREATE INDEX "idx_engagement_collection_pandas_time" ON "engagement"."collection_pandas" USING "btree" ("collection_id", "added_at", "panda_id");
 
 CREATE UNIQUE INDEX "idx_engagement_collections_account_name" ON "engagement"."collections" USING "btree" ("account_id", "lower"(TRIM(BOTH FROM "name")));

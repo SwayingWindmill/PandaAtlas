@@ -19,7 +19,11 @@ function stage(name: string, calls: string[], options: { fail?: boolean; receive
   };
 }
 
-function runner(failing: string | undefined, busy: { name: string; received?: number; dispatched?: number } | undefined = undefined) {
+function runner(
+  failing: string | undefined,
+  busy: { name: string; received?: number; dispatched?: number } | undefined = undefined,
+  analyticsRetention?: { pruneExpiredUnauthenticatedEvents: (cutoff: Date, batchSize?: number) => Promise<{ deleted: number }> },
+) {
   const calls: string[] = [];
   const logs: Array<{ level: string; message: string; fields?: Record<string, unknown> }> = [];
   let heartbeats = 0;
@@ -38,6 +42,7 @@ function runner(failing: string | undefined, busy: { name: string; received?: nu
     { recordSuccess: () => { heartbeats += 1; return Promise.resolve(); } } as never,
     { write: (level: string, message: string, fields?: Record<string, unknown>) => { logs.push({ level, message, fields }); } },
     { scanDueReminders: () => { calls.push("birthdayReminders"); return Promise.resolve({ scanned: 0, emitted: 0 }); } },
+    analyticsRetention,
   );
   return { service, calls, logs, heartbeats: () => heartbeats };
 }
@@ -80,5 +85,24 @@ describe("AsyncDownstreamRunnerService", () => {
       },
     ]);
     expect(heartbeats()).toBe(0);
+  });
+
+  it("runs analyticsRetention with a 90-day cutoff and bounded batch size", async () => {
+    const now = new Date("2026-12-19T12:00:00Z");
+    const observed: Array<{ cutoff: Date; batchSize?: number }> = [];
+    const { service, calls, heartbeats } = runner(undefined, undefined, {
+      pruneExpiredUnauthenticatedEvents: (cutoff, batchSize) => {
+        calls.push("analyticsRetention");
+        observed.push({ cutoff, batchSize });
+        return Promise.resolve({ deleted: 4 });
+      },
+    });
+    const stages = await service.runCycle(effects, now);
+    expect(stages.analyticsRetention).toEqual({ deleted: 4 });
+    expect(observed).toEqual([{ cutoff: new Date(now.getTime() - 90 * 86_400_000), batchSize: 500 }]);
+    expect(calls).toEqual([
+      "birthdayReminders", "dispatch", "publicCache", "updates", "notification", "privacy", "provider", "audit", "analyticsRetention",
+    ]);
+    expect(heartbeats()).toBe(1);
   });
 });

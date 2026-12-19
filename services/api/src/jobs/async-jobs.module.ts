@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { AnalyticsModule } from "../modules/analytics/analytics.module.js";
+import { ANALYTICS_PORT, type AnalyticsApplication } from "../modules/analytics/application/analytics.application.js";
 import { AuditModule } from "../modules/audit/audit.module.js";
 import { AuditEventConsumerService } from "../modules/audit/infrastructure/audit-event-consumer.service.js";
 import { BirthdayReminderScannerService } from "../modules/notification/infrastructure/birthday-reminder-scanner.service.js";
@@ -20,7 +22,7 @@ import { StructuredLoggerService } from "../platform/observability/structured-lo
 import { AsyncDownstreamRunnerService } from "./async-downstream-runner.service.js";
 
 @Module({
-  imports: [ConfigModule, IntegrationModule, ObservabilityModule, UpdatesModule, NotificationModule, PrivacyModule, AuditModule, PublicReadModule],
+  imports: [ConfigModule, IntegrationModule, ObservabilityModule, UpdatesModule, NotificationModule, PrivacyModule, AuditModule, PublicReadModule, AnalyticsModule],
   providers: [
     {
       provide: AsyncDownstreamRunnerService,
@@ -35,6 +37,7 @@ import { AsyncDownstreamRunnerService } from "./async-downstream-runner.service.
         heartbeat: AsyncDownstreamHeartbeat,
         logger: StructuredLoggerService,
         birthdayScanner: BirthdayReminderScannerService,
+        analytics: AnalyticsApplication,
       ) =>
         new AsyncDownstreamRunnerService(
           dispatcher,
@@ -47,6 +50,7 @@ import { AsyncDownstreamRunnerService } from "./async-downstream-runner.service.
           heartbeat,
           logger,
           birthdayScanner,
+          analytics,
         ),
       inject: [
         OutboxDispatcherService,
@@ -59,6 +63,7 @@ import { AsyncDownstreamRunnerService } from "./async-downstream-runner.service.
         AsyncDownstreamHeartbeat,
         StructuredLoggerService,
         BirthdayReminderScannerService,
+        ANALYTICS_PORT,
       ],
     },
   ],
