@@ -1,8 +1,8 @@
 {
   "$comment": "Canonical slugs and Chinese names in the published panda release. Refresh with scripts/curation/refresh_published_pandas.py.",
   "source": "https://api.zhipanda.com/api/v2/pandas",
-  "fetchedOn": "2026-11-19",
-  "releaseVersion": "2026.10.31.1",
+  "fetchedOn": "2026-12-19",
+  "releaseVersion": "2026.12.09.1",
   "slugs": [
     "a-bao",
     "a-jie-ningbo-2015",
@@ -984,7 +984,7 @@
       "slug": "ai-bang-2016-cub-66",
       "namesZh": [
         "2016 Ai Bang's Cub / 爱浜2016仔",
-        "爱浜2016仔"
+        "爱浜的 2016 年幼崽"
       ]
     },
     {
@@ -1090,7 +1090,7 @@
     {
       "slug": "an-an-qinling-bounded-mother",
       "namesZh": [
-        "秦岭2022幼崽母系依赖节点"
+        "安安"
       ]
     },
     {
@@ -1412,7 +1412,7 @@
     {
       "slug": "can-can-cub-2025",
       "namesZh": [
-        "璨璨幼崽"
+        "璨璨的 2024 年幼崽"
       ]
     },
     {
@@ -1869,7 +1869,7 @@
     {
       "slug": "en-en-cub-2026",
       "namesZh": [
-        "恩恩2026幼崽"
+        "恩恩的 2026 年幼崽"
       ]
     },
     {
@@ -1916,7 +1916,7 @@
     {
       "slug": "everland-cub-2026",
       "namesZh": [
-        "爱宝乐园2026雌性幼崽"
+        "曙宝"
       ]
     },
     {
@@ -1967,7 +1967,7 @@
     {
       "slug": "feifei-unnamed-male-twin-2006",
       "namesZh": [
-        "妃妃2006未具名雄性长仔"
+        "妃妃的 2006 年双胞胎哥哥"
       ]
     },
     {
@@ -2216,7 +2216,7 @@
     {
       "slug": "guoguo-unnamed-cub-2012",
       "namesZh": [
-        "帼帼2012未具名幼崽"
+        "帼帼的 2012 年幼崽"
       ]
     },
     {
@@ -3556,7 +3556,7 @@
     {
       "slug": "mang-zai-2026-cub-20260727",
       "namesZh": [
-        "莽仔2026幼崽"
+        "莽仔的 2026 年幼崽"
       ]
     },
     {
@@ -4276,13 +4276,13 @@
     {
       "slug": "qian-qian-2026-cub-a",
       "namesZh": [
-        "芊芊2026大崽"
+        "芊芊的 2026 年双胞胎哥哥"
       ]
     },
     {
       "slug": "qian-qian-2026-cub-b",
       "namesZh": [
-        "芊芊2026二崽"
+        "芊芊的 2026 年双胞胎弟弟"
       ]
     },
     {
@@ -5116,7 +5116,7 @@
     {
       "slug": "tan-tan-kobe-unnamed-cub-2008",
       "namesZh": [
-        "旦旦2008神户未具名幼仔"
+        "旦旦的 2008 年幼崽"
       ]
     },
     {
@@ -5232,7 +5232,7 @@
     {
       "slug": "ueno-shinshin-cub-2012",
       "namesZh": [
-        "上野真真×力力2012未具名雄仔"
+        "真真的 2012 年幼崽"
       ]
     },
     {
@@ -5343,7 +5343,7 @@
     {
       "slug": "xi-dou-cub-2025",
       "namesZh": [
-        "喜豆幼崽"
+        "喜豆的幼崽"
       ]
     },
     {
@@ -6210,7 +6210,7 @@
     {
       "slug": "yaya493-younger-twin-2006",
       "namesZh": [
-        "娅娅493 2006双胞胎妹妹"
+        "娅娅的 2006 年双胞胎妹妹"
       ]
     },
     {
