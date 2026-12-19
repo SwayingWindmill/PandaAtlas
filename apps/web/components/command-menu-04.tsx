@@ -198,7 +198,7 @@ export function GlobalArchiveSearch({
       title={zh ? "搜索熊猫世界" : "Search ZhiPanda"}
     >
       <CommandInput
-        className="h-auto! min-w-0 flex-1 bg-transparent py-0 text-base outline-none placeholder:text-[var(--pa-color-ink-muted)]"
+        className="h-auto! min-w-0 flex-1 rounded-[var(--pa-radius-sm)] bg-transparent py-1 text-base placeholder:text-[var(--pa-color-ink-muted)] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-transparent focus-visible:shadow-[var(--pa-focus-ring)]"
         endAdornment={
           <>
             {query ? (

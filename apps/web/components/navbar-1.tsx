@@ -97,7 +97,7 @@ export function Navbar1({
                     href={section.href as Route}
                     aria-current={isSectionActive(section) ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-10 items-center rounded-full px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] outline-none transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
+                      "inline-flex min-h-10 items-center rounded-full px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
                       isSectionActive(section) && "bg-[var(--pa-color-surface-subtle)] font-semibold text-[var(--pa-color-ink)]",
                     )}
                   >

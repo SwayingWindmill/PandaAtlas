@@ -155,7 +155,7 @@ function CommandInput({
         ref={mergeRefs(internalRef, ref)}
         data-slot="command-input"
         className={cn(
-          "flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-10 w-full rounded-md bg-transparent py-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-transparent focus-visible:shadow-[var(--pa-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}
