@@ -107,6 +107,7 @@ describe("CachingPublicReadRepository", () => {
   it("does not repeat a public read, including one Daily Panda makes for every guess", async () => {
     let lists = 0;
     let details = 0;
+    let summaries = 0;
     let releases = 0;
     const inner = {
       listPandas: () => {
@@ -115,6 +116,10 @@ describe("CachingPublicReadRepository", () => {
       },
       getPanda: () => {
         details += 1;
+        return Promise.resolve({ kind: "not_found" });
+      },
+      getPandaSummary: () => {
+        summaries += 1;
         return Promise.resolve({ kind: "not_found" });
       },
       currentRelease: () => {
@@ -128,11 +133,14 @@ describe("CachingPublicReadRepository", () => {
     await repository.listPandas();
     await repository.getPanda("hua-hua");
     await repository.getPanda("hua-hua");
+    await repository.getPandaSummary("panda-1");
+    await repository.getPandaSummary("panda-1");
     await repository.currentRelease();
     await repository.currentRelease();
 
     expect(lists).toBe(1);
     expect(details).toBe(1);
+    expect(summaries).toBe(1);
     expect(releases).toBe(2);
   });
 
