@@ -2129,7 +2129,7 @@ export interface components {
             /** Format: uuid */
             pandaId: string;
             /** Format: uuid */
-            placeId?: string;
+            placeId: string;
             /** Format: date */
             startOn?: string;
             /** Format: date */

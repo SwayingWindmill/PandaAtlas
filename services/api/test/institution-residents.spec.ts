@@ -32,8 +32,8 @@ describe("buildInstitutionResidents", () => {
   it("keeps a panda with an open stay as a resident even after an earlier closed one", () => {
     const { residents, former } = buildInstitutionResidents(
       [
-        { pandaId: "b", startOn: "2010-01-01", endOn: "2012-01-01" },
-        { pandaId: "b", startOn: "2015-01-01" },
+        { pandaId: "b", placeId: "place-a", startOn: "2010-01-01", endOn: "2012-01-01" },
+        { pandaId: "b", placeId: "place-a", startOn: "2015-01-01" },
       ],
       index,
     );
@@ -44,10 +44,10 @@ describe("buildInstitutionResidents", () => {
   it("gives former residents the span of their stays, newest departure first", () => {
     const { former } = buildInstitutionResidents(
       [
-        { pandaId: "c", startOn: "2000-12-06", endOn: "2005-01-01" },
-        { pandaId: "c", startOn: "2008-01-01", endOn: "2023-11-08" },
-        { pandaId: "a", startOn: "2013-08-23", endOn: "2017-02-21" },
-        { pandaId: "d" },
+        { pandaId: "c", placeId: "place-a", startOn: "2000-12-06", endOn: "2005-01-01" },
+        { pandaId: "c", placeId: "place-a", startOn: "2008-01-01", endOn: "2023-11-08" },
+        { pandaId: "a", placeId: "place-a", startOn: "2013-08-23", endOn: "2017-02-21" },
+        { pandaId: "d", placeId: "place-a" },
       ],
       index,
     );
@@ -60,8 +60,8 @@ describe("buildInstitutionResidents", () => {
   it("counts a panda as born here when a stay here starts on its birthday", () => {
     const { former, bornHereCount } = buildInstitutionResidents(
       [
-        { pandaId: "a", startOn: "2013-08-23", startPrecision: "day", endOn: "2017-02-21" },
-        { pandaId: "c", startOn: "2000-12-06", startPrecision: "day", endOn: "2023-11-08" },
+        { pandaId: "a", placeId: "place-a", startOn: "2013-08-23", startPrecision: "day", endOn: "2017-02-21" },
+        { pandaId: "c", placeId: "place-a", startOn: "2000-12-06", startPrecision: "day", endOn: "2023-11-08" },
       ],
       index,
     );
@@ -71,7 +71,7 @@ describe("buildInstitutionResidents", () => {
 
   it("does not count a year-precise arrival that happens to match a 1 January birthday", () => {
     const { bornHereCount } = buildInstitutionResidents(
-      [{ pandaId: "c", startOn: "2000-01-01", startPrecision: "year", endOn: "2005-01-01" }],
+      [{ pandaId: "c", placeId: "place-a", startOn: "2000-01-01", startPrecision: "year", endOn: "2005-01-01" }],
       index,
     );
     expect(bornHereCount).toBe(0);
@@ -86,21 +86,21 @@ describe("buildInstitutionResidents", () => {
     ]);
     const result = buildInstitutionResidents(
       [
-        { pandaId: "zz", startOn: "2020-01-01" },
-        { pandaId: "p1" },
-        { pandaId: "p2" },
-        { pandaId: "p3", startOn: "2010-01-01", endOn: "2020-05-01" },
-        { pandaId: "p4", startOn: "2012-01-01", endOn: "2020-02-01" },
+        { pandaId: "zz", placeId: "place-a", startOn: "2020-01-01" },
+        { pandaId: "p1", placeId: "place-a" },
+        { pandaId: "p2", placeId: "place-a" },
+        { pandaId: "p3", placeId: "place-a", startOn: "2010-01-01", endOn: "2020-05-01" },
+        { pandaId: "p4", placeId: "place-a", startOn: "2012-01-01", endOn: "2020-02-01" },
       ],
       customIndex,
     );
     expect(result.residents.map((item) => item.canonicalSlug)).toEqual(["alpha", "zeta"]);
     expect(result.former.map((item) => item.panda.canonicalSlug)).toEqual(["beta", "gamma"]);
     expect(result.stays).toEqual([
-      { pandaId: "p1" },
-      { pandaId: "p2" },
-      { pandaId: "p3", startOn: "2010-01-01", endOn: "2020-05-01" },
-      { pandaId: "p4", startOn: "2012-01-01", endOn: "2020-02-01" },
+      { pandaId: "p1", placeId: "place-a" },
+      { pandaId: "p2", placeId: "place-a" },
+      { pandaId: "p3", placeId: "place-a", startOn: "2010-01-01", endOn: "2020-05-01" },
+      { pandaId: "p4", placeId: "place-a", startOn: "2012-01-01", endOn: "2020-02-01" },
     ]);
     expect(result.bornHereCount).toBe(0);
   });

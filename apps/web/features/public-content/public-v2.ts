@@ -491,7 +491,8 @@ export const loadV2PublicPlace = cache(async (
     lineage: [],
   };
   const pandaIds = pandaIdsForPlace(placeCore, place.placeId);
-  const pandas = buildCorePandas(placeCore, pandaIds);
+  const pandaResidencies = residencies.filter((item) => item.startOn && pandaIds.has(item.pandaId));
+  const pandas = buildCorePandas({ ...placeCore, residencies: pandaResidencies }, pandaIds);
   return v2Envelope(
     { place: mapPlace(place), institutions: [], pandas },
     pandasCollection.release,
@@ -519,11 +520,10 @@ export const loadV2PublicInstitution = cache(async (
   const detail = readPublicResource(detailResult);
   if (!detail) return null;
   const allPandas = [...detail.residents, ...detail.former.map((item) => item.panda)];
-  const fallbackPlaceId = detail.places[0]?.placeId ?? "";
   const stays: V2Residency[] = detail.stays.map((stay, index) => ({
-    residencyId: `${stay.pandaId}:${stay.placeId ?? fallbackPlaceId}:${stay.startOn ?? ""}:${index}`,
+    residencyId: `${stay.pandaId}:${stay.placeId}:${stay.startOn ?? ""}:${index}`,
     pandaId: stay.pandaId,
-    placeId: stay.placeId ?? fallbackPlaceId,
+    placeId: stay.placeId,
     residencyType: "managed_care",
     ...(stay.startOn ? { startOn: stay.startOn } : {}),
     startPrecision: "day",

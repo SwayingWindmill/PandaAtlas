@@ -89,7 +89,7 @@ export interface PublicFormerResidentSummary {
 
 export interface PublicInstitutionStaySummary {
   pandaId: string;
-  placeId?: string;
+  placeId: string;
   startOn?: string;
   endOn?: string;
 }

@@ -6001,7 +6001,8 @@
           }
         },
         "required": [
-          "pandaId"
+          "pandaId",
+          "placeId"
         ]
       },
       "PublicInstitutionDetailDto": {

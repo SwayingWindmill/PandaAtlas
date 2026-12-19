@@ -6,7 +6,7 @@ import type {
 
 export interface InstitutionStayRecord {
   pandaId: string;
-  placeId?: string;
+  placeId: string;
   startOn?: string;
   startPrecision?: string;
   endOn?: string;
@@ -60,7 +60,7 @@ export function buildInstitutionResidents(
     for (const stay of own) {
       deliverableStays.push({
         pandaId,
-        ...(stay.placeId === undefined ? {} : { placeId: stay.placeId }),
+        placeId: stay.placeId,
         ...(stay.startOn === undefined ? {} : { startOn: stay.startOn }),
         ...(stay.endOn === undefined ? {} : { endOn: stay.endOn }),
       });

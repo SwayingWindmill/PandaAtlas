@@ -526,3 +526,51 @@ test("benchmark instrumentation: before vs after upstream call counts and payloa
     ),
   );
 });
+
+test("loadV2PublicPlace classifies pandas with concurrent open residencies using global current_place", async () => {
+  const originalFetch = globalThis.fetch;
+  const dualResidencies = [
+    {
+      residencyId: "res-dual-newer",
+      pandaId: IDS.baoLi,
+      placeId: IDS.atlanta,
+      residencyType: "managed_care",
+      startOn: "2025-01-01",
+      startPrecision: "day",
+      status: "confirmed",
+      sourceIds: [],
+    },
+    {
+      residencyId: "res-dual-older",
+      pandaId: IDS.baoLi,
+      placeId: IDS.washington,
+      residencyType: "managed_care",
+      startOn: "2024-10-15",
+      startPrecision: "day",
+      status: "confirmed",
+      sourceIds: [],
+    },
+  ];
+  const payloads = new Map([
+    ...FIXTURE_PAYLOADS,
+    ["/api/v2/residencies", JSON.stringify({ release: RELEASE, items: [...RESIDENCIES.filter((r) => r.residencyId !== "res-4"), ...dualResidencies] })],
+  ]);
+  globalThis.fetch = async (input) => {
+    const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const body = payloads.get(new URL(rawUrl).pathname);
+    if (body === undefined) return new Response("{}", { status: 404, headers: { "content-type": "application/json" } });
+    return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+  };
+  try {
+    const placeEnv = await withPublicReadRequest(() => withPublicGetCache(() => loadV2PublicPlace("smithsonian-national-zoo", "en")));
+    assert.ok(placeEnv);
+    const baoLi = placeEnv.data.pandas.find((panda) => panda.slug === "bao-li");
+    assert.ok(baoLi);
+    assert.equal(baoLi.current_place?.facility_id, IDS.atlanta);
+    const vm = buildPlacePageViewModel(placeEnv, "en");
+    assert.equal(vm.currentPandas.some((link) => link.href.endsWith("/bao-li")), false);
+    assert.equal(vm.historicalPandas.some((link) => link.href.endsWith("/bao-li")), true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

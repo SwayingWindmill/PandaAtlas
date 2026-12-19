@@ -512,8 +512,8 @@ export class PublicInstitutionStayDto {
   @ApiProperty({ format: "uuid" })
   public declare pandaId: string;
 
-  @ApiPropertyOptional({ format: "uuid" })
-  public declare placeId?: string;
+  @ApiProperty({ format: "uuid" })
+  public declare placeId: string;
 
   @ApiPropertyOptional({ format: "date" })
   public declare startOn?: string;
