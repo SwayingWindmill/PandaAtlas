@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "../../../platform/database/database.types.js";
 import type { DatabaseService } from "../../../platform/database/database.service.js";
 import type {
+  PublicCorpusVersion,
   PublicDeliverableCorpusSources,
   PublicEvidenceSummary,
   PublicFactSummary,
@@ -48,6 +50,15 @@ interface DeliveryControls {
 interface PublicSnapshot {
   release: PublicReadRelease;
   controls: DeliveryControls;
+}
+
+function corpusControlsSha256(controls: DeliveryControls): string {
+  const payload = JSON.stringify({
+    panda: [...controls.panda].sort(),
+    place: [...controls.place].sort(),
+    evidence: [...controls.evidence].sort(),
+  });
+  return createHash("sha256").update(payload).digest("hex");
 }
 
 interface PublicReadLineageRow {
@@ -589,6 +600,18 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         evidence: evidenceRows
           .filter((row) => !controls.evidence.has(row.source_id))
           .map((row) => this.mapEvidence(row)),
+      },
+    };
+  }
+
+  public async corpusVersion(): Promise<PublicReadResult<PublicCorpusVersion>> {
+    const current = await this.snapshot();
+    if (current === undefined) return { kind: "unavailable" };
+    return {
+      kind: "ok",
+      value: {
+        release: current.release,
+        controlsSha256: corpusControlsSha256(current.controls),
       },
     };
   }

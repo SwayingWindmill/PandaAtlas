@@ -185,6 +185,11 @@ export interface PublicPandaDetail {
   evidence: PublicEvidenceSummary[];
 }
 
+export interface PublicCorpusVersion {
+  release: PublicReadRelease;
+  controlsSha256: string;
+}
+
 export type PublicReadResult<T> =
   | { kind: "unavailable" }
   | { kind: "not_found" }
@@ -192,6 +197,7 @@ export type PublicReadResult<T> =
 
 export interface PublicReadPort {
   currentRelease(): Promise<PublicReadResult<PublicReadRelease>>;
+  corpusVersion(): Promise<PublicReadResult<PublicCorpusVersion>>;
   listPandas(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicPandaSummary[] }>>;
   getPanda(slug: string): Promise<PublicReadResult<PublicPandaDetail>>;
   /** The first deliverable image of each requested panda, in display order. */

@@ -151,6 +151,42 @@ describe("CachingPublicReadRepository", () => {
 
     expect(corpusReads).toBe(2);
   });
+
+  it("caches corpusVersion across reads, drops it on invalidate, and does not cache unavailable", async () => {
+    let calls = 0;
+    let available = false;
+    const inner = {
+      corpusVersion: () => {
+        calls += 1;
+        return Promise.resolve(
+          available
+            ? { kind: "ok", value: { release: RELEASE, controlsSha256: `hash-${calls}` } }
+            : { kind: "unavailable" },
+        );
+      },
+    } as unknown as PublicReadPort;
+    const cache = new PublicReadCache();
+    const repository = new CachingPublicReadRepository(inner, cache);
+
+    await expect(repository.corpusVersion()).resolves.toEqual({ kind: "unavailable" });
+    available = true;
+    await expect(repository.corpusVersion()).resolves.toEqual({
+      kind: "ok",
+      value: { release: RELEASE, controlsSha256: "hash-2" },
+    });
+    await expect(repository.corpusVersion()).resolves.toEqual({
+      kind: "ok",
+      value: { release: RELEASE, controlsSha256: "hash-2" },
+    });
+    expect(calls).toBe(2);
+
+    await cache.invalidate();
+    await expect(repository.corpusVersion()).resolves.toEqual({
+      kind: "ok",
+      value: { release: RELEASE, controlsSha256: "hash-3" },
+    });
+    expect(calls).toBe(3);
+  });
 });
 
 describe("PostgresPublicReadRepository snapshot", () => {
@@ -551,5 +587,69 @@ describe("PostgresPublicReadRepository snapshot", () => {
       },
     ]);
     expect(result.value.bornHereCount).toBe(1);
+  });
+
+  it("computes corpusVersion from cached snapshot and changes hash on panda, place, and evidence takedowns", async () => {
+    let events: { control_kind: string; resource_kind: string | null; resource_id: string | null; action: string }[] = [
+      { control_kind: "resource_takedown", resource_kind: "panda", resource_id: "p-2", action: "apply" },
+      { control_kind: "resource_takedown", resource_kind: "panda", resource_id: "p-1", action: "apply" },
+      { control_kind: "resource_takedown", resource_kind: "media", resource_id: "m-1", action: "apply" },
+    ];
+    const calls: string[] = [];
+    const db = chain((table, many) => {
+      calls.push(`${many ? "many" : "one"}:${table}`);
+      if (table.startsWith("publication.current_release")) {
+        return { release_id: RELEASE.releaseId, version: RELEASE.version, lifecycle_state: "sealed" };
+      }
+      if (table === "publication.delivery_control_events") return events;
+      return many ? [] : undefined;
+    });
+    const cache = new PublicReadCache();
+    const repository = new PostgresPublicReadRepository({ db } as never, cache);
+
+    const first = await repository.corpusVersion();
+    const second = await repository.corpusVersion();
+    expect(first).toEqual(second);
+    expect(first.kind).toBe("ok");
+    if (first.kind !== "ok") return;
+    expect(first.value.release).toEqual(RELEASE);
+    expect(first.value.controlsSha256).toMatch(/^[0-9a-f]{64}$/u);
+    expect(calls.filter((call) => call.startsWith("one:publication.current_release"))).toHaveLength(1);
+
+    // Reordering events or changing media takedowns keeps the same corpus controls hash.
+    events = [
+      { control_kind: "resource_takedown", resource_kind: "panda", resource_id: "p-1", action: "apply" },
+      { control_kind: "resource_takedown", resource_kind: "panda", resource_id: "p-2", action: "apply" },
+      { control_kind: "resource_takedown", resource_kind: "media", resource_id: "m-99", action: "apply" },
+    ];
+    await cache.invalidate();
+    const sameControls = await repository.corpusVersion();
+    expect(sameControls).toEqual(first);
+
+    // Adding a place or evidence takedown changes controlsSha256.
+    events = [
+      ...events,
+      { control_kind: "resource_takedown", resource_kind: "place", resource_id: "pl-1", action: "apply" },
+    ];
+    await cache.invalidate();
+    const afterPlace = await repository.corpusVersion();
+    expect(afterPlace.kind).toBe("ok");
+    if (afterPlace.kind !== "ok") return;
+    expect(afterPlace.value.controlsSha256).not.toBe(first.value.controlsSha256);
+
+    events = [
+      ...events,
+      { control_kind: "resource_takedown", resource_kind: "evidence", resource_id: "ev-1", action: "apply" },
+    ];
+    await cache.invalidate();
+    const afterEvidence = await repository.corpusVersion();
+    expect(afterEvidence.kind).toBe("ok");
+    if (afterEvidence.kind !== "ok") return;
+    expect(afterEvidence.value.controlsSha256).not.toBe(afterPlace.value.controlsSha256);
+
+    // Suspending the release makes corpusVersion unavailable.
+    events = [{ control_kind: "release_suspension", resource_kind: null, resource_id: null, action: "apply" }];
+    await cache.invalidate();
+    await expect(repository.corpusVersion()).resolves.toEqual({ kind: "unavailable" });
   });
 });

@@ -11,6 +11,11 @@ export interface JsonCatalogRow {
   document: unknown;
 }
 
+export interface JsonCatalogVersion {
+  version: string;
+  updatedAt: string;
+}
+
 export class PostgresJsonCatalogStore {
   public constructor(private readonly database: DatabaseService) {}
 
@@ -21,5 +26,16 @@ export class PostgresJsonCatalogStore {
       .where("catalog_id", "=", 1)
       .executeTakeFirst();
     return row === undefined ? null : { version: row.version, document: row.document };
+  }
+
+  public async version(table: JsonCatalogTable): Promise<JsonCatalogVersion | null> {
+    const row = await this.database.db
+      .selectFrom(table)
+      .select(["version", "updated_at"])
+      .where("catalog_id", "=", 1)
+      .executeTakeFirst();
+    if (row === undefined) return null;
+    const updatedAt = row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at);
+    return { version: row.version, updatedAt };
   }
 }
