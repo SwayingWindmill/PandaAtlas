@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.09.1",
-  "updatedAt": "2026-12-09T12:00:00+08:00",
+  "version": "2026.12.20.1",
+  "updatedAt": "2026-12-20T00:55:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -1074,6 +1074,267 @@
       "accessState": "accessible",
       "evidenceTier": "secondary",
       "publicSummary": "记者在卧龙神树坪基地见到乔乔、泰山、红豆等数十只大熊猫。"
+    },
+    {
+      "key": "news-2026-12-18-huanlili-yuandudu-chengdu",
+      "publisher": "新华网",
+      "title": "旅法大熊猫“欢黎黎”“圆嘟嘟”平安回国",
+      "url": "https://www.news.cn/world/20261218/2abb963f686b47bbb5cf0ab6b1ddf236/c.html",
+      "publishedOn": "2026-12-18",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "北京时间 2026-12-18，旅法大熊猫“欢黎黎”“圆嘟嘟”平安回国并转运至成都大熊猫繁育研究基地接受隔离检疫。"
+    },
+    {
+      "key": "news-2026-09-27-pingping-fushuang-atlanta",
+      "publisher": "新华网",
+      "title": "大熊猫“平平”“福双”已启程赴美",
+      "url": "https://www.news.cn/world/20260927/53aaa9e48e5148aca6c411626165516f/c.html",
+      "publishedOn": "2026-09-27",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-09-27，大熊猫“平平”（雄性，2020-03-17）和“福双”（雌性，2020-10-18）乘包机前往美国亚特兰大动物园，开启十年旅居生活。"
+    },
+    {
+      "key": "people-2026-11-08-pingping-fushuang-debut",
+      "publisher": "人民网",
+      "title": "旅美大熊猫“平平”“福双”在亚特兰大首次公开亮相",
+      "url": "https://world.people.com.cn/n1/2026/1108/c1002-40829983.html",
+      "publishedOn": "2026-11-08",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "当地时间 2026-09-27 抵达亚特兰大，2026-11-06 在美国亚特兰大动物园大熊猫馆正式公开亮相。"
+    },
+    {
+      "key": "bjd-2026-07-16-beijing-zoo-new-pavilion",
+      "publisher": "北京日报客户端",
+      "title": "萌兰、福星、白天……5只大熊猫集体亮相新馆，新家长啥样？",
+      "url": "https://xinwen.bjd.com.cn/content/s6a58615be4b03fa51a818c0e.html",
+      "publishedOn": "2026-07-16",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-07-16 北京动物园大熊猫新馆开放，“萌兰”“福星”“白天”“吉年”“福将”集体亮相。"
+    },
+    {
+      "key": "bjd-2026-01-17-fuzhou-panda-world",
+      "publisher": "央视新闻客户端（北京日报客户端转载）",
+      "title": "福州熊猫世界今日开园，快来认识下“五宝”吧",
+      "url": "https://xinwen.bjd.com.cn/content/s696b45a4e4b0687a288fdcf7.html",
+      "publishedOn": "2026-01-17",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-01-17 福州熊猫世界升级开园，“启程”“启航”“荣耀”“晶亮”“艾伦”五只大熊猫正式亮相。"
+    },
+    {
+      "key": "forestry-2026-10-31-langyue-yaan",
+      "publisher": "新华社（国家林业和草原局政府网转载）",
+      "title": "旅居荷兰欧维汉动物园大熊猫“朗月”平安回国",
+      "url": "https://www.forestry.gov.cn/lyj/1/lcdt/20261031/694450.html",
+      "publishedOn": "2026-10-31",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-10-31，旅居荷兰欧维汉动物园的大熊猫“朗月”抵达成都并前往中国大熊猫保护研究中心雅安基地接受隔离检疫。"
+    },
+    {
+      "key": "chinanews-2026-10-31-langyue-yaan",
+      "publisher": "央视新闻客户端（中新网转载）",
+      "title": "旅荷大熊猫“朗月”抵达雅安基地 开启30天隔离检疫",
+      "url": "https://www.chinanews.com.cn/sh/2026/10-31/10724004.shtml",
+      "publishedOn": "2026-10-31",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认“朗月”（2024 年 7 月生，父母“星雅”“武雯”）于 2026-10-31 抵达熊猫中心雅安基地。"
+    },
+    {
+      "key": "stdaily-2026-12-01-ziyu-xingyun-chengdu",
+      "publisher": "央视新闻客户端（中国科技网转载）",
+      "title": "大熊猫“子羽”和“星运”将赴法国参加新一轮大熊猫保护国际合作",
+      "url": "https://www.stdaily.com/web/gdxw/2026-12/01/content_622642.html",
+      "publishedOn": "2026-12-01",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认“子羽”（徵羽，雄性，2022-06-16 生）和“星运”（雌性，2023-07-05 生）现属成都大熊猫繁育研究基地，将赴法国博瓦勒动物园。"
+    },
+    {
+      "key": "cnr-2026-12-01-ziyu-xingyun-chengdu",
+      "publisher": "央视新闻客户端（央广网转载）",
+      "title": "大熊猫“子羽”和“星运”将赴法国参加新一轮大熊猫保护国际合作",
+      "url": "https://news.cnr.cn/native/gd/20261201/t20261201_527889151.shtml",
+      "publishedOn": "2026-12-01",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道确认来自成都大熊猫繁育研究基地的大熊猫“子羽”（徵羽）和“星运”将赴法国博瓦勒动物园开展十年合作。"
+    },
+    {
+      "key": "scol-2026-03-20-zhizhi-twins-chengdu",
+      "publisher": "四川在线",
+      "title": "成都熊猫基地名场面！熊猫芝芝带娃营业，龙凤胎性格反差萌翻游客",
+      "url": "https://sichuan.scol.com.cn/ggxw/202603/83225516.html",
+      "publishedOn": "2026-03-20",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-03-19 记者在成都大熊猫繁育研究基地月亮产房看到“芝芝”及其 2024 年 6 月所生龙凤胎“芝书”“芝画”。"
+    },
+    {
+      "key": "pandapia-kenian-2026",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：科念 / Ke Nian",
+      "url": "https://pandapia.com/panda/view.html?id=OTI0",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "科念于 2022-06-22 出生于成都大熊猫繁育研究基地，时间轴记录 2026-04-16 搬至都江堰熊猫谷并展出。"
+    },
+    {
+      "key": "people-2026-02-22-moscow-zoo",
+      "publisher": "人民网",
+      "title": "莫斯科动物园启动春节系列庆祝活动",
+      "url": "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html",
+      "publishedOn": "2026-02-22",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认“如意”（2019 年 4 月抵俄）、“丁丁”（2019 年 4 月抵俄）与“喀秋莎”2026 年 2 月现居莫斯科动物园。"
+    },
+    {
+      "key": "xinhua-en-2026-10-31-ouwehands",
+      "publisher": "Xinhua",
+      "title": "\"One day, I want to visit her in China\" -- Dutch visitors see off giant panda Lang Yue",
+      "url": "https://english.news.cn/20261031/e15bb0ec6ab74b658ef8c1c983ae0f5a/c.html",
+      "publishedOn": "2026-10-31",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认“武雯”（Wu Wen）和“星雅”（Xing Ya）于 2017 年抵荷并仍居于荷兰欧维汉动物园；幼崽“朗月”于 2026-10-30 告别启程回国。"
+    },
+    {
+      "key": "cns-2026-02-18-adelaide-zoo",
+      "publisher": "中新社（中国驻阿德莱德总领事馆转载）",
+      "title": "澳大利亚大熊猫饲养员：“星秋”和“怡兰”是我们的家人",
+      "url": "https://adelaide.china-consulate.gov.cn/chn/rwjl_1/202602/t20260218_11861134.htm",
+      "publishedOn": "2026-02-18",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认“星秋”“怡兰”于 2025 年 1 月在澳大利亚阿德莱德动物园首次公开亮相，2026 年 2 月仍在园内生活。"
+    },
+    {
+      "key": "wxzoo-2026-03-20-yubao-jiayueyue",
+      "publisher": "无锡动物园官网",
+      "title": "无锡动物园听劝：渝宝 加悦悦来锡一周年，邀你留声送建议",
+      "url": "https://www.wxzoo.com.cn/News_007_d_26209.html",
+      "publishedOn": "2026-03-20",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "确认“渝宝”与“加悦悦”于 2025-04-25 在无锡动物园正式亮相，2026 年 3 月仍在园内生活。"
+    },
+    {
+      "key": "hlj-wlt-2025-08-22-sun-island-open",
+      "publisher": "生活报（黑龙江省文化和旅游厅转载）",
+      "title": "太阳岛大熊猫馆有好消息了 明日正式开馆 芝士芝麻等你来",
+      "url": "https://wlt.hlj.gov.cn/wlt/c114254/202508/c00_31867585.shtml",
+      "publishedOn": "2025-08-22",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认哈尔滨太阳岛大熊猫馆于 2025-08-23 正式开馆，展出大熊猫“芝士”“芝麻”。"
+    },
+    {
+      "key": "hlj-wlt-2026-04-22-sun-island-birthday",
+      "publisher": "生活报（黑龙江省文化和旅游厅转载）",
+      "title": "为“芝士”“芝麻”庆生 太阳岛大熊猫馆门票限时优惠",
+      "url": "https://wlt.hlj.gov.cn/wlt/c114254/202604/c00_31934794.shtml",
+      "publishedOn": "2026-04-22",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认大熊猫“芝士”“芝麻”于 2026 年 4 月仍在哈尔滨太阳岛大熊猫馆迎 9 岁生日。"
+    },
+    {
+      "key": "stdaily-2026-02-20-urumqi-pandas",
+      "publisher": "央视新闻（中国科技网转载）",
+      "title": "新疆也有大熊猫了！“宝元”“德瑞”亮相乌鲁木齐",
+      "url": "https://www.stdaily.com/web/gdxw/2026-02/20/content_475407.html",
+      "publishedOn": "2026-02-20",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "大熊猫“宝元”和“德瑞”入住乌鲁木齐水上乐园熊猫馆并于 2026 年 2 月试运营与公众见面。"
+    },
+    {
+      "key": "chinanews-xj-2026-02-24-urumqi-pandas",
+      "publisher": "中国新闻网新疆频道",
+      "title": "（新春走基层）乌鲁木齐：大熊猫“宝元”“德瑞”与公众见面",
+      "url": "https://www.xj.chinanews.com.cn/tupian/2026-02-24/detail-ihfacfmx4529434.shtml",
+      "publishedOn": "2026-02-24",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "图文报道大熊猫“宝元”“德瑞”在乌鲁木齐水上乐园熊猫馆与公众见面。"
+    },
+    {
+      "key": "pandapia-jifu-2026",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：吉福 / Ji Fu",
+      "url": "https://pandapia.com/panda/view.html?id=OTc3",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "时间轴标注吉福于 2026-11-24 搬家至中国大熊猫保护研究中心绵阳基地（非熊猫中心官网公告，暂标 provisional 待官方报道核实）。"
+    },
+    {
+      "key": "pandapia-lele-2026",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：叻叻 / Le Le",
+      "url": "https://pandapia.com/panda/view.html?id=ODcx",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "时间轴标注叻叻于 2026-11-24 搬家至中国大熊猫保护研究中心绵阳基地（非熊猫中心官网公告，暂标 provisional 待官方报道核实）。"
+    },
+    {
+      "key": "eightworld-2026-11-28-lele-mianyang",
+      "publisher": "8视界新闻网（新传媒 Mediacorp）",
+      "title": "【独家】大熊猫叻叻搬新家 阔别七个月重新亮相状态佳",
+      "url": "https://www.8world.com/greater-china/lele-latest-appearance-china-sichuan-3353701",
+      "publishedOn": "2026-11-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-SG",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "报道称原居都江堰基地的“叻叻”于 2026 年 11 月迁入熊猫中心绵阳基地并重新展出；待中方官方公告核实前标 provisional。"
     }
   ],
   "items": [
@@ -2050,6 +2311,14 @@
       "lineage": {
         "mother": { "parentSlug": "jia-jia-singapore", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2024-lele-sg", "mandai-kaikai"] },
         "father": { "parentSlug": "kai-kai-singapore", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2024-lele-sg"] }
+      },
+      "currentResidency": {
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startOn": "2026-11-24",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-lele-2026", "eightworld-2026-11-28-lele-mianyang"]
       }
     },
     {
@@ -2120,12 +2389,12 @@
         { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
       ],
       "currentResidency": {
-        "placeSlug": "zooparc-de-beauval",
-        "startOn": "2021-08-02",
+        "placeSlug": "chengdu-research-base",
+        "startOn": "2026-12-18",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-11-22",
-        "sourceKeys": ["beauval-twins-2026"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-12-18-huanlili-yuandudu-chengdu", "beauval-twins-2026"]
       },
       "lineage": {
         "mother": { "parentSlug": "huan-huan", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
@@ -2139,12 +2408,12 @@
         { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
       ],
       "currentResidency": {
-        "placeSlug": "zooparc-de-beauval",
-        "startOn": "2021-08-02",
+        "placeSlug": "chengdu-research-base",
+        "startOn": "2026-12-18",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-11-22",
-        "sourceKeys": ["beauval-twins-2026"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-12-18-huanlili-yuandudu-chengdu", "beauval-twins-2026"]
       },
       "lineage": {
         "mother": { "parentSlug": "huan-huan", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
@@ -2293,11 +2562,12 @@
     {
       "pandaSlug": "ji-fu-cuicui-offspring-2022",
       "currentResidency": {
-        "placeSlug": "ccrcgp-dujiangyan-base",
-        "startPrecision": "unknown",
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startOn": "2026-11-24",
+        "startPrecision": "day",
         "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-jifu-2026", "ipanda-2025-dujiangyan-birthday-enrichment"]
       }
     },
     {
@@ -3048,6 +3318,333 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["yzwb-2026-07-11-yangzhou-expo-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "fu-xing",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-07-16-beijing-zoo-new-pavilion"]
+      }
+    },
+    {
+      "pandaSlug": "bai-tian",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-07-16-beijing-zoo-new-pavilion"]
+      }
+    },
+    {
+      "pandaSlug": "ji-nian",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-07-16-beijing-zoo-new-pavilion"]
+      }
+    },
+    {
+      "pandaSlug": "fu-jiang-beijing",
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-07-16-beijing-zoo-new-pavilion"]
+      }
+    },
+    {
+      "pandaSlug": "ping-ping-atlanta",
+      "currentResidency": {
+        "placeSlug": "zoo-atlanta",
+        "startOn": "2026-09-27",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]
+      }
+    },
+    {
+      "pandaSlug": "fu-shuang-atlanta",
+      "currentResidency": {
+        "placeSlug": "zoo-atlanta",
+        "startOn": "2026-09-27",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]
+      }
+    },
+    {
+      "pandaSlug": "qi-cheng-fuzhou",
+      "currentResidency": {
+        "placeSlug": "fuzhou-panda-world",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world"]
+      }
+    },
+    {
+      "pandaSlug": "qi-hang-fuzhou",
+      "currentResidency": {
+        "placeSlug": "fuzhou-panda-world",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world"]
+      }
+    },
+    {
+      "pandaSlug": "rong-yao-fuzhou",
+      "currentResidency": {
+        "placeSlug": "fuzhou-panda-world",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world", "news-2026-01-17-fuzhou-panda-world"]
+      }
+    },
+    {
+      "pandaSlug": "jing-liang",
+      "currentResidency": {
+        "placeSlug": "fuzhou-panda-world",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world", "news-2026-01-17-fuzhou-panda-world"]
+      }
+    },
+    {
+      "pandaSlug": "lang-yue",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startOn": "2026-10-31",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["forestry-2026-10-31-langyue-yaan", "chinanews-2026-10-31-langyue-yaan"]
+      }
+    },
+    {
+      "pandaSlug": "nong-nong-shenshuping",
+      "currentResidency": {
+        "placeSlug": "ccrcgp-wolong-shenshuping-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-06-03-ccrcgp-wolong-shenshuping-base"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-yu-yayun-offspring-2022",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["stdaily-2026-12-01-ziyu-xingyun-chengdu", "cnr-2026-12-01-ziyu-xingyun-chengdu"]
+      }
+    },
+    {
+      "pandaSlug": "xing-yun-yayun-offspring-2023",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["stdaily-2026-12-01-ziyu-xingyun-chengdu", "cnr-2026-12-01-ziyu-xingyun-chengdu"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-hua-zhizhi-offspring-2024",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["scol-2026-03-20-zhizhi-twins-chengdu"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-shu-zhizhi-offspring-2024",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["scol-2026-03-20-zhizhi-twins-chengdu"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-zhi-yalaoda-offspring-2009",
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["scol-2026-03-20-zhizhi-twins-chengdu"]
+      }
+    },
+    {
+      "pandaSlug": "ke-nian-olympia-offspring-2022",
+      "currentResidency": {
+        "placeSlug": "chengdu-panda-valley",
+        "startOn": "2026-04-16",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-kenian-2026"]
+      }
+    },
+    {
+      "pandaSlug": "katyusha",
+      "currentResidency": {
+        "placeSlug": "moscow-zoo",
+        "startOn": "2023-08-24",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["people-2026-02-22-moscow-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "ru-yi",
+      "currentResidency": {
+        "placeSlug": "moscow-zoo",
+        "startOn": "2019-04-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["people-2026-02-22-moscow-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "ding-ding",
+      "currentResidency": {
+        "placeSlug": "moscow-zoo",
+        "startOn": "2019-04-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["people-2026-02-22-moscow-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "wu-wen",
+      "currentResidency": {
+        "placeSlug": "ouwehands-dierenpark",
+        "startOn": "2017-01-01",
+        "startPrecision": "year",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["xinhua-en-2026-10-31-ouwehands"]
+      }
+    },
+    {
+      "pandaSlug": "xing-ya",
+      "currentResidency": {
+        "placeSlug": "ouwehands-dierenpark",
+        "startOn": "2017-01-01",
+        "startPrecision": "year",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["xinhua-en-2026-10-31-ouwehands"]
+      }
+    },
+    {
+      "pandaSlug": "xing-qiu",
+      "currentResidency": {
+        "placeSlug": "adelaide-zoo",
+        "startOn": "2025-01-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cns-2026-02-18-adelaide-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "yi-lan",
+      "currentResidency": {
+        "placeSlug": "adelaide-zoo",
+        "startOn": "2025-01-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cns-2026-02-18-adelaide-zoo"]
+      }
+    },
+    {
+      "pandaSlug": "jia-yueyue",
+      "currentResidency": {
+        "placeSlug": "wuxi-zoo",
+        "startOn": "2025-04-25",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["wxzoo-2026-03-20-yubao-jiayueyue"]
+      }
+    },
+    {
+      "pandaSlug": "yu-bao-chongqing-2016",
+      "currentResidency": {
+        "placeSlug": "wuxi-zoo",
+        "startOn": "2025-04-25",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["wxzoo-2026-03-20-yubao-jiayueyue"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-ma",
+      "currentResidency": {
+        "placeSlug": "sun-island-panda-pavilion",
+        "startOn": "2025-08-23",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["hlj-wlt-2026-04-22-sun-island-birthday", "hlj-wlt-2025-08-22-sun-island-open"]
+      }
+    },
+    {
+      "pandaSlug": "zhi-shi",
+      "currentResidency": {
+        "placeSlug": "sun-island-panda-pavilion",
+        "startOn": "2025-08-23",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["hlj-wlt-2026-04-22-sun-island-birthday", "hlj-wlt-2025-08-22-sun-island-open"]
+      }
+    },
+    {
+      "pandaSlug": "bao-yuan-urumqi",
+      "currentResidency": {
+        "placeSlug": "urumqi-water-park-panda-pavilion",
+        "startOn": "2026-02-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["stdaily-2026-02-20-urumqi-pandas", "chinanews-xj-2026-02-24-urumqi-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "de-rui-urumqi",
+      "currentResidency": {
+        "placeSlug": "urumqi-water-park-panda-pavilion",
+        "startOn": "2026-02-01",
+        "startPrecision": "month",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["stdaily-2026-02-20-urumqi-pandas", "chinanews-xj-2026-02-24-urumqi-pandas"]
       }
     }
   ]

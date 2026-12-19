@@ -1567,6 +1567,292 @@
           }
         }
       ]
+    },
+    {
+      "slug": "moscow-zoo",
+      "nameZh": "莫斯科动物园",
+      "nameEn": "Moscow Zoo",
+      "countryCode": "RU",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于俄罗斯莫斯科市中心，2019 年 4 月迎来自中国的大熊猫“如意”和“丁丁”，2023 年 8 月迎来在俄罗斯出生的首只大熊猫“喀秋莎”。",
+          "en": "Located in central Moscow, Russia, the zoo welcomed giant pandas Ru Yi and Ding Ding from China in April 2019 and celebrated the birth of Katyusha, the first giant panda born in Russia, in August 2023."
+        },
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "moscow-zoo",
+          "nameZh": "莫斯科动物园",
+          "nameEn": "Moscow Zoo",
+          "countryCode": "RU",
+          "region": "俄罗斯莫斯科",
+          "longitude": 37.5772,
+          "latitude": 55.7619,
+          "visitGuide": {
+            "address": {
+              "zh": "俄罗斯莫斯科市大格鲁吉亚街 1 号",
+              "en": "Bolshaya Gruzinskaya Street 1, Moscow, Russia"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "现居大熊猫为“如意”“丁丁”与幼崽“喀秋莎”。开放时间和票务以园方实时公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "ouwehands-dierenpark",
+      "nameZh": "欧维汉动物园",
+      "nameEn": "Ouwehands Dierenpark",
+      "countryCode": "NL",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于荷兰雷嫩，2017 年迎来自中国的大熊猫“武雯”和“星雅”，是荷兰目前唯一饲养大熊猫的动物园。",
+          "en": "Located in Rhenen, the Netherlands, the zoo welcomed giant pandas Wu Wen and Xing Ya from China in 2017 and is the only zoo in the Netherlands housing giant pandas."
+        },
+        "websiteUrl": "https://www.ouwehand.nl/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.ouwehand.nl/",
+          "https://english.news.cn/20261031/e15bb0ec6ab74b658ef8c1c983ae0f5a/c.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "ouwehands-dierenpark",
+          "nameZh": "欧维汉动物园",
+          "nameEn": "Ouwehands Dierenpark",
+          "countryCode": "NL",
+          "region": "荷兰雷嫩",
+          "longitude": 5.5902,
+          "latitude": 51.9574,
+          "visitGuide": {
+            "address": {
+              "zh": "荷兰雷嫩 Grebbeweg 111 号（3911 AV）",
+              "en": "Grebbeweg 111, 3911 AV Rhenen, Netherlands"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "全年每日开放，需按官网时段预约购票；幼崽“朗月”已于 2026 年 10 月回国，现居大熊猫为“武雯”和“星雅”。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.ouwehand.nl/",
+              "https://english.news.cn/20261031/e15bb0ec6ab74b658ef8c1c983ae0f5a/c.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "adelaide-zoo",
+      "nameZh": "阿德莱德动物园",
+      "nameEn": "Adelaide Zoo",
+      "countryCode": "AU",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于澳大利亚南澳州阿德莱德，是南半球唯一拥有大熊猫的动物园。2025 年 1 月，“星秋”和“怡兰”在此首次公开亮相，接替“网网”“福妮”开启新一轮 10 年合作。",
+          "en": "Located in Adelaide, South Australia, it is the only zoo in the Southern Hemisphere with giant pandas. Xing Qiu and Yi Lan debuted publicly in January 2025 under a new 10-year partnership."
+        },
+        "websiteUrl": "https://www.adelaidezoo.com.au/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://adelaide.china-consulate.gov.cn/chn/rwjl_1/202602/t20260218_11861134.htm"
+        ]
+      },
+      "places": [
+        {
+          "slug": "adelaide-zoo",
+          "nameZh": "阿德莱德动物园",
+          "nameEn": "Adelaide Zoo",
+          "countryCode": "AU",
+          "region": "澳大利亚阿德莱德",
+          "longitude": 138.6074,
+          "latitude": -34.9134,
+          "visitGuide": {
+            "address": {
+              "zh": "澳大利亚南澳州阿德莱德 Frome Road",
+              "en": "Frome Road, Adelaide, South Australia, Australia"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "现居大熊猫为“星秋”（雄性）和“怡兰”（雌性），位于园内竹林苑展区。开放时间及票价以官网公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://adelaide.china-consulate.gov.cn/chn/rwjl_1/202602/t20260218_11861134.htm"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "wuxi-zoo",
+      "nameZh": "无锡动物园",
+      "nameEn": "Wuxi Zoo",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于江苏无锡滨湖区钱荣路，又称无锡动物园·太湖欢乐园。2025 年 4 月迎来自重庆动物园的大熊猫“渝宝”和“加悦悦”。",
+          "en": "Located on Qianrong Road in Binhu District, Wuxi, Jiangsu, also known as Wuxi Zoo & Taihu Amusement Park. It welcomed giant pandas Yu Bao and Jia Yueyue from Chongqing Zoo in April 2025."
+        },
+        "websiteUrl": "https://www.wxzoo.com.cn/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.wxzoo.com.cn/",
+          "https://www.wxzoo.com.cn/News_007_d_26209.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "wuxi-zoo",
+          "nameZh": "无锡动物园",
+          "nameEn": "Wuxi Zoo",
+          "countryCode": "CN",
+          "region": "江苏无锡",
+          "longitude": 120.2317,
+          "latitude": 31.5856,
+          "visitGuide": {
+            "address": {
+              "zh": "江苏省无锡市滨湖区钱荣路 99 号",
+              "en": "99 Qianrong Road, Binhu District, Wuxi, Jiangsu"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "“渝宝”和“加悦悦”于 2025 年 4 月 25 日正式亮相无锡动物园，开放时间与票价以官网公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.wxzoo.com.cn/News_007_d_26209.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sun-island-panda-pavilion",
+      "nameZh": "哈尔滨太阳岛大熊猫馆",
+      "nameEn": "Sun Island Giant Panda Pavilion",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于黑龙江哈尔滨松北区太阳岛风景区内，2025 年 8 月 23 日正式开馆，饲养双胞胎大熊猫“芝士”和“芝麻”。",
+          "en": "Located within the Sun Island Scenic Area in Songbei District, Harbin, Heilongjiang, the pavilion opened on August 23, 2025, housing twin giant pandas Zhi Shi and Zhi Ma."
+        },
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://wlt.hlj.gov.cn/wlt/c114254/202508/c00_31867585.shtml",
+          "https://wlt.hlj.gov.cn/wlt/c114254/202604/c00_31934794.shtml"
+        ]
+      },
+      "places": [
+        {
+          "slug": "sun-island-panda-pavilion",
+          "nameZh": "哈尔滨太阳岛大熊猫馆",
+          "nameEn": "Sun Island Giant Panda Pavilion",
+          "countryCode": "CN",
+          "region": "黑龙江哈尔滨",
+          "longitude": 126.59,
+          "latitude": 45.79,
+          "visitGuide": {
+            "address": {
+              "zh": "黑龙江省哈尔滨市松北区太阳岛风景区内",
+              "en": "Sun Island Scenic Area, Songbei District, Harbin, Heilongjiang"
+            },
+            "tips": [
+              {
+                "topic": "getting_there",
+                "text": {
+                  "zh": "可乘哈尔滨地铁 2 号线至太阳岛站 3 号口，经太阳岛风景区正门入园前往。开闭馆时间与票务以景区公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://wlt.hlj.gov.cn/wlt/c114254/202508/c00_31867585.shtml",
+              "https://wlt.hlj.gov.cn/wlt/c114254/202604/c00_31934794.shtml"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "urumqi-water-park-panda-pavilion",
+      "nameZh": "乌鲁木齐水上乐园大熊猫馆",
+      "nameEn": "Urumqi Water Park Giant Panda Pavilion",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于新疆乌鲁木齐市天山区水上乐园内，2026 年 2 月开启试运营，迎来自四川成都的大熊猫“宝元”和“德瑞”，是新疆首个常驻大熊猫展馆。",
+          "en": "Located inside Urumqi Water Park in Tianshan District, Xinjiang, the pavilion began trial operations in February 2026 with giant pandas Bao Yuan and De Rui from Sichuan."
+        },
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.stdaily.com/web/gdxw/2026-02/20/content_475407.html",
+          "https://www.xj.chinanews.com.cn/tupian/2026-02-24/detail-ihfacfmx4529434.shtml"
+        ]
+      },
+      "places": [
+        {
+          "slug": "urumqi-water-park-panda-pavilion",
+          "nameZh": "乌鲁木齐水上乐园大熊猫馆",
+          "nameEn": "Urumqi Water Park Giant Panda Pavilion",
+          "countryCode": "CN",
+          "region": "新疆乌鲁木齐",
+          "longitude": 87.6117,
+          "latitude": 43.7536,
+          "visitGuide": {
+            "address": {
+              "zh": "新疆维吾尔自治区乌鲁木齐市天山区燕儿窝路 2 号（水上乐园内）",
+              "en": "2 Yan'erwo Road, Tianshan District, Urumqi, Xinjiang"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "现居大熊猫为“宝元”和“德瑞”，2026 年 2 月试运营开放。具体开放时间与预约要求以景区公告为准。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.stdaily.com/web/gdxw/2026-02/20/content_475407.html",
+              "https://www.xj.chinanews.com.cn/tupian/2026-02-24/detail-ihfacfmx4529434.shtml"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
