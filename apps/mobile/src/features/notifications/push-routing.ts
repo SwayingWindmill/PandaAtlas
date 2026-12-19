@@ -36,6 +36,10 @@ function pandaRoute(
   return null;
 }
 
+function isMergedBirthday(data: Record<string, unknown>): boolean {
+  return (Array.isArray(data.pandas) && data.pandas.length >= 2) || (typeof data.count === "number" && data.count >= 2);
+}
+
 export function resolveNotificationHref(
   data: Record<string, unknown> | null | undefined,
   pandaSlugById?: (id: string) => string | null,
@@ -45,6 +49,7 @@ export function resolveNotificationHref(
   if (direct !== null) return direct;
 
   if (data.kind === "birthday_reminder") {
+    if (isMergedBirthday(data)) return "/notifications";
     return pandaRoute(data, "pandaId", pandaSlugById) ?? "/birthdays";
   }
   if (data.kind === "panda_news") {

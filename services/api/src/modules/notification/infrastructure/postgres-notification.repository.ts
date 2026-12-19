@@ -65,7 +65,7 @@ export class PostgresNotificationRepository implements NotificationRepository {
         return {
           category,
           channel,
-          enabled: row?.enabled ?? defaultChannelEnabled(channel),
+          enabled: row?.enabled ?? defaultChannelEnabled(channel, category),
           version: row?.version ?? 0,
           updatedAt: row?.updated_at.toISOString() ?? null,
         };

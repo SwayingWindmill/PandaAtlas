@@ -8,7 +8,11 @@ import {
   type NotificationPushProviderPort,
   type NotificationPushResult,
 } from "../src/modules/notification/application/notification-provider.port.js";
-import { NotificationProviderWorkerService } from "../src/modules/notification/infrastructure/notification-provider-worker.service.js";
+import {
+  cstDayBounds,
+  DAILY_PUSH_CAP_REASON,
+  NotificationProviderWorkerService,
+} from "../src/modules/notification/infrastructure/notification-provider-worker.service.js";
 import type { DatabaseService } from "../src/platform/database/database.service.js";
 import type { IntegrationOutboxService } from "../src/platform/integration/integration-outbox.service.js";
 import type { PgmqMessage, PgmqService } from "../src/platform/integration/pgmq.service.js";
@@ -53,6 +57,7 @@ interface FakeHarnessOptions {
   jobs: FakeJobRecord[];
   emails?: Record<string, string | undefined>;
   deviceTokens?: Record<string, string[]>;
+  dailyPushCounts?: Record<string, number>;
   provider: NotificationProviderPort;
   pushProvider?: NotificationPushProviderPort;
 }
@@ -67,11 +72,13 @@ function createWorkerHarness(options: FakeHarnessOptions) {
   const archivedMsgIds: string[] = [];
   const visibilityUpdates: Array<{ msgId: string; delaySeconds: number }> = [];
   const dlqMessages: Array<{ queue: string; payload: Record<string, unknown> }> = [];
+  const dailyCountQueries: Array<{ accountIds: string[]; dayStart: Date; dayEnd: Date }> = [];
 
   const createTransactionMock = () => {
     const tx = {
       selectFrom(table: string) {
-        const filters: Array<{ column: string; value: unknown }> = [];
+        const filters: Array<{ column: string; op: string; value: unknown }> = [];
+        let isGrouped = false;
         const query = {
           innerJoin() {
             return query;
@@ -79,8 +86,12 @@ function createWorkerHarness(options: FakeHarnessOptions) {
           select() {
             return query;
           },
-          where(column: string, _op: string, value: unknown) {
-            filters.push({ column, value });
+          where(column: string, op: string, value: unknown) {
+            filters.push({ column, op, value });
+            return query;
+          },
+          groupBy() {
+            isGrouped = true;
             return query;
           },
           orderBy() {
@@ -106,6 +117,18 @@ function createWorkerHarness(options: FakeHarnessOptions) {
               const accountId = filters.find((f) => f.column === "account_id")?.value;
               const tokens = typeof accountId === "string" ? (options.deviceTokens?.[accountId] ?? []) : [];
               return Promise.resolve(tokens.map((expo_push_token) => ({ expo_push_token })));
+            }
+            if (table === "notification.provider_jobs as job" && isGrouped) {
+              const accountIds = (filters.find((f) => f.column === "message.account_id")?.value as string[]) ?? [];
+              const dayStart = filters.find((f) => f.column === "job.submitted_at" && f.op === ">=")?.value as Date;
+              const dayEnd = filters.find((f) => f.column === "job.submitted_at" && f.op === "<")?.value as Date;
+              dailyCountQueries.push({ accountIds: [...accountIds], dayStart, dayEnd });
+              const rows: Array<{ account_id: string; sent_count: number }> = [];
+              for (const accountId of accountIds) {
+                const count = options.dailyPushCounts?.[accountId] ?? 0;
+                if (count > 0) rows.push({ account_id: accountId, sent_count: count });
+              }
+              return Promise.resolve(rows);
             }
             return Promise.resolve([]);
           },
@@ -245,6 +268,7 @@ function createWorkerHarness(options: FakeHarnessOptions) {
     archivedMsgIds,
     visibilityUpdates,
     dlqMessages,
+    dailyCountQueries,
     getMaxConcurrentTransactions: () => maxConcurrentTransactions,
   };
 }
@@ -509,5 +533,185 @@ describe("NotificationProviderWorkerService", () => {
       "Notification provider queue message is missing jobId",
     );
     expect(providerCalls).toBe(0);
+  });
+
+  it("computes CST calendar day bounds accurately across UTC+8 midnight", () => {
+    expect(cstDayBounds(new Date("2026-12-19T15:59:59.999Z"))).toEqual({
+      start: new Date("2026-12-18T16:00:00.000Z"),
+      end: new Date("2026-12-19T16:00:00.000Z"),
+    });
+    expect(cstDayBounds(new Date("2026-12-19T16:00:00.000Z"))).toEqual({
+      start: new Date("2026-12-19T16:00:00.000Z"),
+      end: new Date("2026-12-20T16:00:00.000Z"),
+    });
+  });
+
+  it("loads daily push counts in one batched query and caps non-correction pushes at 3 per CST day", async () => {
+    const databaseNow = new Date("2026-12-19T16:00:00.000Z");
+    const sentJobIds: string[] = [];
+    const messages = [
+      makeMessage(1, "job-a-1"),
+      makeMessage(2, "job-a-2"),
+      makeMessage(3, "job-a-3"),
+      makeMessage(4, "job-b-1"),
+    ];
+    const jobs = [
+      makeJob(1, { job_id: "job-a-1", message_id: "msg-a-1", channel: "push", account_id: "acc-a", category: "panda_news", database_now: databaseNow }),
+      makeJob(2, { job_id: "job-a-2", message_id: "msg-a-2", channel: "push", account_id: "acc-a", category: "venue_news", database_now: databaseNow }),
+      makeJob(3, { job_id: "job-a-3", message_id: "msg-a-3", channel: "push", account_id: "acc-a", category: "panda_news", database_now: databaseNow }),
+      makeJob(4, { job_id: "job-b-1", message_id: "msg-b-1", channel: "push", account_id: "acc-b", category: "panda_news", database_now: databaseNow }),
+    ];
+
+    const harness = createWorkerHarness({
+      messages,
+      jobs,
+      dailyPushCounts: { "acc-a": 2, "acc-b": 0 },
+      deviceTokens: {
+        "acc-a": ["ExponentPushToken[a]"],
+        "acc-b": ["ExponentPushToken[b]"],
+      },
+      provider: { sendEmail: () => Promise.reject(new Error("unused")) },
+      pushProvider: {
+        sendPush(input) {
+          sentJobIds.push(input.jobId);
+          return Promise.resolve({ provider: "expo", deliveredTicketIds: [`t-${input.jobId}`], unregisteredTokens: [] });
+        },
+      },
+    });
+
+    const result = await harness.worker.processBatch(10);
+    expect(result).toEqual({
+      received: 4,
+      submitted: 2,
+      retried: 0,
+      deadLettered: 0,
+      suppressed: 2,
+      duplicates: 0,
+      deferred: 0,
+    });
+    expect(harness.dailyCountQueries).toEqual([
+      {
+        accountIds: ["acc-a", "acc-b"],
+        dayStart: new Date("2026-12-19T16:00:00.000Z"),
+        dayEnd: new Date("2026-12-20T16:00:00.000Z"),
+      },
+    ]);
+    expect(sentJobIds).toEqual(["job-a-1", "job-b-1"]);
+    expect(harness.jobsById.get("job-a-2")).toMatchObject({ state: "suppressed", last_error_code: DAILY_PUSH_CAP_REASON });
+    expect(harness.jobsById.get("job-a-3")).toMatchObject({ state: "suppressed", last_error_code: DAILY_PUSH_CAP_REASON });
+    const pushUpdates = harness.channelUpdates
+      .filter((item) => item.channel === "push")
+      .map((item) => ({
+        messageId: item.messageId,
+        state: item.set.state,
+        suppression_reason: item.set.suppression_reason,
+      }));
+    expect(pushUpdates).toEqual([
+      { messageId: "msg-a-2", state: "suppressed", suppression_reason: DAILY_PUSH_CAP_REASON },
+      { messageId: "msg-a-3", state: "suppressed", suppression_reason: DAILY_PUSH_CAP_REASON },
+      { messageId: "msg-a-1", state: "submitted", suppression_reason: undefined },
+      { messageId: "msg-b-1", state: "submitted", suppression_reason: undefined },
+    ]);
+    expect(harness.channelUpdates.some((item) => item.channel === "station")).toBe(false);
+  });
+
+  it("prioritizes correction pushes ahead of normal categories and keeps correction exempt from daily cap", async () => {
+    const sentJobIds: string[] = [];
+    const messages = [makeMessage(1, "job-news"), makeMessage(2, "job-correction")];
+    const jobs = [
+      makeJob(1, { job_id: "job-news", message_id: "msg-news", channel: "push", account_id: "acc-1", category: "panda_news" }),
+      makeJob(2, {
+        job_id: "job-correction",
+        message_id: "msg-correction",
+        channel: "push",
+        account_id: "acc-1",
+        category: "correction",
+        content: { kind: "publication_control", action: "taken_down", resourceKind: "panda", resourceId: "p1" },
+      }),
+    ];
+
+    const harness = createWorkerHarness({
+      messages,
+      jobs,
+      dailyPushCounts: { "acc-1": 3 },
+      deviceTokens: { "acc-1": ["ExponentPushToken[c]"] },
+      provider: { sendEmail: () => Promise.reject(new Error("unused")) },
+      pushProvider: {
+        sendPush(input) {
+          sentJobIds.push(input.jobId);
+          return Promise.resolve({ provider: "expo", deliveredTicketIds: [`t-${input.jobId}`], unregisteredTokens: [] });
+        },
+      },
+    });
+
+    const result = await harness.worker.processBatch(10);
+    expect(result).toEqual({
+      received: 2,
+      submitted: 1,
+      retried: 0,
+      deadLettered: 0,
+      suppressed: 1,
+      duplicates: 0,
+      deferred: 0,
+    });
+    expect(sentJobIds).toEqual(["job-correction"]);
+    expect(harness.jobsById.get("job-news")).toMatchObject({ state: "suppressed", last_error_code: DAILY_PUSH_CAP_REASON });
+  });
+
+  it("routes merged birthday digest pushes to /notifications and single-panda birthdays to /pandas/<slug>", async () => {
+    const sent: NotificationPushInput[] = [];
+    const messages = [makeMessage(1, "job-single"), makeMessage(2, "job-digest")];
+    const jobs = [
+      makeJob(1, {
+        job_id: "job-single",
+        message_id: "msg-single",
+        channel: "push",
+        account_id: "acc-1",
+        category: "birthday_reminder",
+        content: { kind: "birthday_reminder", pandaId: "p1", pandaSlug: "he-hua", pandaName: "和花", age: 6, leadDays: 0 },
+      }),
+      makeJob(2, {
+        job_id: "job-digest",
+        message_id: "msg-digest",
+        channel: "push",
+        account_id: "acc-2",
+        category: "birthday_reminder",
+        content: {
+          kind: "birthday_reminder",
+          birthdayDate: "2026-07-04",
+          leadDays: 0,
+          count: 3,
+          pandas: [
+            { pandaId: "p1", pandaSlug: "he-hua", pandaName: "和花", age: 6 },
+            { pandaId: "p2", pandaSlug: "meng-lan", pandaName: "萌兰", age: 11 },
+            { pandaId: "p3", pandaSlug: "fu-bao", pandaName: "福宝", age: 6 },
+          ],
+          summary: "和花、萌兰等 3 只关注熊猫",
+        },
+      }),
+    ];
+
+    const harness = createWorkerHarness({
+      messages,
+      jobs,
+      deviceTokens: {
+        "acc-1": ["ExponentPushToken[1]"],
+        "acc-2": ["ExponentPushToken[2]"],
+      },
+      provider: { sendEmail: () => Promise.reject(new Error("unused")) },
+      pushProvider: {
+        sendPush(input) {
+          sent.push(input);
+          return Promise.resolve({ provider: "expo", deliveredTicketIds: [`t-${input.jobId}`], unregisteredTokens: [] });
+        },
+      },
+    });
+
+    await harness.worker.processBatch(10);
+    expect(sent[0]?.title).toBe("今天是和花6岁生日");
+    expect(sent[0]?.data.route).toBe("/pandas/he-hua");
+    expect(sent[1]?.title).toBe("今天有 3 只关注的熊猫过生日");
+    expect(sent[1]?.body).toBe("和花、萌兰等 3 只关注熊猫，点击查看。");
+    expect(sent[1]?.data.route).toBe("/notifications");
   });
 });

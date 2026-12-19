@@ -24,7 +24,7 @@ export interface DuePandaBirthday {
   pandaName: string;
   birthdayDate: string;
   age: number;
-  leadDays: 0 | 1;
+  leadDays: 0;
 }
 
 function readFactValue(panda: PublicPandaSummary, fieldKeys: readonly string[]): unknown {
@@ -59,13 +59,11 @@ function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-export function cstClock(now: Date): { hour: number; today: string; tomorrow: string } {
+export function cstClock(now: Date): { hour: number; today: string } {
   const cstNow = new Date(now.getTime() + CST_OFFSET_MS);
-  const tomorrowDate = new Date(cstNow.getTime() + 86_400_000);
   return {
     hour: cstNow.getUTCHours(),
     today: cstNow.toISOString().slice(0, 10),
-    tomorrow: tomorrowDate.toISOString().slice(0, 10),
   };
 }
 
@@ -76,10 +74,9 @@ export function findDuePandaBirthdays(
   const clock = cstClock(now);
   if (clock.hour < 8) return [];
 
-  const targets: readonly { date: string; leadDays: 0 | 1 }[] = [
-    { date: clock.today, leadDays: 0 },
-    { date: clock.tomorrow, leadDays: 1 },
-  ];
+  const targetYear = Number(clock.today.slice(0, 4));
+  const targetMonth = Number(clock.today.slice(5, 7));
+  const targetDay = Number(clock.today.slice(8, 10));
   const due: DuePandaBirthday[] = [];
 
   for (const panda of pandas) {
@@ -96,27 +93,22 @@ export function findDuePandaBirthdays(
       continue;
     }
 
-    for (const target of targets) {
-      const targetYear = Number(target.date.slice(0, 4));
-      const targetMonth = Number(target.date.slice(5, 7));
-      const targetDay = Number(target.date.slice(8, 10));
-      const age = targetYear - birthYear;
-      if (age < 1) continue;
-      const celebrationDay = Math.min(birthDay, daysInMonth(targetYear, birthMonth));
-      if (targetMonth === birthMonth && targetDay === celebrationDay) {
-        due.push({
-          pandaId: panda.pandaId,
-          pandaSlug: panda.canonicalSlug,
-          pandaName: primaryPandaName(panda),
-          birthdayDate: target.date,
-          age,
-          leadDays: target.leadDays,
-        });
-      }
+    const age = targetYear - birthYear;
+    if (age < 1) continue;
+    const celebrationDay = Math.min(birthDay, daysInMonth(targetYear, birthMonth));
+    if (targetMonth === birthMonth && targetDay === celebrationDay) {
+      due.push({
+        pandaId: panda.pandaId,
+        pandaSlug: panda.canonicalSlug,
+        pandaName: primaryPandaName(panda),
+        birthdayDate: clock.today,
+        age,
+        leadDays: 0,
+      });
     }
   }
 
-  return due.sort((left, right) => left.leadDays - right.leadDays || left.pandaId.localeCompare(right.pandaId));
+  return due.sort((left, right) => left.pandaId.localeCompare(right.pandaId));
 }
 
 export class BirthdayReminderScannerService<Tx = DatabaseTransaction> {
@@ -128,7 +120,8 @@ export class BirthdayReminderScannerService<Tx = DatabaseTransaction> {
   ) {}
 
   public async scanDueReminders(now = new Date()): Promise<{ scanned: number; emitted: number }> {
-    if (cstClock(now).hour < 8) {
+    const clock = cstClock(now);
+    if (clock.hour < 8) {
       return { scanned: 0, emitted: 0 };
     }
 
@@ -153,26 +146,27 @@ export class BirthdayReminderScannerService<Tx = DatabaseTransaction> {
 
     let emitted = 0;
     await this.database.transaction(async (transaction) => {
-      for (const due of dueBirthdays) {
-        const eventId = await this.outbox.appendIfAbsent(transaction, {
-          eventType: "notification.birthday.due",
-          sourceContext: "notification",
-          aggregateType: "panda",
-          aggregateId: due.pandaId,
-          idempotencyKey: `birthday:${due.pandaId}:${due.birthdayDate}:lead${due.leadDays}`,
-          correlationId: randomUUID(),
-          occurredAt: now,
-          payload: {
+      const eventId = await this.outbox.appendIfAbsent(transaction, {
+        eventType: "notification.birthday.due",
+        sourceContext: "notification",
+        aggregateType: "birthday_digest",
+        aggregateId: clock.today,
+        idempotencyKey: `birthday-digest:${clock.today}`,
+        correlationId: randomUUID(),
+        occurredAt: now,
+        payload: {
+          birthdayDate: clock.today,
+          leadDays: 0,
+          pandas: dueBirthdays.map((due) => ({
             pandaId: due.pandaId,
             pandaSlug: due.pandaSlug,
             pandaName: due.pandaName,
             birthdayDate: due.birthdayDate,
             age: due.age,
-            leadDays: due.leadDays,
-          },
-        });
-        if (eventId !== undefined) emitted += 1;
-      }
+          })),
+        },
+      });
+      if (eventId !== undefined) emitted = 1;
     });
 
     return { scanned: watchedPandas.length, emitted };
