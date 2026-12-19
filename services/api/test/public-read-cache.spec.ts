@@ -449,7 +449,9 @@ describe("PostgresPublicReadRepository snapshot", () => {
   it("summarizes institution residents, former residents and bornHereCount while filtering takedowns", async () => {
     const residentId = "00893b59-81d9-50ff-9156-7e47bcd10036";
     const curatedHash = `a5e1dd9e75722038${"0".repeat(48)}`;
+    const queriedTables: string[] = [];
     const db = chain((table, many) => {
+      queriedTables.push(table);
       if (table.startsWith("publication.current_release")) {
         return { release_id: RELEASE.releaseId, version: RELEASE.version, lifecycle_state: "sealed" };
       }
@@ -550,6 +552,19 @@ describe("PostgresPublicReadRepository snapshot", () => {
         bornHere: true,
       },
     ]);
+    expect(result.value.stays).toEqual([
+      { pandaId: residentId, placeId: "place-open", startOn: "2024-01-01" },
+      { pandaId: "panda-former", placeId: "place-open", startOn: "2013-08-23", endOn: "2020-05-01" },
+    ]);
     expect(result.value.bornHereCount).toBe(1);
+    expect(queriedTables).toEqual([
+      "publication.current_release as current",
+      "publication.delivery_control_events",
+      "public_read.institutions",
+      "public_read.places",
+      "public_read.residencies",
+      "public_read.pandas",
+      "public_read.media",
+    ]);
   });
 });

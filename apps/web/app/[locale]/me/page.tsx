@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { MyPandasPage } from "@/features/my-pandas/my-pandas-page";
 import { buildMyPandasViewModel } from "@/features/my-pandas/my-pandas-view-model";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList, v2PandaListEnvelope } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -41,7 +41,8 @@ export default async function LocalizedMyPandasPage({ params }: LocalizedMyPanda
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
 
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const view = buildMyPandasViewModel(envelope.data, locale);
+  const list = await loadV2PublicPandaList();
+  const envelope = v2PandaListEnvelope(list, locale);
+  const view = buildMyPandasViewModel(list, locale);
   return <MyPandasPage locale={locale} view={view} envelope={envelope} />;
 }

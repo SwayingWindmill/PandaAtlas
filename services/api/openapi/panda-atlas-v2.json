@@ -5974,6 +5974,30 @@
           "bornHere"
         ]
       },
+      "PublicInstitutionStayDto": {
+        "type": "object",
+        "properties": {
+          "pandaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "placeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "pandaId"
+        ]
+      },
       "PublicInstitutionDetailDto": {
         "type": "object",
         "properties": {
@@ -6002,6 +6026,12 @@
               "$ref": "#/components/schemas/PublicFormerResidentSummaryDto"
             }
           },
+          "stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicInstitutionStayDto"
+            }
+          },
           "bornHereCount": {
             "type": "number",
             "minimum": 0
@@ -6013,6 +6043,7 @@
           "places",
           "residents",
           "former",
+          "stays",
           "bornHereCount"
         ]
       },

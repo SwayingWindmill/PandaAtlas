@@ -96,6 +96,28 @@ describe("buildInstitutionResidents", () => {
     );
     expect(result.residents.map((item) => item.canonicalSlug)).toEqual(["alpha", "zeta"]);
     expect(result.former.map((item) => item.panda.canonicalSlug)).toEqual(["beta", "gamma"]);
+    expect(result.stays).toEqual([
+      { pandaId: "p1" },
+      { pandaId: "p2" },
+      { pandaId: "p3", startOn: "2010-01-01", endOn: "2020-05-01" },
+      { pandaId: "p4", startOn: "2012-01-01", endOn: "2020-02-01" },
+    ]);
     expect(result.bornHereCount).toBe(0);
+  });
+
+  it("preserves multiple stays with startOn, endOn, and placeId for deliverable pandas", () => {
+    const result = buildInstitutionResidents(
+      [
+        { pandaId: "c", placeId: "place-b", startOn: "2008-01-01", endOn: "2023-11-08" },
+        { pandaId: "c", placeId: "place-a", startOn: "2000-12-06", endOn: "2005-01-01" },
+        { pandaId: "b", placeId: "place-a", startOn: "2015-01-01" },
+      ],
+      index,
+    );
+    expect(result.stays).toEqual([
+      { pandaId: "b", placeId: "place-a", startOn: "2015-01-01" },
+      { pandaId: "c", placeId: "place-a", startOn: "2000-12-06", endOn: "2005-01-01" },
+      { pandaId: "c", placeId: "place-b", startOn: "2008-01-01", endOn: "2023-11-08" },
+    ]);
   });
 });

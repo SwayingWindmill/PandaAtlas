@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { DailyPandaGame } from "@/features/games/daily-panda-game";
 import { buildGamePandas } from "@/features/games/game-panda";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -43,8 +43,8 @@ export default async function DailyPandaPage({ params }: DailyPandaPageProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const pandas = buildGamePandas(envelope.data.pandas, locale).map(({ id, slug, name, alternateName }) => ({
+  const { pandas: list } = await loadV2PublicPandaList();
+  const pandas = buildGamePandas(list, locale).map(({ id, slug, name, alternateName }) => ({
     id,
     slug,
     name,
