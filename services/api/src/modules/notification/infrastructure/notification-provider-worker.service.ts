@@ -5,14 +5,17 @@ import type { PgmqMessage, PgmqService } from "../../../platform/integration/pgm
 import type { IdentityNotificationContactPort } from "../../identity/application/identity-notification.port.js";
 import {
   NotificationProviderError,
+  type NotificationEmailResult,
   type NotificationProviderPort,
   type NotificationPushProviderPort,
+  type NotificationPushResult,
 } from "../application/notification-provider.port.js";
 import type { DatabaseTransaction } from "../../../platform/database/database.service.js";
 
 const QUEUE = "notification_provider" as const;
 const MAX_ATTEMPTS = 4;
 const RETRY_DELAYS_SECONDS = [60, 300, 1_800] as const;
+const PROVIDER_DISPATCH_CONCURRENCY = 5;
 const SAFE_SLUG_PATTERN = /^[a-z0-9-]+$/i;
 
 function nonEmptyString(value: unknown): string | undefined {
@@ -39,6 +42,22 @@ interface ProviderJobSnapshot {
   to?: string;
   pushTokens?: string[];
 }
+
+type MessageOutcome = "submitted" | "retried" | "deadLettered" | "suppressed" | "duplicates" | "deferred";
+
+interface PreparedDispatchItem {
+  message: PgmqMessage;
+  snapshot: ProviderJobSnapshot;
+}
+
+type PreparedMessage =
+  | { kind: "resolved"; outcome: MessageOutcome }
+  | { kind: "dispatch"; item: PreparedDispatchItem };
+
+type DispatchOutcome =
+  | { kind: "email"; sent: NotificationEmailResult; latencyMs: number }
+  | { kind: "push"; pushResult: NotificationPushResult; latencyMs: number }
+  | { kind: "error"; failure: NotificationProviderError; latencyMs: number };
 
 export interface NotificationProviderWorkerResult {
   received: number;
@@ -71,19 +90,66 @@ export class NotificationProviderWorkerService {
       duplicates: 0,
       deferred: 0,
     };
+
     for (const message of messages) {
-      const outcome = await this.processMessage(message);
+      if (typeof message.message.jobId !== "string") {
+        throw new Error("Notification provider queue message is missing jobId");
+      }
+    }
+
+    // Phase 1: Validate, load snapshots, and resolve DB-only outcomes sequentially so
+    // HTTP dispatch never contends on DatabaseService.withRequest's single connection.
+    const seenJobIds = new Set<string>();
+    const dispatchQueue: PreparedDispatchItem[] = [];
+    const duplicateBatchMessages: PgmqMessage[] = [];
+
+    for (const message of messages) {
+      const jobId = message.message.jobId as string;
+      if (seenJobIds.has(jobId)) {
+        duplicateBatchMessages.push(message);
+        continue;
+      }
+      seenJobIds.add(jobId);
+
+      const prepared = await this.prepareMessage(message, jobId);
+      if (prepared.kind === "resolved") {
+        result[prepared.outcome] += 1;
+      } else {
+        dispatchQueue.push(prepared.item);
+      }
+    }
+
+    // Phase 2: Dispatch eligible provider HTTP calls in a bounded worker pool.
+    const dispatchOutcomes = dispatchQueue.length > 0 ? await this.dispatchAll(dispatchQueue) : [];
+
+    // Phase 3: Persist settled provider outcomes sequentially in Postgres.
+    for (let index = 0; index < dispatchQueue.length; index += 1) {
+      const outcome = await this.persistDispatchOutcome(dispatchQueue[index]!, dispatchOutcomes[index]!);
       result[outcome] += 1;
     }
+
+    // Handle duplicate jobIds from the same batch after phase three commits state transitions.
+    for (const duplicateMessage of duplicateBatchMessages) {
+      const outcome = await this.processMessage(duplicateMessage);
+      result[outcome] += 1;
+    }
+
     return result;
   }
 
-  private async processMessage(
-    message: PgmqMessage,
-  ): Promise<"submitted" | "retried" | "deadLettered" | "suppressed" | "duplicates" | "deferred"> {
+  private async processMessage(message: PgmqMessage): Promise<MessageOutcome> {
     const jobId = message.message.jobId;
     if (typeof jobId !== "string") throw new Error("Notification provider queue message is missing jobId");
 
+    const prepared = await this.prepareMessage(message, jobId);
+    if (prepared.kind === "resolved") {
+      return prepared.outcome;
+    }
+    const dispatchOutcome = await this.dispatchProvider(prepared.item.snapshot);
+    return this.persistDispatchOutcome(prepared.item, dispatchOutcome);
+  }
+
+  private async prepareMessage(message: PgmqMessage, jobId: string): Promise<PreparedMessage> {
     const snapshot = await this.loadSnapshot(jobId);
     if (
       snapshot === undefined ||
@@ -92,22 +158,45 @@ export class NotificationProviderWorkerService {
       snapshot.state === "suppressed"
     ) {
       await this.database.transaction((transaction) => this.pgmq.archive(transaction, QUEUE, message.msgId));
-      return "duplicates";
+      return { kind: "resolved", outcome: "duplicates" };
     }
     if (snapshot.nextAttemptAt.getTime() > snapshot.databaseNow.getTime()) {
       const delaySeconds = Math.max(1, Math.ceil((snapshot.nextAttemptAt.getTime() - snapshot.databaseNow.getTime()) / 1_000));
       await this.database.transaction((transaction) =>
         this.pgmq.setVisibility(transaction, QUEUE, message.msgId, delaySeconds),
       );
-      return "deferred";
+      return { kind: "resolved", outcome: "deferred" };
     }
     if (snapshot.channel === "email" && snapshot.to === undefined) {
-      return this.suppressJob(message, jobId, "email", "email_unavailable");
+      const outcome = await this.suppressJob(message, jobId, "email", "email_unavailable");
+      return { kind: "resolved", outcome };
     }
     if (snapshot.channel === "push" && (snapshot.pushTokens === undefined || snapshot.pushTokens.length === 0)) {
-      return this.suppressJob(message, jobId, "push", "device_token_unavailable");
+      const outcome = await this.suppressJob(message, jobId, "push", "device_token_unavailable");
+      return { kind: "resolved", outcome };
     }
+    return { kind: "dispatch", item: { message, snapshot } };
+  }
 
+  private async dispatchAll(items: PreparedDispatchItem[]): Promise<DispatchOutcome[]> {
+    const outcomes = new Array<DispatchOutcome>(items.length);
+    let nextIndex = 0;
+    const workerCount = Math.min(PROVIDER_DISPATCH_CONCURRENCY, items.length);
+
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (nextIndex < items.length) {
+          const currentIndex = nextIndex;
+          nextIndex += 1;
+          outcomes[currentIndex] = await this.dispatchProvider(items[currentIndex]!.snapshot);
+        }
+      }),
+    );
+
+    return outcomes;
+  }
+
+  private async dispatchProvider(snapshot: ProviderJobSnapshot): Promise<DispatchOutcome> {
     const startedAt = Date.now();
     try {
       if (snapshot.channel === "push") {
@@ -119,7 +208,7 @@ export class NotificationProviderWorkerService {
           );
         }
         const pushResult = await this.pushProvider.sendPush({
-          jobId,
+          jobId: snapshot.jobId,
           toTokens: snapshot.pushTokens!,
           title: this.pushTitle(snapshot.category, snapshot.content),
           body: this.pushBody(snapshot.category, snapshot.content),
@@ -131,33 +220,17 @@ export class NotificationProviderWorkerService {
           },
         });
         const latencyMs = Math.max(0, Date.now() - startedAt);
-        const onTokensUpdated =
-          pushResult.unregisteredTokens.length > 0
-            ? (transaction: DatabaseTransaction, now: Date) =>
-                this.deactivateTokens(transaction, snapshot.accountId, pushResult.unregisteredTokens, now)
-            : undefined;
-        if (pushResult.deliveredTicketIds.length === 0) {
-          return this.suppressJob(message, jobId, "push", "device_not_registered", onTokensUpdated);
-        }
-        return this.recordSuccess(
-          message,
-          jobId,
-          "push",
-          pushResult.provider,
-          pushResult.deliveredTicketIds.join(","),
-          latencyMs,
-          onTokensUpdated,
-        );
+        return { kind: "push", pushResult, latencyMs };
       }
 
       const sent = await this.provider.sendEmail({
-        jobId,
+        jobId: snapshot.jobId,
         to: snapshot.to!,
         subject: this.subject(snapshot.category),
         text: this.text(snapshot.content),
       });
       const latencyMs = Math.max(0, Date.now() - startedAt);
-      return this.recordSuccess(message, jobId, "email", sent.provider, sent.providerMessageId, latencyMs);
+      return { kind: "email", sent, latencyMs };
     } catch (error) {
       const failure =
         error instanceof NotificationProviderError
@@ -168,8 +241,48 @@ export class NotificationProviderWorkerService {
               error instanceof Error ? error.message : "Notification provider failed",
             );
       const latencyMs = Math.max(0, Date.now() - startedAt);
-      return this.recordFailure(message, jobId, failure, latencyMs);
+      return { kind: "error", failure, latencyMs };
     }
+  }
+
+  private async persistDispatchOutcome(
+    item: PreparedDispatchItem,
+    dispatchOutcome: DispatchOutcome,
+  ): Promise<MessageOutcome> {
+    const { message, snapshot } = item;
+    if (dispatchOutcome.kind === "push") {
+      const { pushResult, latencyMs } = dispatchOutcome;
+      const onTokensUpdated =
+        pushResult.unregisteredTokens.length > 0
+          ? (transaction: DatabaseTransaction, now: Date) =>
+              this.deactivateTokens(transaction, snapshot.accountId, pushResult.unregisteredTokens, now)
+          : undefined;
+      if (pushResult.deliveredTicketIds.length === 0) {
+        return this.suppressJob(message, snapshot.jobId, "push", "device_not_registered", onTokensUpdated);
+      }
+      return this.recordSuccess(
+        message,
+        snapshot.jobId,
+        "push",
+        pushResult.provider,
+        pushResult.deliveredTicketIds.join(","),
+        latencyMs,
+        onTokensUpdated,
+      );
+    }
+
+    if (dispatchOutcome.kind === "email") {
+      return this.recordSuccess(
+        message,
+        snapshot.jobId,
+        "email",
+        dispatchOutcome.sent.provider,
+        dispatchOutcome.sent.providerMessageId,
+        dispatchOutcome.latencyMs,
+      );
+    }
+
+    return this.recordFailure(message, snapshot.jobId, dispatchOutcome.failure, dispatchOutcome.latencyMs);
   }
 
   private async suppressJob(

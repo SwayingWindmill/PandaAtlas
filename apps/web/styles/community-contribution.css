@@ -116,6 +116,19 @@
   outline-offset: 3px;
 }
 
+.contribution-panel input[aria-invalid="true"],
+.contribution-panel select[aria-invalid="true"],
+.contribution-panel textarea[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.contribution-field-error {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, #b91c1c 85%, var(--fg));
+}
+
 .contribution-fieldset,
 .contribution-history,
 .contribution-list-item,

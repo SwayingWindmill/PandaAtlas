@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { FanMemoriesPage } from "@/features/my-pandas/fan-memories-page";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -40,13 +40,16 @@ export default async function MemoriesPage({ params }: MemoriesPageProps) {
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
 
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const pandas = envelope.data.pandas.map((panda) => ({
+  const [pandaList, placeList] = await Promise.all([
+    loadV2PublicPandaList(),
+    loadV2PublicPlaceList(),
+  ]);
+  const pandas = pandaList.pandas.map((panda) => ({
     id: panda.id,
     name: locale === "zh" ? panda.name_zh : panda.name_en ?? panda.name_zh,
     href: `/${locale}/pandas/${panda.slug}`,
   }));
-  const places = envelope.data.places.map((place) => ({
+  const places = placeList.places.map((place) => ({
     id: place.id,
     name: place.names.find((name) => name.language === (locale === "zh" ? "zh-Hans" : "en"))?.value
       ?? place.names[0]?.value

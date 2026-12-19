@@ -68,6 +68,7 @@ function CommandDialog({
   className,
   showCloseButton = true,
   commandProps,
+  closeLabel,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
   title?: string
@@ -75,6 +76,7 @@ function CommandDialog({
   className?: string
   showCloseButton?: boolean
   commandProps?: Omit<React.ComponentProps<typeof Command>, "children">
+  closeLabel?: string
 }) {
   const { className: commandClassName, ...restCommandProps } = commandProps ?? {}
 
@@ -83,6 +85,7 @@ function CommandDialog({
       <DialogContent
         className={cn("overflow-hidden p-0", className)}
         showCloseButton={showCloseButton}
+        closeLabel={closeLabel}
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{title}</DialogTitle>

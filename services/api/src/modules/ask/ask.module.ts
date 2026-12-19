@@ -52,7 +52,10 @@ import { PostgresAskQuotaRepository } from "./infrastructure/postgres-ask-quota.
         new AskIndexSyncService(
           new AskIndexSync(
             new PublicReadAskCorpus(
-              { published: async () => publishedCatalog(await catalogs.current("learning.catalog")) },
+              {
+                published: async () => publishedCatalog(await catalogs.current("learning.catalog")),
+                version: () => catalogs.version("learning.catalog"),
+              },
               publicRead,
             ),
             new PostgresAskIndexRepository(database),
