@@ -378,4 +378,32 @@ describe("PostgresPublicReadRepository index-friendly slug lookups", () => {
     expect(mediaQueries[0]?.parameters).toContain(blockedAssetId);
     expect(mediaQueries[0]?.parameters).toContain(blockedPandaId);
   });
+
+  it("ignores non-UUID takedown resource_id values in SQL media exclusion filters", async () => {
+    const validBlockedAssetId = "00000000-0000-0000-0000-000000000099";
+    const recorded = recordingDb((statement) => {
+      if (statement.includes('"publication"."current_release"')) {
+        return [{ release_id: RELEASE_ID, version: "2026.11.22.1", lifecycle_state: "sealed" }];
+      }
+      if (statement.includes('"publication"."delivery_control_events"')) {
+        return [
+          { control_kind: "resource_takedown", resource_kind: "media", resource_id: "asset-blocked", action: "apply" },
+          { control_kind: "resource_takedown", resource_kind: "media", resource_id: validBlockedAssetId, action: "apply" },
+          { control_kind: "resource_takedown", resource_kind: "panda", resource_id: "panda-hidden", action: "apply" },
+        ];
+      }
+      return [];
+    });
+    const repo = new PostgresPublicReadRepository({ db: recorded.db } as never, new PublicReadCache());
+
+    await expect(repo.listPandaCovers([PANDA_ID])).resolves.toMatchObject({ kind: "ok", value: { items: [] } });
+
+    const mediaQueries = recorded.statements.filter((item) => item.sql.includes('from "public_read"."media"'));
+    expect(mediaQueries).toHaveLength(1);
+    expect(mediaQueries[0]?.sql).toContain('"asset_id" not in');
+    expect(mediaQueries[0]?.sql).not.toContain('"panda_id" not in');
+    expect(mediaQueries[0]?.parameters).toContain(validBlockedAssetId);
+    expect(mediaQueries[0]?.parameters).not.toContain("asset-blocked");
+    expect(mediaQueries[0]?.parameters).not.toContain("panda-hidden");
+  });
 });

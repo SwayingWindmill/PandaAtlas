@@ -195,11 +195,13 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       .where("release_id", "=", release.releaseId)
       .where("panda_id", "in", deliverablePandaIds)
       .where("media_type", "like", "image/%");
-    if (controls.media.size > 0) {
-      query = query.where("asset_id", "not in", [...controls.media]);
+    const blockedMediaIds = [...controls.media].filter((id) => UUID_PATTERN.test(id));
+    if (blockedMediaIds.length > 0) {
+      query = query.where("asset_id", "not in", blockedMediaIds);
     }
-    if (controls.panda.size > 0) {
-      query = query.where("panda_id", "not in", [...controls.panda]);
+    const blockedPandaIds = [...controls.panda].filter((id) => UUID_PATTERN.test(id));
+    if (blockedPandaIds.length > 0) {
+      query = query.where("panda_id", "not in", blockedPandaIds);
     }
     const rows = await query
       .orderBy("panda_id")
@@ -893,11 +895,13 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     if (pandaIds !== undefined) {
       query = query.where("panda_id", "in", [...pandaIds]);
     }
-    if (controls.media.size > 0) {
-      query = query.where("asset_id", "not in", [...controls.media]);
+    const blockedMediaIds = [...controls.media].filter((id) => UUID_PATTERN.test(id));
+    if (blockedMediaIds.length > 0) {
+      query = query.where("asset_id", "not in", blockedMediaIds);
     }
-    if (controls.panda.size > 0) {
-      query = query.where("panda_id", "not in", [...controls.panda]);
+    const blockedPandaIds = [...controls.panda].filter((id) => UUID_PATTERN.test(id));
+    if (blockedPandaIds.length > 0) {
+      query = query.where("panda_id", "not in", blockedPandaIds);
     }
     return query
       .orderBy("panda_id")
