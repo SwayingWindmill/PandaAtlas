@@ -210,9 +210,12 @@ async def push(
                 to_ingest_item(row, extracted, source_tier, inst_slug),
             )
 
-        outcomes = await asyncio.gather(
-            *(_extract_row(key, row, url) for key, row, url in eligible)
-        )
+        async with asyncio.TaskGroup() as task_group:
+            tasks = [
+                task_group.create_task(_extract_row(key, row, url))
+                for key, row, url in eligible
+            ]
+        outcomes = [task.result() for task in tasks]
         for outcome in outcomes:
             if outcome is None:
                 continue

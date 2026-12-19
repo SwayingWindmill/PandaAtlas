@@ -553,6 +553,10 @@ async def test_news_ingest_concurrent_benchmark_speedup() -> None:
     ]
 
     class DelayedExtractor:
+        def __init__(self) -> None:
+            self.in_flight = 0
+            self.max_in_flight = 0
+
         async def extract(
             self,
             *,
@@ -562,11 +566,17 @@ async def test_news_ingest_concurrent_benchmark_speedup() -> None:
             source_name: str,
             url: str,
         ) -> ExtractionResult:
-            await asyncio.sleep(delay_seconds)
-            return _worthy_extraction()
+            self.in_flight += 1
+            self.max_in_flight = max(self.max_in_flight, self.in_flight)
+            try:
+                await asyncio.sleep(delay_seconds)
+                return _worthy_extraction()
+            finally:
+                self.in_flight -= 1
 
-    async def _run(concurrency: int) -> tuple[int, float]:
+    async def _run(concurrency: int) -> tuple[int, float, int]:
         store = FakeStore(rows)
+        extractor = DelayedExtractor()
         async with httpx.AsyncClient(
             transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"accepted": 25}))
         ) as client:
@@ -577,13 +587,70 @@ async def test_news_ingest_concurrent_benchmark_speedup() -> None:
                 api_url="https://api.example.test",
                 token="ingest-secret-token",
                 targets=_targets(),
-                extractor=DelayedExtractor(),  # type: ignore[arg-type]
+                extractor=extractor,  # type: ignore[arg-type]
                 llm_concurrency=concurrency,
             )
-            return pushed, time.perf_counter() - started
+            return pushed, time.perf_counter() - started, extractor.max_in_flight
 
-    seq_pushed, seq_elapsed = await _run(1)
-    conc_pushed, conc_elapsed = await _run(8)
+    seq_pushed, seq_elapsed, seq_peak = await _run(1)
+    conc_pushed, conc_elapsed, conc_peak = await _run(8)
     assert seq_pushed == row_count
     assert conc_pushed == row_count
-    assert seq_elapsed / conc_elapsed >= 5.0
+    assert seq_peak == 1
+    assert 1 < conc_peak <= 8
+    assert conc_elapsed < seq_elapsed * 0.6
+
+
+async def test_push_cancels_siblings_before_releasing_outbox_on_unexpected_error() -> None:
+    events: list[str] = []
+    started = asyncio.Event()
+    rows = [
+        _outbox_row(1, url="https://weibo.com/1798176285/post-1"),
+        _outbox_row(2, url="https://weibo.com/1798176285/post-2"),
+    ]
+
+    class RecordingStore(FakeStore):
+        async def release_outbox(self, keys: list[tuple[int, int]]) -> None:
+            events.append("release")
+            await super().release_outbox(keys)
+
+    class FailingExtractor:
+        async def extract(
+            self,
+            *,
+            title: str,
+            body: str,
+            published_at: str,
+            source_name: str,
+            url: str,
+        ) -> ExtractionResult:
+            if url.endswith("post-1"):
+                started.set()
+                try:
+                    await asyncio.sleep(10)
+                except asyncio.CancelledError:
+                    events.append("sibling_cancelled")
+                    raise
+            await started.wait()
+            raise RuntimeError("boom")
+
+    store = RecordingStore(rows)
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"accepted": 0}))
+    ) as client:
+        try:
+            await news_ingest.push(
+                store,  # type: ignore[arg-type]
+                client,
+                api_url="https://api.example.test",
+                token="ingest-secret-token",
+                targets=_targets(),
+                extractor=FailingExtractor(),  # type: ignore[arg-type]
+                llm_concurrency=2,
+            )
+            raise AssertionError("expected ExceptionGroup")
+        except ExceptionGroup:
+            pass
+
+    assert events == ["sibling_cancelled", "release"]
+    assert sorted(store.released) == [(1, 1), (2, 1)]
