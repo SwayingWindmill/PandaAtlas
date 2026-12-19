@@ -25,6 +25,7 @@ function chain(answer: (table: string, many: boolean) => unknown) {
       }
       if (prop === "executeTakeFirst") return () => Promise.resolve(answer(table, false));
       if (prop === "execute") return () => Promise.resolve(answer(table, true));
+      if (prop === "executeQuery") return () => Promise.resolve({ rows: [] });
       if (prop === "then") return undefined;
       const current = Reflect.get(target, prop) as unknown;
       return current ?? (() => builder);
@@ -185,6 +186,8 @@ describe("CachingPublicReadRepository", () => {
     let lists = 0;
     let foundDetails = 0;
     let missingDetails = 0;
+    let foundSummaries = 0;
+    let missingSummaries = 0;
     let releases = 0;
     const inner = {
       listPandas: () => {
@@ -197,6 +200,14 @@ describe("CachingPublicReadRepository", () => {
           return Promise.resolve({ kind: "ok", value: { release: RELEASE, panda: { canonicalSlug: slug } } });
         }
         missingDetails += 1;
+        return Promise.resolve({ kind: "not_found" });
+      },
+      getPandaSummary: (pandaId: string) => {
+        if (pandaId === "panda-1") {
+          foundSummaries += 1;
+          return Promise.resolve({ kind: "ok", value: { release: RELEASE, panda: { pandaId } } });
+        }
+        missingSummaries += 1;
         return Promise.resolve({ kind: "not_found" });
       },
       currentRelease: () => {
@@ -213,20 +224,27 @@ describe("CachingPublicReadRepository", () => {
     await repository.getPanda("hua-hua");
     await repository.getPanda("does-not-exist");
     await repository.getPanda("does-not-exist");
+    await repository.getPandaSummary("panda-1");
+    await repository.getPandaSummary("panda-1");
+    await repository.getPandaSummary("missing-panda");
+    await repository.getPandaSummary("missing-panda");
     await repository.currentRelease();
     await repository.currentRelease();
 
     expect(lists).toBe(1);
     expect(foundDetails).toBe(1);
     expect(missingDetails).toBe(2);
+    expect(foundSummaries).toBe(1);
+    expect(missingSummaries).toBe(2);
     expect(releases).toBe(2);
-    expect(cache.size).toBe(2);
+    expect(cache.size).toBe(3);
   });
 
   it("does not retain not_found responses across detail lookups or cache cover UUID subsets", async () => {
     let coverCalls = 0;
     const inner = {
       getPanda: () => Promise.resolve({ kind: "not_found" }),
+      getPandaSummary: () => Promise.resolve({ kind: "not_found" }),
       getPlace: () => Promise.resolve({ kind: "not_found" }),
       getInstitution: () => Promise.resolve({ kind: "not_found" }),
       getEvidence: () => Promise.resolve({ kind: "not_found" }),
@@ -239,6 +257,7 @@ describe("CachingPublicReadRepository", () => {
     const repository = new CachingPublicReadRepository(inner, cache);
 
     await repository.getPanda("missing-panda");
+    await repository.getPandaSummary("missing-panda");
     await repository.getPlace("missing-place");
     await repository.getInstitution("missing-institution");
     await repository.getEvidence("missing-source");

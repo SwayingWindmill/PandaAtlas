@@ -24,6 +24,10 @@ export class CachingPublicReadRepository implements PublicReadPort {
     return this.remember(`panda:${slug}`, () => this.inner.getPanda(slug));
   }
 
+  public getPandaSummary(pandaId: string) {
+    return this.remember(`pandaSummary:${pandaId}`, () => this.inner.getPandaSummary(pandaId));
+  }
+
   public listPandaCovers(pandaIds: readonly string[]) {
     // Callers can request arbitrary UUID subsets; caching by subset key lets
     // unauthenticated permutations multiply entries in isolate memory.
