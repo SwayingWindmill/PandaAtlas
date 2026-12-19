@@ -135,6 +135,18 @@ function pointsOf(places: MapPlaceInput[]): { longitude: number; latitude: numbe
   );
 }
 
+function sortResidents(
+  since: ReadonlyMap<string, string>,
+  pandasById: ReadonlyMap<string, MapPandaInput>,
+): MapPandaInput[] {
+  return [...since.entries()]
+    .sort((left, right) => left[1].localeCompare(right[1]) || left[0].localeCompare(right[0]))
+    .flatMap(([id]) => {
+      const panda = pandasById.get(id);
+      return panda ? [panda] : [];
+    });
+}
+
 /** Pandas living at these places now, oldest stay first. A panda counted once. */
 function residentsAt(
   placeIds: ReadonlySet<string>,
@@ -148,12 +160,25 @@ function residentsAt(
     const current = since.get(residency.pandaId);
     if (current === undefined || start < current) since.set(residency.pandaId, start);
   }
-  return [...since.entries()]
-    .sort((left, right) => left[1].localeCompare(right[1]) || left[0].localeCompare(right[0]))
-    .flatMap(([id]) => {
-      const panda = pandasById.get(id);
-      return panda ? [panda] : [];
-    });
+  return sortResidents(since, pandasById);
+}
+
+function residentsAtPlaces(
+  placeIds: Iterable<string>,
+  openResidenciesByPlace: ReadonlyMap<string, readonly MapResidencyInput[]>,
+  pandasById: ReadonlyMap<string, MapPandaInput>,
+): MapPandaInput[] {
+  const since = new Map<string, string>();
+  for (const placeId of new Set(placeIds)) {
+    const placeResidencies = openResidenciesByPlace.get(placeId);
+    if (!placeResidencies) continue;
+    for (const residency of placeResidencies) {
+      const start = residency.startOn ?? "";
+      const current = since.get(residency.pandaId);
+      if (current === undefined || start < current) since.set(residency.pandaId, start);
+    }
+  }
+  return sortResidents(since, pandasById);
 }
 
 function toItem(
@@ -163,10 +188,11 @@ function toItem(
   name: string,
   countryCode: string | null,
   places: MapPlaceInput[],
-  residencies: readonly MapResidencyInput[],
+  openResidenciesByPlace: ReadonlyMap<string, readonly MapResidencyInput[]>,
   pandasById: ReadonlyMap<string, MapPandaInput>,
 ): MapItem {
-  const residents = residentsAt(new Set(places.map((place) => place.placeId)), residencies, pandasById);
+  const placeIds = places.map((place) => place.placeId);
+  const residents = residentsAtPlaces(placeIds, openResidenciesByPlace, pandasById);
   const first = pointsOf(places)[0];
   return {
     id: `${kind}:${id}`,
@@ -180,7 +206,7 @@ function toItem(
     residents,
     point: first ? projectToWorld(first.longitude, first.latitude) : null,
     coordinates: first ?? null,
-    placeIds: places.map((place) => place.placeId),
+    placeIds,
   };
 }
 
@@ -195,10 +221,24 @@ export function buildMapView(
   pandas: readonly MapPandaInput[],
 ): MapView {
   const mappable = places.filter((place) => place.placeType !== "coarse_location");
+  const placesByInstitution = new Map<string, MapPlaceInput[]>();
+  for (const place of mappable) {
+    if (place.institutionId === undefined) continue;
+    const bucket = placesByInstitution.get(place.institutionId);
+    if (bucket) bucket.push(place);
+    else placesByInstitution.set(place.institutionId, [place]);
+  }
+  const openResidenciesByPlace = new Map<string, MapResidencyInput[]>();
+  for (const residency of residencies) {
+    if (residency.endOn) continue;
+    const bucket = openResidenciesByPlace.get(residency.placeId);
+    if (bucket) bucket.push(residency);
+    else openResidenciesByPlace.set(residency.placeId, [residency]);
+  }
   const pandasById = new Map(pandas.map((panda) => [panda.id, panda]));
   const knownInstitutions = new Set(institutions.map((institution) => institution.institutionId));
   const items = institutions.map((institution) => {
-    const own = mappable.filter((place) => place.institutionId === institution.institutionId);
+    const own = placesByInstitution.get(institution.institutionId) ?? [];
     const countryCode = institution.countryCode ?? own[0]?.countryCode ?? null;
     return toItem(
       "institution",
@@ -207,7 +247,7 @@ export function buildMapView(
       displayName(institution.nameZh, institution.nameEn, institution.slug),
       countryCode,
       own,
-      residencies,
+      openResidenciesByPlace,
       pandasById,
     );
   });
@@ -221,7 +261,7 @@ export function buildMapView(
         displayName(place.nameZh, place.nameEn, place.slug),
         place.countryCode ?? null,
         [place],
-        residencies,
+        openResidenciesByPlace,
         pandasById,
       ),
     );
