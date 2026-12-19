@@ -3186,6 +3186,8 @@ CREATE INDEX "idx_engagement_seen_pandas_account_date" ON "engagement"."seen_pan
 
 CREATE INDEX "idx_engagement_venue_follows_account_time" ON "engagement"."venue_follows" USING "btree" ("account_id", "followed_at" DESC, "institution_id");
 
+CREATE INDEX "idx_engagement_venue_follows_institution" ON "engagement"."venue_follows" USING "btree" ("institution_id", "account_id");
+
 CREATE INDEX "idx_evidence_attachments_source" ON "evidence"."attachments" USING "btree" ("source_id");
 
 CREATE INDEX "idx_evidence_sources_verified" ON "evidence"."sources" USING "btree" ("last_verified_on" DESC, "source_id");

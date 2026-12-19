@@ -1,5 +1,6 @@
 import { sql } from "kysely";
 import type { DatabaseTransaction } from "../database/database.service.js";
+import { insertInChunks } from "../database/sql-batch.js";
 import type { JsonObject, JsonValue } from "../database/database.integration.generated.js";
 import type { IntegrationEvent } from "./integration-event.types.js";
 
@@ -28,6 +29,26 @@ export class IntegrationOutboxService {
       .returning("event_id")
       .executeTakeFirstOrThrow();
     return row.event_id;
+  }
+
+  public async appendBatch(
+    transaction: DatabaseTransaction,
+    events: readonly IntegrationEventInput[],
+  ): Promise<string[]> {
+    if (events.length === 0) return [];
+    const values = events.map((event) => this.eventValues(event));
+    const eventIds: string[] = [];
+    await insertInChunks(values, async (chunk) => {
+      const rows = await transaction
+        .insertInto("integration.outbox_events")
+        .values(chunk)
+        .returning("event_id")
+        .execute();
+      for (const row of rows) {
+        eventIds.push(row.event_id);
+      }
+    });
+    return eventIds;
   }
 
   public async appendIfAbsent(
