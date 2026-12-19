@@ -282,4 +282,77 @@ describe("Today screen cached public loaders", () => {
     expect(offlineSources.owners.events).toHaveLength(1);
     expect(offlineSources.pandas.get("cub")?.slug).toBe("he-hua");
   });
+
+  it("reloads only the skewed cached list once when updates reference a resource absent from cache", async () => {
+    let residencyFetches = 0;
+    let eventFetches = 0;
+    let updatesVersion = 1;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      const { pathname } = new URL(url);
+      if (pathname === "/api/v2/updates") {
+        const targets =
+          updatesVersion === 1
+            ? [{ resourceKind: "panda", resourceId: "cub", changeType: "changed" }]
+            : [{ resourceKind: "residency", resourceId: "home2", changeType: "added" }];
+        return new Response(
+          JSON.stringify([
+            {
+              updateId: `u${updatesVersion}`,
+              updateType: "release_activated",
+              releaseId: `r${updatesVersion}`,
+              releaseVersion: `2026.10.2${updatesVersion}`,
+              occurredAt: "2026-10-26T00:00:00.000Z",
+              publishedAt: "2026-10-26T00:00:00.000Z",
+              targets,
+            },
+          ]),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (pathname === "/api/v2/residencies") {
+        residencyFetches += 1;
+        const items =
+          residencyFetches === 1
+            ? (FIXTURES["/api/v2/residencies"] as { items: unknown[] }).items
+            : [
+                ...(FIXTURES["/api/v2/residencies"] as { items: unknown[] }).items,
+                {
+                  residencyId: "home2",
+                  pandaId: "cub",
+                  placeId: "place1",
+                  residencyType: "primary",
+                  startPrecision: "day",
+                  status: "confirmed",
+                  sourceIds: [],
+                },
+              ];
+        return new Response(JSON.stringify({ items }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (pathname === "/api/v2/life-events") {
+        eventFetches += 1;
+      }
+      const payload = FIXTURES[pathname];
+      if (!payload) return new Response("Not found", { status: 404 });
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+
+    await queryClient.fetchQuery(followedChangesQueryOptions());
+    expect(residencyFetches).toBe(1);
+    expect(eventFetches).toBe(1);
+
+    updatesVersion = 2;
+    await queryClient.invalidateQueries({ queryKey: ["public", "followed-changes"], refetchType: "none" });
+    const next = await queryClient.fetchQuery(followedChangesQueryOptions());
+
+    expect(residencyFetches).toBe(2);
+    expect(eventFetches).toBe(1);
+    expect(next.owners.residencies.map((item) => item.residencyId)).toContain("home2");
+  });
 });
