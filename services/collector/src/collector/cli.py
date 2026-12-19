@@ -77,6 +77,7 @@ async def _push_downstream(
             token=settings.zhipanda_news_ingest_token,
             targets=targets,
             extractor=extractor,
+            llm_concurrency=settings.llm_concurrency,
         )
         if pushed:
             log.info("ingested %d news items into services/api", pushed)

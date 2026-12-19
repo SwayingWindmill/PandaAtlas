@@ -16,6 +16,7 @@ import type {
   PublicInstitutionSummary,
   PublicPandaCurrentPlaceSummary,
   PublicPandaSummary,
+  PublicPandaSummaryDetail,
   PublicPlaceSummary,
   PublicReadPort,
   PublicReadRelease,
@@ -36,6 +37,23 @@ const listingPandaColumns = [
   "legacy_slugs",
   "names",
   "listing_facts",
+] as const;
+
+const coverMediaColumns = [
+  "asset_id",
+  "panda_id",
+  "source_id",
+  "usage_role",
+  "display_order",
+  "object_key",
+  "content_sha256",
+  "media_type",
+  "title",
+  "creator",
+  "copyright_text",
+  "license",
+  "attribution_text",
+  "taken_at",
 ] as const;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -61,12 +79,88 @@ function corpusControlsSha256(controls: DeliveryControls): string {
   return createHash("sha256").update(payload).digest("hex");
 }
 
+interface PublicReadPandaRow {
+  release_id: string;
+  panda_id: string;
+  canonical_slug: string;
+  legacy_slugs: string[];
+  names: unknown;
+  facts: unknown;
+  evidence_source_ids: string[];
+  listing_facts: unknown;
+}
+
 interface PublicReadLineageRow {
   assertion_id: string;
   child_id: string;
   parent_id: string;
   parent_role: string;
   source_ids: string[];
+}
+
+interface PublicReadResidencyRow {
+  residency_id: string;
+  panda_id: string;
+  place_id: string;
+  residency_type: string;
+  start_on: string | null;
+  start_precision: string;
+  end_on: string | null;
+  end_precision: string | null;
+  status: string;
+  source_ids: string[];
+}
+
+interface PublicReadEventRow {
+  event_id: string;
+  event_type: string;
+  event_status: string;
+  occurred_on: string | null;
+  occurred_precision: string;
+  from_place_id: string | null;
+  to_place_id: string | null;
+  summary: string | null;
+  participant_ids: string[];
+  source_ids: string[];
+}
+
+interface PublicReadMediaRow {
+  asset_id: string;
+  panda_id: string;
+  source_id: string | null;
+  usage_role: string;
+  display_order: number;
+  object_key: string;
+  content_sha256: string;
+  media_type: string;
+  title: string | null;
+  creator: string | null;
+  copyright_text: string | null;
+  license: string | null;
+  attribution_text: string | null;
+  taken_at: Date | string | null;
+}
+
+interface PandaChildrenRow {
+  family_rows: PublicReadLineageRow[];
+  residency_rows: PublicReadResidencyRow[];
+  event_rows: PublicReadEventRow[];
+  media_rows: PublicReadMediaRow[];
+}
+
+interface PandaSummaryRow {
+  panda_id: string;
+  canonical_slug: string;
+  legacy_slugs: string[];
+  names: unknown;
+  facts: unknown;
+  media_rows: PublicReadMediaRow[];
+}
+
+function formatTimestamp(value: Date | string): string {
+  if (value instanceof Date) return value.toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString();
 }
 
 function pickCurrentPlaces(
@@ -152,15 +246,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         .select(["place_id", "slug", "place_type", "name_zh", "name_en", "country_code", "region"])
         .where("release_id", "=", release.releaseId)
         .execute(),
-      this.database.db
-        .selectFrom("public_read.media")
-        .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
-        .where("release_id", "=", release.releaseId)
-        .where("media_type", "like", "image/%")
-        .orderBy("panda_id")
-        .orderBy("display_order")
-        .orderBy("asset_id")
-        .execute(),
+      this.fetchCoverMediaForFullBleed(release.releaseId, controls),
     ]);
     const placesById = new Map(
       placeRows
@@ -186,12 +272,26 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     const snapshot = await this.snapshot();
     if (snapshot === undefined) return { kind: "unavailable" };
     const { release, controls } = snapshot;
-    const rows = await this.database.db
+    const deliverablePandaIds = pandaIds.filter((pandaId) => !controls.panda.has(pandaId));
+    if (deliverablePandaIds.length === 0) {
+      return { kind: "ok", value: { release, items: [] } };
+    }
+    let query = this.database.db
       .selectFrom("public_read.media")
-      .selectAll()
+      .distinctOn("panda_id")
+      .select(coverMediaColumns)
       .where("release_id", "=", release.releaseId)
-      .where("panda_id", "in", [...pandaIds])
-      .where("media_type", "like", "image/%")
+      .where("panda_id", "in", deliverablePandaIds)
+      .where("media_type", "like", "image/%");
+    const blockedMediaIds = [...controls.media].filter((id) => UUID_PATTERN.test(id));
+    if (blockedMediaIds.length > 0) {
+      query = query.where("asset_id", "not in", blockedMediaIds);
+    }
+    const blockedPandaIds = [...controls.panda].filter((id) => UUID_PATTERN.test(id));
+    if (blockedPandaIds.length > 0) {
+      query = query.where("panda_id", "not in", blockedPandaIds);
+    }
+    const rows = await query
       .orderBy("panda_id")
       .orderBy("display_order")
       .orderBy("asset_id")
@@ -211,7 +311,11 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     const pandaRow = await this.findPandaRow(release.releaseId, slug);
     if (pandaRow === undefined || controls.panda.has(pandaRow.panda_id)) return { kind: "not_found" };
 
-    const familyRows = await this.loadFamilyLineage(release.releaseId, pandaRow.panda_id);
+    const { familyRows, residencyRows, eventRows, mediaRows } = await this.loadPandaChildren(
+      release.releaseId,
+      pandaRow.panda_id,
+    );
+
     const deliverableFamily = familyRows.filter(
       (row) => !controls.panda.has(row.parent_id) && !controls.panda.has(row.child_id),
     );
@@ -219,41 +323,14 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       pandaRow.panda_id,
       deliverableFamily.map((row) => ({ parentId: row.parent_id, childId: row.child_id })),
     );
-    const relativeRows =
-      relativeIds.length === 0
-        ? []
-        : await this.database.db
-            .selectFrom("public_read.pandas")
-            .select(listingPandaColumns)
-            .where("release_id", "=", release.releaseId)
-            .where("panda_id", "in", relativeIds)
-            .orderBy("canonical_slug")
-            .execute();
-
     const lineage = deliverableFamily
       .filter((row) => row.child_id === pandaRow.panda_id || row.parent_id === pandaRow.panda_id)
       .map((row) => this.mapLineage(row));
 
-    const residencyRows = await this.database.db
-      .selectFrom("public_read.residencies")
-      .selectAll()
-      .where("release_id", "=", release.releaseId)
-      .where("panda_id", "=", pandaRow.panda_id)
-      .orderBy("start_on", "desc")
-      .orderBy("residency_id")
-      .execute();
     const residencies = residencyRows
       .filter((row) => !controls.place.has(row.place_id))
       .map((row) => this.mapResidency(row));
 
-    const eventRows = await this.database.db
-      .selectFrom("public_read.life_events")
-      .selectAll()
-      .where("release_id", "=", release.releaseId)
-      .where(sql<boolean>`participant_ids @> array[${pandaRow.panda_id}]::uuid[]`)
-      .orderBy("occurred_on", "desc")
-      .orderBy("event_id")
-      .execute();
     const events = eventRows
       .filter(
         (row) =>
@@ -263,14 +340,6 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       )
       .map((row) => this.mapEvent(row));
 
-    const mediaRows = await this.database.db
-      .selectFrom("public_read.media")
-      .selectAll()
-      .where("release_id", "=", release.releaseId)
-      .where("panda_id", "=", pandaRow.panda_id)
-      .orderBy("display_order")
-      .orderBy("asset_id")
-      .execute();
     const media = mediaRows
       .filter((row) => !controls.media.has(row.asset_id))
       .map((row) => this.mapMedia(row));
@@ -281,16 +350,27 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     for (const item of events) for (const sourceId of item.sourceIds) evidenceIds.add(sourceId);
     for (const item of media) if (item.sourceId !== undefined) evidenceIds.add(item.sourceId);
     const deliverableEvidenceIds = [...evidenceIds].filter((sourceId) => !controls.evidence.has(sourceId));
-    const evidenceRows =
+
+    const [relativeRows, evidenceRows] = await Promise.all([
+      relativeIds.length === 0
+        ? Promise.resolve([])
+        : this.database.db
+            .selectFrom("public_read.pandas")
+            .select(listingPandaColumns)
+            .where("release_id", "=", release.releaseId)
+            .where("panda_id", "in", relativeIds)
+            .orderBy("canonical_slug")
+            .execute(),
       deliverableEvidenceIds.length === 0
-        ? []
-        : await this.database.db
+        ? Promise.resolve([])
+        : this.database.db
             .selectFrom("public_read.evidence_sources")
             .selectAll()
             .where("release_id", "=", release.releaseId)
             .where("source_id", "in", deliverableEvidenceIds)
             .orderBy("source_id")
-            .execute();
+            .execute(),
+    ]);
 
     return {
       kind: "ok",
@@ -303,6 +383,66 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         events,
         media,
         evidence: evidenceRows.map((row) => this.mapEvidence(row)),
+      },
+    };
+  }
+
+  public async getPandaSummary(pandaId: string): Promise<PublicReadResult<PublicPandaSummaryDetail>> {
+    const snapshot = await this.snapshot();
+    if (snapshot === undefined) return { kind: "unavailable" };
+    const { release, controls } = snapshot;
+    if (controls.panda.has(pandaId) || !UUID_PATTERN.test(pandaId)) return { kind: "not_found" };
+
+    const result = await sql<PandaSummaryRow>`
+      select
+        p.panda_id,
+        p.canonical_slug,
+        p.legacy_slugs,
+        p.names,
+        p.facts,
+        coalesce(
+          (
+            select json_agg(row_to_json(m) order by m.display_order, m.asset_id)
+            from (
+              select
+                asset_id,
+                panda_id,
+                source_id,
+                usage_role,
+                display_order,
+                object_key,
+                content_sha256,
+                media_type,
+                title,
+                creator,
+                copyright_text,
+                license,
+                attribution_text,
+                taken_at
+              from public_read.media
+              where release_id = p.release_id
+                and panda_id = p.panda_id
+                and media_type like 'image/%'
+            ) as m
+          ),
+          '[]'::json
+        ) as media_rows
+      from public_read.pandas as p
+      where p.release_id = ${release.releaseId}
+        and p.panda_id = ${pandaId}::uuid
+      limit 1
+    `.execute(this.database.db);
+    const row = result.rows[0];
+    if (row === undefined) return { kind: "not_found" };
+
+    const coverRow = (row.media_rows ?? []).find((item) => !controls.media.has(item.asset_id));
+    const cover = coverRow === undefined ? undefined : this.mapMedia(coverRow);
+    return {
+      kind: "ok",
+      value: {
+        release,
+        panda: this.mapPanda(row),
+        ...(cover === undefined ? {} : { cover }),
       },
     };
   }
@@ -405,16 +545,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
         .where("panda_id", "in", pandaIds)
         .orderBy("canonical_slug")
         .execute(),
-      this.database.db
-        .selectFrom("public_read.media")
-        .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
-        .where("release_id", "=", release.releaseId)
-        .where("panda_id", "in", pandaIds)
-        .where("media_type", "like", "image/%")
-        .orderBy("panda_id")
-        .orderBy("display_order")
-        .orderBy("asset_id")
-        .execute(),
+      this.fetchCoverMediaForFullBleed(release.releaseId, controls, pandaIds),
     ]);
     const placesById = new Map(deliverablePlaceRows.map((place) => [place.place_id, this.mapCurrentPlace(place)]));
     const currentPlaces = pickCurrentPlaces(
@@ -626,36 +757,120 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     );
   }
 
-  // Parents, children, siblings and grandparents. One neighborhood read replaces
-  // loading every lineage row and then reading the focus panda's edges again.
-  private async loadFamilyLineage(releaseId: string, pandaId: string): Promise<PublicReadLineageRow[]> {
-    const result = await sql<PublicReadLineageRow>`
-      select assertion_id, child_id, parent_id, parent_role, source_ids
-      from (
-        select assertion_id, child_id, parent_id, parent_role, source_ids
-        from public_read.lineage
-        where release_id = ${releaseId} and (child_id = ${pandaId} or parent_id = ${pandaId})
-        union
-        select sib.assertion_id, sib.child_id, sib.parent_id, sib.parent_role, sib.source_ids
-        from public_read.lineage as me
-        join public_read.lineage as sib
-          on sib.release_id = me.release_id and sib.parent_id = me.parent_id
-        where me.release_id = ${releaseId} and me.child_id = ${pandaId}
-        union
-        select gp.assertion_id, gp.child_id, gp.parent_id, gp.parent_role, gp.source_ids
-        from public_read.lineage as me
-        join public_read.lineage as gp
-          on gp.release_id = me.release_id and gp.child_id = me.parent_id
-        where me.release_id = ${releaseId} and me.child_id = ${pandaId}
-      ) as family
-      order by assertion_id
+  // Batches family lineage, residencies, life events and media into one round trip so
+  // Workers running on a max=1 Hyperdrive pool avoid four sequential database calls.
+  private async loadPandaChildren(releaseId: string, pandaId: string): Promise<{
+    familyRows: PublicReadLineageRow[];
+    residencyRows: PublicReadResidencyRow[];
+    eventRows: PublicReadEventRow[];
+    mediaRows: PublicReadMediaRow[];
+  }> {
+    const result = await sql<PandaChildrenRow>`
+      select
+        coalesce(
+          (
+            select json_agg(row_to_json(family) order by family.assertion_id)
+            from (
+              select assertion_id, child_id, parent_id, parent_role, source_ids
+              from public_read.lineage
+              where release_id = ${releaseId} and (child_id = ${pandaId} or parent_id = ${pandaId})
+              union
+              select sib.assertion_id, sib.child_id, sib.parent_id, sib.parent_role, sib.source_ids
+              from public_read.lineage as me
+              join public_read.lineage as sib
+                on sib.release_id = me.release_id and sib.parent_id = me.parent_id
+              where me.release_id = ${releaseId} and me.child_id = ${pandaId}
+              union
+              select gp.assertion_id, gp.child_id, gp.parent_id, gp.parent_role, gp.source_ids
+              from public_read.lineage as me
+              join public_read.lineage as gp
+                on gp.release_id = me.release_id and gp.child_id = me.parent_id
+              where me.release_id = ${releaseId} and me.child_id = ${pandaId}
+            ) as family
+          ),
+          '[]'::json
+        ) as family_rows,
+        coalesce(
+          (
+            select json_agg(row_to_json(r) order by r.start_on desc, r.residency_id)
+            from (
+              select
+                residency_id,
+                panda_id,
+                place_id,
+                residency_type,
+                start_on,
+                start_precision,
+                end_on,
+                end_precision,
+                status,
+                source_ids
+              from public_read.residencies
+              where release_id = ${releaseId} and panda_id = ${pandaId}
+            ) as r
+          ),
+          '[]'::json
+        ) as residency_rows,
+        coalesce(
+          (
+            select json_agg(row_to_json(e) order by e.occurred_on desc, e.event_id)
+            from (
+              select
+                event_id,
+                event_type,
+                event_status,
+                occurred_on,
+                occurred_precision,
+                from_place_id,
+                to_place_id,
+                summary,
+                participant_ids,
+                source_ids
+              from public_read.life_events
+              where release_id = ${releaseId} and participant_ids @> array[${pandaId}]::uuid[]
+            ) as e
+          ),
+          '[]'::json
+        ) as event_rows,
+        coalesce(
+          (
+            select json_agg(row_to_json(m) order by m.display_order, m.asset_id)
+            from (
+              select
+                asset_id,
+                panda_id,
+                source_id,
+                usage_role,
+                display_order,
+                object_key,
+                content_sha256,
+                media_type,
+                title,
+                creator,
+                copyright_text,
+                license,
+                attribution_text,
+                taken_at
+              from public_read.media
+              where release_id = ${releaseId} and panda_id = ${pandaId}
+            ) as m
+          ),
+          '[]'::json
+        ) as media_rows
     `.execute(this.database.db);
+    const children = result.rows[0];
     const seen = new Set<string>();
-    return result.rows.filter((row) => {
+    const familyRows = (children?.family_rows ?? []).filter((row) => {
       if (seen.has(row.assertion_id)) return false;
       seen.add(row.assertion_id);
       return true;
     });
+    return {
+      familyRows,
+      residencyRows: children?.residency_rows ?? [],
+      eventRows: children?.event_rows ?? [],
+      mediaRows: children?.media_rows ?? [],
+    };
   }
 
   // One round trip for suspension and takedowns. Delivery controls are empty in steady
@@ -714,31 +929,66 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     return { release: { releaseId: row.release_id, version: row.version }, controls };
   }
 
-  private async findPandaRow(releaseId: string, slug: string) {
-    const byCanonical = await this.database.db
-      .selectFrom("public_read.pandas")
-      .selectAll()
-      .where("release_id", "=", releaseId)
-      .where("canonical_slug", "=", slug)
-      .executeTakeFirst();
-    if (byCanonical !== undefined) return byCanonical;
-
-    const byLegacy = await this.database.db
-      .selectFrom("public_read.pandas")
-      .selectAll()
-      .where("release_id", "=", releaseId)
-      .where(sql<boolean>`legacy_slugs @> array[${slug}]::text[]`)
-      .orderBy("panda_id")
-      .executeTakeFirst();
-    if (byLegacy !== undefined) return byLegacy;
-
-    if (!UUID_PATTERN.test(slug)) return undefined;
-    return this.database.db
-      .selectFrom("public_read.pandas")
-      .selectAll()
-      .where("release_id", "=", releaseId)
-      .where("panda_id", "=", slug)
-      .executeTakeFirst();
+  private async findPandaRow(releaseId: string, slug: string): Promise<PublicReadPandaRow | undefined> {
+    const uuidBranch = UUID_PATTERN.test(slug)
+      ? sql`
+          union all
+          select
+            3 as priority,
+            release_id,
+            panda_id,
+            canonical_slug,
+            legacy_slugs,
+            names,
+            facts,
+            evidence_source_ids,
+            listing_facts
+          from public_read.pandas
+          where release_id = ${releaseId} and panda_id = ${slug}::uuid
+        `
+      : sql``;
+    const result = await sql<PublicReadPandaRow>`
+      select
+        release_id,
+        panda_id,
+        canonical_slug,
+        legacy_slugs,
+        names,
+        facts,
+        evidence_source_ids,
+        listing_facts
+      from (
+        select
+          1 as priority,
+          release_id,
+          panda_id,
+          canonical_slug,
+          legacy_slugs,
+          names,
+          facts,
+          evidence_source_ids,
+          listing_facts
+        from public_read.pandas
+        where release_id = ${releaseId} and canonical_slug = ${slug}
+        union all
+        select
+          2 as priority,
+          release_id,
+          panda_id,
+          canonical_slug,
+          legacy_slugs,
+          names,
+          facts,
+          evidence_source_ids,
+          listing_facts
+        from public_read.pandas
+        where release_id = ${releaseId} and legacy_slugs @> array[${slug}]::text[]
+        ${uuidBranch}
+      ) as matched
+      order by priority, panda_id
+      limit 1
+    `.execute(this.database.db);
+    return result.rows[0];
   }
 
   private async findPlaceRow(releaseId: string, slug: string) {
@@ -890,22 +1140,36 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     };
   }
 
-  private mapMedia(row: {
-    asset_id: string;
-    panda_id: string;
-    source_id: string | null;
-    usage_role: string;
-    display_order: number;
-    object_key: string;
-    content_sha256: string;
-    media_type: string;
-    title: string | null;
-    creator: string | null;
-    copyright_text: string | null;
-    license: string | null;
-    attribution_text: string | null;
-    taken_at: Date | null;
-  }): PublicMediaSummary {
+  private fetchCoverMediaForFullBleed(
+    releaseId: string,
+    controls: DeliveryControls,
+    pandaIds?: readonly string[],
+  ) {
+    let query = this.database.db
+      .selectFrom("public_read.media")
+      .distinctOn("panda_id")
+      .select(["asset_id", "panda_id", "content_sha256", "creator", "attribution_text"])
+      .where("release_id", "=", releaseId)
+      .where("media_type", "like", "image/%");
+    if (pandaIds !== undefined) {
+      query = query.where("panda_id", "in", [...pandaIds]);
+    }
+    const blockedMediaIds = [...controls.media].filter((id) => UUID_PATTERN.test(id));
+    if (blockedMediaIds.length > 0) {
+      query = query.where("asset_id", "not in", blockedMediaIds);
+    }
+    const blockedPandaIds = [...controls.panda].filter((id) => UUID_PATTERN.test(id));
+    if (blockedPandaIds.length > 0) {
+      query = query.where("panda_id", "not in", blockedPandaIds);
+    }
+    return query
+      .orderBy("panda_id")
+      .orderBy("display_order")
+      .orderBy("asset_id")
+      .execute();
+  }
+
+  private mapMedia(row: PublicReadMediaRow): PublicMediaSummary {
     return {
       assetId: row.asset_id,
       pandaId: row.panda_id,
@@ -920,7 +1184,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       ...(row.copyright_text === null ? {} : { copyrightText: row.copyright_text }),
       ...(row.license === null ? {} : { license: row.license }),
       ...(row.attribution_text === null ? {} : { attributionText: row.attribution_text }),
-      ...(row.taken_at === null ? {} : { takenAt: row.taken_at.toISOString() }),
+      ...(row.taken_at === null ? {} : { takenAt: formatTimestamp(row.taken_at) }),
       ...(isFullBleedCoverReady({
         pandaId: row.panda_id,
         contentSha256: row.content_sha256,

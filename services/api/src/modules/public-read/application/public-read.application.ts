@@ -190,6 +190,13 @@ export interface PublicCorpusVersion {
   controlsSha256: string;
 }
 
+export interface PublicPandaSummaryDetail {
+  release: PublicReadRelease;
+  panda: PublicPandaSummary;
+  /** The panda's first deliverable image in display order, if any. */
+  cover?: PublicMediaSummary;
+}
+
 export type PublicReadResult<T> =
   | { kind: "unavailable" }
   | { kind: "not_found" }
@@ -200,6 +207,8 @@ export interface PublicReadPort {
   corpusVersion(): Promise<PublicReadResult<PublicCorpusVersion>>;
   listPandas(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicPandaSummary[] }>>;
   getPanda(slug: string): Promise<PublicReadResult<PublicPandaDetail>>;
+  /** One panda's full facts and first deliverable cover image, looked up by pandaId. */
+  getPandaSummary(pandaId: string): Promise<PublicReadResult<PublicPandaSummaryDetail>>;
   /** The first deliverable image of each requested panda, in display order. */
   listPandaCovers(pandaIds: readonly string[]): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicMediaSummary[] }>>;
   listPlaces(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicPlaceSummary[] }>>;
