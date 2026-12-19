@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { isFeedUiEnabled } from "@/lib/feature-flags";
 import { loadPersonalizedFeed } from "@/features/feed/feed-api";
 import { PersonalizedFeedPage } from "@/features/feed/personalized-feed-page";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 import { getVerifiedSupabaseAccessToken } from "@/lib/supabase/server";
@@ -64,13 +64,13 @@ export default async function LocalizedFeedPage({
   }
   if (result.state === "disabled") notFound();
 
-  const atlas = await loadV2PublicAtlasDataset(locale);
+  const { pandas } = await loadV2PublicPandaList();
   return (
     <PersonalizedFeedPage
       locale={locale}
       state={result.state}
       page={result.state === "ready" ? result.page : undefined}
-      pandas={atlas.data.pandas}
+      pandas={pandas}
     />
   );
 }

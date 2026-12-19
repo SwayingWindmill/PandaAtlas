@@ -212,11 +212,13 @@ export class DailyPandaApplication {
     const pandaId = (await this.repository.findPandaId(puzzleDate)) ?? (await this.choose(puzzleDate));
     if (pandaId === undefined) return undefined;
 
-    const detail = await this.publicRead.getPanda(pandaId);
-    if (detail.kind !== "ok") return undefined;
-    const image = detail.value.media.find((item) => item.mediaType.startsWith("image/"));
-    const photo = image === undefined ? undefined : { assetId: image.assetId, objectKey: image.objectKey };
-    return { puzzleDate, panda: detail.value.panda, clues: dailyPandaClues(detail.value.panda, photo) };
+    const summary = await this.publicRead.getPandaSummary(pandaId);
+    if (summary.kind !== "ok") return undefined;
+    const photo =
+      summary.value.cover === undefined
+        ? undefined
+        : { assetId: summary.value.cover.assetId, objectKey: summary.value.cover.objectKey };
+    return { puzzleDate, panda: summary.value.panda, clues: dailyPandaClues(summary.value.panda, photo) };
   }
 
   private async choose(puzzleDate: string): Promise<string | undefined> {

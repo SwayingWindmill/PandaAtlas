@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import FooterMinimal from "@/components/blocks/marketing/footers/minimal";
 import { HtmlLangSync } from "@/components/html-lang-sync";
 import { Navbar1 } from "@/components/navbar-1";
+import { ScrollPaddingSync } from "@/components/scroll-padding-sync";
 import { isCommunityIntakeUiEnabled, isNotificationCenterEnabled } from "@/lib/feature-flags";
 import { parsePublicLocale, PUBLIC_LOCALES, publicLanguageTag } from "@/lib/locales";
 import { QueryProvider } from "@/lib/query/provider";
@@ -25,6 +26,7 @@ export default async function PublicLocaleLayout({ children, params }: PublicLoc
   return (
     <div lang={languageTag} className="pa-public-register">
       <HtmlLangSync lang={languageTag} />
+      <ScrollPaddingSync />
       <a href="#main-content" className="pa-skip-link">
         {locale === "zh" ? "跳到主要内容" : "Skip to main content"}
       </a>

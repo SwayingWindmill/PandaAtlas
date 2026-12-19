@@ -6,6 +6,8 @@ import { Bell, CheckCheck, CircleAlert, LockKeyhole, Mail, RotateCcw } from "luc
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
+import { StatusRegion } from "@/components/ui/status-region";
+import { ToggleButton } from "@/components/ui/toggle-button";
 import { fanMutationOptions, inboxQueryOptions, preferencesQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession } from "@/features/fan/api/session";
 import type { NotificationMessage, NotificationPreference } from "@/features/fan/api/types";
@@ -46,8 +48,7 @@ const copy = {
     preferencesBody: "邮件是可选通道。站内 Inbox 与收藏不会因关闭邮件而删除。",
     enabled: "已开启",
     disabled: "已关闭",
-    enable: "开启邮件",
-    disable: "关闭邮件",
+    emailToggle: "邮件通知",
     saved: "偏好已保存",
     actionFailed: "操作未完成，请重试。",
     category: {
@@ -85,8 +86,7 @@ const copy = {
     preferencesBody: "Email is optional. Turning it off does not remove favorites or native Inbox facts.",
     enabled: "Enabled",
     disabled: "Disabled",
-    enable: "Enable email",
-    disable: "Disable email",
+    emailToggle: "Email notifications",
     saved: "Preference saved",
     actionFailed: "The action did not complete. Try again.",
     category: {
@@ -262,7 +262,15 @@ export function NotificationCenterPage({ locale }: NotificationCenterPageProps) 
                         <h3 className="font-semibold text-[var(--fg)]">{t.category[category]}</h3>
                         <p className="mt-1 text-sm text-[var(--muted)]">{enabled ? t.enabled : t.disabled}</p>
                       </div>
-                      <button type="button" aria-pressed={enabled} disabled={busyKey === key} onClick={() => updatePreference.mutate({ category, channel: "email", enabled: !enabled }, announce(t.saved))} className="min-h-12 rounded-full border border-[var(--pa-color-accent-border-14)] px-5 py-3 text-sm font-semibold text-[var(--accent)] disabled:opacity-50">{enabled ? t.disable : t.enable}</button>
+                      <ToggleButton
+                        pressed={enabled}
+                        label={t.emailToggle}
+                        accessibleContext={t.category[category]}
+                        accessibleContextSeparator={locale === "zh" ? "：" : ": "}
+                        disabled={busyKey === key}
+                        onClick={() => updatePreference.mutate({ category, channel: "email", enabled: !enabled }, announce(t.saved))}
+                        className="min-h-12 rounded-full border border-[var(--pa-color-accent-border-14)] px-5 py-3 text-sm font-semibold text-[var(--accent)] transition-colors aria-pressed:border-transparent aria-pressed:bg-[var(--accent)] aria-pressed:text-white disabled:opacity-50"
+                      />
                     </li>
                   );
                 })}
@@ -271,7 +279,7 @@ export function NotificationCenterPage({ locale }: NotificationCenterPageProps) 
           </>
         ) : null}
 
-        <p className="sr-only" role="status" aria-live="polite">{statusMessage}</p>
+        <StatusRegion message={statusMessage} visuallyHidden />
       </main>
     </div>
   );

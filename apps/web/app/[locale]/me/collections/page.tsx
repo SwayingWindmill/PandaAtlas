@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { FanLibraryPage } from "@/features/my-pandas/fan-library-page";
 import { buildMyPandasViewModel } from "@/features/my-pandas/my-pandas-view-model";
-import { loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
+import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -41,8 +41,8 @@ export default async function CollectionsPage({ params }: CollectionsPageProps) 
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
 
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const view = buildMyPandasViewModel(envelope.data, locale);
+  const list = await loadV2PublicPandaList();
+  const view = buildMyPandasViewModel(list, locale);
 
   return (
     <>

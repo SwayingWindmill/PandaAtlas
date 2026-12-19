@@ -56,6 +56,7 @@ describe("institution & seen query caching", () => {
                 bornHere: true,
               },
             ],
+            stays: [],
             bornHereCount: 1,
           },
         };

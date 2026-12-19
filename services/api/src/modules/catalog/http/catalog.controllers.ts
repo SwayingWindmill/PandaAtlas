@@ -3,11 +3,11 @@ import { ApiOkResponse, ApiOperation, ApiQuery, ApiServiceUnavailableResponse, A
 import { Public } from "../../../platform/auth/public.decorator.js";
 import { ProblemException } from "../../../platform/http/problem.exception.js";
 import { NEWS_PORT, type NewsPort } from "../../news/application/news.application.js";
-import { ComparisonCatalogError, publishedComparisons } from "../application/comparison-catalog.js";
-import { LearningCatalogError, publishedCatalog } from "../application/learning-catalog.js";
-import { OverseasStatusCatalogError, publishedOverseasStatus } from "../application/overseas-status-catalog.js";
-import { VenueNewsCatalogError, publishedVenueNews } from "../application/venue-news-catalog.js";
-import { PostgresJsonCatalogStore } from "../infrastructure/postgres-json-catalog.store.js";
+import { ComparisonCatalogError } from "../application/comparison-catalog.js";
+import { LearningCatalogError } from "../application/learning-catalog.js";
+import { OverseasStatusCatalogError } from "../application/overseas-status-catalog.js";
+import { VenueNewsCatalogError } from "../application/venue-news-catalog.js";
+import { CachedCatalogReader } from "../infrastructure/cached-catalog-reader.js";
 import { ComparisonsDto } from "./comparisons.dto.js";
 import { LearningCatalogDto } from "./learning.dto.js";
 import { OverseasStatusDto } from "./overseas-status.dto.js";
@@ -18,7 +18,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 @ApiTags("Comparisons")
 @Controller("comparisons")
 export class ComparisonsController {
-  public constructor(@Inject(PostgresJsonCatalogStore) private readonly catalogs: PostgresJsonCatalogStore) {}
+  public constructor(@Inject(CachedCatalogReader) private readonly catalogs: CachedCatalogReader) {}
 
   @Get()
   @Public()
@@ -30,7 +30,7 @@ export class ComparisonsController {
   @ApiServiceUnavailableResponse({ description: "The stored comparison catalog is invalid." })
   public async list() {
     try {
-      return publishedComparisons(await this.catalogs.current("place.comparison_catalog"));
+      return await this.catalogs.comparisons();
     } catch (error) {
       if (error instanceof ComparisonCatalogError) {
         throw new ProblemException(503, "comparisons.unavailable", "Comparisons are not available.");
@@ -43,7 +43,7 @@ export class ComparisonsController {
 @ApiTags("Learning")
 @Controller("learning")
 export class LearningController {
-  public constructor(@Inject(PostgresJsonCatalogStore) private readonly catalogs: PostgresJsonCatalogStore) {}
+  public constructor(@Inject(CachedCatalogReader) private readonly catalogs: CachedCatalogReader) {}
 
   @Get()
   @Public()
@@ -55,7 +55,7 @@ export class LearningController {
   @ApiServiceUnavailableResponse({ description: "The stored learning catalog is missing or invalid." })
   public async getCatalog() {
     try {
-      return publishedCatalog(await this.catalogs.current("learning.catalog"));
+      return await this.catalogs.learning();
     } catch (error) {
       if (error instanceof LearningCatalogError) {
         throw new ProblemException(503, "learning.unavailable", "Learning content is not available.");
@@ -68,7 +68,7 @@ export class LearningController {
 @ApiTags("Overseas status")
 @Controller("overseas-status")
 export class OverseasStatusController {
-  public constructor(@Inject(PostgresJsonCatalogStore) private readonly catalogs: PostgresJsonCatalogStore) {}
+  public constructor(@Inject(CachedCatalogReader) private readonly catalogs: CachedCatalogReader) {}
 
   @Get()
   @Public()
@@ -80,7 +80,7 @@ export class OverseasStatusController {
   @ApiServiceUnavailableResponse({ description: "The stored overseas status catalog is invalid." })
   public async list() {
     try {
-      return publishedOverseasStatus(await this.catalogs.current("place.overseas_status_catalog"));
+      return await this.catalogs.overseasStatus();
     } catch (error) {
       if (error instanceof OverseasStatusCatalogError) {
         throw new ProblemException(503, "overseas_status.unavailable", "Overseas status is not available.");
@@ -94,7 +94,7 @@ export class OverseasStatusController {
 @Controller("venue-news")
 export class VenueNewsController {
   public constructor(
-    @Inject(PostgresJsonCatalogStore) private readonly catalogs: PostgresJsonCatalogStore,
+    @Inject(CachedCatalogReader) private readonly catalogs: CachedCatalogReader,
     @Optional() @Inject(NEWS_PORT) private readonly news?: NewsPort,
   ) {}
 
@@ -112,15 +112,21 @@ export class VenueNewsController {
       throw new ProblemException(400, "venue_news.institution_invalid", "institution must be a slug.");
     }
     try {
-      const curated = publishedVenueNews(await this.catalogs.current("place.venue_news_catalog"), institution);
+      const allCurated = await this.catalogs.venueNews();
+      const curatedItems =
+        institution === undefined
+          ? allCurated.items
+          : allCurated.items.filter((item) => item.institutionSlug === institution);
       const live = this.news ? await this.news.listPublishedOfficialVenueNews(institution) : [];
-      if (live.length === 0) return curated;
-      const seenUrls = new Set(curated.items.map((item) => item.sourceUrl));
+      if (live.length === 0) {
+        return institution === undefined ? allCurated : { version: allCurated.version, items: curatedItems };
+      }
+      const seenUrls = new Set(curatedItems.map((item) => item.sourceUrl));
       const merged = [
-        ...curated.items,
+        ...curatedItems,
         ...live.filter((item) => !seenUrls.has(item.sourceUrl)),
       ].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn) || b.updatedAt.localeCompare(a.updatedAt));
-      return { version: curated.version, items: merged };
+      return { version: allCurated.version, items: merged };
     } catch (error) {
       if (error instanceof VenueNewsCatalogError) {
         throw new ProblemException(503, "venue_news.unavailable", "Venue news is not available.");

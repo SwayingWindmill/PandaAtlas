@@ -72,10 +72,19 @@ function institutionResidentsSummary(institutionPlaces) {
   }
   const residents = [];
   const former = [];
+  const deliverableStays = [];
   let bornHereCount = 0;
   for (const [pandaId, stays] of byPanda) {
     const panda = pandasById.get(pandaId);
     if (!panda) continue;
+    for (const stay of stays) {
+      deliverableStays.push({
+        pandaId,
+        placeId: stay.placeId,
+        ...(stay.startOn ? { startOn: stay.startOn } : {}),
+        ...(stay.endOn ? { endOn: stay.endOn } : {}),
+      });
+    }
     const birthDate = panda.facts.find((fact) => fact.fieldKey === "birth_date")?.value;
     const bornHere = typeof birthDate === "string" && stays.some((stay) => stay.startPrecision === "day" && stay.startOn === birthDate);
     if (bornHere) bornHereCount += 1;
@@ -92,7 +101,7 @@ function institutionResidentsSummary(institutionPlaces) {
       bornHere,
     });
   }
-  return { residents, former, bornHereCount };
+  return { residents, former, stays: deliverableStays, bornHereCount };
 }
 
 const pandas = [

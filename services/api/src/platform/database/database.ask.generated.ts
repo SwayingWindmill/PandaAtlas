@@ -49,6 +49,7 @@ export interface AskIndexItems {
 
 export interface AskIndexState {
   fingerprint: string;
+  source_version: string | null;
   state_id: Generated<number>;
   synced_at: Generated<Timestamp>;
 }

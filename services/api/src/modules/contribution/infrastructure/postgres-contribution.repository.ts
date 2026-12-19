@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { sql } from "kysely";
 import type { DatabaseService } from "../../../platform/database/database.service.js";
+import { insertInChunks } from "../../../platform/database/sql-batch.js";
 import type {
   ContributionRecord,
   ContributionRepository,
@@ -80,7 +81,9 @@ export class PostgresContributionRepository implements ContributionRepository {
         published_on: source.publishedOn ?? null,
         normalized_locator_hash: sha256(source.locator.trim().toLocaleLowerCase("en")),
       }));
-      await transaction.insertInto("community_intake.submitted_sources").values(sourceRows).execute();
+      await insertInChunks(sourceRows, (chunk) =>
+        transaction.insertInto("community_intake.submitted_sources").values(chunk).execute(),
+      );
 
       const status = await transaction
         .insertInto("community_intake.contributor_status_events")

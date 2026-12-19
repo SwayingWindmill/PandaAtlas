@@ -1,7 +1,12 @@
-import type { PublicFormerResidentSummary, PublicPandaSummary } from "./public-read.application.js";
+import type {
+  PublicFormerResidentSummary,
+  PublicInstitutionStaySummary,
+  PublicPandaSummary,
+} from "./public-read.application.js";
 
 export interface InstitutionStayRecord {
   pandaId: string;
+  placeId: string;
   startOn?: string;
   startPrecision?: string;
   endOn?: string;
@@ -10,6 +15,7 @@ export interface InstitutionStayRecord {
 export interface InstitutionResidentsSummary {
   residents: PublicPandaSummary[];
   former: PublicFormerResidentSummary[];
+  stays: PublicInstitutionStaySummary[];
   bornHereCount: number;
 }
 
@@ -45,11 +51,20 @@ export function buildInstitutionResidents(
 
   const residents: PublicPandaSummary[] = [];
   const former: PublicFormerResidentSummary[] = [];
+  const deliverableStays: PublicInstitutionStaySummary[] = [];
   let bornHereCount = 0;
 
   for (const [pandaId, own] of byPanda) {
     const panda = pandasById.get(pandaId);
     if (panda === undefined) continue;
+    for (const stay of own) {
+      deliverableStays.push({
+        pandaId,
+        placeId: stay.placeId,
+        ...(stay.startOn === undefined ? {} : { startOn: stay.startOn }),
+        ...(stay.endOn === undefined ? {} : { endOn: stay.endOn }),
+      });
+    }
     const birthDate = birthDateOf(panda);
     const bornHere = own.some((stay) => arrivedOnDayOfBirth(stay, birthDate));
     if (bornHere) bornHereCount += 1;
@@ -69,5 +84,11 @@ export function buildInstitutionResidents(
 
   residents.sort((a, b) => a.canonicalSlug.localeCompare(b.canonicalSlug));
   former.sort((a, b) => (b.toYear ?? 0) - (a.toYear ?? 0) || a.panda.canonicalSlug.localeCompare(b.panda.canonicalSlug));
-  return { residents, former, bornHereCount };
+  deliverableStays.sort(
+    (a, b) =>
+      a.pandaId.localeCompare(b.pandaId) ||
+      (a.startOn ?? "").localeCompare(b.startOn ?? "") ||
+      (a.endOn ?? "").localeCompare(b.endOn ?? ""),
+  );
+  return { residents, former, stays: deliverableStays, bornHereCount };
 }
