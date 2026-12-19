@@ -19,11 +19,11 @@ Items that need the owner: credentials, approvals or product decisions. Work tha
   4. `npx expo start --dev-client` and open the project from the development build. Rebuild only when native dependencies or `app.json` plugins change; JavaScript changes reload as usual.
   - Without an Apple membership, `npx eas-cli build --profile development-simulator --platform ios` builds for the iOS Simulator on a Mac instead.
 
-- **Push notifications (`#964`).** Code is in `main` (`#940`): `expo-notifications`, all 5 categories (`knowledge_update`, `correction`, `birthday_reminder`, `panda_news`, `venue_news`), birthday reminder scanner, `DeviceNotRegistered` cleanup, sign-out token unregistration, and allowlisted deep links. What remains for the owner:
+- **Push notifications (`#964`).** Code is in `main` (`#940`, `#1006`): `expo-notifications`, all 5 categories (`knowledge_update`, `correction`, `birthday_reminder`, `panda_news`, `venue_news`), same-day 08:00 CST merged birthday digest, daily push cap of 3 per account (`correction` exempt/prioritized, over-cap recorded as `daily_push_cap` while keeping in-app `station` messages), `knowledge_update` push defaulting to disabled (other 4 categories default enabled, `email` disabled), `DeviceNotRegistered` cleanup, sign-out token unregistration, and allowlisted deep links. What remains for the owner:
   - Apple Developer Program: create an APNs key and upload/manage it in EAS.
   - Firebase project: create the Android app and upload the FCM v1 service account key to EAS.
   - Optional: if Expo push security is enabled on the Expo account, set `EXPO_ACCESS_TOKEN` as a Worker secret (`wrangler secret put EXPO_ACCESS_TOKEN --name zhipanda-v2-api`).
-  - Confirm daily push cap and default-enabled categories (`station` and `push` default to enabled today). Mainland Android without GMS is out of scope for v1.
+  - Confirm whether to adjust the implemented defaults (3 pushes/CST day, `knowledge_update` push off by default). Mainland Android without GMS is out of scope for v1.
 
 - **Phone OTP, Sign in with Apple, and WeChat (`#962`).** Phone OTP (`Send SMS` hook `POST /api/v2/auth/hooks/send-sms`, Aliyun `SmsSender`, bind/unlink on `/account`, phone-only SMS re-auth; `#969`) and Sign in with Apple (`expo-apple-authentication` + revocation token flow; `#939`) are in `main`. WeChat SDK integration is not yet implemented. What remains for the owner:
   - **Aliyun SMS**: complete enterprise verification, SMS signature and template approval; set `SEND_SMS_HOOK_SECRET`, `ALIYUN_SMS_ACCESS_KEY_ID`, `ALIYUN_SMS_ACCESS_KEY_SECRET`, `ALIYUN_SMS_SIGN_NAME`, and `ALIYUN_SMS_TEMPLATE_CODE` on `zhipanda-v2-api`; configure the Supabase Auth Send SMS Hook.

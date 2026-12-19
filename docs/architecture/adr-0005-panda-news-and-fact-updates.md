@@ -20,11 +20,11 @@ ADR-0004 把采集结果推给 AIHOT，但没有说处理完的内容去哪里�
 
 ## 实际落地：方案 B（PR #941，提交 `84556eab`）
 
-2026-11-28 合并的 `#941` 选择并落地了**方案 B**：跳过对独立 AIHOT 服务的强依赖，改由 `services/collector` 直接完成单次大模型结构化抽取，再推送到 `services/api` 的新闻入库接口与人工事实审校队列。下文 `## 决定` 保留 2026-11-06 原方案 A（AIHOT）与完整事实事务设计供参照；凡涉及 AIHOT 模块、自动生效与定时发布处，以本节与当前代码为准。
+2026-11-28 合并的 `#941` 选择并落地了**方案 B**：跳过对独立 AIHOT 服务的强依赖，改由 `services/collector` 直接完成单次大模型结构化抽取，再推送到 `services/api` 的新闻入库接口与人工事实审校队列。下文 `## 决定（原方案 A 设计稿）` 保留 2026-11-06 原方案 A（AIHOT）与完整事实事务设计供参照；凡涉及 AIHOT 模块、自动生效与定时发布处，以本节与当前代码为准。
 
 ### 已落地
 
-- **采集与抽取（`services/collector`）**：新增 `extractor.py`、`news_ingest.py` 与只读公开小组适配器 `adapters/douban_group.py`（剥离非 T1 图片与评论 PII，移除了非商用 `mediacrawler.py`），通过兼容 OpenAI 格式的大模型接口做单次结构化抽取，并带 `ZHIPANDA_NEWS_INGEST_TOKEN` 推送至 `POST /api/v2/news/ingest`（部署与变量见 `services/collector/README.md`）。
+- **采集与抽取（`services/collector`）**：新增 `services/collector/src/collector/extractor.py`、`services/collector/src/collector/news_ingest.py` 与只读公开小组适配器 `services/collector/src/collector/adapters/douban_group.py`（剥离非 T1 图片与评论 PII，移除了非商用 `services/collector/src/collector/adapters/mediacrawler.py`），通过兼容 OpenAI 格式的大模型接口做单次结构化抽取，并带 `ZHIPANDA_NEWS_INGEST_TOKEN` 推送至 `POST /api/v2/news/ingest`（部署与变量见 `services/collector/README.md`）。
 - **入库与鉴权（`services/api/src/modules/news/`）**：`NewsIngestGuard`（`http/news-ingest.guard.ts`）以常量时间比对 `NEWS_INGEST_TOKEN`；迁移 `infra/supabase/migrations/0098_news_pipeline_and_fact_candidates.sql` 创建 `news.items` 与 `news.fact_candidates`。
 - **接口与审校队列**：`http/news.controller.ts` 提供 `GET /api/v2/news`（游标分页公开读取）、`POST /api/v2/news/ingest`、`GET/POST /api/v2/news/review/items...`（人工发布/驳回/隐藏）与 `GET/POST /api/v2/news/review/fact-candidates...`；配套运营脚本见 `scripts/development/ops-news-review.mjs`。`VenueNewsController`（`services/api/src/modules/catalog/http/catalog.controllers.ts`）在静态目录基础上合并已发布的 `source_tier = 'institution'` 实时动态。
 - **实体解析与门禁**：`application/news-entity-resolution.ts` 与 `application/news-fact-gate.ts` 按 `needs_identification`、`conflict`、`insufficient_source`、`eligible_institution_source` 分类；首批 30 天灰度期内，所有候选均强制锁定在 `reviewState = "pending_review"`，等待人工确认，不自动写入核心事实表。封面仅保留 `source_tier = 'institution'` 的 `https://` 外链。
