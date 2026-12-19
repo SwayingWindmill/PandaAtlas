@@ -10,20 +10,19 @@ test("the panda map lists every place with pandas and opens a place card from it
     .toHaveAttribute("href", "/en/institutions/smithsonian-national-zoo");
   await expect(list.getByRole("link", { name: /Ueno Zoo.*Ri Ri/ })).toHaveAttribute("href", "/en/places/ueno-zoo");
 
-  // Before hydration a dot is a plain link to its place; wait so the click opens the card instead.
   await page.waitForLoadState("networkidle");
-  await page.getByTestId("panda-world-map").getByRole("link", { name: "Ueno Zoo, 1 panda" }).click();
+  await page.getByTestId("panda-world-map").getByRole("button", { name: "Ueno Zoo, 1 panda" }).click();
   const card = page.getByRole("dialog", { name: "Ueno Zoo" });
   await expect(card.getByRole("link", { name: /Ueno Zoo/ })).toHaveAttribute("href", "/en/places/ueno-zoo");
   await card.getByRole("button", { name: "Close" }).click();
   await expect(card).toHaveCount(0);
 });
 
-test("the panda map works without JavaScript: dots are links to their place", async ({ browser }) => {
+test("the panda map works without JavaScript: places remain linked in the directory", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/zh/map");
-  await expect(page.getByTestId("panda-world-map").getByRole("link", { name: "上野动物园，1 只熊猫" }))
+  await expect(page.locator("#map-places").getByRole("link", { name: /上野动物园/ }))
     .toHaveAttribute("href", "/zh/places/ueno-zoo");
   await context.close();
 });
@@ -51,11 +50,11 @@ for (const { path, panLeftLabel, centerChinaLabel, panRightLabel } of [
     expect(stageInfo.scrollbarWidth).not.toBe("none");
     expect(stageInfo.scrollWidth).toBeGreaterThan(stageInfo.clientWidth);
 
-    // Tab order reaches .stage before the first map marker link.
+    // Tab order reaches .stage before the first map marker button.
     const tabOrderBeforeMarker = await page.evaluate(() => {
       const mapEl = document.querySelector('[data-testid="panda-world-map"]');
       if (!mapEl) return false;
-      const focusables = Array.from(mapEl.querySelectorAll<HTMLElement>('[tabindex="0"], a[href]'));
+      const focusables = Array.from(mapEl.querySelectorAll<HTMLElement>('[tabindex="0"], button, a[href]'));
       return focusables[0]?.getAttribute("data-testid") === "panda-world-map-stage";
     });
     expect(tabOrderBeforeMarker).toBe(true);
