@@ -48,9 +48,12 @@ export function TermTooltipLink({
     setDismissed(false);
   }
 
-  function handlePointerLeave() {
+  function handlePointerLeave(event: PointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType === "touch") return;
     setIsHovered(false);
-    setDismissed(false);
+    if (!event.currentTarget.matches(":focus-visible")) {
+      setDismissed(false);
+    }
   }
 
   function handleFocus() {
@@ -58,7 +61,9 @@ export function TermTooltipLink({
   }
 
   function handleBlur() {
-    setDismissed(false);
+    if (!isHovered) {
+      setDismissed(false);
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLAnchorElement>) {
