@@ -14,6 +14,7 @@ export default function FooterMinimal({
   const zh = locale === "zh";
   const groups = [
     {
+      id: "footer-nav-browse",
       title: zh ? "浏览" : "Browse",
       links: [
         { title: zh ? "熊猫" : "Pandas", href: `/${locale}/pandas` },
@@ -25,6 +26,7 @@ export default function FooterMinimal({
       ],
     },
     {
+      id: "footer-nav-yours",
       title: zh ? "我的" : "Yours",
       links: [
         { title: zh ? "我的熊猫" : "My Pandas", href: `/${locale}/me` },
@@ -52,8 +54,8 @@ export default function FooterMinimal({
 
           <div className="grid grid-cols-2 gap-x-12 gap-y-8">
             {groups.map((group) => (
-              <div key={group.title}>
-                <h3 className="text-xs font-semibold text-[var(--pa-color-ink-muted)]">{group.title}</h3>
+              <nav key={group.id} aria-labelledby={group.id}>
+                <p id={group.id} className="text-xs font-semibold text-[var(--pa-color-ink-muted)]">{group.title}</p>
                 <ul className="mt-3 grid">
                   {group.links.map((link) => (
                     <li key={link.href}>
@@ -66,7 +68,7 @@ export default function FooterMinimal({
                     </li>
                   ))}
                 </ul>
-              </div>
+              </nav>
             ))}
           </div>
         </div>
