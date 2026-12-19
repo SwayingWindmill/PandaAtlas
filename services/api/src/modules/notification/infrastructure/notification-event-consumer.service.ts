@@ -1,5 +1,6 @@
 import type { JsonObject } from "../../../platform/database/database.notification.generated.js";
 import type { DatabaseTransaction } from "../../../platform/database/database.service.js";
+import { chunkByLimit, insertInChunks, MAX_BIND_PARAMETERS } from "../../../platform/database/sql-batch.js";
 import type {
   IntegrationEventBatchResult,
   IntegrationEventConsumer,
@@ -7,14 +8,16 @@ import type {
   IntegrationEventHandled,
 } from "../../../platform/integration/integration-event-consumer.js";
 import type { IntegrationEvent } from "../../../platform/integration/integration-event.types.js";
-import type { IntegrationOutboxService } from "../../../platform/integration/integration-outbox.service.js";
+import type {
+  IntegrationEventInput,
+  IntegrationOutboxService,
+} from "../../../platform/integration/integration-outbox.service.js";
 import type { PgmqService } from "../../../platform/integration/pgmq.service.js";
 import type { EngagementNotificationAudiencePort } from "../../engagement/application/engagement-notification.port.js";
 import type { IdentityNotificationContactPort } from "../../identity/application/identity-notification.port.js";
 import {
   defaultChannelEnabled,
   type NotificationCategory,
-  type NotificationChannel,
 } from "../application/notification.application.js";
 
 interface NotificationProjection {
@@ -57,62 +60,168 @@ export class NotificationEventConsumerService {
   private async project(transaction: DatabaseTransaction, event: IntegrationEvent): Promise<IntegrationEventHandled> {
     const projection = await this.projectEvent(transaction, event.eventType, event.aggregateType, event.aggregateId, event.payload);
     if (projection === undefined) return { outcome: "ignored" };
+    if (projection.accountIds.length === 0) {
+      return { outcome: "processed", counts: { messages: 0, providerJobs: 0 } };
+    }
 
-    let messageCount = 0;
-    let providerJobCount = 0;
-    for (const accountId of projection.accountIds) {
-      const inserted = await transaction
+    const accountIds = [...new Set(projection.accountIds)];
+    const messageRows = accountIds.map((accountId) => ({
+      source_event_id: event.eventId,
+      account_id: accountId,
+      category: projection.category,
+      content: projection.content as JsonObject,
+      correlation_id: event.correlationId,
+    }));
+
+    const insertedMessages: Array<{ message_id: string; account_id: string }> = [];
+    await insertInChunks(messageRows, async (chunk) => {
+      const rows = await transaction
         .insertInto("notification.messages")
-        .values({
-          source_event_id: event.eventId,
-          account_id: accountId,
-          category: projection.category,
-          content: projection.content as JsonObject,
-          correlation_id: event.correlationId,
-        })
+        .values(chunk)
         .onConflict((conflict) => conflict.columns(["source_event_id", "account_id"]).doNothing())
-        .returning("message_id")
-        .executeTakeFirst();
-      if (inserted === undefined) continue;
-      messageCount += 1;
-
-      await transaction
-        .insertInto("notification.message_channels")
-        .values({ message_id: inserted.message_id, channel: "station", state: "ready" })
+        .returning(["message_id", "account_id"])
         .execute();
+      for (const row of rows) {
+        insertedMessages.push(row);
+      }
+    });
 
-      const emailQueued = await this.projectExternalChannel(transaction, {
-        messageId: inserted.message_id,
-        accountId,
-        category: projection.category,
-        channel: "email",
-        correlationId: event.correlationId,
-        unavailableReason: "email_unavailable",
-        hasDestination: async (enabled) =>
-          enabled && (await this.contacts.getDeliverableEmail(transaction, accountId)) !== undefined,
-      });
-      const pushQueued = await this.projectExternalChannel(transaction, {
-        messageId: inserted.message_id,
-        accountId,
-        category: projection.category,
-        channel: "push",
-        correlationId: event.correlationId,
-        unavailableReason: "device_token_unavailable",
-        hasDestination: async (enabled) => enabled && (await this.hasActiveDeviceToken(transaction, accountId)),
-      });
-      providerJobCount += Number(emailQueued) + Number(pushQueued);
+    if (insertedMessages.length === 0) {
+      return { outcome: "processed", counts: { messages: 0, providerJobs: 0 } };
+    }
 
-      await this.outbox.append(transaction, {
+    const insertedAccountIds = insertedMessages.map((row) => row.account_id);
+    const preferenceMap = new Map<string, boolean>();
+    for (const chunk of chunkByLimit(insertedAccountIds, MAX_BIND_PARAMETERS - 3)) {
+      const preferenceRows = await transaction
+        .selectFrom("notification.channel_preferences")
+        .select(["account_id", "channel", "enabled"])
+        .where("account_id", "in", chunk)
+        .where("category", "=", projection.category)
+        .where("channel", "in", ["email", "push"])
+        .execute();
+      for (const row of preferenceRows) {
+        preferenceMap.set(`${row.account_id}:${row.channel}`, row.enabled);
+      }
+    }
+
+    const emailEnabledByAccount = new Map<string, boolean>();
+    const pushEnabledByAccount = new Map<string, boolean>();
+    const emailEnabledAccountIds: string[] = [];
+    const pushEnabledAccountIds: string[] = [];
+    const defaultEmailEnabled = defaultChannelEnabled("email");
+    const defaultPushEnabled = defaultChannelEnabled("push");
+
+    for (const { account_id: accountId } of insertedMessages) {
+      const emailEnabled = preferenceMap.get(`${accountId}:email`) ?? defaultEmailEnabled;
+      const pushEnabled = preferenceMap.get(`${accountId}:push`) ?? defaultPushEnabled;
+      emailEnabledByAccount.set(accountId, emailEnabled);
+      pushEnabledByAccount.set(accountId, pushEnabled);
+      if (emailEnabled) emailEnabledAccountIds.push(accountId);
+      if (pushEnabled) pushEnabledAccountIds.push(accountId);
+    }
+
+    const deliverableEmails =
+      emailEnabledAccountIds.length > 0
+        ? await this.contacts.listDeliverableEmails(transaction, emailEnabledAccountIds)
+        : new Map<string, string>();
+
+    const accountsWithActiveDevice = new Set<string>();
+    if (pushEnabledAccountIds.length > 0) {
+      for (const chunk of chunkByLimit(pushEnabledAccountIds, MAX_BIND_PARAMETERS - 1)) {
+        const deviceRows = await transaction
+          .selectFrom("notification.device_tokens")
+          .select("account_id")
+          .distinct()
+          .where("account_id", "in", chunk)
+          .where("active", "=", true)
+          .execute();
+        for (const row of deviceRows) {
+          accountsWithActiveDevice.add(row.account_id);
+        }
+      }
+    }
+
+    const channelRows: Array<{
+      message_id: string;
+      channel: string;
+      state: string;
+      suppression_reason: string | null;
+    }> = [];
+    const providerJobRows: Array<{
+      message_id: string;
+      channel: string;
+      correlation_id: string;
+    }> = [];
+    const outboxEvents: IntegrationEventInput[] = [];
+    const occurredAt = new Date();
+
+    for (const { message_id: messageId, account_id: accountId } of insertedMessages) {
+      const emailEnabled = emailEnabledByAccount.get(accountId) ?? defaultEmailEnabled;
+      const pushEnabled = pushEnabledByAccount.get(accountId) ?? defaultPushEnabled;
+      const emailQueued = emailEnabled && deliverableEmails.has(accountId);
+      const pushQueued = pushEnabled && accountsWithActiveDevice.has(accountId);
+
+      channelRows.push({
+        message_id: messageId,
+        channel: "station",
+        state: "ready",
+        suppression_reason: null,
+      });
+
+      if (emailQueued) {
+        channelRows.push({
+          message_id: messageId,
+          channel: "email",
+          state: "ready",
+          suppression_reason: null,
+        });
+        providerJobRows.push({
+          message_id: messageId,
+          channel: "email",
+          correlation_id: event.correlationId,
+        });
+      } else {
+        channelRows.push({
+          message_id: messageId,
+          channel: "email",
+          state: "suppressed",
+          suppression_reason: emailEnabled ? "email_unavailable" : "preference_disabled",
+        });
+      }
+
+      if (pushQueued) {
+        channelRows.push({
+          message_id: messageId,
+          channel: "push",
+          state: "ready",
+          suppression_reason: null,
+        });
+        providerJobRows.push({
+          message_id: messageId,
+          channel: "push",
+          correlation_id: event.correlationId,
+        });
+      } else {
+        channelRows.push({
+          message_id: messageId,
+          channel: "push",
+          state: "suppressed",
+          suppression_reason: pushEnabled ? "device_token_unavailable" : "preference_disabled",
+        });
+      }
+
+      outboxEvents.push({
         eventType: "notification.message.created",
         sourceContext: "notification",
         aggregateType: "notification_message",
-        aggregateId: inserted.message_id,
-        idempotencyKey: `message:${inserted.message_id}`,
+        aggregateId: messageId,
+        idempotencyKey: `message:${messageId}`,
         correlationId: event.correlationId,
         causationId: event.eventId,
-        occurredAt: new Date(),
+        occurredAt,
         payload: {
-          messageId: inserted.message_id,
+          messageId,
           accountId,
           category: projection.category,
           emailQueued,
@@ -120,7 +229,36 @@ export class NotificationEventConsumerService {
         },
       });
     }
-    return { outcome: "processed", counts: { messages: messageCount, providerJobs: providerJobCount } };
+
+    await insertInChunks(channelRows, (chunk) =>
+      transaction.insertInto("notification.message_channels").values(chunk).execute(),
+    );
+
+    const insertedJobIds: string[] = [];
+    if (providerJobRows.length > 0) {
+      await insertInChunks(providerJobRows, async (chunk) => {
+        const rows = await transaction
+          .insertInto("notification.provider_jobs")
+          .values(chunk)
+          .returning("job_id")
+          .execute();
+        for (const row of rows) {
+          insertedJobIds.push(row.job_id);
+        }
+      });
+      await this.pgmq.sendBatch(
+        transaction,
+        "notification_provider",
+        insertedJobIds.map((jobId) => ({ jobId })),
+      );
+    }
+
+    await this.outbox.appendBatch(transaction, outboxEvents);
+
+    return {
+      outcome: "processed",
+      counts: { messages: insertedMessages.length, providerJobs: insertedJobIds.length },
+    };
   }
 
   private async projectEvent(
@@ -223,72 +361,5 @@ export class NotificationEventConsumerService {
     }
 
     return undefined;
-  }
-
-  private async projectExternalChannel(
-    transaction: DatabaseTransaction,
-    input: {
-      messageId: string;
-      accountId: string;
-      category: NotificationCategory;
-      channel: Extract<NotificationChannel, "email" | "push">;
-      correlationId: string;
-      unavailableReason: string;
-      hasDestination: (enabled: boolean) => Promise<boolean>;
-    },
-  ): Promise<boolean> {
-    const enabled = await this.channelEnabled(transaction, input.accountId, input.category, input.channel);
-    const deliverable = await input.hasDestination(enabled);
-    if (!deliverable) {
-      await transaction
-        .insertInto("notification.message_channels")
-        .values({
-          message_id: input.messageId,
-          channel: input.channel,
-          state: "suppressed",
-          suppression_reason: enabled ? input.unavailableReason : "preference_disabled",
-        })
-        .execute();
-      return false;
-    }
-
-    await transaction
-      .insertInto("notification.message_channels")
-      .values({ message_id: input.messageId, channel: input.channel, state: "ready" })
-      .execute();
-    const job = await transaction
-      .insertInto("notification.provider_jobs")
-      .values({ message_id: input.messageId, channel: input.channel, correlation_id: input.correlationId })
-      .returning("job_id")
-      .executeTakeFirstOrThrow();
-    await this.pgmq.sendMessage(transaction, "notification_provider", { jobId: job.job_id });
-    return true;
-  }
-
-  private async channelEnabled(
-    transaction: DatabaseTransaction,
-    accountId: string,
-    category: NotificationCategory,
-    channel: Extract<NotificationChannel, "email" | "push">,
-  ): Promise<boolean> {
-    const row = await transaction
-      .selectFrom("notification.channel_preferences")
-      .select("enabled")
-      .where("account_id", "=", accountId)
-      .where("category", "=", category)
-      .where("channel", "=", channel)
-      .executeTakeFirst();
-    return row?.enabled ?? defaultChannelEnabled(channel);
-  }
-
-  private async hasActiveDeviceToken(transaction: DatabaseTransaction, accountId: string): Promise<boolean> {
-    const row = await transaction
-      .selectFrom("notification.device_tokens")
-      .select("device_token_id")
-      .where("account_id", "=", accountId)
-      .where("active", "=", true)
-      .limit(1)
-      .executeTakeFirst();
-    return row !== undefined;
   }
 }
