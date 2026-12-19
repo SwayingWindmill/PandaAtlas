@@ -81,6 +81,9 @@
   --pa-link-underline-thickness-hover: 1.5px;
   --pa-link-underline-offset: 3px;
   --pa-link-underline-color: currentColor;
+  --pa-scroll-padding-buffer: 1rem;
+  --pa-scroll-padding-top: calc(4.5rem + var(--pa-scroll-padding-buffer));
+  --pa-scroll-padding-bottom: var(--pa-scroll-padding-buffer);
   /* viewport-fit=cover lets a landscape iPhone put its notch inside the page; every page margin clears it. */
   --pa-space-page: max(clamp(1rem, 4vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --pa-content-max: 77.5rem;

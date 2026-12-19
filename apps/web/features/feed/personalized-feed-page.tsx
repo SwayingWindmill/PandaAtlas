@@ -5,13 +5,13 @@ import { AlertTriangle, ArrowRight, LockKeyhole } from "lucide-react";
 import type { PublicLocale } from "@/lib/locales";
 import { ActivityTimeline } from "@/features/feed/activity-timeline";
 import type { FeedPageData } from "@/features/feed/types";
-import type { PandaDetail } from "@/lib/types";
+import type { PandaListItem } from "@/lib/types";
 
 interface PersonalizedFeedPageProps {
   locale: PublicLocale;
   state: "ready" | "blocked" | "unavailable";
   page?: FeedPageData;
-  pandas: PandaDetail[];
+  pandas: PandaListItem[];
 }
 
 const copy = {
