@@ -132,9 +132,11 @@ describe("Notification device registration and push channel contracts", () => {
     expect(await validate(pushPref)).toHaveLength(0);
     expect(NOTIFICATION_CATEGORIES).toContain("panda_news");
     expect(NOTIFICATION_CATEGORIES).toContain("venue_news");
-    expect(defaultChannelEnabled("station")).toBe(true);
-    expect(defaultChannelEnabled("push")).toBe(true);
-    expect(defaultChannelEnabled("email")).toBe(false);
+    for (const category of NOTIFICATION_CATEGORIES) {
+      expect(defaultChannelEnabled("station", category)).toBe(true);
+      expect(defaultChannelEnabled("email", category)).toBe(false);
+      expect(defaultChannelEnabled("push", category)).toBe(category !== "knowledge_update");
+    }
   });
 
   it("lists, registers, transfers ownership cleanly, and removes device tokens via NotificationController", async () => {

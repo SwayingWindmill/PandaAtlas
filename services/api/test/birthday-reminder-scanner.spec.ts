@@ -31,7 +31,7 @@ function pandaSummary(
 }
 
 describe("BirthdayReminderScanner", () => {
-  it("matches today and tomorrow birthdays in UTC+8 after 08:00 CST and suppresses earlier hours", () => {
+  it("matches only same-day birthdays in UTC+8 after 08:00 CST and excludes tomorrow or earlier hours", () => {
     const pandas = [
       pandaSummary({ pandaId: "p-today", canonicalSlug: "he-hua", birthDate: "2020-07-04", lifeStatus: "alive", names: [{ languageTag: "zh-CN", nameKind: "primary", value: "和花", isPrimary: true }] }),
       pandaSummary({ pandaId: "p-tomorrow", canonicalSlug: "meng-lan", birthDate: "2015-07-05", lifeStatus: "alive", names: [{ languageTag: "zh-CN", nameKind: "primary", value: "萌兰", isPrimary: true }] }),
@@ -50,14 +50,6 @@ describe("BirthdayReminderScanner", () => {
         age: 6,
         leadDays: 0,
       },
-      {
-        pandaId: "p-tomorrow",
-        pandaSlug: "meng-lan",
-        pandaName: "萌兰",
-        birthdayDate: "2026-07-05",
-        age: 11,
-        leadDays: 1,
-      },
     ]);
   });
 
@@ -75,8 +67,15 @@ describe("BirthdayReminderScanner", () => {
     ]);
   });
 
-  it("deduplicates repeated scans on the same day via outbox.appendIfAbsent", async () => {
+  it("emits one daily birthday digest event containing all watched due pandas and deduplicates repeated scans", async () => {
     const seenKeys = new Set<string>();
+    const emittedEvents: Array<{
+      eventType: string;
+      aggregateType: string;
+      aggregateId: string;
+      idempotencyKey: string;
+      payload: Record<string, unknown>;
+    }> = [];
     const fakeTx = { fake: true };
     const fakeDatabase: BirthdayScannerDatabase<typeof fakeTx> = {
       transaction: (callback) => callback(fakeTx),
@@ -86,11 +85,18 @@ describe("BirthdayReminderScanner", () => {
         const key = `${event.sourceContext}:${event.idempotencyKey}`;
         if (seenKeys.has(key)) return Promise.resolve(undefined);
         seenKeys.add(key);
+        emittedEvents.push({
+          eventType: event.eventType,
+          aggregateType: event.aggregateType,
+          aggregateId: event.aggregateId,
+          idempotencyKey: event.idempotencyKey,
+          payload: event.payload,
+        });
         return Promise.resolve(`evt-${seenKeys.size}`);
       },
     };
     const fakeAudience: BirthdayScannerAudience<typeof fakeTx> = {
-      listFavoritedPandaIds: () => Promise.resolve(["p-watched"]),
+      listFavoritedPandaIds: () => Promise.resolve(["p-watched-1", "p-watched-2"]),
     };
     const fakePublicRead: Pick<PublicReadPort, "listPandas"> = {
       listPandas: () =>
@@ -99,7 +105,9 @@ describe("BirthdayReminderScanner", () => {
           value: {
             release: { releaseId: "r1", version: "2026.07.04.1" },
             items: [
-              pandaSummary({ pandaId: "p-watched", canonicalSlug: "fu-bao", birthDate: "2020-07-04" }),
+              pandaSummary({ pandaId: "p-watched-2", canonicalSlug: "meng-lan", birthDate: "2015-07-04", names: [{ languageTag: "zh-CN", nameKind: "primary", value: "萌兰", isPrimary: true }] }),
+              pandaSummary({ pandaId: "p-watched-1", canonicalSlug: "fu-bao", birthDate: "2020-07-04", names: [{ languageTag: "zh-CN", nameKind: "primary", value: "福宝", isPrimary: true }] }),
+              pandaSummary({ pandaId: "p-watched-tomorrow", canonicalSlug: "tomorrow", birthDate: "2020-07-05" }),
               pandaSummary({ pandaId: "p-unwatched", canonicalSlug: "other", birthDate: "2020-07-04" }),
             ],
           },
@@ -109,7 +117,23 @@ describe("BirthdayReminderScanner", () => {
     const scanner = new BirthdayReminderScannerService(fakeDatabase, fakeOutbox, fakeAudience, fakePublicRead);
 
     const noonCst = new Date("2026-07-04T12:00:00+08:00");
-    await expect(scanner.scanDueReminders(noonCst)).resolves.toEqual({ scanned: 1, emitted: 1 });
-    await expect(scanner.scanDueReminders(noonCst)).resolves.toEqual({ scanned: 1, emitted: 0 });
+    await expect(scanner.scanDueReminders(noonCst)).resolves.toEqual({ scanned: 2, emitted: 1 });
+    await expect(scanner.scanDueReminders(noonCst)).resolves.toEqual({ scanned: 2, emitted: 0 });
+    expect(emittedEvents).toEqual([
+      {
+        eventType: "notification.birthday.due",
+        aggregateType: "birthday_digest",
+        aggregateId: "2026-07-04",
+        idempotencyKey: "birthday-digest:2026-07-04",
+        payload: {
+          birthdayDate: "2026-07-04",
+          leadDays: 0,
+          pandas: [
+            { pandaId: "p-watched-1", pandaSlug: "fu-bao", pandaName: "福宝", birthdayDate: "2026-07-04", age: 6 },
+            { pandaId: "p-watched-2", pandaSlug: "meng-lan", pandaName: "萌兰", birthdayDate: "2026-07-04", age: 11 },
+          ],
+        },
+      },
+    ]);
   });
 });

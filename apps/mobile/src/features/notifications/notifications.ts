@@ -23,6 +23,45 @@ function nonEmpty(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
+export function defaultChannelEnabled(channel: Channel, category: Category): boolean {
+  if (channel === "station") return true;
+  if (channel === "push") return category !== "knowledge_update";
+  return false;
+}
+
+function isMergedBirthday(content: Record<string, unknown>): boolean {
+  return (Array.isArray(content.pandas) && content.pandas.length >= 2) || (typeof content.count === "number" && content.count >= 2);
+}
+
+function birthdayDigestView(
+  content: Record<string, unknown>,
+  pandaName: (pandaId: string) => string | null,
+  pandaSlug?: (pandaId: string) => string | null,
+): MessageView {
+  const entries = Array.isArray(content.pandas) ? content.pandas : [];
+  const total =
+    typeof content.count === "number" && Number.isInteger(content.count) && content.count >= 2
+      ? content.count
+      : entries.length;
+  const names = entries
+    .map((raw) => {
+      if (typeof raw !== "object" || raw === null) return null;
+      const item = raw as Record<string, unknown>;
+      const pandaId = nonEmpty(item.pandaId);
+      return (pandaId && pandaName(pandaId)) ?? nonEmpty(item.pandaName);
+    })
+    .filter((name): name is string => name !== null);
+  const preview = names.slice(0, 2).join("、");
+  const fallbackDetail =
+    preview === "" ? `共 ${total} 只关注熊猫` : total > 2 ? `${preview}等 ${total} 只关注熊猫` : `${preview}，共 ${total} 只`;
+  return {
+    title: `今天有 ${total} 只关注的熊猫过生日`,
+    detail: nonEmpty(content.summary) ?? fallbackDetail,
+    pandaId: null,
+    href: resolveNotificationHref(content, pandaSlug) ?? "/notifications",
+  };
+}
+
 /** What a message says, from its content kind; content the app does not know yet still reads as a notice. */
 export function messageView(
   message: Message,
@@ -33,6 +72,9 @@ export function messageView(
   if (content.erased === true) return { title: "这条通知已清除", detail: null, pandaId: null, href: null };
 
   if (content.kind === "birthday_reminder") {
+    if (isMergedBirthday(content)) {
+      return birthdayDigestView(content, pandaName, pandaSlug);
+    }
     const pandaId = nonEmpty(content.pandaId);
     const name = (pandaId && pandaName(pandaId)) ?? nonEmpty(content.pandaName) ?? "关注的熊猫";
     const age = typeof content.age === "number" && Number.isInteger(content.age) && content.age >= 1 ? `${content.age}岁` : "";

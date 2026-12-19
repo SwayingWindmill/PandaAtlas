@@ -20,10 +20,17 @@ import {
   type NotificationCategory,
 } from "../application/notification.application.js";
 
+interface BirthdayDigestEntry {
+  pandaId: string;
+  pandaSlug?: string;
+  pandaName?: string;
+  birthdayDate?: string;
+  age?: number;
+}
+
 interface NotificationProjection {
   category: NotificationCategory;
-  accountIds: string[];
-  content: Record<string, unknown>;
+  messages: Array<{ accountId: string; content: Record<string, unknown> }>;
 }
 
 function stringArray(value: unknown, fallback?: unknown): string[] {
@@ -36,6 +43,77 @@ function stringArray(value: unknown, fallback?: unknown): string[] {
 
 function optionalText(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value : undefined;
+}
+
+function formatBirthdayDigestSummary(entries: readonly BirthdayDigestEntry[]): string {
+  const preview = entries
+    .slice(0, 2)
+    .map((entry) => entry.pandaName ?? "关注的熊猫")
+    .join("、");
+  return entries.length > 2 ? `${preview}等 ${entries.length} 只关注熊猫` : `${preview}，共 ${entries.length} 只`;
+}
+
+function parseBirthdayEntries(rawPandas: unknown): BirthdayDigestEntry[] {
+  if (!Array.isArray(rawPandas)) return [];
+  const byPandaId = new Map<string, BirthdayDigestEntry>();
+  for (const raw of rawPandas) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const item = raw as Record<string, unknown>;
+    const pandaId = optionalText(item.pandaId);
+    if (pandaId === undefined || byPandaId.has(pandaId)) continue;
+    const pandaSlug = optionalText(item.pandaSlug);
+    const pandaName = optionalText(item.pandaName);
+    const birthdayDate = optionalText(item.birthdayDate);
+    const age = typeof item.age === "number" ? item.age : undefined;
+    byPandaId.set(pandaId, {
+      pandaId,
+      ...(pandaSlug === undefined ? {} : { pandaSlug }),
+      ...(pandaName === undefined ? {} : { pandaName }),
+      ...(birthdayDate === undefined ? {} : { birthdayDate }),
+      ...(age === undefined ? {} : { age }),
+    });
+  }
+  return [...byPandaId.values()];
+}
+
+function buildBirthdayContent(entries: readonly BirthdayDigestEntry[], fallbackDate?: string): Record<string, unknown> {
+  const birthdayDate = fallbackDate ?? entries[0]?.birthdayDate;
+  if (entries.length === 1) {
+    const entry = entries[0]!;
+    return {
+      kind: "birthday_reminder",
+      pandaId: entry.pandaId,
+      ...(entry.pandaSlug === undefined ? {} : { pandaSlug: entry.pandaSlug }),
+      ...(entry.pandaName === undefined ? {} : { pandaName: entry.pandaName }),
+      ...(birthdayDate === undefined ? {} : { birthdayDate }),
+      ...(entry.age === undefined ? {} : { age: entry.age }),
+      leadDays: 0,
+    };
+  }
+  return {
+    kind: "birthday_reminder",
+    ...(birthdayDate === undefined ? {} : { birthdayDate }),
+    leadDays: 0,
+    count: entries.length,
+    pandas: entries.map((entry) => ({
+      pandaId: entry.pandaId,
+      ...(entry.pandaSlug === undefined ? {} : { pandaSlug: entry.pandaSlug }),
+      ...(entry.pandaName === undefined ? {} : { pandaName: entry.pandaName }),
+      ...(entry.age === undefined ? {} : { age: entry.age }),
+    })),
+    summary: formatBirthdayDigestSummary(entries),
+  };
+}
+
+function uniformProjection(
+  category: NotificationCategory,
+  accountIds: readonly string[],
+  content: Record<string, unknown>,
+): NotificationProjection {
+  return {
+    category,
+    messages: [...new Set(accountIds)].map((accountId) => ({ accountId, content })),
+  };
 }
 
 export class NotificationEventConsumerService {
@@ -60,16 +138,15 @@ export class NotificationEventConsumerService {
   private async project(transaction: DatabaseTransaction, event: IntegrationEvent): Promise<IntegrationEventHandled> {
     const projection = await this.projectEvent(transaction, event.eventType, event.aggregateType, event.aggregateId, event.payload);
     if (projection === undefined) return { outcome: "ignored" };
-    if (projection.accountIds.length === 0) {
+    if (projection.messages.length === 0) {
       return { outcome: "processed", counts: { messages: 0, providerJobs: 0 } };
     }
 
-    const accountIds = [...new Set(projection.accountIds)];
-    const messageRows = accountIds.map((accountId) => ({
+    const messageRows = projection.messages.map((message) => ({
       source_event_id: event.eventId,
-      account_id: accountId,
+      account_id: message.accountId,
       category: projection.category,
-      content: projection.content as JsonObject,
+      content: message.content as JsonObject,
       correlation_id: event.correlationId,
     }));
 
@@ -109,8 +186,8 @@ export class NotificationEventConsumerService {
     const pushEnabledByAccount = new Map<string, boolean>();
     const emailEnabledAccountIds: string[] = [];
     const pushEnabledAccountIds: string[] = [];
-    const defaultEmailEnabled = defaultChannelEnabled("email");
-    const defaultPushEnabled = defaultChannelEnabled("push");
+    const defaultEmailEnabled = defaultChannelEnabled("email", projection.category);
+    const defaultPushEnabled = defaultChannelEnabled("push", projection.category);
 
     for (const { account_id: accountId } of insertedMessages) {
       const emailEnabled = preferenceMap.get(`${accountId}:email`) ?? defaultEmailEnabled;
@@ -272,41 +349,70 @@ export class NotificationEventConsumerService {
       const changedPandaIds = Array.isArray(payload.changedPandaIds)
         ? payload.changedPandaIds.filter((value): value is string => typeof value === "string")
         : [];
-      return {
-        category: "knowledge_update",
-        accountIds: await this.audience.listAccountsFavoritingPandas(transaction, changedPandaIds),
-        content: {
+      return uniformProjection(
+        "knowledge_update",
+        await this.audience.listAccountsFavoritingPandas(transaction, changedPandaIds),
+        {
           kind: "knowledge_update",
           updateId: aggregateId,
           releaseId: payload.releaseId,
           releaseVersion: payload.releaseVersion,
           changedResourceCount: payload.changedResourceCount,
         },
-      };
+      );
     }
 
     if (
       (eventType === "publication.resource.taken_down" || eventType === "publication.resource.restored") &&
       aggregateType === "panda"
     ) {
-      return {
-        category: "correction",
-        accountIds: await this.audience.listAccountsFavoritingPandas(transaction, [aggregateId]),
-        content: {
+      return uniformProjection(
+        "correction",
+        await this.audience.listAccountsFavoritingPandas(transaction, [aggregateId]),
+        {
           kind: "publication_control",
           action: eventType === "publication.resource.taken_down" ? "taken_down" : "restored",
           resourceKind: aggregateType,
           resourceId: aggregateId,
         },
-      };
+      );
     }
 
     if (eventType === "notification.birthday.due") {
+      if (Array.isArray(payload.pandas)) {
+        const entries = parseBirthdayEntries(payload.pandas);
+        if (entries.length === 0) return { category: "birthday_reminder", messages: [] };
+        const entryByPandaId = new Map(entries.map((entry) => [entry.pandaId, entry]));
+        const pairs = await this.audience.listFavoritePairsByPandas(
+          transaction,
+          entries.map((entry) => entry.pandaId),
+        );
+        const byAccount = new Map<string, Map<string, BirthdayDigestEntry>>();
+        for (const pair of pairs) {
+          const entry = entryByPandaId.get(pair.pandaId);
+          if (entry === undefined) continue;
+          let accountEntries = byAccount.get(pair.accountId);
+          if (accountEntries === undefined) {
+            accountEntries = new Map<string, BirthdayDigestEntry>();
+            byAccount.set(pair.accountId, accountEntries);
+          }
+          accountEntries.set(pair.pandaId, entry);
+        }
+        const birthdayDate = optionalText(payload.birthdayDate);
+        return {
+          category: "birthday_reminder",
+          messages: [...byAccount.entries()].map(([accountId, accountEntries]) => ({
+            accountId,
+            content: buildBirthdayContent([...accountEntries.values()], birthdayDate),
+          })),
+        };
+      }
+
       const pandaId = optionalText(payload.pandaId) ?? aggregateId;
-      return {
-        category: "birthday_reminder",
-        accountIds: await this.audience.listAccountsFavoritingPandas(transaction, [pandaId]),
-        content: {
+      return uniformProjection(
+        "birthday_reminder",
+        await this.audience.listAccountsFavoritingPandas(transaction, [pandaId]),
+        {
           kind: "birthday_reminder",
           pandaId,
           ...(optionalText(payload.pandaSlug) ? { pandaSlug: payload.pandaSlug } : {}),
@@ -315,7 +421,7 @@ export class NotificationEventConsumerService {
           ...(typeof payload.age === "number" ? { age: payload.age } : {}),
           ...(typeof payload.leadDays === "number" ? { leadDays: payload.leadDays } : {}),
         },
-      };
+      );
     }
 
     if (eventType === "news.panda_item.published") {
@@ -323,10 +429,10 @@ export class NotificationEventConsumerService {
       const [firstPandaId] = pandaIds;
       if (firstPandaId === undefined) return undefined;
       const pandaId = optionalText(payload.pandaId) ?? firstPandaId;
-      return {
-        category: "panda_news",
-        accountIds: await this.audience.listAccountsFavoritingPandas(transaction, pandaIds),
-        content: {
+      return uniformProjection(
+        "panda_news",
+        await this.audience.listAccountsFavoritingPandas(transaction, pandaIds),
+        {
           kind: "panda_news",
           newsItemId: aggregateId,
           pandaId,
@@ -336,7 +442,7 @@ export class NotificationEventConsumerService {
           ...(optionalText(payload.summary) ? { summary: payload.summary } : {}),
           ...(optionalText(payload.sourceUrl) ? { sourceUrl: payload.sourceUrl } : {}),
         },
-      };
+      );
     }
 
     if (eventType === "news.venue_item.published") {
@@ -344,10 +450,10 @@ export class NotificationEventConsumerService {
       const [firstInstitutionId] = institutionIds;
       if (firstInstitutionId === undefined) return undefined;
       const institutionId = optionalText(payload.institutionId) ?? firstInstitutionId;
-      return {
-        category: "venue_news",
-        accountIds: await this.audience.listAccountsFollowingInstitutions(transaction, institutionIds),
-        content: {
+      return uniformProjection(
+        "venue_news",
+        await this.audience.listAccountsFollowingInstitutions(transaction, institutionIds),
+        {
           kind: "venue_news",
           newsItemId: aggregateId,
           institutionId,
@@ -357,7 +463,7 @@ export class NotificationEventConsumerService {
           ...(optionalText(payload.summary) ? { summary: payload.summary } : {}),
           ...(optionalText(payload.sourceUrl) ? { sourceUrl: payload.sourceUrl } : {}),
         },
-      };
+      );
     }
 
     return undefined;

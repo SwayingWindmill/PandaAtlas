@@ -14,8 +14,10 @@ export const NOTIFICATION_CHANNELS = ["station", "email", "push"] as const;
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 export type NotificationDevicePlatform = "ios" | "android";
 
-export function defaultChannelEnabled(channel: NotificationChannel): boolean {
-  return channel === "station" || channel === "push";
+export function defaultChannelEnabled(channel: NotificationChannel, category: NotificationCategory): boolean {
+  if (channel === "station") return true;
+  if (channel === "push") return category !== "knowledge_update";
+  return false;
 }
 
 export const EXPO_PUSH_TOKEN_PATTERN = /^(Exponent|Expo)PushToken\[[A-Za-z0-9_+./:=-]+\]$/;

@@ -73,7 +73,11 @@ interface FollowerFixture {
 
 function runProjectWithFixtures(
   followers: readonly FollowerFixture[],
-  options: { alreadyInsertedAccountIds?: ReadonlySet<string> } = {},
+  options: {
+    alreadyInsertedAccountIds?: ReadonlySet<string>;
+    event?: IntegrationEvent;
+    favoritePairs?: ReadonlyArray<{ account_id: string; panda_id: string }>;
+  } = {},
 ) {
   const alreadyInserted = options.alreadyInsertedAccountIds ?? new Set<string>();
   const followerById = new Map(followers.map((f) => [f.accountId, f]));
@@ -81,6 +85,9 @@ function runProjectWithFixtures(
   const { db, statements } = recordingDb((compiled) => {
     const query = compiled.sql;
     if (query.includes('from "engagement"."favorites"')) {
+      if (options.favoritePairs !== undefined) {
+        return [...options.favoritePairs];
+      }
       return followers.map((f) => ({ account_id: f.accountId }));
     }
     if (query.includes('insert into "notification"."messages"')) {
@@ -177,7 +184,7 @@ function runProjectWithFixtures(
     new PostgresIdentityRepository({ db } as unknown as DatabaseService),
   );
 
-  const event: IntegrationEvent = {
+  const event: IntegrationEvent = options.event ?? {
     eventId: makeUuid("aaaaaaaa", 1),
     eventType: "news.panda_item.published",
     eventVersion: 1,
@@ -395,5 +402,196 @@ describe("NotificationEventConsumerService bulk projection", () => {
     });
     expect(run.statements).toHaveLength(2);
     expect(run.statements[1]?.sql).toContain('insert into "notification"."messages"');
+  });
+
+  it("defaults knowledge_update push to disabled while honoring explicit saved push=true", async () => {
+    const accDefault = makeUuid("55555555", 1);
+    const accOptedIn = makeUuid("55555555", 2);
+    const accOptedOut = makeUuid("55555555", 3);
+    const run = runProjectWithFixtures(
+      [
+        { accountId: accDefault, hasActiveDevice: true },
+        { accountId: accOptedIn, pushPref: true, hasActiveDevice: true },
+        { accountId: accOptedOut, pushPref: false, hasActiveDevice: true },
+      ],
+      {
+        event: {
+          eventId: makeUuid("aaaaaaaa", 2),
+          eventType: "updates.item.published",
+          eventVersion: 1,
+          sourceContext: "updates",
+          aggregateType: "update_item",
+          aggregateId: "upd-1",
+          correlationId: makeUuid("bbbbbbbb", 2),
+          occurredAt: new Date("2026-12-19T00:00:00.000Z"),
+          payload: {
+            changedPandaIds: [makeUuid("cccccccc", 1)],
+            releaseId: "rel-1",
+            releaseVersion: "2026.12.19.1",
+            changedResourceCount: 2,
+          },
+        },
+      },
+    );
+
+    const result = await run.execute();
+    expect(result).toEqual({ outcome: "processed", counts: { messages: 3, providerJobs: 1 } });
+
+    const channelInsert = run.statements.find((s) => s.sql.includes('insert into "notification"."message_channels"'));
+    const params = channelInsert?.parameters ?? [];
+    const pushRows: Array<{ message_id: string; state: string; reason: string | null }> = [];
+    for (let i = 0; i < params.length; i += 4) {
+      if (params[i + 1] === "push") {
+        pushRows.push({
+          message_id: String(params[i]),
+          state: String(params[i + 2]),
+          reason: params[i + 3] === null ? null : String(params[i + 3]),
+        });
+      }
+    }
+    expect(pushRows).toEqual([
+      { message_id: makeUuid("11111111", 1), state: "suppressed", reason: "preference_disabled" },
+      { message_id: makeUuid("11111111", 2), state: "ready", reason: null },
+      { message_id: makeUuid("11111111", 3), state: "suppressed", reason: "preference_disabled" },
+    ]);
+  });
+
+  it("projects single-panda and merged birthday digests per account from one batched event", async () => {
+    const accOne = makeUuid("66666666", 1);
+    const accTwo = makeUuid("66666666", 2);
+    const accThree = makeUuid("66666666", 3);
+    const p1 = makeUuid("cccccccc", 1);
+    const p2 = makeUuid("cccccccc", 2);
+    const p3 = makeUuid("cccccccc", 3);
+
+    const run = runProjectWithFixtures(
+      [
+        { accountId: accOne, hasActiveDevice: true },
+        { accountId: accTwo, hasActiveDevice: true },
+        { accountId: accThree, hasActiveDevice: true },
+      ],
+      {
+        favoritePairs: [
+          { account_id: accOne, panda_id: p1 },
+          { account_id: accTwo, panda_id: p1 },
+          { account_id: accTwo, panda_id: p2 },
+          { account_id: accThree, panda_id: p1 },
+          { account_id: accThree, panda_id: p2 },
+          { account_id: accThree, panda_id: p3 },
+        ],
+        event: {
+          eventId: makeUuid("aaaaaaaa", 3),
+          eventType: "notification.birthday.due",
+          eventVersion: 1,
+          sourceContext: "notification",
+          aggregateType: "birthday_digest",
+          aggregateId: "2026-07-04",
+          correlationId: makeUuid("bbbbbbbb", 3),
+          occurredAt: new Date("2026-07-04T00:00:00.000Z"),
+          payload: {
+            birthdayDate: "2026-07-04",
+            leadDays: 0,
+            pandas: [
+              { pandaId: p1, pandaSlug: "he-hua", pandaName: "和花", birthdayDate: "2026-07-04", age: 6 },
+              { pandaId: p2, pandaSlug: "meng-lan", pandaName: "萌兰", birthdayDate: "2026-07-04", age: 11 },
+              { pandaId: p3, pandaSlug: "fu-bao", pandaName: "福宝", birthdayDate: "2026-07-04", age: 6 },
+            ],
+          },
+        },
+      },
+    );
+
+    const result = await run.execute();
+    expect(result).toEqual({ outcome: "processed", counts: { messages: 3, providerJobs: 3 } });
+    expect(run.statements.filter((s) => s.sql.includes('from "engagement"."favorites"'))).toHaveLength(1);
+
+    const messageInsert = run.statements.find((s) => s.sql.includes('insert into "notification"."messages"'));
+    const params = messageInsert?.parameters ?? [];
+    const projected: Array<{ accountId: string; content: unknown }> = [];
+    for (let i = 0; i < params.length; i += 5) {
+      projected.push({ accountId: String(params[i + 1]), content: params[i + 3] });
+    }
+    expect(projected).toEqual([
+      {
+        accountId: accOne,
+        content: {
+          kind: "birthday_reminder",
+          pandaId: p1,
+          pandaSlug: "he-hua",
+          pandaName: "和花",
+          birthdayDate: "2026-07-04",
+          age: 6,
+          leadDays: 0,
+        },
+      },
+      {
+        accountId: accTwo,
+        content: {
+          kind: "birthday_reminder",
+          birthdayDate: "2026-07-04",
+          leadDays: 0,
+          count: 2,
+          pandas: [
+            { pandaId: p1, pandaSlug: "he-hua", pandaName: "和花", age: 6 },
+            { pandaId: p2, pandaSlug: "meng-lan", pandaName: "萌兰", age: 11 },
+          ],
+          summary: "和花、萌兰，共 2 只",
+        },
+      },
+      {
+        accountId: accThree,
+        content: {
+          kind: "birthday_reminder",
+          birthdayDate: "2026-07-04",
+          leadDays: 0,
+          count: 3,
+          pandas: [
+            { pandaId: p1, pandaSlug: "he-hua", pandaName: "和花", age: 6 },
+            { pandaId: p2, pandaSlug: "meng-lan", pandaName: "萌兰", age: 11 },
+            { pandaId: p3, pandaSlug: "fu-bao", pandaName: "福宝", age: 6 },
+          ],
+          summary: "和花、萌兰等 3 只关注熊猫",
+        },
+      },
+    ]);
+  });
+
+  it("keeps backward compatibility for in-flight single-panda notification.birthday.due events", async () => {
+    const accOne = makeUuid("77777777", 1);
+    const p1 = makeUuid("cccccccc", 9);
+    const run = runProjectWithFixtures([{ accountId: accOne, hasActiveDevice: true }], {
+      event: {
+        eventId: makeUuid("aaaaaaaa", 4),
+        eventType: "notification.birthday.due",
+        eventVersion: 1,
+        sourceContext: "notification",
+        aggregateType: "panda",
+        aggregateId: p1,
+        correlationId: makeUuid("bbbbbbbb", 4),
+        occurredAt: new Date("2026-07-03T00:00:00.000Z"),
+        payload: {
+          pandaId: p1,
+          pandaSlug: "he-hua",
+          pandaName: "和花",
+          birthdayDate: "2026-07-04",
+          age: 6,
+          leadDays: 1,
+        },
+      },
+    });
+
+    const result = await run.execute();
+    expect(result).toEqual({ outcome: "processed", counts: { messages: 1, providerJobs: 1 } });
+
+    const messageInsert = run.statements.find((s) => s.sql.includes('insert into "notification"."messages"'));
+    expect(messageInsert?.parameters[3]).toEqual({
+      kind: "birthday_reminder",
+      pandaId: p1,
+      pandaSlug: "he-hua",
+      pandaName: "和花",
+      birthdayDate: "2026-07-04",
+      age: 6,
+      leadDays: 1,
+    });
   });
 });

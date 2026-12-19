@@ -1,5 +1,6 @@
 import { sql } from "kysely";
-import type { DatabaseService } from "../../../platform/database/database.service.js";
+import type { DatabaseService, DatabaseTransaction } from "../../../platform/database/database.service.js";
+import { chunkByLimit, MAX_BIND_PARAMETERS } from "../../../platform/database/sql-batch.js";
 import type { IntegrationOutboxService } from "../../../platform/integration/integration-outbox.service.js";
 import type { PgmqMessage, PgmqService } from "../../../platform/integration/pgmq.service.js";
 import type { IdentityNotificationContactPort } from "../../identity/application/identity-notification.port.js";
@@ -10,13 +11,47 @@ import {
   type NotificationPushProviderPort,
   type NotificationPushResult,
 } from "../application/notification-provider.port.js";
-import type { DatabaseTransaction } from "../../../platform/database/database.service.js";
 
 const QUEUE = "notification_provider" as const;
 const MAX_ATTEMPTS = 4;
 const RETRY_DELAYS_SECONDS = [60, 300, 1_800] as const;
 const PROVIDER_DISPATCH_CONCURRENCY = 5;
 const SAFE_SLUG_PATTERN = /^[a-z0-9-]+$/i;
+const CST_OFFSET_MS = 8 * 3_600_000;
+const DAY_MS = 86_400_000;
+export const DAILY_PUSH_CAP = 3;
+export const DAILY_PUSH_CAP_REASON = "daily_push_cap";
+
+export function cstDayBounds(now: Date): { start: Date; end: Date } {
+  const cstDayStartMs = Math.floor((now.getTime() + CST_OFFSET_MS) / DAY_MS) * DAY_MS;
+  const start = new Date(cstDayStartMs - CST_OFFSET_MS);
+  return { start, end: new Date(start.getTime() + DAY_MS) };
+}
+
+function isMergedBirthday(content: Record<string, unknown>): boolean {
+  return (Array.isArray(content.pandas) && content.pandas.length >= 2) || (typeof content.count === "number" && content.count >= 2);
+}
+
+function birthdayDigestCount(content: Record<string, unknown>): number {
+  if (typeof content.count === "number" && Number.isInteger(content.count) && content.count >= 2) {
+    return content.count;
+  }
+  return Array.isArray(content.pandas) ? content.pandas.length : 0;
+}
+
+function birthdayDigestSummary(content: Record<string, unknown>): string {
+  const explicit = nonEmptyString(content.summary);
+  if (explicit !== undefined) return explicit;
+  const names = Array.isArray(content.pandas)
+    ? content.pandas
+        .map((item) => (typeof item === "object" && item !== null ? nonEmptyString((item as Record<string, unknown>).pandaName) : undefined))
+        .filter((name): name is string => name !== undefined)
+    : [];
+  const total = birthdayDigestCount(content);
+  if (names.length === 0) return `共 ${total} 只关注熊猫`;
+  const preview = names.slice(0, 2).join("、");
+  return total > 2 ? `${preview}等 ${total} 只关注熊猫` : `${preview}，共 ${total} 只`;
+}
 
 function nonEmptyString(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
@@ -100,7 +135,7 @@ export class NotificationProviderWorkerService {
     // Phase 1: Validate, load snapshots, and resolve DB-only outcomes sequentially so
     // HTTP dispatch never contends on DatabaseService.withRequest's single connection.
     const seenJobIds = new Set<string>();
-    const dispatchQueue: PreparedDispatchItem[] = [];
+    const preparedItems: PreparedDispatchItem[] = [];
     const duplicateBatchMessages: PgmqMessage[] = [];
 
     for (const message of messages) {
@@ -115,8 +150,46 @@ export class NotificationProviderWorkerService {
       if (prepared.kind === "resolved") {
         result[prepared.outcome] += 1;
       } else {
-        dispatchQueue.push(prepared.item);
+        preparedItems.push(prepared.item);
       }
+    }
+
+    // Prioritize correction pushes ahead of other categories so users never miss correction outcomes.
+    preparedItems.sort(
+      (left, right) =>
+        Number(left.snapshot.category !== "correction") - Number(right.snapshot.category !== "correction"),
+    );
+
+    const cappedPushItems = preparedItems.filter(
+      (item) => item.snapshot.channel === "push" && item.snapshot.category !== "correction",
+    );
+    const dailyPushCounts = new Map<string, number>();
+    if (cappedPushItems.length > 0) {
+      const cappedAccountIds = [...new Set(cappedPushItems.map((item) => item.snapshot.accountId))];
+      const referenceNow = cappedPushItems.reduce(
+        (latest, item) => (item.snapshot.databaseNow.getTime() > latest.getTime() ? item.snapshot.databaseNow : latest),
+        cappedPushItems[0]!.snapshot.databaseNow,
+      );
+      const { start, end } = cstDayBounds(referenceNow);
+      const loadedCounts = await this.loadDailyPushCounts(cappedAccountIds, start, end);
+      for (const [accountId, count] of loadedCounts) {
+        dailyPushCounts.set(accountId, count);
+      }
+    }
+
+    const dispatchQueue: PreparedDispatchItem[] = [];
+    for (const item of preparedItems) {
+      if (item.snapshot.channel === "push") {
+        const accountId = item.snapshot.accountId;
+        const currentCount = dailyPushCounts.get(accountId) ?? 0;
+        if (item.snapshot.category !== "correction" && currentCount >= DAILY_PUSH_CAP) {
+          const outcome = await this.suppressJob(item.message, item.snapshot.jobId, "push", DAILY_PUSH_CAP_REASON);
+          result[outcome] += 1;
+          continue;
+        }
+        dailyPushCounts.set(accountId, currentCount + 1);
+      }
+      dispatchQueue.push(item);
     }
 
     // Phase 2: Dispatch eligible provider HTTP calls in a bounded worker pool.
@@ -514,6 +587,37 @@ export class NotificationProviderWorkerService {
     });
   }
 
+  private async loadDailyPushCounts(
+    accountIds: string[],
+    dayStart: Date,
+    dayEnd: Date,
+  ): Promise<Map<string, number>> {
+    const counts = new Map<string, number>();
+    if (accountIds.length === 0) return counts;
+    await this.database.transaction(async (transaction) => {
+      for (const chunk of chunkByLimit(accountIds, MAX_BIND_PARAMETERS - 4)) {
+        const rows = await transaction
+          .selectFrom("notification.provider_jobs as job")
+          .innerJoin("notification.messages as message", "message.message_id", "job.message_id")
+          .select([
+            "message.account_id",
+            sql<number>`count(*)::int`.as("sent_count"),
+          ])
+          .where("job.channel", "=", "push")
+          .where("job.state", "=", "submitted")
+          .where("job.submitted_at", ">=", dayStart)
+          .where("job.submitted_at", "<", dayEnd)
+          .where("message.account_id", "in", chunk)
+          .groupBy("message.account_id")
+          .execute();
+        for (const row of rows) {
+          counts.set(row.account_id, Number(row.sent_count));
+        }
+      }
+    });
+    return counts;
+  }
+
   private async loadSnapshot(jobId: string): Promise<ProviderJobSnapshot | undefined> {
     return this.database.transaction(async (transaction) => {
       const row = await transaction
@@ -578,9 +682,14 @@ export class NotificationProviderWorkerService {
   }
 
   private pushRoute(content: Record<string, unknown>): string {
-    if (content.kind === "birthday_reminder" || content.kind === "panda_news") {
+    if (content.kind === "birthday_reminder") {
+      if (isMergedBirthday(content)) return "/notifications";
       const slug = safeSlug(content.pandaSlug);
-      return slug !== undefined ? `/pandas/${slug}` : content.kind === "birthday_reminder" ? "/birthdays" : "/notifications";
+      return slug !== undefined ? `/pandas/${slug}` : "/birthdays";
+    }
+    if (content.kind === "panda_news") {
+      const slug = safeSlug(content.pandaSlug);
+      return slug !== undefined ? `/pandas/${slug}` : "/notifications";
     }
     if (content.kind === "venue_news") {
       const slug = safeSlug(content.institutionSlug);
@@ -595,6 +704,9 @@ export class NotificationProviderWorkerService {
 
   private pushTitle(category: string, content: Record<string, unknown>): string {
     if (content.kind === "birthday_reminder") {
+      if (isMergedBirthday(content)) {
+        return `今天有 ${birthdayDigestCount(content)} 只关注的熊猫过生日`;
+      }
       const name = nonEmptyString(content.pandaName) ?? "关注的熊猫";
       const age = typeof content.age === "number" && Number.isInteger(content.age) && content.age >= 1 ? `${content.age}岁` : "";
       return content.leadDays === 1 ? `明天是${name}${age}生日` : `今天是${name}${age}生日`;
@@ -616,6 +728,9 @@ export class NotificationProviderWorkerService {
 
   private pushBody(category: string, content: Record<string, unknown>): string {
     if (content.kind === "birthday_reminder") {
+      if (isMergedBirthday(content)) {
+        return `${birthdayDigestSummary(content)}，点击查看。`;
+      }
       const name = nonEmptyString(content.pandaName) ?? "它";
       return content.leadDays === 1 ? `提前祝${name}生日快乐，点击查看档案。` : `去看看${name}的档案和动态吧。`;
     }

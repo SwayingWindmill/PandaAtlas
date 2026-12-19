@@ -137,7 +137,7 @@ async function runSequentialBaselineProject(
       .where("category", "=", "panda_news")
       .where("channel", "=", "email")
       .executeTakeFirst();
-    const emailEnabled = emailPref?.enabled ?? defaultChannelEnabled("email");
+    const emailEnabled = emailPref?.enabled ?? defaultChannelEnabled("email", "panda_news");
     const emailQueued =
       emailEnabled && (await contacts.getDeliverableEmail(transaction, accountId)) !== undefined;
     if (emailQueued) {
@@ -171,7 +171,7 @@ async function runSequentialBaselineProject(
       .where("category", "=", "panda_news")
       .where("channel", "=", "push")
       .executeTakeFirst();
-    const pushEnabled = pushPref?.enabled ?? defaultChannelEnabled("push");
+    const pushEnabled = pushPref?.enabled ?? defaultChannelEnabled("push", "panda_news");
     const hasDevice =
       pushEnabled &&
       (await transaction

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { type Message, type Preference, messageTime, messageView, preferenceRows, unreadCount } from "./notifications";
+import {
+  type Message,
+  type Preference,
+  defaultChannelEnabled,
+  messageTime,
+  messageView,
+  preferenceRows,
+  unreadCount,
+} from "./notifications";
 import { resolveNotificationHref } from "./push-routing";
 
 const message = (content: Record<string, unknown>, overrides: Partial<Message> = {}): Message => ({
@@ -46,6 +54,57 @@ describe("messageView", () => {
       detail: "提前祝和花生日快乐",
       pandaId: "p1",
       href: "/pandas/he-hua",
+    });
+
+    expect(
+      messageView(
+        message(
+          {
+            kind: "birthday_reminder",
+            birthdayDate: "2026-07-04",
+            leadDays: 0,
+            count: 3,
+            pandas: [
+              { pandaId: "p1", pandaSlug: "he-hua", pandaName: "和花", age: 6 },
+              { pandaId: "p2", pandaSlug: "meng-lan", pandaName: "萌兰", age: 11 },
+              { pandaId: "p3", pandaSlug: "fu-bao", pandaName: "福宝", age: 6 },
+            ],
+            summary: "和花、萌兰等 3 只关注熊猫",
+          },
+          { category: "birthday_reminder" },
+        ),
+        names,
+        slugs,
+      ),
+    ).toEqual({
+      title: "今天有 3 只关注的熊猫过生日",
+      detail: "和花、萌兰等 3 只关注熊猫",
+      pandaId: null,
+      href: "/notifications",
+    });
+
+    expect(
+      messageView(
+        message(
+          {
+            kind: "birthday_reminder",
+            birthdayDate: "2026-07-04",
+            count: 2,
+            pandas: [
+              { pandaId: "p1", pandaSlug: "he-hua", pandaName: "和花" },
+              { pandaId: "p2", pandaSlug: "meng-lan", pandaName: "萌兰" },
+            ],
+          },
+          { category: "birthday_reminder" },
+        ),
+        names,
+        slugs,
+      ),
+    ).toEqual({
+      title: "今天有 2 只关注的熊猫过生日",
+      detail: "和花、萌兰，共 2 只",
+      pandaId: null,
+      href: "/notifications",
     });
 
     expect(
@@ -120,6 +179,37 @@ describe("resolveNotificationHref", () => {
     expect(resolveNotificationHref({ route: "/pandas/../account" })).toBeNull();
     expect(resolveNotificationHref({ route: "/account" })).toBeNull();
     expect(resolveNotificationHref({ kind: "panda_news", pandaId: "p1" }, slugs)).toBe("/pandas/he-hua");
+    expect(resolveNotificationHref({ kind: "birthday_reminder", pandaId: "p1" }, slugs)).toBe("/pandas/he-hua");
+    expect(
+      resolveNotificationHref(
+        {
+          kind: "birthday_reminder",
+          count: 2,
+          pandas: [
+            { pandaId: "p1", pandaSlug: "he-hua" },
+            { pandaId: "p2", pandaSlug: "meng-lan" },
+          ],
+        },
+        slugs,
+      ),
+    ).toBe("/notifications");
+  });
+});
+
+describe("defaultChannelEnabled", () => {
+  it("keeps knowledge_update push off by default and other categories push on", () => {
+    const categories: Preference["category"][] = [
+      "birthday_reminder",
+      "panda_news",
+      "venue_news",
+      "correction",
+      "knowledge_update",
+    ];
+    for (const category of categories) {
+      expect(defaultChannelEnabled("station", category)).toBe(true);
+      expect(defaultChannelEnabled("email", category)).toBe(false);
+      expect(defaultChannelEnabled("push", category)).toBe(category !== "knowledge_update");
+    }
   });
 });
 
