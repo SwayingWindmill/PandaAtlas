@@ -7,6 +7,7 @@ import logging
 import random
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime, timedelta
+from typing import Any
 
 from collector.adapters.base import Adapter, FetchContext
 from collector.models import ADAPTER_WIDE, CollectError, ErrorKind, Tier
@@ -158,23 +159,40 @@ class Scheduler:
     ) -> None:
         stop = stop or asyncio.Event()
         running: dict[str, set[asyncio.Task[str]]] = {name: set() for name in self.adapters}
-        while not stop.is_set():
-            # Claim per adapter only what can start now. A claim is a lease; a target left
-            # queuing behind a slow browser collector would outlive it and be claimed twice.
-            for name, tasks in running.items():
-                free = self.concurrency[name] - len(tasks)
-                for state in await self.store.claim_due(free, adapter=name) if free > 0 else []:
-                    task = asyncio.create_task(self.run_target(state))
-                    tasks.add(task)
-                    task.add_done_callback(tasks.discard)
+        housekeeping_task: asyncio.Task[None] | None = None
+
+        async def _run_housekeeping() -> None:
             try:
                 await housekeeping()
             except Exception:
                 log.exception("housekeeping failed")
-            try:
-                await asyncio.wait_for(stop.wait(), poll_seconds)
-            except TimeoutError:
-                pass
-        remaining = set().union(*running.values())
-        if remaining:
-            await asyncio.wait(remaining)
+
+        try:
+            while not stop.is_set():
+                # Claim per adapter only what can start now. A claim is a lease; a target left
+                # queuing behind a slow browser collector would outlive it and be claimed twice.
+                for name, tasks in running.items():
+                    free = self.concurrency[name] - len(tasks)
+                    for state in (
+                        await self.store.claim_due(free, adapter=name) if free > 0 else []
+                    ):
+                        task = asyncio.create_task(self.run_target(state))
+                        tasks.add(task)
+                        task.add_done_callback(tasks.discard)
+                if housekeeping_task is None or housekeeping_task.done():
+                    housekeeping_task = asyncio.create_task(_run_housekeeping())
+                try:
+                    await asyncio.wait_for(stop.wait(), poll_seconds)
+                except TimeoutError:
+                    pass
+        finally:
+            remaining: set[asyncio.Task[Any]] = set().union(*running.values())
+            if housekeeping_task is not None and not housekeeping_task.done():
+                remaining.add(housekeeping_task)
+            if remaining:
+                if stop.is_set():
+                    await asyncio.wait(remaining)
+                else:
+                    for task in remaining:
+                        task.cancel()
+                    await asyncio.gather(*remaining, return_exceptions=True)

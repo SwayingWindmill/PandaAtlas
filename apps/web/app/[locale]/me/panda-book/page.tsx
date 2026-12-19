@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { buildGamePandas } from "@/features/games/game-panda";
 import { PandaBookPage } from "@/features/my-pandas/panda-book-page";
-import { loadV2PandaCovers, loadV2PublicAtlasDataset, pandaCoverMedia } from "@/features/public-content/public-v2";
+import { loadV2PandaCovers, loadV2PublicPandaList, pandaCoverMedia } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -56,9 +56,9 @@ export default async function PandaBookRoute({ params }: PandaBookRouteProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-  const envelope = await loadV2PublicAtlasDataset(locale);
-  const covers = await loadAllPandaCovers(envelope.data.pandas.map((panda) => panda.id));
-  const pandas = buildGamePandas(envelope.data.pandas, locale).map((panda) => {
+  const { pandas: list } = await loadV2PublicPandaList();
+  const covers = await loadAllPandaCovers(list.map((panda) => panda.id));
+  const pandas = buildGamePandas(list, locale).map((panda) => {
     const asset = covers.get(panda.id);
     const cover = asset ? pandaCoverMedia(asset, panda.imageAlt, locale) : null;
     return {

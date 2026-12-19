@@ -2125,6 +2125,16 @@ export interface components {
             toYear?: number;
             bornHere: boolean;
         };
+        PublicInstitutionStayDto: {
+            /** Format: uuid */
+            pandaId: string;
+            /** Format: uuid */
+            placeId: string;
+            /** Format: date */
+            startOn?: string;
+            /** Format: date */
+            endOn?: string;
+        };
         PublicInstitutionDetailDto: {
             release: components["schemas"]["PublicReadReleaseDto"];
             institution: components["schemas"]["PublicInstitutionSummaryDto"];
@@ -2132,6 +2142,7 @@ export interface components {
             places: components["schemas"]["PublicPlaceSummaryDto"][];
             residents: components["schemas"]["PublicPandaSummaryDto"][];
             former: components["schemas"]["PublicFormerResidentSummaryDto"][];
+            stays: components["schemas"]["PublicInstitutionStayDto"][];
             bornHereCount: number;
         };
         PublicLineageListDto: {
