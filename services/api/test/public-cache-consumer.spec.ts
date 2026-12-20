@@ -79,4 +79,67 @@ describe("PublicCacheConsumerService", () => {
     })).rejects.toThrow("edge unavailable");
     expect(order).toEqual(["invalidate", "purge"]);
   });
+
+  it("waits out the remaining settle window before purging when a change is recent", async () => {
+    const events: string[] = [];
+    const consumer = new PublicCacheConsumerService(
+      {
+        db: {},
+        transaction: (work: (transaction: unknown) => Promise<void>) => work({}),
+      } as never,
+      {
+        read: () => Promise.resolve([{ msgId: "1", readCount: 1, message: { eventId: EVENT_ID } }]),
+        claimReceipt: () => Promise.resolve(true),
+        archive: () => Promise.resolve(),
+      } as never,
+      { invalidate: () => { events.push("invalidate"); return Promise.resolve(); } } as never,
+      {
+        loadChangedAtMs: () => Promise.resolve(10_000),
+        settleWindowMs: 16_000,
+        now: () => 15_000,
+        sleep: (ms) => {
+          events.push(`sleep:${ms}`);
+          return Promise.resolve();
+        },
+      },
+    );
+
+    await consumer.processBatch({
+      purge: () => {
+        events.push("purge");
+        return Promise.resolve();
+      },
+    });
+    expect(events).toEqual(["invalidate", "sleep:11000", "purge"]);
+  });
+
+  it("skips waiting when older than the settle window and clamps future timestamps", async () => {
+    const sleeps: number[] = [];
+    const makeConsumer = (changedAtMs: number, nowMs: number) =>
+      new PublicCacheConsumerService(
+        {
+          db: {},
+          transaction: (work: (transaction: unknown) => Promise<void>) => work({}),
+        } as never,
+        {
+          read: () => Promise.resolve([{ msgId: "1", readCount: 1, message: { eventId: EVENT_ID } }]),
+          claimReceipt: () => Promise.resolve(true),
+          archive: () => Promise.resolve(),
+        } as never,
+        { invalidate: () => Promise.resolve() } as never,
+        {
+          loadChangedAtMs: () => Promise.resolve(changedAtMs),
+          settleWindowMs: 16_000,
+          now: () => nowMs,
+          sleep: (ms) => {
+            sleeps.push(ms);
+            return Promise.resolve();
+          },
+        },
+      );
+
+    await makeConsumer(10_000, 26_000).processBatch({ purge: () => Promise.resolve() });
+    await makeConsumer(30_000, 20_000).processBatch({ purge: () => Promise.resolve() });
+    expect(sleeps).toEqual([16_000]);
+  });
 });

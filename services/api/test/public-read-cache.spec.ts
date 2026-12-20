@@ -7,6 +7,7 @@ import { configureApplication } from "../src/bootstrap.js";
 import type { PublicReadPort } from "../src/modules/public-read/application/public-read.application.js";
 import { CachingPublicReadRepository } from "../src/modules/public-read/infrastructure/caching-public-read.repository.js";
 import { PostgresPublicReadRepository } from "../src/modules/public-read/infrastructure/postgres-public-read.repository.js";
+import { loadPublicDeliveryState } from "../src/modules/public-read/infrastructure/public-delivery-state.js";
 import { PublicReadCache } from "../src/modules/public-read/infrastructure/public-read-cache.js";
 import { DatabaseService } from "../src/platform/database/database.service.js";
 import { injectHttp } from "./inject-http.js";
@@ -107,6 +108,159 @@ describe("PublicReadCache", () => {
       if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
       else (globalThis as { caches?: unknown }).caches = previous;
     }
+  });
+
+  it("revalidates against DB generation without caches.default and keeps cached values when unchanged", async () => {
+    const previous = (globalThis as { caches?: unknown }).caches;
+    delete (globalThis as { caches?: unknown }).caches;
+    try {
+      let nowMs = 1_000;
+      let token = "rel-1:100|none";
+      let generationLoads = 0;
+      let valueLoads = 0;
+      const cache = new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => {
+          generationLoads += 1;
+          return Promise.resolve(token);
+        },
+      });
+      const load = () => {
+        valueLoads += 1;
+        return Promise.resolve(`val-${valueLoads}`);
+      };
+
+      await expect(cache.remember("currentRelease", load)).resolves.toBe("val-1");
+      expect(generationLoads).toBe(1);
+      expect(valueLoads).toBe(1);
+
+      nowMs += 14_999;
+      await expect(cache.remember("currentRelease", load)).resolves.toBe("val-1");
+      expect(generationLoads).toBe(1);
+      expect(valueLoads).toBe(1);
+
+      nowMs += 1;
+      await expect(cache.remember("currentRelease", load)).resolves.toBe("val-1");
+      expect(generationLoads).toBe(2);
+      expect(valueLoads).toBe(1);
+
+      token = "rel-2:200|none";
+      nowMs += 15_000;
+      await expect(cache.remember("currentRelease", load)).resolves.toBe("val-2");
+      expect(generationLoads).toBe(3);
+      expect(valueLoads).toBe(2);
+    } finally {
+      if (previous !== undefined) (globalThis as { caches?: unknown }).caches = previous;
+    }
+  });
+
+  it("coalesces concurrent generation loads, retries after rejection, and ignores pre-invalidate generation loads", async () => {
+    const previous = (globalThis as { caches?: unknown }).caches;
+    delete (globalThis as { caches?: unknown }).caches;
+    try {
+      let nowMs = 0;
+      let generationLoads = 0;
+      let failNext = true;
+      let resolveStale: ((value: string) => void) | undefined;
+      let resolveFresh: ((value: string) => void) | undefined;
+      let markStaleStarted: (() => void) | undefined;
+      const staleStarted = new Promise<void>((resolve) => {
+        markStaleStarted = resolve;
+      });
+      const cache = new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => {
+          generationLoads += 1;
+          if (generationLoads <= 2) {
+            return Promise.resolve("gen-1");
+          }
+          if (failNext && generationLoads === 3) {
+            failNext = false;
+            return Promise.reject(new Error("db hiccup"));
+          }
+          if (generationLoads === 4) {
+            markStaleStarted?.();
+            return new Promise<string>((resolve) => {
+              resolveStale = resolve;
+            });
+          }
+          if (generationLoads === 5) {
+            return new Promise<string>((resolve) => {
+              resolveFresh = resolve;
+            });
+          }
+          return Promise.resolve("gen-2");
+        },
+      });
+
+      const [a, b] = await Promise.all([
+        cache.remember("k", () => Promise.resolve("v1")),
+        cache.remember("k", () => Promise.resolve("v1")),
+      ]);
+      expect([a, b]).toEqual(["v1", "v1"]);
+      expect(generationLoads).toBe(1);
+
+      nowMs = 15_000;
+      await expect(cache.remember("k", () => Promise.resolve("v2"))).resolves.toBe("v1");
+      expect(generationLoads).toBe(2);
+
+      nowMs = 30_000;
+      await expect(cache.remember("k", () => Promise.resolve("v3"))).rejects.toThrow("db hiccup");
+      expect(generationLoads).toBe(3);
+
+      const staleRead = cache.remember("k", () => Promise.resolve("v4"));
+      await staleStarted;
+      expect(generationLoads).toBe(4);
+      await cache.invalidate();
+      resolveStale?.("gen-1");
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(generationLoads).toBe(5);
+      resolveFresh?.("gen-2");
+      await expect(staleRead).resolves.toBe("v4");
+      expect(generationLoads).toBe(5);
+
+      await expect(cache.remember("k", () => Promise.resolve("v5"))).resolves.toBe("v4");
+      expect(generationLoads).toBe(5);
+    } finally {
+      if (previous !== undefined) (globalThis as { caches?: unknown }).caches = previous;
+    }
+  });
+
+  it("loads delivery state tokens and timestamps for Date, ISO string, and missing rows", async () => {
+    const d1 = new Date("2026-12-20T11:41:44.000Z");
+    const iso2 = "2026-12-20T11:42:00.000Z";
+    const populatedDb = chain((table) => {
+      if (table === "publication.current_release") {
+        return { release_id: "rel-1", updated_at: d1 };
+      }
+      if (table === "publication.delivery_control_events") {
+        return { control_event_id: "ctrl-9", occurred_at: iso2 };
+      }
+      return undefined;
+    });
+    await expect(loadPublicDeliveryState({ db: populatedDb } as never)).resolves.toEqual({
+      token: `rel-1:${d1.getTime()}|ctrl-9:${Date.parse(iso2)}`,
+      changedAtMs: Date.parse(iso2),
+    });
+
+    const emptyDb = chain(() => undefined);
+    await expect(loadPublicDeliveryState({ db: emptyDb } as never)).resolves.toEqual({
+      token: "none|none",
+      changedAtMs: undefined,
+    });
+
+    const releaseOnlyDb = chain((table) => {
+      if (table === "publication.current_release") {
+        return { release_id: "rel-2", updated_at: "not-a-date" };
+      }
+      return undefined;
+    });
+    await expect(loadPublicDeliveryState({ db: releaseOnlyDb } as never)).resolves.toEqual({
+      token: "rel-2:not-a-date|none",
+      changedAtMs: undefined,
+    });
   });
 
   it("bounds entries to maxEntries and evicts the least-recently-used key", async () => {
