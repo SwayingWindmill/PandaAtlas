@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.20.2",
+  "version": "2026.12.20.3",
   "items": [
     {
       "status": "published",
@@ -188,27 +188,27 @@
       "pandaSlug": "ru-yi",
       "stage": "abroad",
       "institutionSlug": "moscow-zoo",
-      "sourceUrl": "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html",
-      "sourcePublisher": "人民网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/gjhzdt/647057.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
       "pandaSlug": "ding-ding",
       "stage": "abroad",
       "institutionSlug": "moscow-zoo",
-      "sourceUrl": "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html",
-      "sourcePublisher": "人民网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/gjhzdt/647057.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
       "pandaSlug": "katyusha",
       "stage": "abroad",
       "institutionSlug": "moscow-zoo",
-      "sourceUrl": "https://world.people.com.cn/n1/2026/0222/c1002-40668370.html",
-      "sourcePublisher": "人民网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/gjhzdt/647057.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -233,56 +233,36 @@
       "pandaSlug": "xing-qiu",
       "stage": "abroad",
       "institutionSlug": "adelaide-zoo",
-      "sourceUrl": "https://adelaide.china-consulate.gov.cn/chn/rwjl_1/202602/t20260218_11861134.htm",
-      "sourcePublisher": "中华人民共和国驻阿德莱德总领事馆",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/606777.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
       "pandaSlug": "yi-lan",
       "stage": "abroad",
       "institutionSlug": "adelaide-zoo",
-      "sourceUrl": "https://adelaide.china-consulate.gov.cn/chn/rwjl_1/202602/t20260218_11861134.htm",
-      "sourcePublisher": "中华人民共和国驻阿德莱德总领事馆",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/606777.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
       "pandaSlug": "chen-xing-malaysia",
       "stage": "abroad",
       "institutionSlug": "zoo-negara",
-      "sourceUrl": "https://english.news.cn/20261117/103b2298177a4d47946001d7954d89e9/c.html",
-      "sourcePublisher": "Xinhua",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/lyj/1/gjgjxm/20261118/697381.html",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
       "pandaSlug": "xiao-yue-malaysia",
       "stage": "abroad",
       "institutionSlug": "zoo-negara",
-      "sourceUrl": "https://english.news.cn/20261117/103b2298177a4d47946001d7954d89e9/c.html",
-      "sourcePublisher": "Xinhua",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "yuandudu",
-      "stage": "returned",
-      "institutionSlug": "chengdu-research-base",
-      "returnedOn": "2026-12-18",
-      "sourceUrl": "https://english.news.cn/20261218/8a20c04688764a829cd994abadfb89b8/c.html",
-      "sourcePublisher": "Xinhua",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "huanlili",
-      "stage": "returned",
-      "institutionSlug": "chengdu-research-base",
-      "returnedOn": "2026-12-18",
-      "sourceUrl": "https://english.news.cn/20261218/8a20c04688764a829cd994abadfb89b8/c.html",
-      "sourcePublisher": "Xinhua",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/lyj/1/gjgjxm/20261118/697381.html",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -290,9 +270,9 @@
       "stage": "returned",
       "institutionSlug": "ccrcgp",
       "returnedOn": "2026-10-31",
-      "sourceUrl": "https://english.news.cn/20261031/9b39808f34524aeb81528de818299448/c.html",
-      "sourcePublisher": "Xinhua",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/lyj/1/lcdt/20261031/694450.html",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -320,9 +300,9 @@
       "stage": "returned",
       "institutionSlug": "chengdu-research-base",
       "returnedOn": "2025-11-26",
-      "sourceUrl": "https://news.cctv.com/2025/11/26/ARTIGUnzXTWp7FNrDd96VIQs251126.shtml",
-      "sourcePublisher": "央视新闻",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/652390.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -330,49 +310,9 @@
       "stage": "returned",
       "institutionSlug": "chengdu-research-base",
       "returnedOn": "2025-11-26",
-      "sourceUrl": "https://news.cctv.com/2025/11/26/ARTIGUnzXTWp7FNrDd96VIQs251126.shtml",
-      "sourcePublisher": "央视新闻",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "xing-xing-my",
-      "stage": "returned",
-      "institutionSlug": "ccrcgp",
-      "returnedOn": "2025-05-18",
-      "sourceUrl": "https://www.news.cn/20250518/a5d6506ed9134db58a11fa5ceb675dda/c.html",
-      "sourcePublisher": "新华网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "liang-liang-my",
-      "stage": "returned",
-      "institutionSlug": "ccrcgp",
-      "returnedOn": "2025-05-18",
-      "sourceUrl": "https://www.news.cn/20250518/a5d6506ed9134db58a11fa5ceb675dda/c.html",
-      "sourcePublisher": "新华网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "wang-wang",
-      "stage": "returned",
-      "institutionSlug": "ccrcgp",
-      "returnedOn": "2024-11-15",
-      "sourceUrl": "https://news.cnr.cn/native/gd/kx/20241116/t20241116_526977427.shtml",
-      "sourcePublisher": "央广网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
-    },
-    {
-      "status": "published",
-      "pandaSlug": "fu-ni-adelaide",
-      "stage": "returned",
-      "institutionSlug": "ccrcgp",
-      "returnedOn": "2024-11-15",
-      "sourceUrl": "https://news.cnr.cn/native/gd/kx/20241116/t20241116_526977427.shtml",
-      "sourcePublisher": "央广网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/652390.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -460,9 +400,9 @@
       "stage": "returned",
       "institutionSlug": "chengdu-research-base",
       "returnedOn": "2023-12-17",
-      "sourceUrl": "https://www.news.cn/politics/2023-12/17/c_1130031880.htm",
-      "sourcePublisher": "新华网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/538032.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -470,9 +410,9 @@
       "stage": "returned",
       "institutionSlug": "chengdu-research-base",
       "returnedOn": "2023-12-17",
-      "sourceUrl": "https://www.news.cn/politics/2023-12/17/c_1130031880.htm",
-      "sourcePublisher": "新华网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/538032.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
@@ -530,9 +470,9 @@
       "stage": "returned",
       "institutionSlug": "chengdu-research-base",
       "returnedOn": "2023-07-26",
-      "sourceUrl": "https://www.news.cn/2023-07/27/c_1129769938.htm",
-      "sourcePublisher": "新华网",
-      "updatedAt": "2026-12-20T22:10:00+08:00"
+      "sourceUrl": "https://www.forestry.gov.cn/c/www/lcdt/652390.jhtml",
+      "sourcePublisher": "国家林业和草原局",
+      "updatedAt": "2026-12-20T22:32:00+08:00"
     },
     {
       "status": "published",
