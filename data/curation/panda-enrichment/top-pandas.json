@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.20.1",
-  "updatedAt": "2026-12-20T00:55:00+08:00",
+  "version": "2026.12.20.2",
+  "updatedAt": "2026-12-20T22:15:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -1335,6 +1335,906 @@
       "accessState": "accessible",
       "evidenceTier": "secondary",
       "publicSummary": "报道称原居都江堰基地的“叻叻”于 2026 年 11 月迁入熊猫中心绵阳基地并重新展出；待中方官方公告核实前标 provisional。"
+    },
+    {
+      "key": "hzzx-2023-chunsheng-xiangguo",
+      "publisher": "杭州日报（杭州政协网转载）",
+      "title": "“春生”和“香果”到杭州了！大熊猫馆历任关注你见过几个？",
+      "url": "https://www.hzzx.gov.cn/content/2023-08/10/content_8598084.htm",
+      "publishedOn": "2023-08-10",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "春生（雄性，2020-03-21 生，母亲芝芝）与香果（雌性，2020-07-06 生，母亲香冰）于 2023-08-09 离开成都基地赴杭州动物园。"
+    },
+    {
+      "key": "cctv-2026-hangzhou-pandas",
+      "publisher": "央视网",
+      "title": "大熊猫“半半”“香果”因病救治无效死亡 杭州两家动物园被调查",
+      "url": "https://news.cctv.com/2026/02/28/ARTIjmYUHFAt7eRuYA2RQGXr260228.shtml",
+      "publishedOn": "2026-02-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "杭州野生动物世界“半半”于 2026-02-09 死亡，杭州动物园“香果”于 2026-02-10 死亡；“春生”已运返成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "xinhua-2026-hangzhou-pandas",
+      "publisher": "新华网",
+      "title": "官方通报杭州两只大熊猫“半半”“香果”因病死亡",
+      "url": "https://www.news.cn/20260228/36015d28ba3843bab30e055d832f2a6a/c.html",
+      "publishedOn": "2026-02-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "联合公告确认“半半”（2026-02-09）与“香果”（2026-02-10）因病救治无效死亡，杭州动物园熊猫馆闭馆整改，“春生”返成都基地。"
+    },
+    {
+      "key": "chinanews-hb-2023-wuhan-pandas",
+      "publisher": "中国新闻网湖北频道",
+      "title": "武汉动物园迎来大熊猫“武林”“盟盟”",
+      "url": "https://www.hb.chinanews.com.cn/news/2023/0909/396541.html",
+      "publishedOn": "2023-09-09",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "武林（雄性，2019-06-28 生于卧龙神树坪基地）与盟盟（雌性，2019-10-17 生于卧龙神树坪基地）于 2023-09-09 抵达武汉动物园。"
+    },
+    {
+      "key": "gz-gov-2024-xingyi-yayi",
+      "publisher": "广州日报（广州市人民政府门户网站转载）",
+      "title": "广州动物园为“顶流”大熊猫兄妹温馨庆生",
+      "url": "https://www.gz.gov.cn/zlgz/wlzx/tpxw/content/post_9833777.html",
+      "publishedOn": "2024-08-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "广州动物园星一（雄性，2013-08-23 生，母星蓉、父勇勇）与雅一（雌性，2013-08-27 生，母星雅、父勇勇）庆祝 11 周岁生日。"
+    },
+    {
+      "key": "gz-gov-2025-new-pavilion",
+      "publisher": "广州市林业和园林局（广州市人民政府门户网站）",
+      "title": "广州动物园新大熊猫馆正式开放！“久久”“友友”活力亮相",
+      "url": "https://www.gz.gov.cn/zt/zzyyzq/bmdt/content/post_10499955.html",
+      "publishedOn": "2025-10-21",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "广州动物园新大熊猫馆 2025-10-20 开放；雄性双胞胎久久、友友（2021-09-06 生于西班牙马德里动物园，父冰星、母花嘴巴）与星一、雅一同馆亮相。"
+    },
+    {
+      "key": "chinanews-2025-gz-xingyi-yayi",
+      "publisher": "中国新闻网",
+      "title": "广州动物园大熊猫“星一”“雅一”迎来12岁生日",
+      "url": "https://www.chinanews.com.cn/sh/2025/08-27/10472099.shtml",
+      "publishedOn": "2025-08-27",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认星一（2013-08-23，母星蓉、父勇勇）与雅一（2013-08-27，母星雅、父勇勇）现居广州动物园。"
+    },
+    {
+      "key": "pairi-daiza-ranran-upcoming",
+      "publisher": "Pairi Daiza",
+      "title": "Meet Ran Ran: A Female Giant Panda Will Soon Arrive at Pairi Daiza",
+      "url": "https://www.pairidaiza.eu/en/news/animals-conservation/meet-ran-ran-a-female-giant-panda-will-soon-arrive-at-pairi-daiza/",
+      "publishedOn": "2026-10-26",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "确认冉冉（Ran Ran）为雌性，2017-05-31 出生，拟于 2026 年 11 月赴比利时天堂公园。"
+    },
+    {
+      "key": "pairi-daiza-ranran-arrival",
+      "publisher": "Pairi Daiza",
+      "title": "Ran Ran, a new Giant panda at Pairi Daiza",
+      "url": "https://www.pairidaiza.eu/en/news/animals-conservation/ran-ran-a-new-giant-panda-at-pairi-daiza/",
+      "publishedOn": "2026-11-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "冉冉（雌性）于 2026-11-28 抵达比利时天堂公园，成为 2014 年以来常驻该园的雄性大熊猫星徽（Xing Hui）的新邻居。"
+    },
+    {
+      "key": "pairi-daiza-haohao-return",
+      "publisher": "Pairi Daiza",
+      "title": "Hao Hao, the female giant panda of Pairi Daiza, will soon return to China to receive specialized medical care",
+      "url": "https://www.pairidaiza.eu/en/news/animals-conservation/hao-hao-the-female-giant-panda-of-pairi-daiza-will-soon-return-to-china-to-receive-specialized-medical-care/",
+      "publishedOn": "2025-10-31",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "雌性大熊猫好好（Hao Hao）计划于 2025 年 12 月初提前返回中国接受腹水专科治疗。"
+    },
+    {
+      "key": "chinadaily-2026-ranran-belgium",
+      "publisher": "China Daily",
+      "title": "Giant panda Ran Ran arrives in Belgium, extending bilateral partnership",
+      "url": "https://www.chinadaily.com.cn/a/202611/28/WS6b0ac8d0e4b03ebf8519f34e.html",
+      "publishedOn": "2026-11-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "9 岁雌性大熊猫冉冉于 2026-11-28 抵达比利时天堂公园，与自 2014 年起生活于此的雄性大熊猫星徽作伴。"
+    },
+    {
+      "key": "xinhua-2019-belgium-twins",
+      "publisher": "Xinhua",
+      "title": "Two giant pandas born in Belgium given official names",
+      "url": "https://www.xinhuanet.com/english/2019-11/15/c_138555860.htm",
+      "publishedOn": "2019-11-15",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认天宝（雄性，2016-06-02 生）以及宝弟、宝妹（2019-08-08 生）均生于比利时天堂公园。"
+    },
+    {
+      "key": "chimelong-triplets-history",
+      "publisher": "广州长隆野生动物世界官网",
+      "title": "熊猫三胞胎相关宣传活动",
+      "url": "https://www.chimelong.com/wildlife-academy/education/activities/5187.html",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "确认菊笑（谱系号 557）于 2014-07-29 在广州长隆野生动物世界产下全球唯一存活大熊猫三胞胎：萌萌（雌性）、帅帅（雄性）、酷酷（雄性）。"
+    },
+    {
+      "key": "stdaily-2025-meizhu",
+      "publisher": "科技日报（中国科技网）",
+      "title": "正式担任“国宝导游”！大熊猫“妹珠”喜迎一周岁生日",
+      "url": "https://www.stdaily.com/web/gdxw/2025-06/21/content_358354.html",
+      "publishedOn": "2025-06-21",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "大熊猫妹珠（乳名妹猪）于 2025-06-18 在广州长隆野生动物世界迎一周岁生日，官方确认正式名字并生活于该园。"
+    },
+    {
+      "key": "xinhua-2021-qinling-park-open",
+      "publisher": "新华网",
+      "title": "秦岭四宝科学公园开园试运营",
+      "url": "https://www.xinhuanet.com/2021-05/28/c_1127504822.htm",
+      "publishedOn": "2021-05-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "秦岭四宝科学公园依托秦岭大熊猫研究中心建成试运营，全球唯一圈养棕色大熊猫七仔在此与公众见面。"
+    },
+    {
+      "key": "stdaily-2025-qizai",
+      "publisher": "央视新闻客户端（中国科技网转载）",
+      "title": "“怼脸直拍”看不够！摄影师说“七仔”16岁正是有魅力的年纪",
+      "url": "https://www.stdaily.com/web/gdxw/2025-08/11/content_383582.html",
+      "publishedOn": "2025-08-11",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认 16 岁雄性棕色大熊猫七仔现生活于陕西秦岭四宝科学公园。"
+    },
+    {
+      "key": "forestry-2021-qinling-yaya",
+      "publisher": "中国绿色时报（国家林业和草原局政府网转载）",
+      "title": "秦岭大熊猫“丫丫”诞下龙凤胎",
+      "url": "https://www.forestry.gov.cn/c/www/gkjsxm/94274.jhtml",
+      "publishedOn": "2021-08-05",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认秦岭大熊猫研究中心雌性大熊猫丫丫出生于 2009 年并育有龙凤胎。"
+    },
+    {
+      "key": "bjd-2023-zhuzhu-qinling",
+      "publisher": "央视新闻客户端（北京日报客户端转载）",
+      "title": "熊猫界掀起“出走风”，呆萌的国宝们其实是“大智若愚”",
+      "url": "https://xinwen.bjd.com.cn/content/s645a276fe4b0017157a5b1cd.html",
+      "publishedOn": "2023-05-09",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认大熊猫珠珠饲养于陕西秦岭四宝科学公园。"
+    },
+    {
+      "key": "cri-2017-hongshan-pingping",
+      "publisher": "南京日报（国际在线江苏频道转载）",
+      "title": "大熊猫“平平”入住南京红山动物园",
+      "url": "https://js.cri.cn/chinanews/20171017/afaff6d7-3d05-e446-1f14-f0a67a468cb9.html",
+      "publishedOn": "2017-10-17",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "和和、九九于 2017-09-30 入住南京红山森林动物园，平平于 2017-10-16 入住。"
+    },
+    {
+      "key": "ourjs-2017-hongshan-twins",
+      "publisher": "中国江苏网（我苏网）",
+      "title": "大熊猫Twins姐妹率先南京红山森林动物园！",
+      "url": "https://www.ourjiangsu.com/a/20171002/1506914382721.shtml",
+      "publishedOn": "2017-10-02",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认双胞胎姐妹和和、九九入住南京红山森林动物园（金陵中华大熊猫苑）。"
+    },
+    {
+      "key": "shio-2026-qianran-qianyi",
+      "publisher": "解放日报（上海市人民政府新闻办公室转载）",
+      "title": "大熊猫龙凤胎将首次亮相 “芊然”文静 “芊逸”活泼",
+      "url": "https://www.shio.gov.cn/TrueCMS/shxwbgs/ywts/content/5f6a170f-b90b-4cf3-9f9d-11ccaff97c05.htm",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认上海野生动物园芊然（雌性）与芊逸（雄性）生于 2025-08-22，以及优优于 2016-10-04 生月月、半半。"
+    },
+    {
+      "key": "swap-2026-qianran-qianyi",
+      "publisher": "上海野生动物园官网",
+      "title": "120天日夜守护：“熊猫奶爸”的育幼日常",
+      "url": "https://www.swap-shendi.com/index.do?newsDetail&id=4984",
+      "publishedOn": "2026-01-25",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "确认芊然与芊逸于 2025-08-22 在上海野生动物园出生。"
+    },
+    {
+      "key": "fznews-2025-fuzhou-five",
+      "publisher": "福州新闻网（掌上福州）",
+      "title": "读城｜大熊猫+5！福州“胖达天团”点名啦→",
+      "url": "https://m.fznews.com.cn/fzxw/20251226/hTh48423A3.shtml",
+      "publishedOn": "2025-12-26",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "赴福州 5 只大熊猫档案：晶亮（1077，2017-07-10，雄）、艾伦（1127，2018-06-15，雄，母艾莉）、荣耀（1129，2018-06-16，雄，母科琳）、启程（1131，2018-07-02，雌，母庆贺、父雄滨）、启航（1132，2018-07-02，雄，母庆贺、父雄滨）。"
+    },
+    {
+      "key": "ce-2024-yuke-yuai",
+      "publisher": "央视新闻客户端（中国经济网转载）",
+      "title": "渝可、渝爱2岁啦！祝熊猫宝宝们生日快乐",
+      "url": "https://www.ce.cn/xwzx/gnsz/gdxw/202407/23/t20240723_39079125.shtml",
+      "publishedOn": "2024-07-23",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认渝可（雄性）与渝爱（雌性）于 2022-07-22 在重庆动物园出生，母亲为二顺，父亲为青青。"
+    },
+    {
+      "key": "chinanews-2019-cq-four-cubs",
+      "publisher": "中国新闻网",
+      "title": "“双重喜庆” 重庆动物园两对双胞胎大熊猫被正式命名",
+      "url": "https://www.chinanews.com.cn/sh/2019/09-30/8969272.shtml",
+      "publishedOn": "2019-09-30",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2019-06-23 重庆动物园兰香产下雄性双胞胎双双、重重，莽仔产下雌性双胞胎喜喜、庆庆。"
+    },
+    {
+      "key": "people-2017-yubao-yubei",
+      "publisher": "人民日报海外版",
+      "title": "龙凤胎大熊猫“庆生”",
+      "url": "https://paper.people.com.cn/rmrbhwb/html/2017-07/12/content_1790082.htm",
+      "publishedOn": "2017-07-12",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认重庆动物园兰香于 2016-07-11 产下龙凤胎渝宝、渝贝。"
+    },
+    {
+      "key": "xinhua-2024-yunchuan-xinbao",
+      "publisher": "新华网",
+      "title": "大熊猫“云川”“鑫宝”启程赴美开启新一轮合作",
+      "url": "https://www.news.cn/world/20240626/80e0f88c265a473a9f511e77de1046ff/c.html",
+      "publishedOn": "2024-06-26",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认云川（雄性，2019-07-28 生）与鑫宝（雌性，2020-07-23 生）自雅安碧峰峡基地启程赴圣地亚哥动物园。"
+    },
+    {
+      "key": "si-giant-panda-faqs",
+      "publisher": "Smithsonian's National Zoo",
+      "title": "Giant Panda FAQs",
+      "url": "https://nationalzoo.si.edu/animals/giant-panda-faqs",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "en",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "确认宝力（2021-08-04，母宝宝、父安安，外祖父母添添与美香；宝宝 2013-08-23 生于华盛顿）与青宝（2021-09-12，母家美、父青青）。"
+    },
+    {
+      "key": "xinhua-2016-atlanta-twins",
+      "publisher": "新华网",
+      "title": "美国亚特兰大动物园为大熊猫双胞胎命名",
+      "url": "https://www.xinhuanet.com/world/2016-12/13/c_1120109256.htm",
+      "publishedOn": "2016-12-13",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认雅伦、喜伦为雌性双胞胎（2016-09-03 生），父母为伦伦与洋洋；此前亦育有美兰、喜兰、阿宝、美轮、美奂。"
+    },
+    {
+      "key": "chinadaily-2026-atlanta-chapter2",
+      "publisher": "中国日报网",
+      "title": "静读丨亚特兰大动物园的大熊猫“第二章”：一位美国兽医的二十五年",
+      "url": "https://cn.chinadaily.com.cn/a/202612/15/WS6b20fdabe4b0e14252fd19f6.html",
+      "publishedOn": "2026-12-15",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认伦伦、洋洋生育美兰（2006）、喜兰（2008）、阿宝（2010）、美轮与美奂（2013）、雅伦与喜伦（2016）；平平（雄）与福双（雌）2026-11-06 在亚特兰大亮相。"
+    },
+    {
+      "key": "xinhua-2020-malaysia-yiyi",
+      "publisher": "新华网",
+      "title": "马来西亚为在马出生的大熊猫“谊谊”庆生",
+      "url": "https://www.xinhuanet.com/world/2020-01/14/c_1125460828.htm",
+      "publishedOn": "2020-01-14",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认谊谊（雌性，2018-01-14 生）与暖暖（雌性，2015-08-18 生）的父母为兴兴和靓靓。"
+    },
+    {
+      "key": "scol-2023-fanxing-yaan",
+      "publisher": "四川在线",
+      "title": "旅荷大熊猫幼崽“梵星”到达雅安碧峰峡基地",
+      "url": "https://sichuan.scol.com.cn/ggxw/202309/58984162.html",
+      "publishedOn": "2023-09-29",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认梵星生于 2020-05-01（荷兰欧维汉兹动物园），父母为星雅与武雯，2023-09-28 抵达雅安碧峰峡基地。"
+    },
+    {
+      "key": "bjd-2025-katyusha-parents",
+      "publisher": "央视新闻客户端（北京日报客户端转载）",
+      "title": "为“喀秋莎”的父母庆生，莫斯科动物园将启动年度“熊猫周”",
+      "url": "https://xinwen.bjd.com.cn/content/s6885f510e4b0aabe0a04313b.html",
+      "publishedOn": "2025-07-27",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认喀秋莎父母为如意（雄性，7 月 31 日生）与丁丁（雌性，7 月 30 日生），喀秋莎于 2023 年 8 月生于俄罗斯。"
+    },
+    {
+      "key": "xinhua-2025-katyusha-bday",
+      "publisher": "新华网",
+      "title": "通讯丨大熊猫“喀秋莎”两周岁 莫斯科动物园送祝福",
+      "url": "https://www.xinhuanet.com/20250825/88ad9e80c0a246bb8b63f1b4b70b3c84/c.html",
+      "publishedOn": "2025-08-25",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "确认喀秋莎于 2023-08-24 在莫斯科动物园出生，父母为如意与丁丁。"
+    },
+    {
+      "key": "pandapia-chengda",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：成大 / Cheng Da",
+      "url": "https://pandapia.com/panda/view.html?id=MTg2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "成大（824）于 2011-08-15 生于成都基地，母成绩，子女含成风、成浪。"
+    },
+    {
+      "key": "pandapia-chengdui",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：成对 / Cheng Dui",
+      "url": "https://pandapia.com/panda/view.html?id=MjA0",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "成对（858）于 2012-09-12 生于成都基地，雄性，母成绩，兄成双，弟成实，姐妮妮、绩丽、成大，哥绩优。"
+    },
+    {
+      "key": "pandapia-jili",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：绩丽 / Ji Li",
+      "url": "https://pandapia.com/panda/view.html?id=NzA=",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "绩丽（671，雌）与孪生兄绩优（雄）于 2007-07-23 生于成都基地，母成绩、父琳琳；绩丽子女含绩美、绩兰、绩笑。"
+    },
+    {
+      "key": "pandapia-jixiao",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：绩笑 / Ji Xiao",
+      "url": "https://pandapia.com/panda/view.html?id=ODE2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "绩笑（1171，雌）于 2019-06-05 生于成都基地，母绩丽，2026 年 5 月搬回成都基地。"
+    },
+    {
+      "key": "pandapia-gongzai",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：功仔 / Gong Zai",
+      "url": "https://pandapia.com/panda/view.html?id=MTA2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "功仔（711，雄）于 2008-07-26 生于成都基地，母成功；同母弟妹含和兴、和盛、和琪、和美、和雨、和花、和叶。"
+    },
+    {
+      "key": "pandapia-aili",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：艾莉 / Ai Li",
+      "url": "https://pandapia.com/panda/view.html?id=MTc2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "艾莉（811，雌）于 2011-07-24 生于成都基地，母莉莉，2017-01-05 搬回成都基地；子女含艾米、艾伦、艾琳。"
+    },
+    {
+      "key": "pandapia-oreo",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：奥莉奥 / Ao Li Ao",
+      "url": "https://pandapia.com/panda/view.html?id=MTk4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "奥莉奥（839，雄）于 2012-07-28 生于成都基地，母莉莉，姐艾莉、文莉、雅莉，2018 年搬至都江堰熊猫谷。"
+    },
+    {
+      "key": "pandapia-qiyi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：奇一 / Qi Yi",
+      "url": "https://pandapia.com/panda/view.html?id=MjIx",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "奇一（1008，雌）于 2016-07-01 生于成都基地，母奇缘，双胞胎妹妹奇果。"
+    },
+    {
+      "key": "pandapia-qiguo",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：奇果 / Qi Guo",
+      "url": "https://pandapia.com/panda/view.html?id=MjI0",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "奇果（1009，雌）于 2016-07-01 生于成都基地，母奇缘，双胞胎姐姐奇一。"
+    },
+    {
+      "key": "pandapia-qiyuan",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：奇缘 / Qi Yuan",
+      "url": "https://pandapia.com/panda/view.html?id=MTcw",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "奇缘（491，雌）于 1999-09-04 生于成都基地，母梅梅，2026 年居成都基地；子女含奇福、思缘、奇一、奇果、乐山、乐水。"
+    },
+    {
+      "key": "pandapia-fulai",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：福来 / Fu Lai",
+      "url": "https://pandapia.com/panda/view.html?id=MjE0",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "福来（1014，雌）与孪生兄福顺（雄）于 2016-07-14 生于成都基地，母奇福；姐姐七巧、七喜。"
+    },
+    {
+      "key": "pandapia-fuwan",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：福菀 / Fu Wan",
+      "url": "https://pandapia.com/panda/view.html?id=OTMz",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "福菀于 2022-08-29 生于成都基地，母福禄。"
+    },
+    {
+      "key": "pandapia-zhizhi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：芝芝 / Zhi Zhi",
+      "url": "https://pandapia.com/panda/view.html?id=MTk2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "芝芝（763，雌）于 2009-08-23 生于成都基地，母娅老大；儿子芝士、芝麻（2017-04-24）、春生。"
+    },
+    {
+      "key": "pandapia-menger",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：萌二 / Meng Er",
+      "url": "https://pandapia.com/panda/view.html?id=NjU=",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "萌二（895，雄）与兄萌大于 2013-08-22 生于成都基地，母萌萌，2014-10-23 一同搬至北京动物园。"
+    },
+    {
+      "key": "pandapia-mengyu",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：萌玉 / Meng Yu",
+      "url": "https://pandapia.com/panda/view.html?id=Nzk3",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "萌玉（1123，雌）与姐萌宝（雌）于 2018-05-23 生于成都基地，母萌萌；2025-09-25 搬至雅安碧峰峡基地。"
+    },
+    {
+      "key": "pandapia-jinhu",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：金虎 / Jin Hu",
+      "url": "https://pandapia.com/panda/view.html?id=NDMy",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "金虎（768，雄）于 2010-07-08 生于雅安碧峰峡基地，母竹韵，2012-09-21 与妙音、飞云搬至大连森林动物园。"
+    },
+    {
+      "key": "pandapia-feiyun",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：飞云 / Fei Yun",
+      "url": "https://pandapia.com/panda/view.html?id=MzUz",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "飞云（774）于 2010-07-30 生于雅安碧峰峡基地，母妃妃，2012-09-21 搬至大连森林动物园。"
+    },
+    {
+      "key": "pandapia-miaoyin",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：妙音 / Miao Yin",
+      "url": "https://pandapia.com/panda/view.html?id=NDky",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "妙音（781，雌）于 2010-08-09 生于雅安碧峰峡基地，母格格，2012-09-21 与金虎、飞云搬至大连森林动物园。"
+    },
+    {
+      "key": "pandapia-gege",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：格格 / Ge Ge",
+      "url": "https://pandapia.com/panda/view.html?id=MzY4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "格格（571，雌）于 2003-09-06 生于卧龙核桃坪，母公主、父灵灵；子女含妙音、华丽、和和、九九、离堆、京宝。"
+    },
+    {
+      "key": "pandapia-jiujiu-nj",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：九九 / Jiu Jiu",
+      "url": "https://pandapia.com/panda/view.html?id=NjQ4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "格格于 2015-08-10 在雅安碧峰峡基地生下双胞胎姐妹和和、九九，2017-09-30 出差至南京红山森林动物园。"
+    },
+    {
+      "key": "pandapia-yuke",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：渝可 / Yu Ke",
+      "url": "https://pandapia.com/panda/view.html?id=ODgw",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "渝可（1284，雄）与渝爱（雌）于 2022-07-22 生于重庆动物园，母二顺、父青青；同母兄姐加盼盼、加悦悦。"
+    },
+    {
+      "key": "pandapia-jinxi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：金喜 / Jin Xi",
+      "url": "https://pandapia.com/panda/view.html?id=ODUz",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "金喜（1246，雄）于 2020-09-01 生于成都基地，母淼淼，2024-04-29 赴马德里动物园；同母兄妹弟含金玉、金双、金瑞。"
+    },
+    {
+      "key": "pandapia-zhuyu",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：庆茱萸 / Qing Zhu Yu",
+      "url": "https://pandapia.com/panda/view.html?id=ODU3",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "庆茱萸（1252，雌）于 2020-10-25 生于成都基地，母庆贺，2024-04-29 赴马德里动物园。"
+    },
+    {
+      "key": "pandapia-xingrong",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：星蓉 / Xing Rong",
+      "url": "https://pandapia.com/panda/view.html?id=NzE=",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "星蓉（680，雌）与星雅（雌）于 2007-08-13 生于成都基地，母二丫头；星蓉 2021-09-27 去世，生星一、星二；星雅生雅一、雅二。"
+    },
+    {
+      "key": "pandapia-xingyi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：星一 / Xing Yi",
+      "url": "https://pandapia.com/panda/view.html?id=NjY=",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "星一（899，雄）与星二（雄）于 2013-08-23 生于成都基地，母星蓉，2018-01-10 起居广州动物园。"
+    },
+    {
+      "key": "pandapia-yayi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：雅一 / Ya Yi",
+      "url": "https://pandapia.com/panda/view.html?id=Njg=",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "雅一（903，雌）与雅二（雄）于 2013-08-27 生于成都基地，母星雅，2018-01-10 起居广州动物园。"
+    },
+    {
+      "key": "pandapia-juxiao",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：菊笑 / Ju Xiao",
+      "url": "https://pandapia.com/panda/view.html?id=MzY1",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "菊笑（557，雌）于 2002-09-28 生于卧龙核桃坪，母唐唐，子女含朝阳、萌萌、帅帅、酷酷，2026-07-13 返回熊猫中心。"
+    },
+    {
+      "key": "pandapia-longzai",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：隆仔 / Long Zai",
+      "url": "https://pandapia.com/panda/view.html?id=ODA2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "隆仔（1137）于 2018-07-12 生于广州长隆野生动物世界，母隆隆，2026-07-13 返回熊猫中心。"
+    },
+    {
+      "key": "pandapia-meiqing",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：梅清 / Mei Qing",
+      "url": "https://pandapia.com/panda/view.html?id=MzQ2",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "梅清（547，雌）于 2002-07-12 生于卧龙核桃坪，母英英，同母弟妹含兰香、萌萌、森森等；子女含青山、隆隆、亲亲、爱爱、国庆，2026-07-13 返回熊猫中心。"
+    },
+    {
+      "key": "pandapia-youyou-cl",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：友友 / You You",
+      "url": "https://pandapia.com/panda/view.html?id=NDA5",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "友友（613，雄）于 2005-08-16 生于卧龙核桃坪，2008 年至 2026-07-13 居广州长隆野生动物世界，随后返回熊猫中心。"
+    },
+    {
+      "key": "pandapia-meizhu",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：妹珠 / Mei Zhu",
+      "url": "https://pandapia.com/panda/view.html?id=MTA0OQ==",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "妹珠（乳名妹猪，雌）于 2024-06-18 生于广州长隆野生动物世界，母为长隆三胞胎大姐萌萌。"
+    },
+    {
+      "key": "pandapia-qizai",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：七仔 / Qi Zai",
+      "url": "https://pandapia.com/panda/view.html?id=NjE0",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "棕色大熊猫七仔（802）于 2009-11-01 在佛坪自然保护区被发现并救助，后居陕西省珍稀野生动物抢救饲养研究中心。"
+    },
+    {
+      "key": "pandapia-yaya-qinling",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：丫丫 / Ya Ya（秦岭）",
+      "url": "https://pandapia.com/panda/view.html?id=MjQz",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "秦岭丫丫（757，雌）于 2009-09-04 生于陕西省珍稀野生动物抢救饲养研究中心，母珠珠；同母弟妹含秦华、佳佳、园园；子女含小元气等。"
+    },
+    {
+      "key": "pandapia-yuanqi",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：小元气 / Xiao Yuan Qi",
+      "url": "https://pandapia.com/panda/view.html?id=MTAyOA==",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "小元气（雄）于 2023-08-14 生于陕西秦岭大熊猫研究中心，母为秦岭丫丫。"
+    },
+    {
+      "key": "pandapia-mengmeng-wuhan",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：盟盟 / Meng Meng",
+      "url": "https://pandapia.com/panda/view.html?id=OTQw",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "盟盟（1225，雌）于 2019-10-17 生于卧龙神树坪基地，母华美，2023-09-09 赴武汉动物园；同母兄姐含团团、美灵、婷婷。"
+    },
+    {
+      "key": "pandapia-chunsheng",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：春生 / Chun Sheng",
+      "url": "https://pandapia.com/panda/view.html?id=ODQy",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "春生（1232，雄）于 2020-03-21 生于成都基地，母芝芝，兄芝士、芝麻；2026-03-01 返回成都大熊猫繁育研究基地。"
+    },
+    {
+      "key": "pandapia-banban",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：半半 / Ban Ban",
+      "url": "https://pandapia.com/panda/view.html?id=Njcz",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "半半（1053，雌）与孪生兄月月于 2016-10-04 生于上海野生动物园，母优优；半半于 2026-02-09 因肠梗阻去世。"
+    },
+    {
+      "key": "pandapia-baomei",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：宝妹 / Bao Mei",
+      "url": "https://pandapia.com/panda/view.html?id=ODI4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "宝妹（雌）与宝弟（雄）于 2019-08-08 生于比利时天堂公园，母好好，哥天宝，2024-12-11 回国至雅安碧峰峡基地。"
+    },
+    {
+      "key": "pandapia-jiamei",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：家美 / Jia Mei",
+      "url": "https://pandapia.com/panda/view.html?id=NjUw",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "家美（973，雌）于 2015-08-15 生于雅安碧峰峡基地，母锦心，2021-09-12 产下青宝（雌）。"
+    },
+    {
+      "key": "pandapia-qingbao",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：青宝 / Qing Bao",
+      "url": "https://pandapia.com/panda/view.html?id=OTQ5",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "青宝（1375，雌）于 2021-09-12 生于卧龙神树坪基地，母家美、父青青，2024-10-15 抵达史密森国家动物园。"
+    },
+    {
+      "key": "pandapia-fanxing",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：梵星 / Fan Xing",
+      "url": "https://pandapia.com/panda/view.html?id=ODQ4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "梵星（雌）于 2020-05-01 生于荷兰欧维汉动物园，母武雯、父星雅，2023-09-27 回国至碧峰峡基地。"
+    },
+    {
+      "key": "pandapia-dingding",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：丁丁 / Ding Ding",
+      "url": "https://pandapia.com/panda/view.html?id=NzA4",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "丁丁（1087，雌）于 2017-07-30 生于卧龙神树坪基地，母海子（同母兄姐含香格、鑫鑫），2019-04-29 赴莫斯科动物园，育有喀秋莎。"
+    },
+    {
+      "key": "pandapia-xiaoqiji",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：小奇迹 / Xiao Qi Ji",
+      "url": "https://pandapia.com/panda/view.html?id=ODgy",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "小奇迹（雄）于 2020-08-21 生于史密森国家动物园，母美香、父添添，2023-11-09 抵达卧龙神树坪基地；同母兄姐含泰山、宝宝、贝贝。"
+    },
+    {
+      "key": "pandapia-meilan-2006",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：美兰 / Mei Lan",
+      "url": "https://pandapia.com/panda/view.html?id=MjA3",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "美兰（649，雄）于 2006-09-06 生于亚特兰大动物园，母伦伦、父洋洋，2010-02-05 返回成都基地。"
+    },
+    {
+      "key": "pandapia-ailun",
+      "publisher": "Pandapia（成都大熊猫繁育研究基地官方新媒体平台）",
+      "title": "大熊猫档案：艾伦 / Ai Lun",
+      "url": "https://pandapia.com/panda/view.html?id=ODAx",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "艾伦（1127，雄）与孪生兄艾米（雄）于 2018-06-15 生于成都基地，母艾莉，2025-12-25 赴福州熊猫世界。"
     }
   ],
   "items": [
@@ -1510,9 +2410,27 @@
     {
       "pandaSlug": "meng-meng-beijing-2006",
       "facts": [
-        { "fieldKey": "birth_date", "value": "2006-09-13", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["pandapia-mengmeng"] },
-        { "fieldKey": "sex", "value": "female", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["pandapia-mengmeng"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["pandapia-mengmeng"] }
+        {
+          "fieldKey": "birth_date",
+          "value": "2006-09-13",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["pandapia-mengmeng"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["pandapia-mengmeng"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["pandapia-mengmeng"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "beijing-zoo",
@@ -1521,6 +2439,14 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["pandapia-mengmeng"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ying-ying-sensen-bounded-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng"]
+        }
       }
     },
     {
@@ -1660,7 +2586,13 @@
     {
       "pandaSlug": "bei-bei",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["forestry-2024-bifengxia-party"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["forestry-2024-bifengxia-party"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "ccrcgp-bifengxia-base",
@@ -1669,6 +2601,20 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["nz-beibei-departs", "forestry-2024-bifengxia-party"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-xiang",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        },
+        "father": {
+          "parentSlug": "tian-tian",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        }
       }
     },
     {
@@ -1716,7 +2662,34 @@
     {
       "pandaSlug": "fan-xing",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["forestry-2024-nine-returned"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["forestry-2024-nine-returned"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fanxing"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-05-01",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["scol-2023-fanxing-yaan", "pandapia-fanxing"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "荷兰欧维汉动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["scol-2023-fanxing-yaan", "pandapia-fanxing"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "ccrcgp-bifengxia-base",
@@ -1725,6 +2698,20 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2024-nine-returned"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "wu-wen",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["scol-2023-fanxing-yaan", "pandapia-fanxing"]
+        },
+        "father": {
+          "parentSlug": "xing-ya",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["scol-2023-fanxing-yaan", "pandapia-fanxing"]
+        }
       }
     },
     {
@@ -1802,7 +2789,34 @@
     {
       "pandaSlug": "xiao-qi-ji",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["forestry-2024-nine-returned", "forestry-2024-fubao"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["forestry-2024-nine-returned", "forestry-2024-fubao"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-08-21",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "史密森国家动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "ccrcgp-wolong-shenshuping-base",
@@ -1811,12 +2825,53 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2024-nine-returned", "forestry-2024-fubao"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-xiang",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        },
+        "father": {
+          "parentSlug": "tian-tian",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        }
       }
     },
     {
       "pandaSlug": "yi-yi-malaysia",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["forestry-2024-nine-returned"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["forestry-2024-nine-returned"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-01-14",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "马来西亚国家动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "ccrcgp-wolong-shenshuping-base",
@@ -1825,6 +2880,20 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2023-yiyi", "forestry-2024-nine-returned"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "liang-liang-my",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        "father": {
+          "parentSlug": "xing-xing-my",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        }
       }
     },
     {
@@ -2067,7 +3136,34 @@
     {
       "pandaSlug": "xi-lun",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["zooatlanta-return-2024"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["zooatlanta-return-2024"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-09-03",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "亚特兰大动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "chengdu-research-base",
@@ -2076,12 +3172,53 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["zooatlanta-return-2024"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
       }
     },
     {
       "pandaSlug": "ya-lun",
       "facts": [
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["zooatlanta-return-2024"] }
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["zooatlanta-return-2024"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-09-03",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "亚特兰大动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "chengdu-research-base",
@@ -2090,6 +3227,20 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["zooatlanta-return-2024"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
       }
     },
     {
@@ -2111,11 +3262,43 @@
     {
       "pandaSlug": "tuan-tuan-taipei",
       "facts": [
-        { "fieldKey": "birth_date", "value": "2004-09-01", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["taipei-zoo-family"] },
-        { "fieldKey": "sex", "value": "male", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["taipei-zoo-family"] },
-        { "fieldKey": "life_status", "value": "deceased", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["taipei-zoo-tuantuan-autopsy"] },
-        { "fieldKey": "death_date", "value": "2022-11-19", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["taipei-zoo-tuantuan-autopsy"] }
-      ]
+        {
+          "fieldKey": "birth_date",
+          "value": "2004-09-01",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["taipei-zoo-family"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["taipei-zoo-family"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "deceased",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["taipei-zoo-tuantuan-autopsy"]
+        },
+        {
+          "fieldKey": "death_date",
+          "value": "2022-11-19",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["taipei-zoo-tuantuan-autopsy"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-mei",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng-wuhan"]
+        }
+      }
     },
     {
       "pandaSlug": "yuan-zai",
@@ -2160,9 +3343,27 @@
     {
       "pandaSlug": "bao-li",
       "facts": [
-        { "fieldKey": "birth_date", "value": "2021-08-04", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2026-baoli"] },
-        { "fieldKey": "sex", "value": "male", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2024-arrive", "nz-2026-baoli"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2026-baoli"] }
+        {
+          "fieldKey": "birth_date",
+          "value": "2021-08-04",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2026-baoli"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2024-arrive", "nz-2026-baoli"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2026-baoli"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "smithsonian-national-zoo",
@@ -2171,14 +3372,40 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["nz-2024-arrive", "nz-2026-baoli"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "bao-bao",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs"]
+        }
       }
     },
     {
       "pandaSlug": "qing-bao",
       "facts": [
-        { "fieldKey": "birth_date", "value": "2021-09-12", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2026-qingbao"] },
-        { "fieldKey": "sex", "value": "female", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2024-arrive", "nz-2026-qingbao"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["nz-2026-qingbao"] }
+        {
+          "fieldKey": "birth_date",
+          "value": "2021-09-12",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2026-qingbao"]
+        },
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2024-arrive", "nz-2026-qingbao"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["nz-2026-qingbao"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "smithsonian-national-zoo",
@@ -2187,13 +3414,46 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["nz-2024-arrive", "nz-2026-qingbao"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "jia-mei-qingbao-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs", "pandapia-qingbao", "pandapia-jiamei"]
+        },
+        "father": {
+          "parentSlug": "qing-qing-dujiangyan-2015",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs", "pandapia-qingbao"]
+        }
       }
     },
     {
       "pandaSlug": "yun-chuan",
       "facts": [
-        { "fieldKey": "sex", "value": "male", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["sandiego-hub"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["sandiego-debut"] }
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["sandiego-hub"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["sandiego-debut"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-07-28",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "san-diego-zoo",
@@ -2207,8 +3467,27 @@
     {
       "pandaSlug": "xin-bao",
       "facts": [
-        { "fieldKey": "sex", "value": "female", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["sandiego-hub"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["sandiego-debut"] }
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["sandiego-hub"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["sandiego-debut"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-07-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "san-diego-zoo",
@@ -2354,8 +3633,34 @@
     {
       "pandaSlug": "jin-xi-madrid",
       "facts": [
-        { "fieldKey": "sex", "value": "male", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["madrid-arrival"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["madrid-arrival"] }
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["madrid-arrival"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["madrid-arrival"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-09-01",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "zoo-aquarium-madrid",
@@ -2364,13 +3669,47 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["madrid-arrival"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "miao-miao-lili-foster-cub",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        }
       }
     },
     {
       "pandaSlug": "zhu-yu-madrid",
       "facts": [
-        { "fieldKey": "sex", "value": "female", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["madrid-arrival"] },
-        { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["madrid-arrival"] }
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["madrid-arrival"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-11-22",
+          "sourceKeys": ["madrid-arrival"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-10-25",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhuyu"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhuyu"]
+        }
       ],
       "currentResidency": {
         "placeSlug": "zoo-aquarium-madrid",
@@ -2379,6 +3718,14 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["madrid-arrival"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "qing-he-fuzhou-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhuyu"]
+        }
       }
     },
     {
@@ -2427,6 +3774,37 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["cq-cgj-2025-sixi-new-year-meal"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "lan-xiang-chongqing-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
       }
     },
     {
@@ -2437,6 +3815,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-09",
         "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "lan-xiang-chongqing-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
       }
     },
     {
@@ -2447,6 +3856,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-09",
         "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "mang-zai-chongqing-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
       }
     },
     {
@@ -2457,6 +3897,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-09",
         "sourceKeys": ["dzwww-2026-02-01-chongqing-zoo-pandas", "cq-cgj-2025-sixi-new-year-meal"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "mang-zai-chongqing-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-2019-cq-four-cubs"]
+        }
       }
     },
     {
@@ -2598,6 +4069,14 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["ipanda-2025-dujiangyan-birthday-enrichment"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "haizi-lele-hk-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-dingding"]
+        }
       }
     },
     {
@@ -2618,6 +4097,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["news-2026-01-17-fuzhou-panda-world"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five", "pandapia-ailun"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-06-15",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five", "pandapia-ailun"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-ailun"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ai-li-chengdu-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five", "pandapia-ailun", "pandapia-aili"]
+        }
       }
     },
     {
@@ -2694,10 +4204,49 @@
       "pandaSlug": "jin-hu-dalian-768",
       "currentResidency": {
         "placeSlug": "dalian-forest-zoo",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["ln-2026-07-09-dalian-forest-zoo"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-jinhu", "ln-2026-07-09-dalian-forest-zoo"],
+        "startOn": "2012-09-21"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinhu"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2010-07-08",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinhu", "ln-2026-07-09-dalian-forest-zoo"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心雅安碧峰峡基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinhu"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ln-2026-07-09-dalian-forest-zoo"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhu-yun-suzhou",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinhu"]
+        }
       }
     },
     {
@@ -2718,27 +4267,126 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["sichuan-2026-08-21-chengdu-research-base"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2006-09-06",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "亚特兰大动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006", "xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006", "xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
       }
     },
     {
       "pandaSlug": "qian-ran-shanghai-2025",
       "currentResidency": {
         "placeSlug": "shanghai-wild-animal-park",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park"]
-      }
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park", "shio-2026-qianran-qianyi"],
+        "startOn": "2025-08-22"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2025-08-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "swap-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "上海野生动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "swap-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park", "shio-2026-qianran-qianyi"]
+        }
+      ]
     },
     {
       "pandaSlug": "qian-yi-shanghai-2025",
       "currentResidency": {
         "placeSlug": "shanghai-wild-animal-park",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park"]
-      }
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park", "shio-2026-qianran-qianyi"],
+        "startOn": "2025-08-22"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2025-08-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "swap-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "上海野生动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "swap-2026-qianran-qianyi"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["news-2026-08-22-shanghai-wild-animal-park", "shio-2026-qianran-qianyi"]
+        }
+      ]
     },
     {
       "pandaSlug": "wang-shu-chongqing",
@@ -2818,6 +4466,14 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["sichuan-2025-05-08-chengdu-research-base"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-yuan-chengdu-1999",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan", "pandapia-qiyi"]
+        }
       }
     },
     {
@@ -2868,6 +4524,14 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["news-2025-11-07-ccrcgp-wolong-shenshuping-base"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ying-ying-sensen-bounded-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-meiqing"]
+        }
       }
     },
     {
@@ -2928,6 +4592,44 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2014-07-29",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "广州长隆野生动物世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-meizhu"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ju-xiao-wolong-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
+        }
       }
     },
     {
@@ -2938,6 +4640,44 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2014-07-29",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "广州长隆野生动物世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-meizhu"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ju-xiao-wolong-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
+        }
       }
     },
     {
@@ -2948,6 +4688,44 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2014-07-29",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "广州长隆野生动物世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-meizhu"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ju-xiao-wolong-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
+        }
       }
     },
     {
@@ -2958,6 +4736,14 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["chinanews-2025-07-13-chongqing-zoo"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ying-ying-sensen-bounded-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-meiqing"]
+        }
       }
     },
     {
@@ -2974,20 +4760,110 @@
       "pandaSlug": "yu-ai-chongqing-2022",
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-09",
-        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "dzwww-2026-02-01-chongqing-zoo-pandas", "news-2025-11-28-chongqing-zoo"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "pandapia-yuke"],
+        "startOn": "2022-07-22"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2022-07-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-shun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        "father": {
+          "parentSlug": "qing-qing-dujiangyan-2015",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        }
       }
     },
     {
       "pandaSlug": "yu-ke-chongqing-2022",
       "currentResidency": {
         "placeSlug": "chongqing-zoo",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-09",
-        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "news-2025-11-28-chongqing-zoo"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday", "pandapia-yuke"],
+        "startOn": "2022-07-22"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2022-07-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-shun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        },
+        "father": {
+          "parentSlug": "qing-qing-dujiangyan-2015",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
+        }
       }
     },
     {
@@ -3004,10 +4880,42 @@
       "pandaSlug": "meng-er-beijing-2013",
       "currentResidency": {
         "placeSlug": "beijing-zoo",
-        "startPrecision": "unknown",
+        "startPrecision": "day",
         "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["travel-2026-07-16-beijing-zoo"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["travel-2026-07-16-beijing-zoo", "pandapia-menger"],
+        "startOn": "2014-10-23"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2013-08-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-menger"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meng-meng-beijing-2006",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        }
       }
     },
     {
@@ -3143,12 +5051,36 @@
     {
       "pandaSlug": "ran-ran-1062",
       "currentResidency": {
-        "placeSlug": "ccrcgp-bifengxia-base",
-        "startPrecision": "unknown",
-        "status": "provisional",
-        "lastVerifiedOn": "2026-12-07",
-        "sourceKeys": ["forestry-2025-08-19-yaan-birthday-enrichment"]
-      }
+        "placeSlug": "pairi-daiza",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"],
+        "startOn": "2026-11-28"
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming", "pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2017-05-31",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]
+        }
+      ]
     },
     {
       "pandaSlug": "si-xue-shanghai-2006",
@@ -3238,6 +5170,14 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-07",
         "sourceKeys": ["voc-2026-04-25-yueyang-panda-garden-mayday", "yueyang-gov-2024-01-12-panda-garden"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ju-xiao-wolong-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-juxiao"]
+        }
       }
     },
     {
@@ -3390,6 +5330,36 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-07-02",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "qing-he-fuzhou-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        "father": {
+          "parentSlug": "yuhin-male-2001-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
       }
     },
     {
@@ -3400,6 +5370,36 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-07-02",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "qing-he-fuzhou-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        "father": {
+          "parentSlug": "yuhin-male-2001-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
       }
     },
     {
@@ -3410,6 +5410,30 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world", "news-2026-01-17-fuzhou-panda-world"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-06-16",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ke-lin-fuzhou-rongyao-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
       }
     },
     {
@@ -3420,7 +5444,23 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["bjd-2026-01-17-fuzhou-panda-world", "news-2026-01-17-fuzhou-panda-world"]
-      }
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2017-07-10",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["fznews-2025-fuzhou-five"]
+        }
+      ]
     },
     {
       "pandaSlug": "lang-yue",
@@ -3491,6 +5531,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["scol-2026-03-20-zhizhi-twins-chengdu"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2009-08-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ya-lao-da-chengdu-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
       }
     },
     {
@@ -3513,6 +5584,36 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["people-2026-02-22-moscow-zoo"]
+      },
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2023-08-24",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2025-katyusha-bday"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "莫斯科动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2025-katyusha-bday"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ding-ding",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2025-katyusha-bday", "bjd-2025-katyusha-parents", "pandapia-dingding"]
+        },
+        "father": {
+          "parentSlug": "ru-yi",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2025-katyusha-bday", "bjd-2025-katyusha-parents"]
+        }
       }
     },
     {
@@ -3524,7 +5625,16 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["people-2026-02-22-moscow-zoo"]
-      }
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["bjd-2025-katyusha-parents"]
+        }
+      ]
     },
     {
       "pandaSlug": "ding-ding",
@@ -3535,6 +5645,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["people-2026-02-22-moscow-zoo"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["bjd-2025-katyusha-parents", "pandapia-dingding"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2017-07-30",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-dingding"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心卧龙神树坪基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-dingding"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "haizi-lele-hk-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-dingding"]
+        }
       }
     },
     {
@@ -3590,6 +5731,14 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["wxzoo-2026-03-20-yubao-jiayueyue"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-shun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuke"]
+        }
       }
     },
     {
@@ -3601,6 +5750,30 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["wxzoo-2026-03-20-yubao-jiayueyue"]
+      },
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-07-11",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "lan-xiang-chongqing-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        }
       }
     },
     {
@@ -3612,6 +5785,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["hlj-wlt-2026-04-22-sun-island-birthday", "hlj-wlt-2025-08-22-sun-island-open"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2017-04-24",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhi-zhi-yalaoda-offspring-2009",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
       }
     },
     {
@@ -3623,6 +5827,37 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["hlj-wlt-2026-04-22-sun-island-birthday", "hlj-wlt-2025-08-22-sun-island-open"]
+      },
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2017-04-24",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhi-zhi-yalaoda-offspring-2009",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-zhizhi"]
+        }
       }
     },
     {
@@ -3645,6 +5880,2802 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["stdaily-2026-02-20-urumqi-pandas", "chinanews-xj-2026-02-24-urumqi-pandas"]
+      }
+    },
+    {
+      "pandaSlug": "mei-zhu-mengmeng-offspring-2024",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meizhu"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2024-06-18",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meizhu", "stdaily-2025-meizhu"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "广州长隆野生动物世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meizhu"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-meizhu"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chimelong-safari-park",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-meizhu", "stdaily-2025-meizhu"],
+        "startOn": "2024-06-18"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "meng-meng-chimelong-2014",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meizhu", "stdaily-2025-meizhu"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ju-xiao-wolong-2002",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-juxiao", "chimelong-triplets-history"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2002-09-28",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-juxiao"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心核桃坪野化培训基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-juxiao"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "tang-tang-linhui-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-juxiao"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "mei-qing-chimelong-return-2026",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2002-07-12",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心核桃坪野化培训基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "ying-ying-sensen-bounded-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "long-long-chimelong-2013",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-qing-chimelong-return-2026",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qing-shan-meiqing-offspring-2010",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-qing-chimelong-return-2026",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qin-qin-meiqing-twin-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-qing-chimelong-return-2026",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ai-ai-meiqing-twin-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-qing-chimelong-return-2026",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "guo-qing-meiqing-offspring-2019",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-qing-chimelong-return-2026",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meiqing"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "long-zai-chimelong-return-2026",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-07-12",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-longzai"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "广州长隆野生动物世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-longzai"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "long-long-chimelong-2013",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-longzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "you-you-chimelong-return-2026",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-youyou-cl"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2005-08-16",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-youyou-cl"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心核桃坪野化培训基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-youyou-cl"]
+        }
+      ]
+    },
+    {
+      "pandaSlug": "he-he-gege-offspring",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["ourjs-2017-hongshan-twins", "pandapia-jiujiu-nj"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2015-08-10",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jiujiu-nj"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心雅安碧峰峡基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jiujiu-nj"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cri-2017-hongshan-pingping", "ourjs-2017-hongshan-twins"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "nanjing-hongshan-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cri-2017-hongshan-pingping", "ourjs-2017-hongshan-twins", "pandapia-jiujiu-nj"],
+        "startOn": "2017-09-30"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ge-ge-tianjin",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege", "pandapia-jiujiu-nj"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qizai-qinling",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-qizai"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "陕西佛坪自然保护区",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qizai", "stdaily-2025-qizai"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["stdaily-2025-qizai", "xinhua-2021-qinling-park-open"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "qinling-four-treasures-park",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["xinhua-2021-qinling-park-open", "stdaily-2025-qizai"],
+        "startOn": "2021-05-28"
+      }
+    },
+    {
+      "pandaSlug": "ya-ya-qinling",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling", "forestry-2021-qinling-yaya"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2009-09-04",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling", "forestry-2021-qinling-yaya"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "陕西省珍稀野生动物抢救饲养研究中心",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "qinling-four-treasures-park",
+        "startPrecision": "unknown",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["forestry-2021-qinling-yaya", "pandapia-yaya-qinling"]
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhu-zhu-qinling",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xiao-yuanqi-qinling",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2023-08-14",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "陕西秦岭大熊猫研究中心",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "qinling-four-treasures-park",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-yuanqi"],
+        "startOn": "2023-08-14"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ya-ya-qinling",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuanqi", "pandapia-yaya-qinling"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "zhu-zhu-qinling",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling", "bjd-2023-zhuzhu-qinling"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["bjd-2023-zhuzhu-qinling"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "qinling-four-treasures-park",
+        "startPrecision": "unknown",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["bjd-2023-zhuzhu-qinling"]
+      }
+    },
+    {
+      "pandaSlug": "qin-hua-qinling",
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhu-zhu-qinling",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jia-jia-qinling-1189",
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhu-zhu-qinling",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "yuan-yuan-qinling-1190",
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhu-zhu-qinling",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yaya-qinling"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "fei-yun-dalian-774",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2010-07-30",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-feiyun"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心雅安碧峰峡基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-feiyun"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "dalian-forest-zoo",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-feiyun"],
+        "startOn": "2012-09-21"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "fei-fei-anshan-ganggang-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-feiyun"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "miao-yin-gege-offspring",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-miaoyin", "pandapia-gege"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2010-08-09",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-miaoyin"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心雅安碧峰峡基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-miaoyin"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "dalian-forest-zoo",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-miaoyin"],
+        "startOn": "2012-09-21"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ge-ge-tianjin",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-miaoyin", "pandapia-gege"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "wu-lin-wuhan-2019",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-28",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心卧龙神树坪基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "wuhan-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"],
+        "startOn": "2023-09-09"
+      }
+    },
+    {
+      "pandaSlug": "hua-meng-meng-wuhan-2019",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-10-17",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心卧龙神树坪基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "wuhan-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"],
+        "startOn": "2023-09-09"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-mei",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng-wuhan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xing-yi-xingrong-twin-2013",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "pandapia-xingyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2013-08-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi", "pandapia-xingyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingyi"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion", "chinanews-2025-gz-xingyi-yayi"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "guangzhou-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["gz-gov-2025-new-pavilion", "pandapia-xingyi"],
+        "startOn": "2018-01-10"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "xing-rong-chengdu-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi", "pandapia-xingyi"]
+        },
+        "father": {
+          "parentSlug": "yong-yong-chengdu-breeding-male",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ya-yi-xingya-twin-2013",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "pandapia-yayi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2013-08-27",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi", "pandapia-yayi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yayi"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion", "chinanews-2025-gz-xingyi-yayi"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "guangzhou-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["gz-gov-2025-new-pavilion", "pandapia-yayi"],
+        "startOn": "2018-01-10"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "xing-ya-chengdu-female-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi", "pandapia-yayi"]
+        },
+        "father": {
+          "parentSlug": "yong-yong-chengdu-breeding-male",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2024-xingyi-yayi", "chinanews-2025-gz-xingyi-yayi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jiu-jiu-madrid",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2021-09-06",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "西班牙马德里动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "guangzhou-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["gz-gov-2025-new-pavilion"],
+        "startOn": "2025-10-20"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-zui-ba",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        "father": {
+          "parentSlug": "bing-xing",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "you-you-madrid",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2021-09-06",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "西班牙马德里动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "guangzhou-zoo",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["gz-gov-2025-new-pavilion"],
+        "startOn": "2025-10-20"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-zui-ba",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        },
+        "father": {
+          "parentSlug": "bing-xing",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["gz-gov-2025-new-pavilion"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xiang-guo-xiangbing-offspring-2020",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-07-06",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "deceased",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas"]
+        },
+        {
+          "fieldKey": "death_date",
+          "value": "2026-02-10",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "xiang-bing-bingbing-offspring-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "chun-sheng-zhizhi-offspring-2020",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo", "pandapia-chunsheng"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2020-03-21",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo", "pandapia-chunsheng"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chunsheng"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-hangzhou-pandas", "pandapia-chunsheng"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas", "pandapia-chunsheng"],
+        "startOn": "2026-03-01"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "zhi-zhi-yalaoda-offspring-2009",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["hzzx-2023-chunsheng-xiangguo", "pandapia-chunsheng", "pandapia-zhizhi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ban-ban-shanghai-2016",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-banban"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-10-04",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "上海野生动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "deceased",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas", "pandapia-banban"]
+        },
+        {
+          "fieldKey": "death_date",
+          "value": "2026-02-09",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas", "pandapia-banban"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "you-you-shanghai-historic",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "yue-yue-shanghai-2016",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-banban"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-10-04",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "上海野生动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "you-you-shanghai-historic",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xing-hui",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "pairi-daiza",
+        "startPrecision": "year",
+        "status": "confirmed",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"],
+        "startOn": "2014-01-01"
+      }
+    },
+    {
+      "pandaSlug": "hao-hao",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-haohao-return"]
+        }
+      ]
+    },
+    {
+      "pandaSlug": "tian-bao",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-06-02",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "比利时天堂公园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "hao-hao",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming", "pandapia-baomei"]
+        },
+        "father": {
+          "parentSlug": "xing-hui",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "bao-di",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-baomei"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-08-08",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "比利时天堂公园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "hao-hao",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming", "pandapia-baomei"]
+        },
+        "father": {
+          "parentSlug": "xing-hui",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "bao-mei",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-baomei"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-08-08",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "比利时天堂公园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "hao-hao",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming", "pandapia-baomei"]
+        },
+        "father": {
+          "parentSlug": "xing-hui",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pairi-daiza-ranran-upcoming"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "oreo-chengdu-2012",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-oreo"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2012-07-28",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-oreo"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-oreo"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-panda-valley",
+        "startPrecision": "year",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-oreo"],
+        "startOn": "2018-01-01"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "li-li-chengdu-zoo-1992",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-oreo", "pandapia-aili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "meng-da-beijing-2013",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2013-08-22",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-menger"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "beijing-zoo",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-menger"],
+        "startOn": "2014-10-23"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "meng-meng-beijing-2006",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-menger"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "meng-bao-beijing-2018",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-05-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengyu"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meng-meng-beijing-2006",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "meng-yu-beijing-2018",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2018-05-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengyu"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "ccrcgp-bifengxia-base",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-mengyu"],
+        "startOn": "2025-09-25"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "meng-meng-beijing-2006",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng", "pandapia-mengyu"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "fu-wan-chengdu-2022",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2022-08-29",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fuwan"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fuwan"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-fuwan"],
+        "startOn": "2022-08-29"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "fu-lu-yinghua-offspring-2013",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fuwan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-yi-chengdu-2016",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-07-01",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyi", "pandapia-qiguo"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyi"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-qiyi"],
+        "startOn": "2016-07-01"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-yuan-chengdu-1999",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyi", "pandapia-qiyuan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-guo-chengdu-2016",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiguo"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-07-01",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiguo", "pandapia-qiyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiguo"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-yuan-chengdu-1999",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiguo", "pandapia-qiyuan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "gong-zai-chenggong-offspring-2008",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2008-07-26",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-gongzai"],
+        "startOn": "2008-07-26"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ji-xiao-jili-offspring-2019",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jixiao"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2019-06-05",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jixiao"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jixiao"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "month",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-jixiao"],
+        "startOn": "2026-05-01"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "ji-li-chengji-twin-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jixiao", "pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ai-li-chengdu-2011",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2011-07-24",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startPrecision": "day",
+        "status": "provisional",
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": ["pandapia-aili"],
+        "startOn": "2017-01-05"
+      },
+      "lineage": {
+        "mother": {
+          "parentSlug": "li-li-chengdu-zoo-1992",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "yu-bei-chongqing-2016",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-07-11",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "重庆动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "lan-xiang-chongqing-2002",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["people-2017-yubao-yubei"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jia-panpan",
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-shun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-yuke"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "bao-bao",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2013-08-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "史密森国家动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-xiang",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs", "pandapia-xiaoqiji"]
+        },
+        "father": {
+          "parentSlug": "tian-tian",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["si-giant-panda-faqs", "pandapia-xiaoqiji"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "tai-shan",
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-xiang",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        },
+        "father": {
+          "parentSlug": "tian-tian",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xiaoqiji"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xi-lan-atlanta-2008",
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006", "xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "a-bao",
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-meilan-2006", "xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "mei-lun-atlanta-2013",
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "mei-huan-atlanta-2013",
+      "lineage": {
+        "mother": {
+          "parentSlug": "lun-lun",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        },
+        "father": {
+          "parentSlug": "yang-yang-atlanta",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2016-atlanta-twins", "chinadaily-2026-atlanta-chapter2"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "nuan-nuan",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2015-08-18",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "马来西亚国家动物园",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "liang-liang-my",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        },
+        "father": {
+          "parentSlug": "xing-xing-my",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["xinhua-2020-malaysia-yiyi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xiang-ge-674",
+      "lineage": {
+        "mother": {
+          "parentSlug": "haizi-lele-hk-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-dingding"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "cheng-da-chengji-offspring-2011",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda", "pandapia-chengdui", "pandapia-jili"]
+        }
+      },
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2011-08-15",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda"]
+        }
+      ]
+    },
+    {
+      "pandaSlug": "cheng-dui-chengji-twin-2012",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda", "pandapia-chengdui", "pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "cheng-shi-chengji-offspring-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda", "pandapia-chengdui", "pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ni-ni-chengji-twin-2008",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda", "pandapia-chengdui", "pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "cheng-jiu-chengji-offspring-2014",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda", "pandapia-chengdui", "pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "cheng-feng-chengda-offspring-2019",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-da-chengji-offspring-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "cheng-lang-chengda-offspring-2019",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-da-chengji-offspring-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-chengda"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ji-li-chengji-twin-2007",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2007-07-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        "father": {
+          "parentSlug": "lin-lin-chengdu-breeding-male",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ji-you-chengji-twin-2007",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2007-07-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-ji-chengcheng-offspring-2000",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        },
+        "father": {
+          "parentSlug": "lin-lin-chengdu-breeding-male",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ji-mei-nanning-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ji-li-chengji-twin-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili", "pandapia-jixiao"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ji-lan-nanning-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ji-li-chengji-twin-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jili", "pandapia-jixiao"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "he-xing-xining",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "he-sheng-chenggong-twin-2013",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "he-qi-chenggong-offspring-2011",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "he-mei-chenggong-offspring-2011",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "he-yu-chenggong-twin-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "cheng-gong-chengdu-maternal-line",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gongzai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-yuan-chengdu-1999",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "1999-09-04",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "mei-mei-chengdu-qiyuan-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-fu-chengdu-2008",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-yuan-chengdu-1999",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan", "pandapia-qiyi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "le-shan-chengdu-2006",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-yuan-chengdu-1999",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-qiyuan", "pandapia-qiyi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "fu-lai-qifu-offspring-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-fu-chengdu-2008",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fulai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "fu-shun-qifu-offspring-2016",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-fu-chengdu-2008",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fulai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-qiao-qifu-offspring-2014",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-fu-chengdu-2008",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fulai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "qi-xi-qifu-offspring-2014",
+      "lineage": {
+        "mother": {
+          "parentSlug": "qi-fu-chengdu-2008",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-fulai"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ai-mi-aili-twin-2018",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ai-li-chengdu-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili", "pandapia-ailun"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ai-lin-aili-twin-2022",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ai-li-chengdu-2011",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili", "pandapia-ailun"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "wen-li-chengdu-2009",
+      "lineage": {
+        "mother": {
+          "parentSlug": "li-li-chengdu-zoo-1992",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili", "pandapia-oreo"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ya-li-chengdu-2009",
+      "lineage": {
+        "mother": {
+          "parentSlug": "li-li-chengdu-zoo-1992",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-aili", "pandapia-oreo"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xing-rong-chengdu-lineage",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2007-08-13",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "成都大熊猫繁育研究基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "deceased",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        },
+        {
+          "fieldKey": "death_date",
+          "value": "2021-09-27",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-yatou-chengdu-1993",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xing-ya-chengdu-female-2007",
+      "lineage": {
+        "mother": {
+          "parentSlug": "er-yatou-chengdu-1993",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong", "pandapia-yayi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "xing-er",
+      "lineage": {
+        "mother": {
+          "parentSlug": "xing-rong-chengdu-lineage",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong", "pandapia-xingyi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ya-er-xingya-twin-2013",
+      "lineage": {
+        "mother": {
+          "parentSlug": "xing-ya-chengdu-female-2007",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-xingrong", "pandapia-yayi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "mei-ling-huamei-offspring-2004",
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-mei",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng-wuhan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ting-ting-huamei-offspring-2005",
+      "lineage": {
+        "mother": {
+          "parentSlug": "hua-mei",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-mengmeng-wuhan"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jin-yu-miaomiao-offspring-2018",
+      "lineage": {
+        "mother": {
+          "parentSlug": "miao-miao-lili-foster-cub",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jin-shuang-miaomiao-twin-2020",
+      "lineage": {
+        "mother": {
+          "parentSlug": "miao-miao-lili-foster-cub",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jin-rui-miaomiao-offspring-2024",
+      "lineage": {
+        "mother": {
+          "parentSlug": "miao-miao-lili-foster-cub",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-jinxi"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ge-ge-tianjin",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2003-09-06",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "中国大熊猫保护研究中心核桃坪野化培训基地",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "gong-zhu-tianjin-gege-mother",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege"]
+        },
+        "father": {
+          "parentSlug": "ling-ling-chongqing-1995",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "hua-li-gege-offspring",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ge-ge-tianjin",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege", "pandapia-miaoyin"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "li-dui-gege-offspring",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ge-ge-tianjin",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege", "pandapia-miaoyin"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "jing-bao-gege-offspring",
+      "lineage": {
+        "mother": {
+          "parentSlug": "ge-ge-tianjin",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["pandapia-gege", "pandapia-miaoyin"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "yuhin-male-2001-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2001-12-17",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ryuhin-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2003-09-08",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "shuhin-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2003-09-08",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "kouhin-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2005-08-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "ai-bang-shirahama-2006",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2006-12-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "meihin-male-2006-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2006-12-23",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "meimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "meihin-female-2008-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2008-09-13",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "rauhin-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "kaihin-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "male",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2010-08-11",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "rauhin-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "youhin-female-2010-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2010-08-11",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "rauhin-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      }
+    },
+    {
+      "pandaSlug": "yuhin-female-2012-shirahama",
+      "facts": [
+        {
+          "fieldKey": "sex",
+          "value": "female",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birth_date",
+          "value": "2012-08-10",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        {
+          "fieldKey": "birthplace",
+          "value": "日本白浜冒险大世界",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
+      ],
+      "lineage": {
+        "mother": {
+          "parentSlug": "rauhin-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        },
+        "father": {
+          "parentSlug": "eimei-shirahama",
+          "status": "confirmed",
+          "reviewedOn": "2026-12-20",
+          "sourceKeys": ["aws-individuals"]
+        }
       }
     }
   ]

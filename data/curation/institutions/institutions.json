@@ -1853,6 +1853,266 @@
           }
         }
       ]
+    },
+    {
+      "slug": "hangzhou-zoo",
+      "nameZh": "杭州动物园",
+      "nameEn": "Hangzhou Zoo",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于杭州市西湖区虎跑路，1975 年起饲养展出大熊猫。2026 年 2 月 10 日旅杭大熊猫“香果”因肠系膜扭转引发多器官功能衰竭救治无效去世，另一只大熊猫“春生”随后返回成都大熊猫繁育研究基地，大熊猫馆于 2026 年 2 月 28 日起闭馆整改。",
+          "en": "Located on Hupao Road in Xihu District, Hangzhou, the zoo began exhibiting giant pandas in 1975. After Xiang Guo passed away on February 10, 2026, Chun Sheng returned to the Chengdu Research Base and the panda house was ordered closed for rectification starting February 28, 2026."
+        },
+        "websiteUrl": "https://www.hzzoo.com/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.hzzoo.com/",
+          "https://www.hzzoo.com/gpxz.html",
+          "https://www.hzzx.gov.cn/content/2023-08/10/content_8598084.htm",
+          "https://news.cctv.com/2026/02/28/ARTIjmYUHFAt7eRuYA2RQGXr260228.shtml",
+          "https://www.news.cn/20260228/36015d28ba3843bab30e055d832f2a6a/c.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "hangzhou-zoo",
+          "nameZh": "杭州动物园",
+          "nameEn": "Hangzhou Zoo",
+          "countryCode": "CN",
+          "region": "浙江杭州",
+          "longitude": 120.1305,
+          "latitude": 30.2157,
+          "visitGuide": {
+            "address": {
+              "zh": "浙江省杭州市西湖区虎跑路 40 号",
+              "en": "40 Hupao Road, Xihu District, Hangzhou, Zhejiang"
+            },
+            "openingHours": {
+              "zh": "4 月至 9 月 7:00 至 17:30（窗口售票 8:00 至 17:00）；10 月至次年 3 月 7:00 至 17:00（窗口售票 8:00 至 16:30）。大熊猫馆自 2026 年 2 月 28 日起闭馆整改，出行前请核实最新公告。",
+              "en": "Apr-Sep: 07:00 to 17:30 (ticket window 08:00-17:00); Oct-Mar: 07:00 to 17:00 (ticket window 08:00-16:30). Giant Panda House closed for rectification since Feb 28, 2026; check official notices before visiting."
+            },
+            "pandaArea": {
+              "zh": "大熊猫馆（2026 年 2 月 28 日起闭馆整改）",
+              "en": "Giant Panda House (closed for rectification since Feb 28, 2026)"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "大熊猫“香果”于 2026 年 2 月 10 日去世，“春生”已返回成都大熊猫繁育研究基地；杭州动物园大熊猫馆于 2026 年 2 月 28 日起闭馆整改，当前无常驻展出大熊猫。"
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "6 周岁（含）以下或身高 1.2 米（含）以下儿童及 70 周岁以上老人凭有效证件免票，6 至 18 周岁未成年人、全日制本科及以下学生与 60 至 69 周岁老人享半价优惠。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.hzzoo.com/gpxz.html",
+              "https://news.cctv.com/2026/02/28/ARTIjmYUHFAt7eRuYA2RQGXr260228.shtml",
+              "https://www.news.cn/20260228/36015d28ba3843bab30e055d832f2a6a/c.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "wuhan-zoo",
+      "nameZh": "武汉动物园",
+      "nameEn": "Wuhan Zoo",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于武汉市汉阳区动物园路，2021 年起闭园升级改造并于 2023 年重新开园。亚洲区大熊猫馆占地 5400 平方米，现居来自中国大熊猫保护研究中心的大熊猫“武林”和“盟盟”。",
+          "en": "Located on Zoo Road in Hanyang District, Wuhan, the zoo reopened in 2023 after renovation. Its 5,400 m² Asian Zone Giant Panda House is home to Wu Lin and Meng Meng from CCRCGP."
+        },
+        "websiteUrl": "https://www.wuhanzoo.com.cn/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.wuhanzoo.com.cn/",
+          "https://www.wuhanzoo.com.cn/main/yyfw/mpzc/singlePage",
+          "https://www.hb.chinanews.com.cn/news/2023/0909/396541.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "wuhan-zoo",
+          "nameZh": "武汉动物园",
+          "nameEn": "Wuhan Zoo",
+          "countryCode": "CN",
+          "region": "湖北武汉",
+          "longitude": 114.2361,
+          "latitude": 30.5448,
+          "visitGuide": {
+            "address": {
+              "zh": "湖北省武汉市汉阳区动物园路 60 号",
+              "en": "60 Zoo Road, Hanyang District, Wuhan, Hubei"
+            },
+            "admission": {
+              "zh": "成人票 40 元/人，半价票 20 元/人，实名制年票 80 元/人/年。",
+              "en": "Adults RMB 40; concessions RMB 20; annual pass RMB 80."
+            },
+            "pandaArea": {
+              "zh": "亚洲区·大熊猫馆（含室内展厅与东西两个室外活动场）",
+              "en": "Giant Panda House (Asian Zone, indoor hall and two outdoor yards)"
+            },
+            "tips": [
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "现居大熊猫为“武林”（雄性）和“盟盟”（雌性），2023 年 9 月 9 日抵达武汉。6 周岁（含）或 1.3 米（含）以下儿童在成人带领下免票，65 周岁（含）以上老人凭有效证件免票。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.wuhanzoo.com.cn/main/yyfw/mpzc/singlePage",
+              "https://www.wuhanzoo.com.cn/main/yyfw/dwymp/list",
+              "https://www.hb.chinanews.com.cn/news/2023/0909/396541.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "guangzhou-zoo",
+      "nameZh": "广州动物园",
+      "nameEn": "Guangzhou Zoo",
+      "countryCode": "CN",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于广州市越秀区先烈中路，占地约 42 公顷，是国家 AAAA 级旅游景区及全国三大城市动物园之一。新大熊猫馆于 2025 年 10 月 20 日正式开放，现居“星一”“雅一”“久久”“友友”四只大熊猫。",
+          "en": "Located on Xianlie Middle Road in Yuexiu District, Guangzhou, covering about 42 hectares. Its new Giant Panda House opened on October 20, 2025, housing four giant pandas: Xing Yi, Ya Yi, Jiu Jiu and You You."
+        },
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.yuexiu.gov.cn/zjyx/yxjd/csgy/content/post_8664824.html",
+          "https://www.gz.gov.cn/zt/zzyyzq/bmdt/content/post_10499955.html",
+          "https://www.gz.gov.cn/zlgz/wlzx/content/post_10498919.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "guangzhou-zoo",
+          "nameZh": "广州动物园",
+          "nameEn": "Guangzhou Zoo",
+          "countryCode": "CN",
+          "region": "广东广州",
+          "longitude": 113.3000,
+          "latitude": 23.1429,
+          "visitGuide": {
+            "address": {
+              "zh": "广东省广州市越秀区先烈中路 120 号",
+              "en": "120 Xianlie Middle Road, Yuexiu District, Guangzhou, Guangdong"
+            },
+            "openingHours": {
+              "zh": "8:00 至 18:00（17:00 停止入园），具体以景区当日公告为准。",
+              "en": "08:00 to 18:00 (last entry 17:00); check official notices for updates."
+            },
+            "admission": {
+              "zh": "全票 20 元，半票 10 元。",
+              "en": "Full ticket RMB 20; concession RMB 10."
+            },
+            "pandaArea": {
+              "zh": "大熊猫馆（含 2025 年 10 月开放的新大熊猫馆）",
+              "en": "Giant Panda House (including the new pavilion opened Oct 2025)"
+            },
+            "tips": [
+              {
+                "topic": "getting_there",
+                "text": {
+                  "zh": "可乘广州地铁 5 号线至动物园站，或乘地铁 6 号线至黄花岗站 A 口步行前往。"
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "2025 年 10 月 20 日新大熊猫馆开馆后，“星一”“雅一”与来自马德里动物园的双胞胎兄弟“久久”“友友”四只大熊猫共同展出。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.yuexiu.gov.cn/zjyx/yxjd/csgy/content/post_8664824.html",
+              "https://www.gz.gov.cn/zt/zzyyzq/bmdt/content/post_10499955.html",
+              "https://www.gz.gov.cn/zlgz/wlzx/content/post_10498919.html"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "pairi-daiza",
+      "nameZh": "比利时天堂公园",
+      "nameEn": "Pairi Daiza",
+      "countryCode": "BE",
+      "profile": {
+        "kind": "zoo",
+        "summary": {
+          "zh": "位于比利时埃诺省布吕热莱特，全年开放，2014 年起与中国开展大熊猫保护研究合作并繁育“天宝”“宝弟”“宝妹”（三只幼崽于 2024 年 12 月回国，“好好”于 2025 年 12 月回国治疗）。现居雄性大熊猫“星徽”与 2026 年 11 月 28 日抵达的雌性大熊猫“冉冉”。",
+          "en": "Located in Brugelette, Belgium, open year-round. Following the returns of Tian Bao, Bao Di and Bao Mei (Dec 2024) and Hao Hao (Dec 2025), Pairi Daiza is home to male Xing Hui (since 2014) and female Ran Ran, who arrived on November 28, 2026."
+        },
+        "websiteUrl": "https://www.pairidaiza.eu/en/",
+        "verifiedOn": "2026-12-20",
+        "sourceUrls": [
+          "https://www.pairidaiza.eu/en/",
+          "https://www.pairidaiza.eu/en/prepare-your-visit/",
+          "https://www.pairidaiza.eu/en/news/animals-conservation/ran-ran-a-new-giant-panda-at-pairi-daiza/",
+          "https://www.pairidaiza.eu/en/news/animals-conservation/hao-hao-the-female-giant-panda-of-pairi-daiza-will-soon-return-to-china-to-receive-specialized-medical-care/",
+          "https://www.chinadaily.com.cn/a/202611/28/WS6b0ac8d0e4b03ebf8519f34e.html"
+        ]
+      },
+      "places": [
+        {
+          "slug": "pairi-daiza",
+          "nameZh": "比利时天堂公园",
+          "nameEn": "Pairi Daiza",
+          "countryCode": "BE",
+          "region": "Hainaut",
+          "longitude": 3.8864,
+          "latitude": 50.5845,
+          "visitGuide": {
+            "address": {
+              "zh": "Pairi Daiza – Domaine de Cambron, 7940 Brugelette, Belgium",
+              "en": "Pairi Daiza – Domaine de Cambron, 7940 Brugelette, Belgium"
+            },
+            "openingHours": {
+              "zh": "全年开放，每日具体闭园时间与票价请以官网日历为准。",
+              "en": "Open all year round; check the official price calendar for daily hours."
+            },
+            "pandaArea": {
+              "zh": "Giant Panda Cave（中国园 / 中华之境展区）",
+              "en": "Giant Panda Cave (Garden of the Worlds / Chinese Garden)"
+            },
+            "tips": [
+              {
+                "topic": "getting_there",
+                "text": {
+                  "zh": "乘比利时国铁（SNCB）至 Cambron-Casteau 站，出站后步行约 1.2 公里（约 20 分钟）可达园区入口。"
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "现居大熊猫为“星徽”（2014 年抵比）与“冉冉”（2026 年 11 月 28 日抵比）。"
+                }
+              }
+            ],
+            "verifiedOn": "2026-12-20",
+            "sourceUrls": [
+              "https://www.pairidaiza.eu/en/prepare-your-visit/",
+              "https://www.pairidaiza.eu/en/news/animals-conservation/ran-ran-a-new-giant-panda-at-pairi-daiza/"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
