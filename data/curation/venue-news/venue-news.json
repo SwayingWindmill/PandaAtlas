@@ -1,6 +1,18 @@
 {
-  "version": "2026.12.20.1",
+  "version": "2026.12.20.2",
   "items": [
+    {
+      "id": "2026-12-16-ccrcgp-rui-bao-hui-bao-return",
+      "status": "published",
+      "institutionSlug": "ccrcgp",
+      "kind": "arrival",
+      "headline": "旅韩大熊猫“睿宝”“辉宝”平安回国",
+      "pandaSlugs": ["rui-bao", "hui-bao"],
+      "sourceUrl": "https://www.forestry.gov.cn/c/dxm/xxdt/701204.jhtml",
+      "sourcePublisher": "中国大熊猫保护研究中心",
+      "publishedOn": "2026-12-16",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
+    },
     {
       "id": "2026-12-15-beauval-twins-final-lunch",
       "status": "published",
@@ -24,6 +36,42 @@
       "sourcePublisher": "Zoo Atlanta",
       "publishedOn": "2026-12-10",
       "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-12-08-ccrcgp-wenchuan-science-class",
+      "status": "published",
+      "institutionSlug": "ccrcgp",
+      "kind": "event",
+      "headline": "熊猫中心大熊猫科普课堂走进阿坝州汶川县",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.forestry.gov.cn/c/dxm/xxdt/700036.jhtml",
+      "sourcePublisher": "中国大熊猫保护研究中心",
+      "publishedOn": "2026-12-08",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
+    },
+    {
+      "id": "2026-12-07-chengdu-volunteer-carnival",
+      "status": "published",
+      "institutionSlug": "chengdu-research-base",
+      "kind": "event",
+      "headline": "以志愿微光，护熊猫家园 第十一届科普志愿者嘉年华，赴约而来",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.panda.org.cn/cn/news/news/2026-12-07/8907.html",
+      "sourcePublisher": "成都大熊猫繁育研究基地",
+      "publishedOn": "2026-12-07",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
+    },
+    {
+      "id": "2026-12-05-shanghai-panda-pavilion-science-renewal",
+      "status": "published",
+      "institutionSlug": "shanghai-wild-animal-park",
+      "kind": "enclosure",
+      "headline": "熊猫馆科普焕新啦！沉浸式探索国宝的多维世界",
+      "pandaSlugs": ["qian-ran-shanghai-2025", "qian-yi-shanghai-2025"],
+      "sourceUrl": "https://www.swap-shendi.com/index.do?newsDetail&id=5125",
+      "sourcePublisher": "上海野生动物园",
+      "publishedOn": "2026-12-05",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
     },
     {
       "id": "2026-12-01-beauval-ziyu-xingyun-announcement",
@@ -50,6 +98,30 @@
       "updatedAt": "2026-12-20T00:50:00+08:00"
     },
     {
+      "id": "2026-11-17-chengdu-international-panda-day",
+      "status": "published",
+      "institutionSlug": "chengdu-research-base",
+      "kind": "event",
+      "headline": "熊猫基地举办2026年国际熊猫日联动科普活动",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.panda.org.cn/cn/news/events/2026-11-18/8904.html",
+      "sourcePublisher": "成都大熊猫繁育研究基地",
+      "publishedOn": "2026-11-17",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
+    },
+    {
+      "id": "2026-11-16-chengdu-2027-annual-pass",
+      "status": "published",
+      "institutionSlug": "chengdu-research-base",
+      "kind": "other",
+      "headline": "成都大熊猫繁育研究基地 关于2027年景区年票发售的公告",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.panda.org.cn/cn/news/notice/2026-11-16/8901.html",
+      "sourcePublisher": "成都大熊猫繁育研究基地",
+      "publishedOn": "2026-11-16",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
+    },
+    {
       "id": "2026-11-12-madrid-global-panda-partners-2026",
       "status": "published",
       "institutionSlug": "zoo-aquarium-madrid",
@@ -72,6 +144,18 @@
       "sourcePublisher": "Zoo Atlanta",
       "publishedOn": "2026-11-06",
       "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-11-06-chengdu-volunteer-training-22nd",
+      "status": "published",
+      "institutionSlug": "chengdu-research-base",
+      "kind": "event",
+      "headline": "秋日集结熊猫基地，志愿热忱再度续航——成都熊猫基地第二十二期科普志愿者培训圆满落幕",
+      "pandaSlugs": [],
+      "sourceUrl": "https://www.panda.org.cn/cn/news/news/2026-11-06/8899.html",
+      "sourcePublisher": "成都大熊猫繁育研究基地",
+      "publishedOn": "2026-11-06",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
     },
     {
       "id": "2026-11-03-everland-shubao-debut",
@@ -108,6 +192,18 @@
       "sourcePublisher": "Tiergarten Schönbrunn",
       "publishedOn": "2026-10-27",
       "updatedAt": "2026-12-20T00:50:00+08:00"
+    },
+    {
+      "id": "2026-10-27-shanghai-international-panda-day",
+      "status": "published",
+      "institutionSlug": "shanghai-wild-animal-park",
+      "kind": "event",
+      "headline": "国际熊猫日｜爬树“卷”起来了！一家三口外场日常大公开",
+      "pandaSlugs": ["qian-ran-shanghai-2025", "qian-yi-shanghai-2025"],
+      "sourceUrl": "https://www.swap-shendi.com/index.do?newsDetail&id=5117",
+      "sourcePublisher": "上海野生动物园",
+      "publishedOn": "2026-10-27",
+      "updatedAt": "2026-12-20T22:10:00+08:00"
     },
     {
       "id": "2026-10-15-beauval-twins-return",
