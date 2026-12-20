@@ -20,6 +20,6 @@ import {
     },
     { provide: ANALYTICS_PRIVACY_PORT, useFactory: () => new PostgresAnalyticsPrivacyQuery() },
   ],
-  exports: [ANALYTICS_PRIVACY_PORT],
+  exports: [ANALYTICS_PORT, ANALYTICS_PRIVACY_PORT],
 })
 export class AnalyticsModule {}

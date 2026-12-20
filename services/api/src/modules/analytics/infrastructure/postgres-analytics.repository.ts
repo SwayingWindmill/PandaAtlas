@@ -1,6 +1,10 @@
 import type { DatabaseService, DatabaseTransaction } from "../../../platform/database/database.service.js";
 import type { AnalyticsPrivacyExport, AnalyticsPrivacyPort } from "../application/analytics-privacy.port.js";
-import type { AnalyticsRecord, AnalyticsRepository } from "../application/analytics.application.js";
+import type {
+  AnalyticsPruneResult,
+  AnalyticsRecord,
+  AnalyticsRepository,
+} from "../application/analytics.application.js";
 
 const TABLE = "engagement.analytics_events";
 
@@ -34,6 +38,26 @@ export class PostgresAnalyticsRepository implements AnalyticsRepository {
           .execute();
       }
     });
+  }
+
+  public async pruneExpiredUnauthenticatedEvents(cutoff: Date, batchSize: number): Promise<AnalyticsPruneResult> {
+    // Repeat account_id/received_at on the outer DELETE so a row claimed by a concurrent
+    // sign-in between snapshot and EvalPlanQual recheck is never removed.
+    const result = await this.database.db
+      .deleteFrom(TABLE)
+      .where("account_id", "is", null)
+      .where("received_at", "<", cutoff)
+      .where("event_id", "in", (eb) =>
+        eb
+          .selectFrom(TABLE)
+          .select("event_id")
+          .where("account_id", "is", null)
+          .where("received_at", "<", cutoff)
+          .orderBy("received_at")
+          .limit(batchSize),
+      )
+      .executeTakeFirst();
+    return { deleted: Number(result.numDeletedRows ?? 0n) };
   }
 }
 
