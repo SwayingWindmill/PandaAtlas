@@ -34,6 +34,28 @@ export type PandaEnrichmentResidencyStatus = (typeof PANDA_ENRICHMENT_RESIDENCY_
 export const PANDA_ENRICHMENT_LINEAGE_STATUSES = ["confirmed", "tentative"] as const;
 export type PandaEnrichmentLineageStatus = (typeof PANDA_ENRICHMENT_LINEAGE_STATUSES)[number];
 
+export const PANDA_ENRICHMENT_LIFE_EVENT_TYPES = [
+  "birth",
+  "arrival",
+  "transfer",
+  "return",
+  "naming",
+  "public_debut",
+  "selection",
+  "announcement",
+  "observation",
+  "death",
+] as const;
+export type PandaEnrichmentLifeEventType = (typeof PANDA_ENRICHMENT_LIFE_EVENT_TYPES)[number];
+
+export const PANDA_ENRICHMENT_LIFE_EVENT_STATUSES = [
+  "announced",
+  "completed",
+  "cancelled",
+  "disputed",
+] as const;
+export type PandaEnrichmentLifeEventStatus = (typeof PANDA_ENRICHMENT_LIFE_EVENT_STATUSES)[number];
+
 export interface PandaEnrichmentSource {
   key: string;
   publisher: string;
@@ -76,11 +98,24 @@ export interface PandaEnrichmentLineage {
   father?: PandaEnrichmentParent;
 }
 
+export interface PandaEnrichmentLifeEvent {
+  eventKey: string;
+  eventType: PandaEnrichmentLifeEventType;
+  eventStatus: PandaEnrichmentLifeEventStatus;
+  occurredPrecision: PandaEnrichmentDatePrecision;
+  occurredOn: string | null;
+  fromPlaceSlug?: string | null;
+  toPlaceSlug?: string | null;
+  summary: string;
+  sourceKeys: string[];
+}
+
 export interface PandaEnrichmentItem {
   pandaSlug: string;
   facts: PandaEnrichmentFact[];
   currentResidency?: PandaEnrichmentResidency;
   lineage?: PandaEnrichmentLineage;
+  lifeEvents?: PandaEnrichmentLifeEvent[];
 }
 
 export interface PandaEnrichmentDocument {
@@ -116,11 +151,23 @@ const SOURCE_KEYS = [
   "evidenceTier",
   "publicSummary",
 ];
-const ITEM_KEYS = ["pandaSlug", "facts", "currentResidency", "lineage"];
+const ITEM_KEYS = ["pandaSlug", "facts", "currentResidency", "lineage", "lifeEvents"];
 const FACT_KEYS = ["fieldKey", "value", "certainty", "lastVerifiedOn", "sourceKeys"];
 const RESIDENCY_KEYS = ["placeSlug", "startOn", "startPrecision", "status", "lastVerifiedOn", "sourceKeys"];
 const LINEAGE_KEYS = ["mother", "father"];
 const PARENT_KEYS = ["parentSlug", "status", "reviewedOn", "sourceKeys"];
+const LIFE_EVENT_KEYS = [
+  "eventKey",
+  "eventType",
+  "eventStatus",
+  "occurredPrecision",
+  "occurredOn",
+  "fromPlaceSlug",
+  "toPlaceSlug",
+  "summary",
+  "sourceKeys",
+];
+const MAX_LIFE_EVENT_SUMMARY_LENGTH = 300;
 
 function fail(message: string): never {
   throw new PandaEnrichmentError(message);
@@ -311,6 +358,63 @@ function parseLineage(
   };
 }
 
+function parseLifeEvent(raw: unknown, knownSources: ReadonlySet<string>, at: string): PandaEnrichmentLifeEvent {
+  const event = record(raw, at, LIFE_EVENT_KEYS);
+  const eventKey = matchPattern(event.eventKey, SLUG, `${at}.eventKey`);
+  const eventType = oneOf(event.eventType, PANDA_ENRICHMENT_LIFE_EVENT_TYPES, `${at}.eventType`);
+  const eventStatus = oneOf(event.eventStatus, PANDA_ENRICHMENT_LIFE_EVENT_STATUSES, `${at}.eventStatus`);
+  const occurredPrecision = oneOf(
+    event.occurredPrecision,
+    PANDA_ENRICHMENT_DATE_PRECISIONS,
+    `${at}.occurredPrecision`,
+  );
+  let occurredOn: string | null = null;
+  if (occurredPrecision === "unknown") {
+    if (event.occurredOn !== undefined && event.occurredOn !== null) {
+      fail(`${at}.occurredOn must be omitted or null when occurredPrecision is unknown`);
+    }
+  } else {
+    occurredOn = realDay(event.occurredOn, `${at}.occurredOn`);
+  }
+
+  const fromPlaceSlug =
+    event.fromPlaceSlug === undefined
+      ? undefined
+      : event.fromPlaceSlug === null
+        ? null
+        : matchPattern(event.fromPlaceSlug, SLUG, `${at}.fromPlaceSlug`);
+  const toPlaceSlug =
+    event.toPlaceSlug === undefined
+      ? undefined
+      : event.toPlaceSlug === null
+        ? null
+        : matchPattern(event.toPlaceSlug, SLUG, `${at}.toPlaceSlug`);
+  if (
+    typeof fromPlaceSlug === "string" &&
+    typeof toPlaceSlug === "string" &&
+    fromPlaceSlug === toPlaceSlug
+  ) {
+    fail(`${at}.fromPlaceSlug and toPlaceSlug cannot match (${fromPlaceSlug})`);
+  }
+
+  const summary = nonEmptyString(event.summary, `${at}.summary`);
+  if (summary.length > MAX_LIFE_EVENT_SUMMARY_LENGTH) {
+    fail(`${at}.summary must be at most ${MAX_LIFE_EVENT_SUMMARY_LENGTH} characters`);
+  }
+
+  return {
+    eventKey,
+    eventType,
+    eventStatus,
+    occurredPrecision,
+    occurredOn,
+    ...(fromPlaceSlug === undefined ? {} : { fromPlaceSlug }),
+    ...(toPlaceSlug === undefined ? {} : { toPlaceSlug }),
+    summary,
+    sourceKeys: sourceKeyList(event.sourceKeys, knownSources, `${at}.sourceKeys`),
+  };
+}
+
 function parseItem(raw: unknown, knownSources: ReadonlySet<string>, at: string): PandaEnrichmentItem {
   const item = record(raw, at, ITEM_KEYS);
   const pandaSlug = matchPattern(item.pandaSlug, SLUG, `${at}.pandaSlug`);
@@ -346,8 +450,30 @@ function parseItem(raw: unknown, knownSources: ReadonlySet<string>, at: string):
   const lineage =
     item.lineage === undefined ? undefined : parseLineage(item.lineage, pandaSlug, knownSources, `${at}.lineage`);
 
-  if (facts.length === 0 && currentResidency === undefined && lineage === undefined) {
-    fail(`${at} must specify at least one of facts, currentResidency, or lineage`);
+  let lifeEvents: PandaEnrichmentLifeEvent[] | undefined;
+  if (item.lifeEvents !== undefined) {
+    if (!Array.isArray(item.lifeEvents)) {
+      fail(`${at}.lifeEvents must be an array`);
+    }
+    lifeEvents = [];
+    const seenEventKeys = new Set<string>();
+    for (let index = 0; index < item.lifeEvents.length; index += 1) {
+      const parsed = parseLifeEvent(item.lifeEvents[index], knownSources, `${at}.lifeEvents[${index}]`);
+      if (seenEventKeys.has(parsed.eventKey)) {
+        fail(`${at}.lifeEvents has duplicate eventKey ${parsed.eventKey}`);
+      }
+      seenEventKeys.add(parsed.eventKey);
+      lifeEvents.push(parsed);
+    }
+  }
+
+  if (
+    facts.length === 0 &&
+    currentResidency === undefined &&
+    lineage === undefined &&
+    (lifeEvents === undefined || lifeEvents.length === 0)
+  ) {
+    fail(`${at} must specify at least one of facts, currentResidency, lineage, or lifeEvents`);
   }
 
   return {
@@ -355,6 +481,7 @@ function parseItem(raw: unknown, knownSources: ReadonlySet<string>, at: string):
     facts,
     ...(currentResidency === undefined ? {} : { currentResidency }),
     ...(lineage === undefined ? {} : { lineage }),
+    ...(lifeEvents === undefined ? {} : { lifeEvents }),
   };
 }
 

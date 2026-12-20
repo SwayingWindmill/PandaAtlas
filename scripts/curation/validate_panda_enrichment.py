@@ -40,7 +40,7 @@ SOURCE_KEYS = {
 REQUIRED_SOURCE_KEYS = {"key", "publisher", "title", "url", "lastVerifiedOn", "languageTag", "accessState"}
 ACCESS_STATES = {"accessible", "redirected", "changed", "unavailable", "archived", "restricted"}
 
-ITEM_KEYS = {"pandaSlug", "facts", "currentResidency", "lineage"}
+ITEM_KEYS = {"pandaSlug", "facts", "currentResidency", "lineage", "lifeEvents"}
 FACT_KEYS = {"fieldKey", "value", "certainty", "lastVerifiedOn", "sourceKeys"}
 ALLOWED_FACT_FIELDS = {"sex", "birth_date", "birth_date_precision", "life_status", "death_date", "birthplace"}
 CERTAINTIES = {"confirmed", "provisional"}
@@ -54,6 +54,40 @@ LINEAGE_KEYS = {"mother", "father"}
 PARENT_KEYS = {"parentSlug", "status", "reviewedOn", "sourceKeys"}
 REQUIRED_PARENT_KEYS = {"parentSlug", "sourceKeys"}
 LINEAGE_STATUSES = {"confirmed", "tentative"}
+
+LIFE_EVENT_KEYS = {
+    "eventKey",
+    "eventType",
+    "eventStatus",
+    "occurredPrecision",
+    "occurredOn",
+    "fromPlaceSlug",
+    "toPlaceSlug",
+    "summary",
+    "sourceKeys",
+}
+REQUIRED_LIFE_EVENT_KEYS = {
+    "eventKey",
+    "eventType",
+    "eventStatus",
+    "occurredPrecision",
+    "summary",
+    "sourceKeys",
+}
+LIFE_EVENT_TYPES = {
+    "birth",
+    "arrival",
+    "transfer",
+    "return",
+    "naming",
+    "public_debut",
+    "selection",
+    "announcement",
+    "observation",
+    "death",
+}
+LIFE_EVENT_STATUSES = {"announced", "completed", "cancelled", "disputed"}
+MAX_LIFE_EVENT_SUMMARY_LENGTH = 300
 
 
 def known_panda_slugs() -> set[str] | None:
@@ -246,6 +280,67 @@ def validate_parent(
     return errors, parent_slug
 
 
+def validate_life_event(
+    event: object,
+    known_sources: set[str],
+    known_places: set[str] | None,
+    at: str,
+) -> tuple[list[str], str | None]:
+    if not isinstance(event, dict):
+        return [f"{at} must be an object"], None
+    errors: list[str] = []
+    missing = REQUIRED_LIFE_EVENT_KEYS - set(event)
+    extra = set(event) - LIFE_EVENT_KEYS
+    if missing:
+        errors.append(f"{at} missing keys: {sorted(missing)}")
+    if extra:
+        errors.append(f"{at} has unknown keys: {sorted(extra)}")
+    event_key = event.get("eventKey")
+    if not isinstance(event_key, str) or not SLUG.match(event_key):
+        errors.append(f"{at}.eventKey must be a slug")
+        event_key = None
+    if event.get("eventType") not in LIFE_EVENT_TYPES:
+        errors.append(f"{at}.eventType must be one of {sorted(LIFE_EVENT_TYPES)}")
+    if event.get("eventStatus") not in LIFE_EVENT_STATUSES:
+        errors.append(f"{at}.eventStatus must be one of {sorted(LIFE_EVENT_STATUSES)}")
+    precision = event.get("occurredPrecision")
+    if precision not in DATE_PRECISIONS:
+        errors.append(f"{at}.occurredPrecision must be one of {sorted(DATE_PRECISIONS)}")
+    occurred_on = event.get("occurredOn")
+    if precision == "unknown":
+        if occurred_on is not None:
+            errors.append(f"{at}.occurredOn must be omitted or null when occurredPrecision is unknown")
+    elif not real_day(occurred_on):
+        errors.append(f"{at}.occurredOn must be a valid YYYY-MM-DD date when occurredPrecision is {precision}")
+
+    place_values: dict[str, str] = {}
+    for field in ("fromPlaceSlug", "toPlaceSlug"):
+        if field not in event or event[field] is None:
+            continue
+        place_slug = event[field]
+        if not isinstance(place_slug, str) or not SLUG.match(place_slug):
+            errors.append(f"{at}.{field} must be a slug or null")
+        else:
+            place_values[field] = place_slug
+            if known_places is not None and place_slug not in known_places:
+                errors.append(f"{at}.{field} {place_slug!r} is not a curated facility place in institutions.json")
+    if (
+        "fromPlaceSlug" in place_values
+        and "toPlaceSlug" in place_values
+        and place_values["fromPlaceSlug"] == place_values["toPlaceSlug"]
+    ):
+        errors.append(f"{at}.fromPlaceSlug and toPlaceSlug cannot match ({place_values['fromPlaceSlug']!r})")
+
+    summary = event.get("summary")
+    if not non_empty_str(summary):
+        errors.append(f"{at}.summary must be a non-empty string")
+    elif len(summary.strip()) > MAX_LIFE_EVENT_SUMMARY_LENGTH:
+        errors.append(f"{at}.summary must be at most {MAX_LIFE_EVENT_SUMMARY_LENGTH} characters")
+
+    errors.extend(validate_source_keys(event.get("sourceKeys"), known_sources, f"{at}.sourceKeys"))
+    return errors, event_key
+
+
 def validate_item(
     item: object,
     known_sources: set[str],
@@ -324,8 +419,26 @@ def validate_item(
             if "mother" in parent_slugs and "father" in parent_slugs and parent_slugs["mother"] == parent_slugs["father"]:
                 errors.append(f"{at}.lineage mother and father cannot match")
 
-    if not has_facts and residency is None and not has_lineage:
-        errors.append(f"{at} must specify at least one of facts, currentResidency, or lineage")
+    life_events = item.get("lifeEvents")
+    has_life_events = False
+    if life_events is not None:
+        if not isinstance(life_events, list):
+            errors.append(f"{at}.lifeEvents must be a list")
+        else:
+            seen_event_keys: set[str] = set()
+            for idx, event in enumerate(life_events):
+                e_errors, event_key = validate_life_event(
+                    event, known_sources, known_places, f"{at}.lifeEvents[{idx}]"
+                )
+                errors.extend(e_errors)
+                if event_key is not None:
+                    if event_key in seen_event_keys:
+                        errors.append(f"{at}.lifeEvents has duplicate eventKey {event_key!r}")
+                    seen_event_keys.add(event_key)
+            has_life_events = len(life_events) > 0
+
+    if not has_facts and residency is None and not has_lineage and not has_life_events:
+        errors.append(f"{at} must specify at least one of facts, currentResidency, lineage, or lifeEvents")
 
     return errors, panda_slug
 

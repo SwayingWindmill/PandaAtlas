@@ -138,6 +138,88 @@ class PandaEnrichmentValidatorTests(unittest.TestCase):
         }
         self.assertTrue(VALIDATOR.validate(same_parents, {"le-bao", "ai-bao"}, {"everland"}))
 
+    def test_accepts_valid_life_events(self):
+        doc = valid_doc()
+        doc["items"] = [
+            {
+                "pandaSlug": "le-bao",
+                "lifeEvents": [
+                    {
+                        "eventKey": "transfer-everland-2016",
+                        "eventType": "transfer",
+                        "eventStatus": "completed",
+                        "occurredPrecision": "day",
+                        "occurredOn": "2016-03-03",
+                        "fromPlaceSlug": "dujiangyan-base",
+                        "toPlaceSlug": "everland",
+                        "summary": f"  {'x' * 300}  ",
+                        "sourceKeys": ["samsung-2025"],
+                    },
+                    {
+                        "eventKey": "unknown-note",
+                        "eventType": "observation",
+                        "eventStatus": "disputed",
+                        "occurredPrecision": "unknown",
+                        "occurredOn": None,
+                        "fromPlaceSlug": None,
+                        "summary": "早年记录日期不详。",
+                        "sourceKeys": ["samsung-2025"],
+                    },
+                ],
+            }
+        ]
+        self.assertEqual(
+            VALIDATOR.validate(doc, {"le-bao"}, {"dujiangyan-base", "everland"}),
+            [],
+        )
+
+    def test_rejects_invalid_life_events(self):
+        def event_doc(**event_overrides):
+            event = {
+                "eventKey": "arrive-everland-2016",
+                "eventType": "arrival",
+                "eventStatus": "completed",
+                "occurredPrecision": "day",
+                "occurredOn": "2016-03-03",
+                "toPlaceSlug": "everland",
+                "summary": "抵达爱宝乐园。",
+                "sourceKeys": ["samsung-2025"],
+            }
+            event.update(event_overrides)
+            doc = valid_doc()
+            doc["items"] = [{"pandaSlug": "le-bao", "lifeEvents": [event]}]
+            return doc
+
+        places = {"dujiangyan-base", "everland"}
+
+        dup_doc = event_doc()
+        dup_doc["items"][0]["lifeEvents"].append(dict(dup_doc["items"][0]["lifeEvents"][0]))
+        self.assertTrue(VALIDATOR.validate(dup_doc, {"le-bao"}, places))
+
+        self.assertTrue(VALIDATOR.validate(event_doc(eventKey="Bad_Key"), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(eventType="invalid"), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(eventStatus="planned"), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(occurredOn="2026-02-30"), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(occurredPrecision="unknown"), {"le-bao"}, places))
+        self.assertTrue(
+            VALIDATOR.validate(event_doc(occurredPrecision="year", occurredOn=None), {"le-bao"}, places)
+        )
+        self.assertTrue(
+            VALIDATOR.validate(
+                event_doc(fromPlaceSlug="everland", toPlaceSlug="everland"),
+                {"le-bao"},
+                places,
+            )
+        )
+        self.assertTrue(VALIDATOR.validate(event_doc(toPlaceSlug="unknown-zoo"), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(sourceKeys=["missing-source"]), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(summary="   "), {"le-bao"}, places))
+        self.assertTrue(VALIDATOR.validate(event_doc(summary="a" * 301), {"le-bao"}, places))
+
+        empty_doc = valid_doc()
+        empty_doc["items"] = [{"pandaSlug": "le-bao", "lifeEvents": []}]
+        self.assertTrue(VALIDATOR.validate(empty_doc, {"le-bao"}, places))
+
 
 if __name__ == "__main__":
     unittest.main()
