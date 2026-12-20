@@ -14,6 +14,7 @@ import {
   parsePandaEnrichment,
   type PandaEnrichmentDocument,
   type PandaEnrichmentFact,
+  type PandaEnrichmentLifeEvent,
   type PandaEnrichmentParent,
 } from "./modules/panda/application/panda-enrichment.js";
 import { recordFactAssertion, setCurrentFactConclusion } from "./modules/panda/infrastructure/panda-fact-writes.js";
@@ -289,7 +290,13 @@ async function resolveEnrichmentIds(
 
   const neededPlaceSlugs = [
     ...new Set(
-      document.items.flatMap((item) => (item.currentResidency ? [item.currentResidency.placeSlug] : [])),
+      document.items.flatMap((item) => [
+        ...(item.currentResidency ? [item.currentResidency.placeSlug] : []),
+        ...(item.lifeEvents ?? []).flatMap((event) => [
+          ...(event.fromPlaceSlug ? [event.fromPlaceSlug] : []),
+          ...(event.toPlaceSlug ? [event.toPlaceSlug] : []),
+        ]),
+      ]),
     ),
   ];
   const placeIds = new Map<string, string>();
@@ -608,9 +615,118 @@ async function applyEnrichmentParent(
   return true;
 }
 
+async function applyEnrichmentLifeEvent(
+  trx: Kysely<Database>,
+  pandaId: string,
+  pandaSlug: string,
+  event: PandaEnrichmentLifeEvent,
+  fromPlaceId: string | null,
+  toPlaceId: string | null,
+  sourceIds: string[],
+): Promise<boolean> {
+  const eventId = `ev:panda-enrichment:${pandaSlug}:${event.eventKey}`;
+  const existing = await trx
+    .selectFrom("life_history.events")
+    .select([
+      "event_id",
+      "event_type",
+      "event_status",
+      sql<string | null>`to_char(occurred_on, 'YYYY-MM-DD')`.as("occurred_on"),
+      "occurred_precision",
+      "from_place_id",
+      "to_place_id",
+      "summary",
+    ])
+    .where("event_id", "=", eventId)
+    .forUpdate()
+    .executeTakeFirst();
+
+  const sameEvent =
+    existing !== undefined &&
+    existing.event_type === event.eventType &&
+    existing.event_status === event.eventStatus &&
+    existing.occurred_on === event.occurredOn &&
+    existing.occurred_precision === event.occurredPrecision &&
+    existing.from_place_id === fromPlaceId &&
+    existing.to_place_id === toPlaceId &&
+    existing.summary === event.summary;
+
+  let hasSubjectParticipant = false;
+  let sameSources = false;
+  if (existing !== undefined) {
+    const existingParticipants = await trx
+      .selectFrom("life_history.event_participants")
+      .select(["panda_id", "participant_role"])
+      .where("event_id", "=", eventId)
+      .execute();
+    hasSubjectParticipant = existingParticipants.some(
+      (row) => row.panda_id === pandaId && row.participant_role === "subject",
+    );
+
+    const existingSources = await trx
+      .selectFrom("life_history.event_sources")
+      .select("source_id")
+      .where("event_id", "=", eventId)
+      .execute();
+    sameSources = sameSortedIds(
+      existingSources.map((row) => row.source_id),
+      sourceIds,
+    );
+
+    if (sameEvent && hasSubjectParticipant && sameSources) {
+      return false;
+    }
+  }
+
+  await trx
+    .insertInto("life_history.events")
+    .values({
+      event_id: eventId,
+      event_type: event.eventType,
+      event_status: event.eventStatus,
+      occurred_on: event.occurredOn,
+      occurred_precision: event.occurredPrecision,
+      from_place_id: fromPlaceId,
+      to_place_id: toPlaceId,
+      summary: event.summary,
+    })
+    .onConflict((conflict) =>
+      conflict.column("event_id").doUpdateSet({
+        event_type: event.eventType,
+        event_status: event.eventStatus,
+        occurred_on: event.occurredOn,
+        occurred_precision: event.occurredPrecision,
+        from_place_id: fromPlaceId,
+        to_place_id: toPlaceId,
+        summary: event.summary,
+        updated_at: sql`now()`,
+      }),
+    )
+    .execute();
+
+  if (!hasSubjectParticipant) {
+    await trx
+      .insertInto("life_history.event_participants")
+      .values({ event_id: eventId, panda_id: pandaId, participant_role: "subject" })
+      .onConflict((conflict) =>
+        conflict.columns(["event_id", "panda_id", "participant_role"]).doNothing(),
+      )
+      .execute();
+  }
+
+  if (!sameSources) {
+    await trx.deleteFrom("life_history.event_sources").where("event_id", "=", eventId).execute();
+    await trx
+      .insertInto("life_history.event_sources")
+      .values(sourceIds.map((sourceId) => ({ event_id: eventId, source_id: sourceId })))
+      .execute();
+  }
+  return true;
+}
+
 /**
  * One transaction: upserts curated sources and applies primary-source-verified panda facts,
- * non-overlapping primary residencies, and parentage assertions idempotently by canonical slug.
+ * non-overlapping primary residencies, parentage assertions, and life events idempotently by canonical slug.
  */
 export async function writePandaEnrichment(db: Kysely<Database>, raw: unknown): Promise<ContentReport> {
   const document = parsePandaEnrichment(raw);
@@ -663,6 +779,8 @@ export async function writePandaEnrichment(db: Kysely<Database>, raw: unknown): 
     let residenciesUnchanged = 0;
     let lineageWritten = 0;
     let lineageUnchanged = 0;
+    let eventsWritten = 0;
+    let eventsUnchanged = 0;
 
     for (const item of document.items) {
       const pandaId = pandaIds.get(item.pandaSlug)!;
@@ -710,10 +828,28 @@ export async function writePandaEnrichment(db: Kysely<Database>, raw: unknown): 
           else lineageUnchanged += 1;
         }
       }
+
+      for (const event of item.lifeEvents ?? []) {
+        const fromPlaceId = event.fromPlaceSlug ? placeIds.get(event.fromPlaceSlug)! : null;
+        const toPlaceId = event.toPlaceSlug ? placeIds.get(event.toPlaceSlug)! : null;
+        const changed = await applyEnrichmentLifeEvent(
+          trx,
+          pandaId,
+          item.pandaSlug,
+          event,
+          fromPlaceId,
+          toPlaceId,
+          resolveSources(event.sourceKeys),
+        );
+        if (changed) eventsWritten += 1;
+        else eventsUnchanged += 1;
+      }
     }
 
     const outcome =
-      factsWritten === 0 && residenciesWritten === 0 && lineageWritten === 0 ? "already current" : "written";
+      factsWritten === 0 && residenciesWritten === 0 && lineageWritten === 0 && eventsWritten === 0
+        ? "already current"
+        : "written";
     return {
       kind: "panda-enrichment",
       version: document.version,
@@ -727,6 +863,8 @@ export async function writePandaEnrichment(db: Kysely<Database>, raw: unknown): 
         residenciesUnchanged,
         lineageWritten,
         lineageUnchanged,
+        eventsWritten,
+        eventsUnchanged,
       },
     };
   });

@@ -49,7 +49,19 @@
           "reviewedOn": "2026-11-22",
           "sourceKeys": ["samsung-2023-twins"]
         }
-      }
+      },
+      "lifeEvents": [
+        {
+          "eventKey": "arrive-everland-2016",
+          "eventType": "arrival",
+          "eventStatus": "completed",
+          "occurredPrecision": "day",
+          "occurredOn": "2016-03-03",
+          "toPlaceSlug": "everland",
+          "summary": "乐宝抵达韩国爱宝乐园。",
+          "sourceKeys": ["samsung-2023-twins"]
+        }
+      ]
     }
   ]
 }
@@ -61,6 +73,7 @@
 - `currentResidency.placeSlug` 必须是 `data/curation/institutions/institutions.json` 中已策划的场馆（`facility`）`slug`。
 - `facts[].fieldKey` 仅允许 `sex`、`birth_date`、`birth_date_precision`、`life_status`、`death_date`、`birthplace`。写入精确到日（`YYYY-MM-DD`）的 `birth_date` 且未显式指定 `birth_date_precision` 时，批处理会自动补齐 `birth_date_precision = "day"`。
 - `currentResidency.startPrecision` 为 `unknown` 时，`startOn` 必须省略或为 `null`；其余精度下 `startOn` 必须为合法 `YYYY-MM-DD`。批处理写入前会自动结束或裁断同一只熊猫身上冲突的既有 `primary` 旅居记录，避免触发时间区间互斥约束。`life_status` 为 `deceased` 的条目不得设置开放式 `currentResidency`。
+- `lifeEvents`（可选）：每条事件的 `eventKey` 在同一只熊猫内唯一，且符合 `/^[a-z0-9]+(?:-[a-z0-9]+)*$/`，导入后对应 `event_id = "ev:panda-enrichment:<pandaSlug>:<eventKey>"` 并以 `participant_role = "subject"` 关联该熊猫。`eventType` 仅允许 `birth`、`arrival`、`transfer`、`return`、`naming`、`public_debut`、`selection`、`announcement`、`observation`、`death`；`eventStatus` 仅允许 `announced`、`completed`、`cancelled`、`disputed`。`occurredPrecision` 为 `unknown` 时 `occurredOn` 必须省略或为 `null`，其余精度下 `occurredOn` 必须为合法 `YYYY-MM-DD`。可选的 `fromPlaceSlug` / `toPlaceSlug` 必须引用 `institutions.json` 中的场馆（`facility`）`slug` 且两者同时非空时不能相同。`summary` 为去首尾空白后 1–300 字符的非空文本，`sourceKeys` 为引用已声明来源的非空数组。
 - **仅允许官方来源**：园方/繁育基地官网、国家林草局/熊猫中心官网、省市/特区政府公告、官方机构媒体室的 `https://` 直链，以及中央和省级官方媒体（如新华网、央视网与熊猫频道、人民网、中新网、央广网、四川日报）的报道直链。媒体报道必须在正文里点名这只熊猫和所在场馆；`evidenceTier` 写 `secondary`，`publisher` 写原始媒体，政府网站转载的写「原始媒体（转载方转载）」。禁止维基百科、粉丝站、自媒体、商业门户及搜索跳转链接。因 Cloudflare 防护返回 403 的官网页面（如 `zooatlanta.org`）需标注 `"accessState": "restricted"`。
 
 ## 生产发布顺序

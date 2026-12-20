@@ -137,4 +137,189 @@ describe("panda-enrichment parser", () => {
     };
     expect(() => parsePandaEnrichment(deceasedResidency)).toThrow(/deceased/);
   });
+
+  it("parses lifeEvents including unknown precision, null places, trimming, summary bounds, and source dedup", () => {
+    const doc = {
+      version: "2026.12.20.1",
+      updatedAt: "2026-12-20T12:00:00+08:00",
+      sources: [
+        {
+          key: "official-a",
+          publisher: "Official Zoo",
+          title: "Timeline A",
+          url: "https://example.org/a",
+          lastVerifiedOn: "2026-12-20",
+          languageTag: "zh-CN",
+          accessState: "accessible",
+        },
+        {
+          key: "official-b",
+          publisher: "Official Zoo",
+          title: "Timeline B",
+          url: "https://example.org/b",
+          lastVerifiedOn: "2026-12-20",
+          languageTag: "en",
+          accessState: "accessible",
+        },
+      ],
+      items: [
+        {
+          pandaSlug: "le-bao",
+          lifeEvents: [
+            {
+              eventKey: "transfer-everland-2016",
+              eventType: "transfer",
+              eventStatus: "completed",
+              occurredPrecision: "day",
+              occurredOn: "2016-03-03",
+              fromPlaceSlug: "dujiangyan-base",
+              toPlaceSlug: "everland",
+              summary: `  ${"x".repeat(300)}  `,
+              sourceKeys: ["official-a", "official-b", "official-a"],
+            },
+            {
+              eventKey: "early-note",
+              eventType: "observation",
+              eventStatus: "disputed",
+              occurredPrecision: "unknown",
+              occurredOn: null,
+              fromPlaceSlug: null,
+              summary: "早年迁移动向存在不同记载。",
+              sourceKeys: ["official-b"],
+            },
+          ],
+        },
+        {
+          pandaSlug: "ai-bao",
+          lifeEvents: [
+            {
+              eventKey: "transfer-everland-2016",
+              eventType: "arrival",
+              eventStatus: "announced",
+              occurredPrecision: "month",
+              occurredOn: "2016-03-01",
+              toPlaceSlug: "everland",
+              summary: "同一年抵达爱宝乐园。",
+              sourceKeys: ["official-a"],
+            },
+          ],
+        },
+      ],
+    };
+
+    const parsed = parsePandaEnrichment(doc);
+    expect(parsed.items[0]?.facts).toEqual([]);
+    expect(parsed.items[0]?.lifeEvents).toEqual([
+      {
+        eventKey: "transfer-everland-2016",
+        eventType: "transfer",
+        eventStatus: "completed",
+        occurredPrecision: "day",
+        occurredOn: "2016-03-03",
+        fromPlaceSlug: "dujiangyan-base",
+        toPlaceSlug: "everland",
+        summary: "x".repeat(300),
+        sourceKeys: ["official-a", "official-b"],
+      },
+      {
+        eventKey: "early-note",
+        eventType: "observation",
+        eventStatus: "disputed",
+        occurredPrecision: "unknown",
+        occurredOn: null,
+        fromPlaceSlug: null,
+        summary: "早年迁移动向存在不同记载。",
+        sourceKeys: ["official-b"],
+      },
+    ]);
+    expect(parsed.items[1]?.lifeEvents?.[0]?.eventKey).toBe("transfer-everland-2016");
+  });
+
+  it("rejects invalid lifeEvents constraints", () => {
+    const base = () => ({
+      version: "2026.12.20.1",
+      updatedAt: "2026-12-20T12:00:00+08:00",
+      sources: [
+        {
+          key: "official-source",
+          publisher: "Official Zoo",
+          title: "Profile",
+          url: "https://example.org/profile",
+          lastVerifiedOn: "2026-12-20",
+          languageTag: "en",
+          accessState: "accessible",
+        },
+      ],
+      items: [
+        {
+          pandaSlug: "demo-panda",
+          lifeEvents: [
+            {
+              eventKey: "arrive-2020",
+              eventType: "arrival",
+              eventStatus: "completed",
+              occurredPrecision: "day",
+              occurredOn: "2020-01-01",
+              toPlaceSlug: "demo-zoo",
+              summary: "Arrived at Demo Zoo.",
+              sourceKeys: ["official-source"],
+            },
+          ],
+        },
+      ],
+    });
+
+    const duplicateKey = base();
+    duplicateKey.items[0]!.lifeEvents.push({ ...duplicateKey.items[0]!.lifeEvents[0]! });
+    expect(() => parsePandaEnrichment(duplicateKey)).toThrow(/duplicate eventKey/);
+
+    const badEventKey = base();
+    badEventKey.items[0]!.lifeEvents[0]!.eventKey = "Arrive_2020";
+    expect(() => parsePandaEnrichment(badEventKey)).toThrow(/malformed/);
+
+    const badType = base();
+    badType.items[0]!.lifeEvents[0]!.eventType = "retirement";
+    expect(() => parsePandaEnrichment(badType)).toThrow(/eventType/);
+
+    const badStatus = base();
+    badStatus.items[0]!.lifeEvents[0]!.eventStatus = "planned";
+    expect(() => parsePandaEnrichment(badStatus)).toThrow(/eventStatus/);
+
+    const badCalendarDate = base();
+    badCalendarDate.items[0]!.lifeEvents[0]!.occurredOn = "2026-02-30";
+    expect(() => parsePandaEnrichment(badCalendarDate)).toThrow(/not a real day/);
+
+    const unknownWithDate = base();
+    unknownWithDate.items[0]!.lifeEvents[0]!.occurredPrecision = "unknown";
+    expect(() => parsePandaEnrichment(unknownWithDate)).toThrow(/unknown/);
+
+    const yearMissingDate = base();
+    yearMissingDate.items[0]!.lifeEvents[0]!.occurredPrecision = "year";
+    (yearMissingDate.items[0]!.lifeEvents[0] as { occurredOn?: string | null }).occurredOn = null;
+    expect(() => parsePandaEnrichment(yearMissingDate)).toThrow(/occurredOn/);
+
+    const samePlace = base();
+    (samePlace.items[0]!.lifeEvents[0] as Record<string, unknown>).fromPlaceSlug = "demo-zoo";
+    expect(() => parsePandaEnrichment(samePlace)).toThrow(/cannot match/);
+
+    const badPlaceSlug = base();
+    (badPlaceSlug.items[0]!.lifeEvents[0] as Record<string, unknown>).fromPlaceSlug = "Demo_Zoo";
+    expect(() => parsePandaEnrichment(badPlaceSlug)).toThrow(/malformed/);
+
+    const unknownSource = base();
+    unknownSource.items[0]!.lifeEvents[0]!.sourceKeys = ["missing-source"];
+    expect(() => parsePandaEnrichment(unknownSource)).toThrow(/unknown source key/);
+
+    const blankSummary = base();
+    blankSummary.items[0]!.lifeEvents[0]!.summary = "   ";
+    expect(() => parsePandaEnrichment(blankSummary)).toThrow(/non-empty string/);
+
+    const tooLongSummary = base();
+    tooLongSummary.items[0]!.lifeEvents[0]!.summary = "a".repeat(301);
+    expect(() => parsePandaEnrichment(tooLongSummary)).toThrow(/at most 300/);
+
+    const emptyLifeEventsOnly = base();
+    emptyLifeEventsOnly.items[0]!.lifeEvents = [];
+    expect(() => parsePandaEnrichment(emptyLifeEventsOnly)).toThrow(/at least one of/);
+  });
 });
