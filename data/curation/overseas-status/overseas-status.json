@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.20.3",
+  "version": "2026.12.20.4",
   "items": [
     {
       "status": "published",
@@ -493,6 +493,24 @@
       "sourceUrl": "https://www.forestry.gov.cn/c/www/dzwzbh/366644.jhtml",
       "sourcePublisher": "国家林业和草原局",
       "updatedAt": "2026-11-22T17:00:00+08:00"
+    },
+    {
+      "status": "published",
+      "pandaSlug": "ran-ran-1062",
+      "stage": "abroad",
+      "institutionSlug": "pairi-daiza",
+      "sourceUrl": "https://www.pairidaiza.eu/en/news/animals-conservation/ran-ran-a-new-giant-panda-at-pairi-daiza/",
+      "sourcePublisher": "Pairi Daiza",
+      "updatedAt": "2026-12-20T22:45:00+08:00"
+    },
+    {
+      "status": "published",
+      "pandaSlug": "xing-hui",
+      "stage": "abroad",
+      "institutionSlug": "pairi-daiza",
+      "sourceUrl": "https://www.pairidaiza.eu/en/news/animals-conservation/ran-ran-a-new-giant-panda-at-pairi-daiza/",
+      "sourcePublisher": "Pairi Daiza",
+      "updatedAt": "2026-12-20T22:45:00+08:00"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.20.2",
-  "updatedAt": "2026-12-20T22:15:00+08:00",
+  "version": "2026.12.20.3",
+  "updatedAt": "2026-12-20T22:45:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -2235,6 +2235,42 @@
       "accessState": "accessible",
       "evidenceTier": "primary",
       "publicSummary": "艾伦（1127，雄）与孪生兄艾米（雄）于 2018-06-15 生于成都基地，母艾莉，2025-12-25 赴福州熊猫世界。"
+    },
+    {
+      "key": "forestry-2026-12-16-ruibao-huibao-return",
+      "publisher": "中国大熊猫保护研究中心",
+      "title": "旅韩大熊猫“睿宝”“辉宝”平安回国",
+      "url": "https://www.forestry.gov.cn/c/dxm/xxdt/701204.jhtml",
+      "publishedOn": "2026-12-16",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "北京时间 2026-12-15 19 时 42 分，旅韩大熊猫睿宝、辉宝抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受隔离检疫；同时确认华妮（爱宝）、园欣（乐宝）2016 年 3 月赴韩，育有福宝（2020-07 生，2024-04 回国居卧龙神树坪基地）、睿宝与辉宝（2023-07 生）及曙宝（2026-06 生）。"
+    },
+    {
+      "key": "forestry-2026-11-28-ranran-belgium",
+      "publisher": "中国大熊猫保护研究中心",
+      "title": "大熊猫“冉冉”今日前往比利时天堂公园",
+      "url": "https://www.forestry.gov.cn/c/dxm/tpbd/699780.jhtml",
+      "publishedOn": "2026-11-28",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "primary",
+      "publicSummary": "雌性大熊猫冉冉（2017-05-31 生）于 2026-11-28 启程前往比利时天堂公园；同时回顾星徽、好好于 2014 年 2 月抵比，天宝（2016-06 生）与宝弟、宝妹（2019-08 生）于 2024 年 12 月回国，好好于 2025 年底提前回国接受专业照护。"
+    },
+    {
+      "key": "forestry-2023-national-zoo-return",
+      "publisher": "新华社（国家林业和草原局政府网转载）",
+      "title": "旅美大熊猫“美香”“添添”“小奇迹”已回国",
+      "url": "https://www.forestry.gov.cn/c/www/lcdt/530946.jhtml",
+      "publishedOn": "2023-11-10",
+      "lastVerifiedOn": "2026-12-20",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "北京时间 2023-11-09 晚，旅美大熊猫美香、添添、小奇迹抵达四川成都双流国际机场。"
     }
   ],
   "items": [
@@ -2252,7 +2288,11 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["samsung-2023-twins", "samsung-2026-june"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2012", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2012-07-28", "summary": "雄性大熊猫乐宝（园欣）出生。", "sourceKeys": ["samsung-2025-birthday"]},
+        {"eventKey": "arrive-everland-2016", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2016-03-01", "toPlaceSlug": "everland", "summary": "与爱宝抵达韩国三星爱宝乐园熊猫世界，开启中韩大熊猫保护研究合作。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return", "samsung-2023-twins"]}
+      ]
     },
     {
       "pandaSlug": "ai-bao",
@@ -2268,7 +2308,14 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["samsung-2023-twins", "samsung-2026-nov"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2013", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2013-07-13", "summary": "雌性大熊猫爱宝（华妮）出生。", "sourceKeys": ["samsung-2025-birthday"]},
+        {"eventKey": "arrive-everland-2016", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2016-03-01", "toPlaceSlug": "everland", "summary": "与乐宝抵达韩国三星爱宝乐园熊猫世界，开启中韩大熊猫保护研究合作。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return", "samsung-2023-twins"]},
+        {"eventKey": "cub-fubao-birth-2020", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-20", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园产下雌性幼崽福宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
+        {"eventKey": "twins-ruibao-huibao-birth-2023", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-07-07", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园自然交配产下双胞胎雌性幼崽睿宝与辉宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
+        {"eventKey": "cub-shubao-birth-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-06-03", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园产下雌性幼崽曙宝（Shubao）。", "sourceKeys": ["samsung-2026-june", "samsung-2026-nov"]}
+      ]
     },
     {
       "pandaSlug": "hui-bao",
@@ -2278,17 +2325,24 @@
         { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["samsung-2026-oct"] }
       ],
       "currentResidency": {
-        "placeSlug": "everland",
-        "startOn": "2023-07-07",
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startOn": "2026-12-15",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-11-22",
-        "sourceKeys": ["samsung-2023-twins", "samsung-2026-oct"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": [
+          "forestry-2026-12-16-ruibao-huibao-return"
+        ]
       },
       "lineage": {
         "mother": { "parentSlug": "ai-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] },
         "father": { "parentSlug": "le-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-everland-2023", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-07-07", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园出生，雌性双胞胎之一，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
+        {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2026-10-01", "fromPlaceSlug": "everland", "summary": "三星爱宝乐园公告辉宝与睿宝计划于 2026 年 12 月返回中国。", "sourceKeys": ["samsung-2026-oct"]},
+        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "北京时间 2026-12-15 抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return"]}
+      ]
     },
     {
       "pandaSlug": "rui-bao",
@@ -2298,17 +2352,24 @@
         { "fieldKey": "life_status", "value": "alive", "certainty": "confirmed", "lastVerifiedOn": "2026-11-22", "sourceKeys": ["samsung-2026-oct"] }
       ],
       "currentResidency": {
-        "placeSlug": "everland",
-        "startOn": "2023-07-07",
+        "placeSlug": "ccrcgp-mianyang-base",
+        "startOn": "2026-12-15",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-11-22",
-        "sourceKeys": ["samsung-2023-twins", "samsung-2026-oct"]
+        "lastVerifiedOn": "2026-12-20",
+        "sourceKeys": [
+          "forestry-2026-12-16-ruibao-huibao-return"
+        ]
       },
       "lineage": {
         "mother": { "parentSlug": "ai-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] },
         "father": { "parentSlug": "le-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-everland-2023", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-07-07", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园出生，雌性双胞胎之一，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
+        {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2026-10-01", "fromPlaceSlug": "everland", "summary": "三星爱宝乐园公告睿宝与辉宝计划于 2026 年 12 月返回中国。", "sourceKeys": ["samsung-2026-oct"]},
+        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "北京时间 2026-12-15 抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return"]}
+      ]
     },
     {
       "pandaSlug": "everland-cub-2026",
@@ -2328,7 +2389,11 @@
       "lineage": {
         "mother": { "parentSlug": "ai-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2026-june"] },
         "father": { "parentSlug": "le-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2026-june"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-everland-2026", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-06-03", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园熊猫世界出生，雌性，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2026-june", "forestry-2026-12-16-ruibao-huibao-return"]},
+        {"eventKey": "public-debut-everland-2026", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-10-30", "toPlaceSlug": "everland", "summary": "在爱宝乐园熊猫世界首次公开亮相（英文名 Shubao，中文名曙宝）。", "sourceKeys": ["samsung-2026-nov", "forestry-2026-12-16-ruibao-huibao-return"]}
+      ]
     },
     {
       "pandaSlug": "fu-bao",
@@ -2348,7 +2413,11 @@
       "lineage": {
         "mother": { "parentSlug": "ai-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] },
         "father": { "parentSlug": "le-bao", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["samsung-2023-twins"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-everland-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-20", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园熊猫世界出生，雌性，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday", "samsung-2026-june"]},
+        {"eventKey": "return-shenshuping-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-04-03", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "自韩国爱宝乐园回国，入住中国大熊猫保护研究中心卧龙神树坪基地。", "sourceKeys": ["forestry-2024-fubao", "forestry-2026-12-16-ruibao-huibao-return"]}
+      ]
     },
     {
       "pandaSlug": "he-hua-chengdu",
@@ -2367,7 +2436,10 @@
       },
       "lineage": {
         "mother": { "parentSlug": "cheng-gong-chengdu-maternal-line", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["pandapia-hehua"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chengdu-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-04", "toPlaceSlug": "chengdu-research-base", "summary": "在成都大熊猫繁育研究基地出生，雌性，母亲为成功。", "sourceKeys": ["pandapia-hehua"]}
+      ]
     },
     {
       "pandaSlug": "he-ye-chengdu",
@@ -2386,7 +2458,11 @@
       },
       "lineage": {
         "mother": { "parentSlug": "cheng-gong-chengdu-maternal-line", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["pandapia-heye"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chengdu-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-04", "toPlaceSlug": "chengdu-research-base", "summary": "在成都大熊猫繁育研究基地与双胞胎姐姐和花同日出生，母亲为成功。", "sourceKeys": ["pandapia-heye"]},
+        {"eventKey": "sex-confirmed-female-2024", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-24", "toPlaceSlug": "chengdu-research-base", "summary": "成都大熊猫繁育研究基地公告生物样本检测结果，确认和叶为雌性。", "sourceKeys": ["pandapia-heye"]}
+      ]
     },
     {
       "pandaSlug": "meng-lan",
@@ -2405,7 +2481,12 @@
       },
       "lineage": {
         "mother": { "parentSlug": "meng-meng-beijing-2006", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["pandapia-menglan", "pandapia-mengmeng"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chengdu-2015", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2015-07-04", "toPlaceSlug": "chengdu-research-base", "summary": "在成都大熊猫繁育研究基地出生，雄性，母亲为萌萌。", "sourceKeys": ["pandapia-menglan", "pandapia-mengmeng"]},
+        {"eventKey": "transfer-beijing-zoo-2017", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2017-09-21", "fromPlaceSlug": "chengdu-research-base", "toPlaceSlug": "beijing-zoo", "summary": "从成都大熊猫繁育研究基地迁至北京动物园生活。", "sourceKeys": ["pandapia-menglan"]},
+        {"eventKey": "beijing-new-pavilion-debut-2026", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-07-16", "toPlaceSlug": "beijing-zoo", "summary": "在北京动物园大熊猫新馆开放当天与公众亮相。", "sourceKeys": ["bjd-2026-07-16-beijing-zoo-new-pavilion"]}
+      ]
     },
     {
       "pandaSlug": "meng-meng-beijing-2006",
@@ -2461,7 +2542,10 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2023-yaya"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "return-beijing-zoo-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-04-27", "toPlaceSlug": "beijing-zoo", "summary": "旅美大熊猫丫丫顺利回国，由北京动物园团队接回照料。", "sourceKeys": ["forestry-2023-yaya"]}
+      ]
     },
     {
       "pandaSlug": "ying-ying-hk",
@@ -2581,7 +2665,14 @@
       "lineage": {
         "mother": { "parentSlug": "shin-shin", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] },
         "father": { "parentSlug": "ri-ri", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-ueno-2017", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2017-06-12", "toPlaceSlug": "ueno-zoo", "summary": "在日本东京上野动物园出生，雌性，母亲为真真、父亲为力力。", "sourceKeys": ["tokyo-ueno-history"]},
+        {"eventKey": "return-china-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2023-02-01", "fromPlaceSlug": "ueno-zoo", "summary": "自日本东京上野动物园回国抵达四川。", "sourceKeys": ["forestry-2023-japan-return"]},
+        {"eventKey": "settled-bifengxia-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-05", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "熊猫中心确认香香居住在雅安碧峰峡基地，健康状况良好。", "sourceKeys": ["forestry-2024-nine-returned"]},
+        {"eventKey": "bifengxia-party-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-09-19", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "在雅安碧峰峡基地海归园参与大熊猫生日季集体活动。", "sourceKeys": ["forestry-2024-bifengxia-party"]},
+        {"eventKey": "yaan-base-visit-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-09-29", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "熊猫中心确认香香仍在雅安碧峰峡基地生活并参与公众探访交流。", "sourceKeys": ["forestry-2025-09-29-yaan-base-visit"]}
+      ]
     },
     {
       "pandaSlug": "bei-bei",
@@ -2728,7 +2819,11 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["tokyo-2024-riri-shinshin"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2005", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2005-08-16", "summary": "雄性大熊猫力力出生。", "sourceKeys": ["tokyo-ueno-history", "tokyo-2024-riri-shinshin"]},
+        {"eventKey": "return-bifengxia-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-09-29", "fromPlaceSlug": "ueno-zoo", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与真真一同自东京上野动物园返回熊猫中心雅安碧峰峡基地。", "sourceKeys": ["tokyo-2024-riri-shinshin"]}
+      ]
     },
     {
       "pandaSlug": "shin-shin",
@@ -2744,7 +2839,13 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["tokyo-2024-riri-shinshin"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2005", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2005-07-03", "summary": "雌性大熊猫真真出生。", "sourceKeys": ["tokyo-2024-riri-shinshin"]},
+        {"eventKey": "cub-xiangxiang-birth-2017", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2017-06-12", "toPlaceSlug": "ueno-zoo", "summary": "在东京上野动物园产下雌性幼崽香香。", "sourceKeys": ["tokyo-ueno-history"]},
+        {"eventKey": "twins-xiaoxiao-leilei-birth-2021", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-06-23", "toPlaceSlug": "ueno-zoo", "summary": "在东京上野动物园产下双胞胎晓晓与蕾蕾。", "sourceKeys": ["tokyo-ueno-history"]},
+        {"eventKey": "return-bifengxia-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-09-29", "fromPlaceSlug": "ueno-zoo", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与力力一同自东京上野动物园返回熊猫中心雅安碧峰峡基地。", "sourceKeys": ["tokyo-2024-riri-shinshin"]}
+      ]
     },
     {
       "pandaSlug": "xiao-xiao",
@@ -2764,7 +2865,11 @@
       "lineage": {
         "mother": { "parentSlug": "shin-shin", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] },
         "father": { "parentSlug": "ri-ri", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-ueno-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-06-23", "toPlaceSlug": "ueno-zoo", "summary": "在日本东京上野动物园出生，雄性双胞胎之一，父母为力力与真真。", "sourceKeys": ["tokyo-ueno-history"]},
+        {"eventKey": "return-bifengxia-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-01-28", "fromPlaceSlug": "ueno-zoo", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与蕾蕾自日本上野动物园返回中国，抵达熊猫中心雅安碧峰峡基地。", "sourceKeys": ["tokyo-2026-xxll"]}
+      ]
     },
     {
       "pandaSlug": "lei-lei",
@@ -2784,7 +2889,11 @@
       "lineage": {
         "mother": { "parentSlug": "shin-shin", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] },
         "father": { "parentSlug": "ri-ri", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["tokyo-ueno-history"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-ueno-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-06-23", "toPlaceSlug": "ueno-zoo", "summary": "在日本东京上野动物园出生，雌性双胞胎之一，父母为力力与真真。", "sourceKeys": ["tokyo-ueno-history"]},
+        {"eventKey": "return-bifengxia-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-01-28", "fromPlaceSlug": "ueno-zoo", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与晓晓自日本上野动物园返回中国，抵达熊猫中心雅安碧峰峡基地。", "sourceKeys": ["tokyo-2026-xxll"]}
+      ]
     },
     {
       "pandaSlug": "xiao-qi-ji",
@@ -2839,7 +2948,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-xiaoqiji"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-national-zoo-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-08-21", "toPlaceSlug": "smithsonian-national-zoo", "summary": "在美国史密森国家动物园出生，雄性，母亲为美香、父亲为添添。", "sourceKeys": ["pandapia-xiaoqiji"]},
+        {"eventKey": "return-china-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-11-09", "fromPlaceSlug": "smithsonian-national-zoo", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "自美国史密森国家动物园回国抵达成都，后居住于熊猫中心卧龙神树坪基地。", "sourceKeys": ["forestry-2023-national-zoo-return", "pandapia-xiaoqiji"]},
+        {"eventKey": "settled-shenshuping-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-05", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "熊猫中心确认小奇迹居住在卧龙神树坪基地，健康状况良好。", "sourceKeys": ["forestry-2024-nine-returned"]}
+      ]
     },
     {
       "pandaSlug": "yi-yi-malaysia",
@@ -2922,7 +3036,11 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2024-nine-returned"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "return-china-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-11-09", "fromPlaceSlug": "smithsonian-national-zoo", "summary": "北京时间 2023-11-09 晚与添添、小奇迹自美国史密森国家动物园抵达成都双流国际机场回国。", "sourceKeys": ["forestry-2023-national-zoo-return"]},
+        {"eventKey": "settled-dujiangyan-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-05", "toPlaceSlug": "ccrcgp-dujiangyan-base", "summary": "熊猫中心确认美香居住在都江堰基地，健康状况良好。", "sourceKeys": ["forestry-2024-nine-returned"]}
+      ]
     },
     {
       "pandaSlug": "tian-tian",
@@ -2936,7 +3054,11 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["forestry-2024-nine-returned"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "return-china-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-11-09", "fromPlaceSlug": "smithsonian-national-zoo", "summary": "北京时间 2023-11-09 晚与美香、小奇迹自美国史密森国家动物园抵达成都双流国际机场回国。", "sourceKeys": ["forestry-2023-national-zoo-return"]},
+        {"eventKey": "settled-dujiangyan-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-05", "toPlaceSlug": "ccrcgp-dujiangyan-base", "summary": "熊猫中心确认添添居住在都江堰基地，健康状况良好。", "sourceKeys": ["forestry-2024-nine-returned"]}
+      ]
     },
     {
       "pandaSlug": "rauhin-shirahama",
@@ -3084,7 +3206,11 @@
       "lineage": {
         "mother": { "parentSlug": "meng-meng-berlin", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2023-berlin-return"] },
         "father": { "parentSlug": "jiao-qing", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2023-berlin-return"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-berlin-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-08-31", "toPlaceSlug": "berlin-zoo", "summary": "在德国柏林动物园出生，父母为梦梦与娇庆。", "sourceKeys": ["forestry-2023-berlin-return", "berlin-twins-2024"]},
+        {"eventKey": "return-chengdu-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-12-17", "fromPlaceSlug": "berlin-zoo", "toPlaceSlug": "chengdu-research-base", "summary": "与梦圆自德国柏林动物园平安抵达成都大熊猫繁育研究基地回国。", "sourceKeys": ["forestry-2023-berlin-return"]}
+      ]
     },
     {
       "pandaSlug": "meng-yuan",
@@ -3103,7 +3229,11 @@
       "lineage": {
         "mother": { "parentSlug": "meng-meng-berlin", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2023-berlin-return"] },
         "father": { "parentSlug": "jiao-qing", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["forestry-2023-berlin-return"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-berlin-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-08-31", "toPlaceSlug": "berlin-zoo", "summary": "在德国柏林动物园出生，父母为梦梦与娇庆。", "sourceKeys": ["forestry-2023-berlin-return", "berlin-twins-2024"]},
+        {"eventKey": "return-chengdu-2023", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-12-17", "fromPlaceSlug": "berlin-zoo", "toPlaceSlug": "chengdu-research-base", "summary": "与梦想自德国柏林动物园平安抵达成都大熊猫繁育研究基地回国。", "sourceKeys": ["forestry-2023-berlin-return"]}
+      ]
     },
     {
       "pandaSlug": "lun-lun",
@@ -3380,7 +3510,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["si-giant-panda-faqs"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-08-04", "summary": "雄性大熊猫宝力出生，母亲为宝宝、父亲为安安。", "sourceKeys": ["nz-2026-baoli", "si-giant-panda-faqs"]},
+        {"eventKey": "arrive-national-zoo-2024", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-10-15", "toPlaceSlug": "smithsonian-national-zoo", "summary": "与青宝抵达美国史密森国家动物园。", "sourceKeys": ["nz-2024-arrive"]},
+        {"eventKey": "fifth-birthday-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-08-04", "toPlaceSlug": "smithsonian-national-zoo", "summary": "在史密森国家动物园庆祝 5 周岁生日。", "sourceKeys": ["nz-2026-baoli"]}
+      ]
     },
     {
       "pandaSlug": "qing-bao",
@@ -3428,7 +3563,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["si-giant-panda-faqs", "pandapia-qingbao"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-wolong-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-09-12", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "在中国大熊猫保护研究中心卧龙神树坪基地出生，雌性，母亲为家美、父亲为青青。", "sourceKeys": ["pandapia-qingbao", "nz-2026-qingbao"]},
+        {"eventKey": "arrive-national-zoo-2024", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-10-15", "fromPlaceSlug": "ccrcgp-wolong-shenshuping-base", "toPlaceSlug": "smithsonian-national-zoo", "summary": "与宝力抵达美国史密森国家动物园。", "sourceKeys": ["nz-2024-arrive", "pandapia-qingbao"]},
+        {"eventKey": "fifth-birthday-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-09-12", "toPlaceSlug": "smithsonian-national-zoo", "summary": "在史密森国家动物园庆祝 5 周岁生日。", "sourceKeys": ["nz-2026-qingbao"]}
+      ]
     },
     {
       "pandaSlug": "yun-chuan",
@@ -3462,7 +3602,12 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["sandiego-debut"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-07-28", "summary": "雄性大熊猫云川出生。", "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]},
+        {"eventKey": "depart-san-diego-2024", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-06-26", "fromPlaceSlug": "ccrcgp-bifengxia-base", "toPlaceSlug": "san-diego-zoo", "summary": "自熊猫中心雅安碧峰峡基地启程赴美国圣地亚哥动物园开启新一轮合作。", "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]},
+        {"eventKey": "public-debut-san-diego-2024", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-08-08", "toPlaceSlug": "san-diego-zoo", "summary": "与鑫宝在美国圣地亚哥动物园首次公开亮相。", "sourceKeys": ["sandiego-debut"]}
+      ]
     },
     {
       "pandaSlug": "xin-bao",
@@ -3496,7 +3641,12 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["sandiego-debut"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-23", "summary": "雌性大熊猫鑫宝出生。", "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]},
+        {"eventKey": "depart-san-diego-2024", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-06-26", "fromPlaceSlug": "ccrcgp-bifengxia-base", "toPlaceSlug": "san-diego-zoo", "summary": "自熊猫中心雅安碧峰峡基地启程赴美国圣地亚哥动物园开启新一轮合作。", "sourceKeys": ["xinhua-2024-yunchuan-xinbao"]},
+        {"eventKey": "public-debut-san-diego-2024", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-08-08", "toPlaceSlug": "san-diego-zoo", "summary": "与云川在美国圣地亚哥动物园首次公开亮相。", "sourceKeys": ["sandiego-debut"]}
+      ]
     },
     {
       "pandaSlug": "meng-meng-berlin",
@@ -3512,7 +3662,13 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-11-22",
         "sourceKeys": ["berlin-garden"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2013", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2013-07-10", "summary": "雌性大熊猫梦梦出生。", "sourceKeys": ["berlin-garden"]},
+        {"eventKey": "arrive-berlin-2017", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2017-07-01", "toPlaceSlug": "berlin-zoo", "summary": "自 2017 年 7 月起居住于德国柏林动物园。", "sourceKeys": ["berlin-garden"]},
+        {"eventKey": "twins-2019-birth", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-08-31", "toPlaceSlug": "berlin-zoo", "summary": "在柏林动物园产下双胞胎梦想与梦圆。", "sourceKeys": ["forestry-2023-berlin-return", "berlin-twins-2024"]},
+        {"eventKey": "twins-2024-birth", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-08-22", "toPlaceSlug": "berlin-zoo", "summary": "在柏林动物园产下雌性双胞胎幼崽（包括梦甜）。", "sourceKeys": ["berlin-twins-2024"]}
+      ]
     },
     {
       "pandaSlug": "jiao-qing",
@@ -3598,7 +3754,11 @@
         "status": "provisional",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["pandapia-lele-2026", "eightworld-2026-11-28-lele-mianyang"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-singapore-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-08-14", "toPlaceSlug": "river-wonders", "summary": "在新加坡河川生态园出生，雄性，父母为嘉嘉（沪宝）与凯凯（武杰）。", "sourceKeys": ["forestry-2024-lele-sg", "mandai-kaikai"]},
+        {"eventKey": "return-china-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-01-16", "fromPlaceSlug": "river-wonders", "summary": "自新加坡河川生态园启程返回中国四川。", "sourceKeys": ["forestry-2024-lele-sg"]}
+      ]
     },
     {
       "pandaSlug": "he-feng-vienna",
@@ -3745,7 +3905,12 @@
       },
       "lineage": {
         "mother": { "parentSlug": "huan-huan", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-beauval-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-08-02", "toPlaceSlug": "zooparc-de-beauval", "summary": "在法国博瓦勒动物园出生，雌性双胞胎之一，母亲为欢欢。", "sourceKeys": ["beauval-twins-2026"]},
+        {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-10-15", "fromPlaceSlug": "zooparc-de-beauval", "toPlaceSlug": "chengdu-research-base", "summary": "法国博瓦勒动物园公告欢黎黎与圆嘟嘟计划于 2026-12-17 返回中国。", "sourceKeys": ["beauval-twins-2026"]},
+        {"eventKey": "return-chengdu-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-18", "fromPlaceSlug": "zooparc-de-beauval", "toPlaceSlug": "chengdu-research-base", "summary": "北京时间 2026-12-18 平安回国并转运至成都大熊猫繁育研究基地接受隔离检疫。", "sourceKeys": ["news-2026-12-18-huanlili-yuandudu-chengdu"]}
+      ]
     },
     {
       "pandaSlug": "yuandudu",
@@ -3764,7 +3929,12 @@
       },
       "lineage": {
         "mother": { "parentSlug": "huan-huan", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["beauval-twins-2026"] }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-beauval-2021", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-08-02", "toPlaceSlug": "zooparc-de-beauval", "summary": "在法国博瓦勒动物园出生，雌性双胞胎之一，母亲为欢欢。", "sourceKeys": ["beauval-twins-2026"]},
+        {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-10-15", "fromPlaceSlug": "zooparc-de-beauval", "toPlaceSlug": "chengdu-research-base", "summary": "法国博瓦勒动物园公告圆嘟嘟与欢黎黎计划于 2026-12-17 返回中国。", "sourceKeys": ["beauval-twins-2026"]},
+        {"eventKey": "return-chengdu-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-18", "fromPlaceSlug": "zooparc-de-beauval", "toPlaceSlug": "chengdu-research-base", "summary": "北京时间 2026-12-18 平安回国并转运至成都大熊猫繁育研究基地接受隔离检疫。", "sourceKeys": ["news-2026-12-18-huanlili-yuandudu-chengdu"]}
+      ]
     },
     {
       "pandaSlug": "chong-chong-chongqing-2019",
@@ -4247,7 +4417,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-jinhu"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-bifengxia-2010", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2010-07-08", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "在熊猫中心雅安碧峰峡基地出生，雄性，母亲为竹韵。", "sourceKeys": ["pandapia-jinhu"]},
+        {"eventKey": "transfer-dalian-2012", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2012-09-21", "fromPlaceSlug": "ccrcgp-bifengxia-base", "toPlaceSlug": "dalian-forest-zoo", "summary": "与妙音、飞云一同从雅安碧峰峡基地搬迁至大连森林动物园。", "sourceKeys": ["pandapia-jinhu"]},
+        {"eventKey": "sixteenth-birthday-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-07-09", "toPlaceSlug": "dalian-forest-zoo", "summary": "在大连森林动物园迎来 16 周岁生日。", "sourceKeys": ["ln-2026-07-09-dalian-forest-zoo"]}
+      ]
     },
     {
       "pandaSlug": "mang-zai-chongqing-2011",
@@ -4630,7 +4805,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chimelong-2014", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2014-07-29", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界出生，全球唯一存活大熊猫三胞胎之一，雄性，母亲菊笑。", "sourceKeys": ["chimelong-triplets-history"]},
+        {"eventKey": "eleventh-birthday-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-07-31", "toPlaceSlug": "chimelong-safari-park", "summary": "与萌萌、帅帅在广州长隆野生动物世界迎来 11 周岁生日。", "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]}
+      ]
     },
     {
       "pandaSlug": "meng-meng-chimelong-2014",
@@ -4678,7 +4857,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chimelong-2014", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2014-07-29", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界出生，全球唯一存活大熊猫三胞胎大姐，雌性，母亲菊笑。", "sourceKeys": ["chimelong-triplets-history"]},
+        {"eventKey": "cub-meizhu-birth-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-06-18", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界产下雌性幼崽妹珠（乳名妹猪）。", "sourceKeys": ["pandapia-meizhu"]},
+        {"eventKey": "eleventh-birthday-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-07-31", "toPlaceSlug": "chimelong-safari-park", "summary": "与帅帅、酷酷在广州长隆野生动物世界迎来 11 周岁生日。", "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]}
+      ]
     },
     {
       "pandaSlug": "shuai-shuai-chimelong-2014",
@@ -4726,7 +4910,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["chimelong-triplets-history", "pandapia-juxiao"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chimelong-2014", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2014-07-29", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界出生，全球唯一存活大熊猫三胞胎之一，雄性，母亲菊笑。", "sourceKeys": ["chimelong-triplets-history"]},
+        {"eventKey": "eleventh-birthday-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-07-31", "toPlaceSlug": "chimelong-safari-park", "summary": "与萌萌、酷酷在广州长隆野生动物世界迎来 11 周岁生日。", "sourceKeys": ["news-2025-07-31-chimelong-safari-park"]}
+      ]
     },
     {
       "pandaSlug": "lan-xiang-chongqing-2002",
@@ -4809,7 +4997,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chongqing-2022", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2022-07-22", "toPlaceSlug": "chongqing-zoo", "summary": "在重庆动物园出生，雌性，与孪生哥哥渝可同日出生，母亲二顺、父亲青青。", "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]},
+        {"eventKey": "second-birthday-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-07-23", "toPlaceSlug": "chongqing-zoo", "summary": "与渝可在重庆动物园迎来 2 周岁生日。", "sourceKeys": ["ce-2024-yuke-yuai"]},
+        {"eventKey": "fourth-birthday-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-07-24", "toPlaceSlug": "chongqing-zoo", "summary": "与渝可在重庆动物园度过 4 周岁生日。", "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday"]}
+      ]
     },
     {
       "pandaSlug": "yu-ke-chongqing-2022",
@@ -4864,7 +5057,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chongqing-2022", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2022-07-22", "toPlaceSlug": "chongqing-zoo", "summary": "在重庆动物园出生，雄性，与孪生妹妹渝爱同日出生，母亲二顺、父亲青青。", "sourceKeys": ["ce-2024-yuke-yuai", "pandapia-yuke"]},
+        {"eventKey": "second-birthday-2024", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-07-23", "toPlaceSlug": "chongqing-zoo", "summary": "与渝爱在重庆动物园迎来 2 周岁生日。", "sourceKeys": ["ce-2024-yuke-yuai"]},
+        {"eventKey": "fourth-birthday-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-07-24", "toPlaceSlug": "chongqing-zoo", "summary": "与渝爱在重庆动物园度过 4 周岁生日。", "sourceKeys": ["cctv-2026-07-24-chongqing-yuke-yuai-birthday"]}
+      ]
     },
     {
       "pandaSlug": "dian-dian-beijing-2015",
@@ -5080,6 +5278,11 @@
           "lastVerifiedOn": "2026-12-20",
           "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]
         }
+      ],
+      "lifeEvents": [
+        {"eventKey": "birth-2017", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2017-05-31", "summary": "雌性大熊猫冉冉出生。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium", "pairi-daiza-ranran-upcoming"]},
+        {"eventKey": "departure-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-10-26", "toPlaceSlug": "pairi-daiza", "summary": "比利时天堂公园公告雌性大熊猫冉冉将于 2026 年 11 月抵达。", "sourceKeys": ["pairi-daiza-ranran-upcoming"]},
+        {"eventKey": "arrive-pairi-daiza-2026", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-11-28", "toPlaceSlug": "pairi-daiza", "summary": "自成都天府国际机场乘机抵达比利时天堂公园，延续中比大熊猫保护合作。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium", "pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]}
       ]
     },
     {
@@ -5309,7 +5512,12 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-03-17", "summary": "雄性大熊猫平平出生。", "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta"]},
+        {"eventKey": "arrive-atlanta-2026", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-09-27", "toPlaceSlug": "zoo-atlanta", "summary": "与福双乘包机抵达美国亚特兰大动物园，开启十年旅居生活。", "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]},
+        {"eventKey": "public-debut-atlanta-2026", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-11-06", "toPlaceSlug": "zoo-atlanta", "summary": "与福双在美国亚特兰大动物园大熊猫馆正式公开亮相。", "sourceKeys": ["people-2026-11-08-pingping-fushuang-debut", "chinadaily-2026-atlanta-chapter2"]}
+      ]
     },
     {
       "pandaSlug": "fu-shuang-atlanta",
@@ -5320,7 +5528,12 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-10-18", "summary": "雌性大熊猫福双出生。", "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta"]},
+        {"eventKey": "arrive-atlanta-2026", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-09-27", "toPlaceSlug": "zoo-atlanta", "summary": "与平平乘包机抵达美国亚特兰大动物园，开启十年旅居生活。", "sourceKeys": ["news-2026-09-27-pingping-fushuang-atlanta", "people-2026-11-08-pingping-fushuang-debut"]},
+        {"eventKey": "public-debut-atlanta-2026", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-11-06", "toPlaceSlug": "zoo-atlanta", "summary": "与平平在美国亚特兰大动物园大熊猫馆正式公开亮相。", "sourceKeys": ["people-2026-11-08-pingping-fushuang-debut", "chinadaily-2026-atlanta-chapter2"]}
+      ]
     },
     {
       "pandaSlug": "qi-cheng-fuzhou",
@@ -5471,7 +5684,11 @@
         "status": "confirmed",
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["forestry-2026-10-31-langyue-yaan", "chinanews-2026-10-31-langyue-yaan"]
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-ouwehands-2024", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2024-07-01", "toPlaceSlug": "ouwehands-dierenpark", "summary": "在荷兰欧维汉动物园出生，父母为星雅与武雯。", "sourceKeys": ["chinanews-2026-10-31-langyue-yaan"]},
+        {"eventKey": "return-yaan-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-10-31", "fromPlaceSlug": "ouwehands-dierenpark", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "自荷兰欧维汉动物园回国，抵达熊猫中心雅安碧峰峡基地接受 30 天隔离检疫。", "sourceKeys": ["forestry-2026-10-31-langyue-yaan", "chinanews-2026-10-31-langyue-yaan"]}
+      ]
     },
     {
       "pandaSlug": "nong-nong-shenshuping",
@@ -5614,7 +5831,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["xinhua-2025-katyusha-bday", "bjd-2025-katyusha-parents"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-moscow-2023", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-08-24", "toPlaceSlug": "moscow-zoo", "summary": "在俄罗斯莫斯科动物园出生，父母为如意与丁丁。", "sourceKeys": ["xinhua-2025-katyusha-bday", "bjd-2025-katyusha-parents"]},
+        {"eventKey": "second-birthday-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-08-25", "toPlaceSlug": "moscow-zoo", "summary": "在莫斯科动物园迎来两周岁生日。", "sourceKeys": ["xinhua-2025-katyusha-bday"]}
+      ]
     },
     {
       "pandaSlug": "ru-yi",
@@ -5634,6 +5855,10 @@
           "lastVerifiedOn": "2026-12-20",
           "sourceKeys": ["bjd-2025-katyusha-parents"]
         }
+      ],
+      "lifeEvents": [
+        {"eventKey": "arrive-moscow-2019", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2019-04-01", "toPlaceSlug": "moscow-zoo", "summary": "抵达俄罗斯莫斯科动物园开展合作。", "sourceKeys": ["people-2026-02-22-moscow-zoo"]},
+        {"eventKey": "observed-moscow-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-02-22", "toPlaceSlug": "moscow-zoo", "summary": "现居莫斯科动物园并参与春节系列庆祝活动。", "sourceKeys": ["people-2026-02-22-moscow-zoo"]}
       ]
     },
     {
@@ -5676,7 +5901,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-dingding"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-shenshuping-2017", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2017-07-30", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "在熊猫中心卧龙神树坪基地出生，雌性，母亲为海子。", "sourceKeys": ["pandapia-dingding"]},
+        {"eventKey": "transfer-moscow-2019", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-04-29", "fromPlaceSlug": "ccrcgp-wolong-shenshuping-base", "toPlaceSlug": "moscow-zoo", "summary": "自卧龙神树坪基地赴俄罗斯莫斯科动物园。", "sourceKeys": ["pandapia-dingding", "people-2026-02-22-moscow-zoo"]},
+        {"eventKey": "cub-katyusha-birth-2023", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-08-24", "toPlaceSlug": "moscow-zoo", "summary": "在莫斯科动物园产下幼崽喀秋莎。", "sourceKeys": ["xinhua-2025-katyusha-bday"]}
+      ]
     },
     {
       "pandaSlug": "wu-wen",
@@ -5929,7 +6159,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-meizhu", "stdaily-2025-meizhu"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chimelong-2024", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-06-18", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界出生，雌性，母亲为长隆三胞胎大姐萌萌。", "sourceKeys": ["pandapia-meizhu", "stdaily-2025-meizhu"]},
+        {"eventKey": "naming-first-birthday-2025", "eventType": "naming", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-06-18", "toPlaceSlug": "chimelong-safari-park", "summary": "在广州长隆野生动物世界迎来一周岁生日，官方确认正式名字“妹珠”（乳名“妹猪”）。", "sourceKeys": ["stdaily-2025-meizhu"]}
+      ]
     },
     {
       "pandaSlug": "ju-xiao-wolong-2002",
@@ -6188,7 +6422,12 @@
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["xinhua-2021-qinling-park-open", "stdaily-2025-qizai"],
         "startOn": "2021-05-28"
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "rescued-foping-2009", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2009-11-01", "summary": "棕色大熊猫七仔在陕西佛坪自然保护区被发现并救助。", "sourceKeys": ["pandapia-qizai"]},
+        {"eventKey": "public-debut-qinling-park-2021", "eventType": "public_debut", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2021-05-28", "toPlaceSlug": "qinling-four-treasures-park", "summary": "秦岭四宝科学公园开园试运营，七仔在园内与公众见面。", "sourceKeys": ["xinhua-2021-qinling-park-open"]},
+        {"eventKey": "observed-qinling-park-2025", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-08-11", "toPlaceSlug": "qinling-four-treasures-park", "summary": "报道确认 16 岁雄性棕色大熊猫七仔现生活于陕西秦岭四宝科学公园。", "sourceKeys": ["stdaily-2025-qizai"]}
+      ]
     },
     {
       "pandaSlug": "ya-ya-qinling",
@@ -6379,7 +6618,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-feiyun"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-bifengxia-2010", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2010-07-30", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "在熊猫中心雅安碧峰峡基地出生，母亲为妃妃。", "sourceKeys": ["pandapia-feiyun"]},
+        {"eventKey": "transfer-dalian-2012", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2012-09-21", "fromPlaceSlug": "ccrcgp-bifengxia-base", "toPlaceSlug": "dalian-forest-zoo", "summary": "从熊猫中心雅安碧峰峡基地搬迁至大连森林动物园。", "sourceKeys": ["pandapia-feiyun"]}
+      ]
     },
     {
       "pandaSlug": "miao-yin-gege-offspring",
@@ -6462,7 +6705,11 @@
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"],
         "startOn": "2023-09-09"
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-shenshuping-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-06-28", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "在熊猫中心卧龙神树坪基地出生，雄性。", "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]},
+        {"eventKey": "arrive-wuhan-zoo-2023", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-09-09", "fromPlaceSlug": "ccrcgp-wolong-shenshuping-base", "toPlaceSlug": "wuhan-zoo", "summary": "与盟盟一同自卧龙神树坪基地抵达武汉动物园。", "sourceKeys": ["chinanews-hb-2023-wuhan-pandas"]}
+      ]
     },
     {
       "pandaSlug": "hua-meng-meng-wuhan-2019",
@@ -6511,7 +6758,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-mengmeng-wuhan"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-shenshuping-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-10-17", "toPlaceSlug": "ccrcgp-wolong-shenshuping-base", "summary": "在熊猫中心卧龙神树坪基地出生，雌性，母亲为华美。", "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"]},
+        {"eventKey": "arrive-wuhan-zoo-2023", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-09-09", "fromPlaceSlug": "ccrcgp-wolong-shenshuping-base", "toPlaceSlug": "wuhan-zoo", "summary": "与武林一同自卧龙神树坪基地抵达武汉动物园。", "sourceKeys": ["chinanews-hb-2023-wuhan-pandas", "pandapia-mengmeng-wuhan"]}
+      ]
     },
     {
       "pandaSlug": "xing-yi-xingrong-twin-2013",
@@ -6772,7 +7023,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-07-06", "summary": "雌性大熊猫香果出生，母亲为香冰。", "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]},
+        {"eventKey": "transfer-hangzhou-2023", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-08-09", "fromPlaceSlug": "chengdu-research-base", "toPlaceSlug": "hangzhou-zoo", "summary": "与春生离开成都大熊猫繁育研究基地赴杭州动物园。", "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]},
+        {"eventKey": "death-hangzhou-2026", "eventType": "death", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-02-10", "toPlaceSlug": "hangzhou-zoo", "summary": "在杭州动物园因病救治无效死亡。", "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas"]}
+      ]
     },
     {
       "pandaSlug": "chun-sheng-zhizhi-offspring-2020",
@@ -6821,7 +7077,12 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["hzzx-2023-chunsheng-xiangguo", "pandapia-chunsheng", "pandapia-zhizhi"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-chengdu-2020", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2020-03-21", "toPlaceSlug": "chengdu-research-base", "summary": "在成都大熊猫繁育研究基地出生，雄性，母亲为芝芝。", "sourceKeys": ["hzzx-2023-chunsheng-xiangguo", "pandapia-chunsheng"]},
+        {"eventKey": "transfer-hangzhou-2023", "eventType": "transfer", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-08-09", "fromPlaceSlug": "chengdu-research-base", "toPlaceSlug": "hangzhou-zoo", "summary": "与香果离开成都大熊猫繁育研究基地赴杭州动物园。", "sourceKeys": ["hzzx-2023-chunsheng-xiangguo"]},
+        {"eventKey": "return-chengdu-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-03-01", "fromPlaceSlug": "hangzhou-zoo", "toPlaceSlug": "chengdu-research-base", "summary": "自杭州动物园运返成都大熊猫繁育研究基地。", "sourceKeys": ["pandapia-chunsheng", "cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas"]}
+      ]
     },
     {
       "pandaSlug": "ban-ban-shanghai-2016",
@@ -6869,7 +7130,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["shio-2026-qianran-qianyi", "pandapia-banban"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-shanghai-2016", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2016-10-04", "toPlaceSlug": "shanghai-wild-animal-park", "summary": "在上海野生动物园与孪生兄月月同日出生，雌性，母亲为优优。", "sourceKeys": ["pandapia-banban", "shio-2026-qianran-qianyi"]},
+        {"eventKey": "death-2026", "eventType": "death", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-02-09", "summary": "在杭州野生动物世界因肠梗阻救治无效去世。", "sourceKeys": ["cctv-2026-hangzhou-pandas", "xinhua-2026-hangzhou-pandas", "pandapia-banban"]}
+      ]
     },
     {
       "pandaSlug": "yue-yue-shanghai-2016",
@@ -6930,7 +7195,11 @@
         "lastVerifiedOn": "2026-12-20",
         "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"],
         "startOn": "2014-01-01"
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "arrive-pairi-daiza-2014", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2014-02-01", "toPlaceSlug": "pairi-daiza", "summary": "与好好抵达比利时天堂公园开展中比大熊猫保护合作。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium", "pairi-daiza-ranran-arrival"]},
+        {"eventKey": "new-neighbor-ranran-2026", "eventType": "observation", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-11-28", "toPlaceSlug": "pairi-daiza", "summary": "常驻比利时天堂公园，迎来新邻居雌性大熊猫冉冉。", "sourceKeys": ["pairi-daiza-ranran-arrival", "chinadaily-2026-ranran-belgium"]}
+      ]
     },
     {
       "pandaSlug": "hao-hao",
@@ -6942,6 +7211,11 @@
           "lastVerifiedOn": "2026-12-20",
           "sourceKeys": ["pairi-daiza-haohao-return"]
         }
+      ],
+      "lifeEvents": [
+        {"eventKey": "arrive-pairi-daiza-2014", "eventType": "arrival", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2014-02-01", "toPlaceSlug": "pairi-daiza", "summary": "与星徽抵达比利时天堂公园开展中比大熊猫保护合作。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium", "pairi-daiza-haohao-return"]},
+        {"eventKey": "return-announced-2025", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2025-10-31", "fromPlaceSlug": "pairi-daiza", "summary": "比利时天堂公园公告好好计划于 2025 年 12 月初提前返回中国接受专科治疗。", "sourceKeys": ["pairi-daiza-haohao-return"]},
+        {"eventKey": "return-china-2025", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2025-12-01", "fromPlaceSlug": "pairi-daiza", "summary": "因健康问题于 2025 年底提前返回中国接受专业照护。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium"]}
       ]
     },
     {
@@ -6982,7 +7256,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pairi-daiza-ranran-upcoming"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-pairi-daiza-2016", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2016-06-02", "toPlaceSlug": "pairi-daiza", "summary": "在比利时天堂公园出生，雄性，父母为好好与星徽。", "sourceKeys": ["xinhua-2019-belgium-twins", "forestry-2026-11-28-ranran-belgium"]},
+        {"eventKey": "return-china-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2024-12-01", "fromPlaceSlug": "pairi-daiza", "summary": "按中比合作协议约定返回中国。", "sourceKeys": ["forestry-2026-11-28-ranran-belgium"]}
+      ]
     },
     {
       "pandaSlug": "bao-di",
@@ -7022,7 +7300,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pairi-daiza-ranran-upcoming"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-pairi-daiza-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-08-08", "toPlaceSlug": "pairi-daiza", "summary": "在比利时天堂公园出生，雄性龙凤胎之一，父母为好好与星徽。", "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]},
+        {"eventKey": "return-bifengxia-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-12-11", "fromPlaceSlug": "pairi-daiza", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与宝妹一同按约定回国，抵达熊猫中心雅安碧峰峡基地。", "sourceKeys": ["pandapia-baomei", "forestry-2026-11-28-ranran-belgium"]}
+      ]
     },
     {
       "pandaSlug": "bao-mei",
@@ -7062,7 +7344,11 @@
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pairi-daiza-ranran-upcoming"]
         }
-      }
+      },
+      "lifeEvents": [
+        {"eventKey": "birth-pairi-daiza-2019", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2019-08-08", "toPlaceSlug": "pairi-daiza", "summary": "在比利时天堂公园出生，雌性龙凤胎之一，父母为好好与星徽。", "sourceKeys": ["xinhua-2019-belgium-twins", "pandapia-baomei"]},
+        {"eventKey": "return-bifengxia-2024", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2024-12-11", "fromPlaceSlug": "pairi-daiza", "toPlaceSlug": "ccrcgp-bifengxia-base", "summary": "与宝弟一同按约定回国，抵达熊猫中心雅安碧峰峡基地。", "sourceKeys": ["pandapia-baomei", "forestry-2026-11-28-ranran-belgium"]}
+      ]
     },
     {
       "pandaSlug": "oreo-chengdu-2012",
