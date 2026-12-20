@@ -1,16 +1,19 @@
-// Public reads are identical for every caller until a delivery change. The result
-// lives in isolate memory, keyed by a generation. Publishing, rollback, suspension,
-// and resource takedown bump it as soon as the write commits, and the purge cycle
-// bumps it again before clearing the Web edge cache. HTTP isolates in this region
-// (the API Worker is pinned to one) see the new generation on their next read.
+// Public reads are identical for every caller until a delivery change. Results live
+// in isolate memory keyed by generation. Local writes and the purge cycle bump the
+// PoP-local Cache API generation, while optional DB generation revalidation covers
+// isolates in other PoPs (for example, scheduled() running outside remote-NRT).
 
 const GENERATION_URL = "https://public-read.internal/generation";
 const DEFAULT_MAX_ENTRIES = 512;
 const DEFAULT_MAX_KEY_LENGTH = 256;
+export const DEFAULT_GENERATION_TTL_MS = 15_000;
 
 export interface PublicReadCacheOptions {
   maxEntries?: number;
   maxKeyLength?: number;
+  loadGeneration?: () => Promise<string>;
+  generationTtlMs?: number;
+  now?: () => number;
 }
 
 function normalizeLimit(value: number | undefined, fallback: number): number {
@@ -72,13 +75,24 @@ async function bumpSharedGeneration(): Promise<string> {
 export class PublicReadCache {
   public readonly maxEntries: number;
   public readonly maxKeyLength: number;
+  private readonly loadGeneration: (() => Promise<string>) | undefined;
+  private readonly generationTtlMs: number;
+  private readonly now: () => number;
   private generation = "0";
+  private sharedGeneration = "0";
+  private remoteGeneration: string | undefined;
+  private remoteCheckedAt = -Infinity;
+  private remoteLoad: Promise<string> | undefined;
+  private invalidateEpoch = 0;
   private readonly values = new Map<string, Cached<unknown>>();
   private readonly loads = new Map<string, Promise<unknown>>();
 
   public constructor(options: PublicReadCacheOptions = {}) {
     this.maxEntries = normalizeLimit(options.maxEntries, DEFAULT_MAX_ENTRIES);
     this.maxKeyLength = normalizeLimit(options.maxKeyLength, DEFAULT_MAX_KEY_LENGTH);
+    this.loadGeneration = options.loadGeneration;
+    this.generationTtlMs = normalizeLimit(options.generationTtlMs, DEFAULT_GENERATION_TTL_MS);
+    this.now = options.now ?? (() => Date.now());
   }
 
   public get size(): number {
@@ -119,7 +133,21 @@ export class PublicReadCache {
   // follows the purge then reloads from Postgres instead of refilling the edge
   // with the previous release.
   public async invalidate(): Promise<void> {
-    this.generation = await bumpSharedGeneration();
+    const epoch = (this.invalidateEpoch += 1);
+    this.remoteGeneration = undefined;
+    this.remoteCheckedAt = -Infinity;
+    this.remoteLoad = undefined;
+    if (this.loadGeneration !== undefined) {
+      this.generation = `invalidated:${epoch}`;
+    }
+    this.values.clear();
+    this.loads.clear();
+
+    const nextShared = await bumpSharedGeneration();
+    if (this.invalidateEpoch !== epoch) return;
+    this.sharedGeneration = nextShared;
+    this.generation =
+      this.loadGeneration === undefined ? nextShared : `${nextShared}:invalidated:${epoch}`;
     this.values.clear();
     this.loads.clear();
   }
@@ -139,12 +167,63 @@ export class PublicReadCache {
   }
 
   private async currentGeneration(): Promise<string> {
-    const shared = await readSharedGeneration();
-    if (shared !== this.generation) {
-      this.generation = shared;
-      this.values.clear();
-      this.loads.clear();
+    if (this.loadGeneration === undefined) {
+      const shared = await readSharedGeneration();
+      if (shared !== this.generation) {
+        this.generation = shared;
+        this.sharedGeneration = shared;
+        this.values.clear();
+        this.loads.clear();
+      }
+      return this.generation;
     }
-    return this.generation;
+
+    for (;;) {
+      const shared = await readSharedGeneration();
+      if (
+        shared === this.sharedGeneration &&
+        this.remoteGeneration !== undefined &&
+        this.generationTtlMs > 0 &&
+        this.now() - this.remoteCheckedAt < this.generationTtlMs
+      ) {
+        return this.generation;
+      }
+
+      const epochBefore = this.invalidateEpoch;
+      const remote = await this.readRemoteGeneration();
+      const currentShared = await readSharedGeneration();
+      if (this.invalidateEpoch !== epochBefore) continue;
+
+      const combined = `${currentShared}:${remote}`;
+      this.sharedGeneration = currentShared;
+      this.remoteGeneration = remote;
+      if (combined !== this.generation) {
+        this.generation = combined;
+        this.values.clear();
+        this.loads.clear();
+      }
+      return this.generation;
+    }
+  }
+
+  private readRemoteGeneration(): Promise<string> {
+    if (this.remoteLoad !== undefined) return this.remoteLoad;
+    const loader = this.loadGeneration;
+    if (loader === undefined) return Promise.resolve("");
+    const startedEpoch = this.invalidateEpoch;
+    // Stamp when the read begins so a slow DB round trip cannot stretch past settleWindowMs.
+    const startedAt = this.now();
+    const promise = loader()
+      .then((value) => {
+        if (this.invalidateEpoch === startedEpoch) {
+          this.remoteCheckedAt = startedAt;
+        }
+        return value;
+      })
+      .finally(() => {
+        if (this.remoteLoad === promise) this.remoteLoad = undefined;
+      });
+    this.remoteLoad = promise;
+    return promise;
   }
 }

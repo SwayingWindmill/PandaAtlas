@@ -12,17 +12,35 @@ export interface PublicCacheConsumerResult {
   duplicates: number;
 }
 
+export interface PublicCacheConsumerOptions {
+  loadChangedAtMs?: () => Promise<number | undefined>;
+  settleWindowMs?: number;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
 // Every queued delivery change is covered by one purge. Messages are archived only after the purge
 // succeeds, so a failed purge is retried once their visibility timeout expires. A message that names
 // no event is covered by the purge too, so it is archived without a receipt rather than blocking.
 export class PublicCacheConsumerService {
   private readonly invalidators: (() => void)[] = [];
+  private readonly loadChangedAtMs: (() => Promise<number | undefined>) | undefined;
+  private readonly settleWindowMs: number;
+  private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
 
   public constructor(
     private readonly database: DatabaseService,
     private readonly pgmq: PgmqService,
     private readonly publicReadCache: PublicReadCache,
-  ) {}
+    options: PublicCacheConsumerOptions = {},
+  ) {
+    this.loadChangedAtMs = options.loadChangedAtMs;
+    const rawSettleWindow = options.settleWindowMs ?? 0;
+    this.settleWindowMs = Number.isFinite(rawSettleWindow) ? Math.max(0, rawSettleWindow) : 0;
+    this.now = options.now ?? (() => Date.now());
+    this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  }
 
   public registerInvalidator(invalidate: () => void): void {
     this.invalidators.push(invalidate);
@@ -37,6 +55,15 @@ export class PublicCacheConsumerService {
     await this.publicReadCache.invalidate();
     for (const invalidate of this.invalidators) {
       invalidate();
+    }
+    if (this.settleWindowMs > 0 && this.loadChangedAtMs !== undefined) {
+      const changedAtMs = await this.loadChangedAtMs();
+      if (changedAtMs !== undefined) {
+        const remainingMs = changedAtMs + this.settleWindowMs - this.now();
+        if (remainingMs > 0) {
+          await this.sleep(Math.min(remainingMs, this.settleWindowMs));
+        }
+      }
     }
     await publicCache.purge();
     let duplicates = 0;
