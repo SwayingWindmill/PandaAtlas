@@ -1,8 +1,16 @@
+import { sql } from "kysely";
 import type { DatabaseService } from "../../../platform/database/database.service.js";
 
 export interface PublicDeliveryState {
   token: string;
   changedAtMs: number | undefined;
+}
+
+interface DeliveryStateRow {
+  release_id: string | null;
+  release_updated_at: unknown;
+  control_count: string | number | null;
+  control_updated_at: unknown;
 }
 
 function toEpochMs(value: unknown): number | undefined {
@@ -23,26 +31,24 @@ function timestampToken(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
+// One round trip over Hyperdrive. delivery_control_events is append-only for zhipanda_app,
+// so count(*) catches same-millisecond UUIDv4 inserts and clock skew across isolates.
 export async function loadPublicDeliveryState(database: DatabaseService): Promise<PublicDeliveryState> {
-  const current = await database.db
-    .selectFrom("publication.current_release")
-    .select(["release_id", "updated_at"])
-    .where("singleton", "=", true)
-    .executeTakeFirst();
-  const latestControl = await database.db
-    .selectFrom("publication.delivery_control_events")
-    .select(["control_event_id", "occurred_at"])
-    .orderBy("occurred_at", "desc")
-    .orderBy("control_event_id", "desc")
-    .limit(1)
-    .executeTakeFirst();
+  const result = await sql<DeliveryStateRow>`
+    select
+      (select release_id::text from publication.current_release where singleton = true limit 1) as release_id,
+      (select updated_at from publication.current_release where singleton = true limit 1) as release_updated_at,
+      count(*)::text as control_count,
+      max(occurred_at) as control_updated_at
+    from publication.delivery_control_events
+  `.execute(database.db);
+  const row = result.rows[0];
 
-  const releasePart = current === undefined ? "none" : `${current.release_id}:${timestampToken(current.updated_at)}`;
-  const controlPart =
-    latestControl === undefined
-      ? "none"
-      : `${latestControl.control_event_id}:${timestampToken(latestControl.occurred_at)}`;
-  const timestamps = [toEpochMs(current?.updated_at), toEpochMs(latestControl?.occurred_at)].filter(
+  const releasePart =
+    row?.release_id == null ? "none" : `${row.release_id}:${timestampToken(row.release_updated_at)}`;
+  const controlCount = row?.control_count == null ? "0" : String(row.control_count);
+  const controlPart = `${controlCount}:${timestampToken(row?.control_updated_at)}`;
+  const timestamps = [toEpochMs(row?.release_updated_at), toEpochMs(row?.control_updated_at)].filter(
     (ms): ms is number => ms !== undefined,
   );
   const changedAtMs = timestamps.length > 0 ? Math.max(...timestamps) : undefined;

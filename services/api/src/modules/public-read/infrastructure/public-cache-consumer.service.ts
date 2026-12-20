@@ -36,7 +36,8 @@ export class PublicCacheConsumerService {
     options: PublicCacheConsumerOptions = {},
   ) {
     this.loadChangedAtMs = options.loadChangedAtMs;
-    this.settleWindowMs = Math.max(0, options.settleWindowMs ?? 0);
+    const rawSettleWindow = options.settleWindowMs ?? 0;
+    this.settleWindowMs = Number.isFinite(rawSettleWindow) ? Math.max(0, rawSettleWindow) : 0;
     this.now = options.now ?? (() => Date.now());
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }

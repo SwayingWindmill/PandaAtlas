@@ -1,5 +1,13 @@
 import { ExpressAdapter, type NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
+import {
+  Kysely,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  type DatabaseConnection,
+  type Driver,
+} from "kysely";
 import { describe, expect, it } from "vitest";
 
 import { AppModule } from "../src/app.module.js";
@@ -155,18 +163,118 @@ describe("PublicReadCache", () => {
     }
   });
 
-  it("coalesces concurrent generation loads, retries after rejection, and ignores pre-invalidate generation loads", async () => {
+  it("stamps remoteCheckedAt at request start so a slow DB read cannot extend past TTL", async () => {
+    const previous = (globalThis as { caches?: unknown }).caches;
+    delete (globalThis as { caches?: unknown }).caches;
+    try {
+      let nowMs = 0;
+      let token = "rel-1:0|0:";
+      let generationLoads = 0;
+      let resolveSlow: ((value: string) => void) | undefined;
+      const cache = new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => {
+          generationLoads += 1;
+          if (generationLoads === 1) {
+            return new Promise<string>((resolve) => {
+              resolveSlow = resolve;
+            });
+          }
+          return Promise.resolve(token);
+        },
+      });
+
+      const first = cache.remember("currentRelease", () => Promise.resolve("v1"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      nowMs = 2_000;
+      resolveSlow?.(token);
+      await expect(first).resolves.toBe("v1");
+      expect(generationLoads).toBe(1);
+
+      token = "rel-2:100|0:";
+      nowMs = 14_999;
+      await expect(cache.remember("currentRelease", () => Promise.resolve("v2"))).resolves.toBe("v1");
+      expect(generationLoads).toBe(1);
+
+      nowMs = 15_000;
+      await expect(cache.remember("currentRelease", () => Promise.resolve("v2"))).resolves.toBe("v2");
+      expect(generationLoads).toBe(2);
+    } finally {
+      if (previous !== undefined) (globalThis as { caches?: unknown }).caches = previous;
+    }
+  });
+
+  it("combines caches.default with DB generation revalidation for same-PoP and cross-PoP updates", async () => {
+    const store = new Map<string, Response>();
+    const previous = (globalThis as { caches?: unknown }).caches;
+    (globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: (request: Request) => Promise.resolve(store.get(request.url)?.clone()),
+        put: (request: Request, response: Response) => {
+          store.set(request.url, response.clone());
+          return Promise.resolve();
+        },
+      },
+    };
+    try {
+      let nowMs = 0;
+      let token = "rel-1:100|0:";
+      let reads = 0;
+      const load = () => {
+        reads += 1;
+        return Promise.resolve(`release-${reads}`);
+      };
+      const writer = new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => Promise.resolve(token),
+      });
+      const reader = new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => Promise.resolve(token),
+      });
+
+      await expect(writer.remember("currentRelease", load)).resolves.toBe("release-1");
+      await expect(reader.remember("currentRelease", load)).resolves.toBe("release-2");
+      await expect(reader.remember("currentRelease", load)).resolves.toBe("release-2");
+      expect(reads).toBe(2);
+
+      // Same-PoP invalidate clears reader within TTL via caches.default.
+      nowMs = 1_000;
+      await writer.invalidate();
+      await expect(reader.remember("currentRelease", load)).resolves.toBe("release-3");
+      expect(reads).toBe(3);
+
+      // Cross-PoP DB-only change (no caches.default bump) takes effect when TTL elapses.
+      token = "rel-2:200|0:";
+      nowMs = 15_999;
+      await expect(reader.remember("currentRelease", load)).resolves.toBe("release-3");
+      nowMs = 16_000;
+      await expect(reader.remember("currentRelease", load)).resolves.toBe("release-4");
+      expect(reads).toBe(4);
+    } finally {
+      if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
+      else (globalThis as { caches?: unknown }).caches = previous;
+    }
+  });
+
+  it("coalesces concurrent generation loads, retries after rejection, and ignores stale double-invalidated loads", async () => {
     const previous = (globalThis as { caches?: unknown }).caches;
     delete (globalThis as { caches?: unknown }).caches;
     try {
       let nowMs = 0;
       let generationLoads = 0;
-      let failNext = true;
-      let resolveStale: ((value: string) => void) | undefined;
-      let resolveFresh: ((value: string) => void) | undefined;
-      let markStaleStarted: (() => void) | undefined;
-      const staleStarted = new Promise<void>((resolve) => {
-        markStaleStarted = resolve;
+      let resolveL1: ((value: string) => void) | undefined;
+      let resolveL2: ((value: string) => void) | undefined;
+      let markL1Started: (() => void) | undefined;
+      let markL2Started: (() => void) | undefined;
+      const l1Started = new Promise<void>((resolve) => {
+        markL1Started = resolve;
+      });
+      const l2Started = new Promise<void>((resolve) => {
+        markL2Started = resolve;
       });
       const cache = new PublicReadCache({
         generationTtlMs: 15_000,
@@ -176,19 +284,19 @@ describe("PublicReadCache", () => {
           if (generationLoads <= 2) {
             return Promise.resolve("gen-1");
           }
-          if (failNext && generationLoads === 3) {
-            failNext = false;
+          if (generationLoads === 3) {
             return Promise.reject(new Error("db hiccup"));
           }
           if (generationLoads === 4) {
-            markStaleStarted?.();
+            markL1Started?.();
             return new Promise<string>((resolve) => {
-              resolveStale = resolve;
+              resolveL1 = resolve;
             });
           }
           if (generationLoads === 5) {
+            markL2Started?.();
             return new Promise<string>((resolve) => {
-              resolveFresh = resolve;
+              resolveL2 = resolve;
             });
           }
           return Promise.resolve("gen-2");
@@ -210,55 +318,100 @@ describe("PublicReadCache", () => {
       await expect(cache.remember("k", () => Promise.resolve("v3"))).rejects.toThrow("db hiccup");
       expect(generationLoads).toBe(3);
 
-      const staleRead = cache.remember("k", () => Promise.resolve("v4"));
-      await staleStarted;
+      const staleRead = cache.remember("k", () => Promise.resolve("v-stale"));
+      await l1Started;
       expect(generationLoads).toBe(4);
       await cache.invalidate();
-      resolveStale?.("gen-1");
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(generationLoads).toBe(5);
-      resolveFresh?.("gen-2");
-      await expect(staleRead).resolves.toBe("v4");
+      resolveL1?.("gen-1");
+      await l2Started;
       expect(generationLoads).toBe(5);
 
-      await expect(cache.remember("k", () => Promise.resolve("v5"))).resolves.toBe("v4");
-      expect(generationLoads).toBe(5);
+      // Second invalidate completes while L2 is still in flight; R2 populates gen-2 / v-fresh.
+      await cache.invalidate();
+      await expect(cache.remember("k", () => Promise.resolve("v-fresh"))).resolves.toBe("v-fresh");
+      expect(generationLoads).toBe(6);
+
+      // Late L2 must not overwrite gen-2 or evict v-fresh; staleRead retries into gen-2.
+      resolveL2?.("gen-1");
+      await expect(staleRead).resolves.toBe("v-fresh");
+      let reloads = 0;
+      await expect(
+        cache.remember("k", () => {
+          reloads += 1;
+          return Promise.resolve("v-should-not-load");
+        }),
+      ).resolves.toBe("v-fresh");
+      expect(reloads).toBe(0);
     } finally {
       if (previous !== undefined) (globalThis as { caches?: unknown }).caches = previous;
     }
   });
 
-  it("loads delivery state tokens and timestamps for Date, ISO string, and missing rows", async () => {
+  it("loads delivery state in one SQL query using append-only control count and max timestamp", async () => {
+    const queries: string[] = [];
+    let currentRows: Array<Record<string, unknown>> = [];
+    const connection: DatabaseConnection = {
+      executeQuery: <R>(compiled: { sql: string }) => {
+        queries.push(compiled.sql);
+        return Promise.resolve({ rows: currentRows as R[] });
+      },
+      streamQuery: () => {
+        throw new Error("streamQuery is not used");
+      },
+    };
+    const driver: Driver = {
+      init: () => Promise.resolve(),
+      acquireConnection: () => Promise.resolve(connection),
+      beginTransaction: () => Promise.resolve(),
+      commitTransaction: () => Promise.resolve(),
+      rollbackTransaction: () => Promise.resolve(),
+      releaseConnection: () => Promise.resolve(),
+      destroy: () => Promise.resolve(),
+    };
+    const db = new Kysely({
+      dialect: {
+        createAdapter: () => new PostgresAdapter(),
+        createDriver: () => driver,
+        createIntrospector: (kysely) => new PostgresIntrospector(kysely),
+        createQueryCompiler: () => new PostgresQueryCompiler(),
+      },
+    });
     const d1 = new Date("2026-12-20T11:41:44.000Z");
     const iso2 = "2026-12-20T11:42:00.000Z";
-    const populatedDb = chain((table) => {
-      if (table === "publication.current_release") {
-        return { release_id: "rel-1", updated_at: d1 };
-      }
-      if (table === "publication.delivery_control_events") {
-        return { control_event_id: "ctrl-9", occurred_at: iso2 };
-      }
-      return undefined;
-    });
-    await expect(loadPublicDeliveryState({ db: populatedDb } as never)).resolves.toEqual({
-      token: `rel-1:${d1.getTime()}|ctrl-9:${Date.parse(iso2)}`,
+
+    currentRows = [
+      { release_id: "rel-1", release_updated_at: d1, control_count: "2", control_updated_at: iso2 },
+    ];
+    const first = await loadPublicDeliveryState({ db } as never);
+    expect(first).toEqual({
+      token: `rel-1:${d1.getTime()}|2:${Date.parse(iso2)}`,
       changedAtMs: Date.parse(iso2),
     });
+    expect(queries).toHaveLength(1);
+    expect(queries[0]).toContain("publication.current_release");
+    expect(queries[0]).toContain("publication.delivery_control_events");
+    expect(queries[0]).toContain("count(*)");
+    expect(queries[0]).toContain("max(occurred_at)");
 
-    const emptyDb = chain(() => undefined);
-    await expect(loadPublicDeliveryState({ db: emptyDb } as never)).resolves.toEqual({
-      token: "none|none",
+    // Same millisecond timestamp with an extra appended event changes token via control_count.
+    currentRows = [
+      { release_id: "rel-1", release_updated_at: d1, control_count: "3", control_updated_at: iso2 },
+    ];
+    const afterSameMsInsert = await loadPublicDeliveryState({ db } as never);
+    expect(afterSameMsInsert.token).toBe(`rel-1:${d1.getTime()}|3:${Date.parse(iso2)}`);
+    expect(afterSameMsInsert.token).not.toBe(first.token);
+
+    currentRows = [{ release_id: null, release_updated_at: null, control_count: "0", control_updated_at: null }];
+    await expect(loadPublicDeliveryState({ db } as never)).resolves.toEqual({
+      token: "none|0:",
       changedAtMs: undefined,
     });
 
-    const releaseOnlyDb = chain((table) => {
-      if (table === "publication.current_release") {
-        return { release_id: "rel-2", updated_at: "not-a-date" };
-      }
-      return undefined;
-    });
-    await expect(loadPublicDeliveryState({ db: releaseOnlyDb } as never)).resolves.toEqual({
-      token: "rel-2:not-a-date|none",
+    currentRows = [
+      { release_id: "rel-2", release_updated_at: "not-a-date", control_count: "0", control_updated_at: null },
+    ];
+    await expect(loadPublicDeliveryState({ db } as never)).resolves.toEqual({
+      token: "rel-2:not-a-date|0:",
       changedAtMs: undefined,
     });
   });
