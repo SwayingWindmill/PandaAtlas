@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { Icon } from "@/components/icon";
@@ -10,6 +11,12 @@ import { track } from "@/features/analytics/analytics";
 import { setFollowing, useFollowed } from "@/features/engagement/favorites";
 import { guestSeenQueryOptions, setGuestFollowing, setGuestSeen } from "@/features/engagement/guest-store";
 import { loadSeen, localToday, markSeen, seenIdsQueryKey, shortDay, unmarkSeen } from "@/features/engagement/seen";
+import {
+  handleFirstFollowPushDecision,
+  shouldPromptAfterFirstFollow,
+} from "@/features/notifications/first-follow-push-prompt";
+import { FirstFollowPushPrompt } from "@/features/notifications/first-follow-push-prompt-sheet";
+import { checkNativePushPermission, registerPushDeviceForAccount } from "@/features/notifications/push";
 import { useSession } from "@/features/session/session";
 import { selectionHaptic, successHaptic, tapHaptic } from "@/lib/haptics";
 
@@ -81,41 +88,102 @@ export function PandaActions({
   });
 
   const following = followed?.has(pandaId) ?? false;
+  const mountedRef = useRef(true);
+  const promptedRef = useRef(false);
+  const promptCheckPendingRef = useRef(false);
+  const accountIdRef = useRef<string | null>(signedIn ? accountId : null);
+  const [promptAccountId, setPromptAccountId] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    accountIdRef.current = signedIn ? accountId : null;
+  }, [accountId, signedIn]);
+
+  const maybePromptFirstFollowPush = (targetAccountId: string, followPromise: Promise<boolean>) => {
+    if (promptedRef.current || promptCheckPendingRef.current || promptAccountId !== null) return;
+    promptCheckPendingRef.current = true;
+    void shouldPromptAfterFirstFollow({
+      signedIn: true,
+      followPromise,
+      checkPermission: checkNativePushPermission,
+    })
+      .then((shouldPrompt) => {
+        if (!shouldPrompt) return;
+        if (!mountedRef.current || promptedRef.current || accountIdRef.current !== targetAccountId) return;
+        setPromptAccountId(targetAccountId);
+      })
+      .finally(() => {
+        promptCheckPendingRef.current = false;
+      });
+  };
+
+  const resolvePrompt = (action: "enable" | "dismiss") => {
+    if (promptedRef.current) return;
+    promptedRef.current = true;
+    const targetAccountId = promptAccountId;
+    const canEnable = action === "enable" && signedIn && targetAccountId === accountId;
+    handleFirstFollowPushDecision({
+      action: canEnable ? "enable" : "dismiss",
+      accountId: targetAccountId ?? accountId,
+      close: () => {
+        if (mountedRef.current) setPromptAccountId(null);
+      },
+      enablePush: registerPushDeviceForAccount,
+    });
+  };
 
   if (deceased) return null;
 
   return (
-    <View className={row}>
-      <Button
-        variant={following ? "secondary" : "default"}
-        className="px-5"
-        style={fill}
-        disabled={(!signedIn && !signedOut) || followed === null}
-        accessibilityLabel={following ? `已关注${name}，点按取消` : `关注${name}`}
-        onPress={() => {
-          tapHaptic();
-          if (!signedIn && !signedOut) return;
-          if (!following) track("panda_follow", { slug });
-          if (signedIn) void setFollowing(state.accountId, pandaId, !following);
-          else void setGuestFollowing(pandaId, !following);
-        }}
-      >
-        <Icon icon={Heart} size="subhead" tone={following ? "label" : "onButton"} strokeWidth={2} />
-        <Text className="text-body font-semibold">{following ? "已关注" : "关注"}</Text>
-      </Button>
-      <Button
-        variant="secondary"
-        className="bg-card px-4"
-        style={half}
-        disabled={(!signedIn && !signedOut) || toggleSeen.isPending || seen === undefined}
-        accessibilityLabel={seen ? `${seen.seenOn ? shortDay(seen.seenOn) : ""}见过${name}，点按取消` : `记下见过${name}`}
-        onPress={() => toggleSeen.mutate()}
-      >
-        <Icon icon={Eye} size="subhead" tone="label" strokeWidth={2} />
-        <Text className="text-body font-semibold" numberOfLines={1}>
-          {seen ? `见过${seen.seenOn ? `　${shortDay(seen.seenOn)}` : ""}` : "见过"}
-        </Text>
-      </Button>
-    </View>
+    <>
+      <View className={row}>
+        <Button
+          variant={following ? "secondary" : "default"}
+          className="px-5"
+          style={fill}
+          disabled={(!signedIn && !signedOut) || followed === null}
+          accessibilityLabel={following ? `已关注${name}，点按取消` : `关注${name}`}
+          onPress={() => {
+            tapHaptic();
+            if (!signedIn && !signedOut) return;
+            if (!following) track("panda_follow", { slug });
+            if (signedIn) {
+              const followPromise = setFollowing(state.accountId, pandaId, !following);
+              if (!following) maybePromptFirstFollowPush(state.accountId, followPromise);
+            } else {
+              void setGuestFollowing(pandaId, !following);
+            }
+          }}
+        >
+          <Icon icon={Heart} size="subhead" tone={following ? "label" : "onButton"} strokeWidth={2} />
+          <Text className="text-body font-semibold">{following ? "已关注" : "关注"}</Text>
+        </Button>
+        <Button
+          variant="secondary"
+          className="bg-card px-4"
+          style={half}
+          disabled={(!signedIn && !signedOut) || toggleSeen.isPending || seen === undefined}
+          accessibilityLabel={seen ? `${seen.seenOn ? shortDay(seen.seenOn) : ""}见过${name}，点按取消` : `记下见过${name}`}
+          onPress={() => toggleSeen.mutate()}
+        >
+          <Icon icon={Eye} size="subhead" tone="label" strokeWidth={2} />
+          <Text className="text-body font-semibold" numberOfLines={1}>
+            {seen ? `见过${seen.seenOn ? `　${shortDay(seen.seenOn)}` : ""}` : "见过"}
+          </Text>
+        </Button>
+      </View>
+      <FirstFollowPushPrompt
+        visible={signedIn && promptAccountId === accountId}
+        pandaName={name}
+        onEnable={() => resolvePrompt("enable")}
+        onDismiss={() => resolvePrompt("dismiss")}
+      />
+    </>
   );
 }
