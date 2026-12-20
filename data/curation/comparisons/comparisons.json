@@ -1,6 +1,102 @@
 {
-  "version": "2026.11.22.1",
+  "version": "2026.12.20.2",
   "items": [
+    {
+      "id": "2026-12-20-yu-ke-yu-ai",
+      "status": "published",
+      "title": "渝可和渝爱，重庆龙凤胎",
+      "dek": "2022 年 7 月 22 日生于重庆，背心有缺口的是渝可",
+      "pandaSlugs": ["yu-ke-chongqing-2022", "yu-ai-chongqing-2022"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-rui-bao-hui-bao",
+      "status": "published",
+      "title": "睿宝和辉宝，旅韩双胞胎",
+      "dek": "2023 年 7 月生于韩国，2026 年 12 月回国",
+      "pandaSlugs": ["rui-bao", "hui-bao"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-meng-lan-meng-da",
+      "status": "published",
+      "title": "萌兰和萌大，同母兄弟",
+      "dek": "同母萌萌；萌大 2013 年生，萌兰 2015 年生",
+      "pandaSlugs": ["meng-lan", "meng-da-beijing-2013"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-meng-da-meng-er",
+      "status": "published",
+      "title": "萌大和萌二，北动双胞胎",
+      "dek": "2013 年 8 月 22 日同日出生，为雄性双胞胎",
+      "pandaSlugs": ["meng-da-beijing-2013", "meng-er-beijing-2013"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-fu-bao-xiang-xiang",
+      "status": "published",
+      "title": "福宝和香香，归国海归派",
+      "dek": "香香 2023 年自日归国，福宝 2024 年自韩归国",
+      "pandaSlugs": ["fu-bao", "xiang-xiang"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-qizai-ya-ya",
+      "status": "published",
+      "title": "七仔和丫丫，秦岭与北京",
+      "dek": "七仔是棕色秦岭大熊猫，丫丫 2023 年回北京动物园",
+      "pandaSlugs": ["qizai-qinling", "ya-ya-memphis"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-meng-meng-shuai-shuai",
+      "status": "published",
+      "title": "萌萌和帅帅，长隆姐弟",
+      "dek": "2014 年 7 月 29 日长隆三胞胎，大姐萌萌二弟帅帅",
+      "pandaSlugs": ["meng-meng-chimelong-2014", "shuai-shuai-chimelong-2014"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-shuai-shuai-ku-ku",
+      "status": "published",
+      "title": "帅帅和酷酷，长隆兄弟",
+      "dek": "2014 年 7 月 29 日同胎生于长隆，母为菊笑",
+      "pandaSlugs": ["shuai-shuai-chimelong-2014", "ku-ku-chimelong-2014"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-fei-yun-jin-hu",
+      "status": "published",
+      "title": "飞云和金虎，大连同龄伙伴",
+      "dek": "均生于 2010 年 7 月，2012 年同赴大连森林动物园",
+      "pandaSlugs": ["fei-yun-dalian-774", "jin-hu-dalian-768"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-ai-bao-le-bao",
+      "status": "published",
+      "title": "爱宝和乐宝，旅韩夫妻档",
+      "dek": "乐宝 2012 年生、爱宝 2013 年生，2016 年赴韩",
+      "pandaSlugs": ["ai-bao", "le-bao"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-huanlili-yuandudu",
+      "status": "published",
+      "title": "欢黎黎和圆嘟嘟，法生双胞胎",
+      "dek": "2021 年 8 月生于法国，2026 年 12 月回国",
+      "pandaSlugs": ["huanlili", "yuandudu"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
+    {
+      "id": "2026-12-20-qi-yi-fu-wan",
+      "status": "published",
+      "title": "奇一和福菀，成都两代双胞胎",
+      "dek": "奇一 2016 年生，福菀 2022 年生，均生于成都",
+      "pandaSlugs": ["qi-yi-chengdu-2016", "fu-wan-chengdu-2022"],
+      "updatedAt": "2026-12-20T22:15:00+08:00"
+    },
     {
       "id": "2026-11-22-he-hua-he-ye",
       "status": "published",

@@ -1,6 +1,6 @@
 {
   "$comment": "科普文章、名词解释、认脸指南、认脸挑战和月度主题。文章沿用撰稿稿的结构，见 ARTICLE_SCHEMA.md。Edit this file, run python scripts/curation/validate_learning_content.py, and after merging write it to the database with the curation.learning batch operation (new version for changed content). Every entry is published as of 2026.11.01 (PR #765). An entry set back to draft stays in the database and is left out of GET /api/v2/learning. 2026.11.18.1 removes retired cards and topics subtypes whose content is already covered in articles and terms.",
-  "version": "2026.11.18.1",
+  "version": "2026.12.20.2",
   "articles": [
     {
       "slug": "black-eye-patches",
@@ -5699,6 +5699,542 @@
           "citedOn": "2026-10-31"
         }
       ]
+    },
+    {
+      "slug": "qing-bao",
+      "status": "published",
+      "pandaSlug": "qing-bao",
+      "title": {
+        "zh": "青宝",
+        "en": "Qing Bao"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "体型比宝力小巧，两颊毛发比宝力更蓬松。",
+            "en": "She is smaller than Bao Li, with fluffier cheeks."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "左侧臀部白毛里有两块明显的深色斑（“胎记”）。",
+            "en": "She has two distinctive dark patches in the white fur on her left hip."
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "眼斑比宝力窄，尖端外翘程度不如宝力明显。",
+            "en": "Her eye patches are narrower and flare out less than Bao Li's."
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "史密森尼国家动物园：怎样区分两只大熊猫",
+            "en": "Smithsonian's National Zoo: How Can You Tell the Giant Pandas Apart?"
+          },
+          "url": "https://nationalzoo.si.edu/animals/news/how-can-you-tell-giant-pandas-apart",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "meng-lan",
+      "status": "published",
+      "pandaSlug": "meng-lan",
+      "title": {
+        "zh": "萌兰",
+        "en": "Meng Lan"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "有一对显眼的扇形招风耳。",
+            "en": "He has a prominent pair of fan-shaped, protruding ears."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "重庆科技报：分辨大熊猫也有技巧（2023-05-09）",
+            "en": "Chongqing Science and Technology News: Tips for telling giant pandas apart (2023-05-09)"
+          },
+          "url": "https://epaper.cqrb.cn/kjb/2023-05/09/04/content_kj_285250.htm",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "fu-bao",
+      "status": "published",
+      "pandaSlug": "fu-bao",
+      "title": {
+        "zh": "福宝",
+        "en": "Fu Bao"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "五边形圆脸，脸部带有一处野生“美人痣”，头顶有一撮翘起的“小揪揪”。",
+            "en": "She has a pentagonal round face, a small beauty-mark spot, and a tuft of fur on top of her head."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "黑色眼斑轮廓被形容为“小鸟眼圈”。",
+            "en": "Her black eye patches are described as bird-shaped."
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "四川在线：用一本书迎接福宝，《熊猫福宝》来了！（2024-06-12）",
+            "en": "Sichuan Online: Welcoming Fu Bao with a book (2024-06-12)"
+          },
+          "url": "https://sichuan.scol.com.cn/ggxw/202406/82544701.html",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "le-bao",
+      "status": "published",
+      "pandaSlug": "le-bao",
+      "title": {
+        "zh": "乐宝",
+        "en": "Le Bao"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "脸型偏圆，饲养员称他为圆脸“帅哥”。",
+            "en": "He has a round face; keepers describe him as handsome."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "新华网：通讯：生日快乐！——记旅韩大熊猫“爱宝”“乐宝”生日会（2017-07-12）",
+            "en": "Xinhua: Birthday party for Ai Bao and Le Bao in South Korea (2017-07-12)"
+          },
+          "url": "https://www.xinhuanet.com/world/2017-07/12/c_1121309508.htm",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "yun-chuan",
+      "status": "published",
+      "pandaSlug": "yun-chuan",
+      "title": {
+        "zh": "云川",
+        "en": "Yun Chuan"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "体型略大于鑫宝，最易辨认的特征是偏长且略尖的鼻子（吻部）。",
+            "en": "He is slightly larger than Xin Bao and identifiable by his long, slightly pointed nose."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "圣迭戈动物园：Giant Pandas at the San Diego Zoo",
+            "en": "San Diego Zoo: Giant Pandas at the San Diego Zoo"
+          },
+          "url": "https://zoo.sandiegozoo.org/giant-pandas",
+          "citedOn": "2026-12-20"
+        },
+        {
+          "title": {
+            "zh": "圣迭戈动物园野生动物联盟：云川与鑫宝入园一周年回顾（2025-08-07）",
+            "en": "San Diego Zoo Wildlife Alliance: A Year of Xin Bao and Yun Chuan (2025-08-07)"
+          },
+          "url": "https://sandiegozoowildlifealliance.org/story-hub/2025/08/07/looking-back",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "xin-bao",
+      "status": "published",
+      "pandaSlug": "xin-bao",
+      "title": {
+        "zh": "鑫宝",
+        "en": "Xin Bao"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "体型略小于云川，脸大而圆润。",
+            "en": "She is slightly smaller than Yun Chuan and recognized by her large, round face."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "一对大而蓬松的耳朵。",
+            "en": "She has big, fluffy ears."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "圣迭戈动物园：Giant Pandas at the San Diego Zoo",
+            "en": "San Diego Zoo: Giant Pandas at the San Diego Zoo"
+          },
+          "url": "https://zoo.sandiegozoo.org/giant-pandas",
+          "citedOn": "2026-12-20"
+        },
+        {
+          "title": {
+            "zh": "圣迭戈动物园野生动物联盟：云川与鑫宝入园一周年回顾（2025-08-07）",
+            "en": "San Diego Zoo Wildlife Alliance: A Year of Xin Bao and Yun Chuan (2025-08-07)"
+          },
+          "url": "https://sandiegozoowildlifealliance.org/story-hub/2025/08/07/looking-back",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "huanlili",
+      "status": "published",
+      "pandaSlug": "huanlili",
+      "title": {
+        "zh": "欢黎黎",
+        "en": "Huanlili"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "博瓦勒动物园 10 月龄记录指出，她的吻部比双胞胎姐妹圆嘟嘟更长（尾端白色，圆嘟嘟为黑色）。",
+            "en": "At 10 months old, Beauval noted her muzzle was longer than twin Yuandudu's (white tail tip vs. Yuandudu's black)."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "博瓦勒动物园：双胞胎幼崽十月龄记录（2022）",
+            "en": "ZooParc de Beauval: Panda twins at 10 months (2022)"
+          },
+          "url": "https://actus.zoobeauval.com/2022-10-mois-jumelles-panda/",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "yuandudu",
+      "status": "published",
+      "pandaSlug": "yuandudu",
+      "title": {
+        "zh": "圆嘟嘟",
+        "en": "Yuandudu"
+      },
+      "tips": [
+        {
+          "key": "shape",
+          "label": {
+            "zh": "脸型",
+            "en": "Face shape"
+          },
+          "body": {
+            "zh": "博瓦勒动物园 10 月龄记录指出，她的吻部比双胞胎姐妹欢黎黎更短（尾端黑色，欢黎黎为白色）。",
+            "en": "At 10 months old, Beauval noted her muzzle was shorter than twin Huanlili's (black tail tip vs. Huanlili's white)."
+          }
+        },
+        {
+          "key": "leftRight",
+          "label": {
+            "zh": "左右差别",
+            "en": "Left and right"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "eyePatches",
+          "label": {
+            "zh": "黑眼圈",
+            "en": "Eye patches"
+          },
+          "body": {
+            "zh": "10 月龄记录指出，她的眼圈轮廓比欢黎黎更浓重明显。",
+            "en": "At 10 months old, Beauval noted her eye-patch outline was more pronounced than Huanlili's."
+          }
+        },
+        {
+          "key": "ears",
+          "label": {
+            "zh": "耳朵",
+            "en": "Ears"
+          },
+          "body": {
+            "zh": "",
+            "en": ""
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": {
+            "zh": "博瓦勒动物园：双胞胎幼崽十月龄记录（2022）",
+            "en": "ZooParc de Beauval: Panda twins at 10 months (2022)"
+          },
+          "url": "https://actus.zoobeauval.com/2022-10-mois-jumelles-panda/",
+          "citedOn": "2026-12-20"
+        }
+      ]
     }
   ],
   "challenges": [
@@ -5765,7 +6301,265 @@
           "citedOn": "2026-10-31"
         }
       ]
+    },
+    {
+      "slug": "qing-bao-round",
+      "status": "published",
+      "answerPandaSlug": "qing-bao",
+      "decoyPandaSlugs": [
+        "bao-li",
+        "yun-chuan",
+        "xin-bao"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "看脸颊和眼斑：青宝体型比宝力小巧，两颊更蓬松，眼斑更窄；从背影看，左臀白毛里有两块深色斑。",
+        "en": "Check the cheeks and eye patches: Qing Bao is smaller than Bao Li with fluffier cheeks and narrower patches, plus two dark marks on her left hip."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "史密森尼国家动物园：怎样区分两只大熊猫",
+            "en": "Smithsonian's National Zoo: How Can You Tell the Giant Pandas Apart?"
+          },
+          "url": "https://nationalzoo.si.edu/animals/news/how-can-you-tell-giant-pandas-apart",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "meng-lan-round",
+      "status": "published",
+      "answerPandaSlug": "meng-lan",
+      "decoyPandaSlugs": [
+        "meng-da-beijing-2013",
+        "meng-er-beijing-2013",
+        "he-hua-chengdu"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "先看耳朵：萌兰有一对显眼的扇形招风耳。",
+        "en": "Start with the ears: Meng Lan has prominent fan-shaped, protruding ears."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "重庆科技报：分辨大熊猫也有技巧（2023-05-09）",
+            "en": "Chongqing Science and Technology News: Tips for telling giant pandas apart (2023-05-09)"
+          },
+          "url": "https://epaper.cqrb.cn/kjb/2023-05/09/04/content_kj_285250.htm",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "fu-bao-round",
+      "status": "published",
+      "answerPandaSlug": "fu-bao",
+      "decoyPandaSlugs": [
+        "ai-bao",
+        "rui-bao",
+        "hui-bao"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "看脸型和头顶：福宝是五边形圆脸，带野生“美人痣”，头顶有一撮“小揪揪”，眼斑呈“小鸟眼圈”。",
+        "en": "Check her face and crown: Fu Bao has a pentagonal round face, a beauty-mark spot, a fur tuft on top, and bird-shaped eye patches."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "四川在线：用一本书迎接福宝，《熊猫福宝》来了！（2024-06-12）",
+            "en": "Sichuan Online: Welcoming Fu Bao with a book (2024-06-12)"
+          },
+          "url": "https://sichuan.scol.com.cn/ggxw/202406/82544701.html",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "le-bao-round",
+      "status": "published",
+      "answerPandaSlug": "le-bao",
+      "decoyPandaSlugs": [
+        "ai-bao",
+        "fu-bao",
+        "meng-lan"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "看脸型：乐宝是圆脸，爱宝乐园饲养员形容他是圆脸“帅哥”。",
+        "en": "Check the face shape: Le Bao is a round-faced panda described by keepers as handsome."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "新华网：通讯：生日快乐！——记旅韩大熊猫“爱宝”“乐宝”生日会（2017-07-12）",
+            "en": "Xinhua: Birthday party for Ai Bao and Le Bao in South Korea (2017-07-12)"
+          },
+          "url": "https://www.xinhuanet.com/world/2017-07/12/c_1121309508.htm",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "yun-chuan-round",
+      "status": "published",
+      "answerPandaSlug": "yun-chuan",
+      "decoyPandaSlugs": [
+        "xin-bao",
+        "bao-li",
+        "qing-bao"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "看鼻吻：云川体型略大于鑫宝，最明显的特征是偏长且略尖的鼻子。",
+        "en": "Check the muzzle: Yun Chuan is slightly larger than Xin Bao and has a long, slightly pointed nose."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "圣迭戈动物园：Giant Pandas at the San Diego Zoo",
+            "en": "San Diego Zoo: Giant Pandas at the San Diego Zoo"
+          },
+          "url": "https://zoo.sandiegozoo.org/giant-pandas",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "xin-bao-round",
+      "status": "published",
+      "answerPandaSlug": "xin-bao",
+      "decoyPandaSlugs": [
+        "yun-chuan",
+        "qing-bao",
+        "fu-bao"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "看脸型和耳朵：鑫宝脸大而圆润，有一对大而蓬松的耳朵。",
+        "en": "Check the face and ears: Xin Bao has a large, round face and big, fluffy ears."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "圣迭戈动物园：Giant Pandas at the San Diego Zoo",
+            "en": "San Diego Zoo: Giant Pandas at the San Diego Zoo"
+          },
+          "url": "https://zoo.sandiegozoo.org/giant-pandas",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "huanlili-round",
+      "status": "published",
+      "answerPandaSlug": "huanlili",
+      "decoyPandaSlugs": [
+        "yuandudu",
+        "huan-huan",
+        "yuan-zi"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "博瓦勒 10 月龄记录里，欢黎黎的吻部比圆嘟嘟长，且尾端呈白色。",
+        "en": "At 10 months old, Beauval noted Huanlili had a longer muzzle than Yuandudu and a white tail tip."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "博瓦勒动物园：双胞胎幼崽十月龄记录（2022）",
+            "en": "ZooParc de Beauval: Panda twins at 10 months (2022)"
+          },
+          "url": "https://actus.zoobeauval.com/2022-10-mois-jumelles-panda/",
+          "citedOn": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "slug": "yuandudu-round",
+      "status": "published",
+      "answerPandaSlug": "yuandudu",
+      "decoyPandaSlugs": [
+        "huanlili",
+        "huan-huan",
+        "yuan-zi"
+      ],
+      "prompt": {
+        "zh": "看照片，选出这只熊猫",
+        "en": "Look at the photo and pick this panda"
+      },
+      "tip": {
+        "zh": "博瓦勒 10 月龄记录里，圆嘟嘟的吻部比欢黎黎短，眼圈轮廓更浓重，尾端呈黑色。",
+        "en": "At 10 months old, Beauval noted Yuandudu had a shorter muzzle, bolder eye-patch outlines, and a black tail tip."
+      },
+      "sources": [
+        {
+          "title": {
+            "zh": "博瓦勒动物园：双胞胎幼崽十月龄记录（2022）",
+            "en": "ZooParc de Beauval: Panda twins at 10 months (2022)"
+          },
+          "url": "https://actus.zoobeauval.com/2022-10-mois-jumelles-panda/",
+          "citedOn": "2026-12-20"
+        }
+      ]
     }
   ],
-  "monthThemes": []
+  "monthThemes": [
+    {
+      "month": "2026-12",
+      "status": "published",
+      "title": {
+        "zh": "冬日认脸月"
+      },
+      "intro": {
+        "zh": "对照双胞胎与明星熊猫，练一练眼斑、脸型和耳朵。"
+      },
+      "tasks": [
+        "learn",
+        "daily",
+        "compare",
+        "checkin"
+      ]
+    },
+    {
+      "month": "2027-01",
+      "status": "published",
+      "title": {
+        "zh": "新年图鉴月"
+      },
+      "intro": {
+        "zh": "新年多逛逛比一比和收藏清单，把常见熊猫认个熟。"
+      },
+      "tasks": [
+        "daily",
+        "guess",
+        "compare",
+        "collections",
+        "checkin"
+      ]
+    }
+  ]
 }
