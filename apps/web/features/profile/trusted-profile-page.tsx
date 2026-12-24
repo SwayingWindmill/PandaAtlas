@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { MyPandaButton } from "@/features/my-panda/my-panda-button";
 import { PandaFavoriteControl } from "@/features/profile/panda-favorite-control";
 import { PandaSeenControl } from "@/features/profile/panda-seen-control";
 import { PublicPandaActivity } from "@/features/feed/public-panda-activity";
@@ -350,6 +351,18 @@ export function TrustedProfilePage({
             </dl>
 
             <div className={styles.actions}>
+              {lifeStatusFact.value === "deceased" ? null : (
+                <MyPandaButton
+                  locale={locale}
+                  panda={{
+                    slug: profile.canonicalSlug,
+                    nameZh: envelope.data.panda.name_zh,
+                    nameEn: envelope.data.panda.name_en ?? envelope.data.panda.name_zh,
+                    photo: primaryMedia?.url ?? null,
+                    focus: null,
+                  }}
+                />
+              )}
               <PandaFavoriteControl stableId={profile.stableId} slug={profile.canonicalSlug} name={profile.displayName} locale={locale} />
               <PandaSeenControl stableId={profile.stableId} slug={profile.canonicalSlug} name={profile.displayName} locale={locale} />
             </div>

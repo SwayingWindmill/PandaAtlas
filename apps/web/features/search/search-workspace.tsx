@@ -99,7 +99,7 @@ export function SearchWorkspace({
       <form action={`/${locale}/search`} method="get" role="search" aria-label={t.label}>
         {state.type !== "all" ? <input type="hidden" name="type" value={state.type} /> : null}
         <Command
-          className="h-auto overflow-visible rounded-[1.5rem] border border-[rgb(24_49_42/18%)] bg-[#fffaf0] text-[#18312a] shadow-[0_18px_50px_rgb(39_61_51/10%)]"
+          className="h-auto overflow-visible rounded-[1.5rem] border border-[var(--pa-color-line)] bg-[var(--pa-color-surface)] text-[var(--pa-color-ink)]"
           label={t.label}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
@@ -115,9 +115,9 @@ export function SearchWorkspace({
         >
           <CommandInput
             autoFocus={!state.q}
-            className="h-auto min-w-0 flex-1 bg-transparent py-4 text-base placeholder:text-[#6b7f77]"
+            className="h-auto min-w-0 flex-1 bg-transparent py-4 text-base placeholder:text-[var(--pa-color-ink-muted)]"
             enterKeyHint="search"
-            iconClassName="size-5 text-[#486158] opacity-100"
+            iconClassName="size-5 text-[var(--pa-color-ink-muted)] opacity-100"
             maxLength={SEARCH_QUERY_MAX_LENGTH}
             name="q"
             onValueChange={setQuery}
@@ -125,7 +125,7 @@ export function SearchWorkspace({
             value={query}
             wrapperClassName={cn(
               "h-auto min-h-16 gap-3 border-b-0 px-4 sm:px-5",
-              results.length > 0 && "border-b border-[rgb(24_49_42/14%)]",
+              results.length > 0 && "border-b border-[var(--pa-color-line)]",
             )}
           />
 
@@ -165,8 +165,8 @@ export function SearchWorkspace({
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
                   selected
-                    ? "border-[#18312a] bg-[#18312a] text-white"
-                    : "border-[rgb(24_49_42/28%)] bg-[#fffaf0] text-[#18312a] hover:bg-[#dceadb]",
+                    ? "border-[var(--pa-color-ink)] bg-[var(--pa-color-accent)] text-[var(--pa-color-on-accent)]"
+                    : "border-[var(--pa-color-line-strong)] bg-[var(--pa-color-surface)] text-[var(--pa-color-ink)] hover:bg-[var(--pa-color-surface-hover)]",
                 )}
                 href={searchHref(locale, { q: state.q, type: kind }) as Route}
                 key={kind}
@@ -174,12 +174,12 @@ export function SearchWorkspace({
                 scroll={false}
               >
                 {t.kinds[kind]}
-                {state.q ? <span className={selected ? "text-white/75" : "text-[#486158]"}>{counts[kind]}</span> : null}
+                {state.q ? <span className={selected ? "text-white/75" : "text-[var(--pa-color-ink-muted)]"}>{counts[kind]}</span> : null}
               </Link>
             );
           })}
         </nav>
-        <p aria-live="polite" className="text-sm text-[#486158]" role="status">
+        <p aria-live="polite" className="text-sm text-[var(--pa-color-ink-muted)]" role="status">
           {pending ? t.searching : state.q ? t.count(results.length, state.q) : null}
         </p>
       </div>
@@ -192,30 +192,30 @@ export function SearchWorkspace({
 function EmptyState({ locale, state, total }: { locale: PublicLocale; state: SearchQueryState; total: number }) {
   const t = copy[locale];
   return (
-    <div className="grid gap-4 rounded-[1.5rem] border border-dashed border-[rgb(24_49_42/30%)] bg-[rgb(255_250_240/70%)] p-5 sm:p-8">
+    <div className="grid gap-4 rounded-[1.5rem] border border-dashed border-[var(--pa-color-line-strong)] bg-[var(--pa-color-surface-subtle)] p-5 sm:p-8">
       {state.q ? (
         <>
           <p className="text-base font-semibold">{t.noResults(state.q)}</p>
           {state.type !== "all" && total ? (
             <Link
-              className="w-fit font-semibold text-[#0d513b] underline underline-offset-4"
+              className="w-fit font-semibold text-[var(--pa-color-ink)] underline underline-offset-4"
               href={searchHref(locale, { q: state.q, type: "all" }) as Route}
             >
               {t.otherKinds(total)}
             </Link>
           ) : (
-            <p className="text-sm leading-6 text-[#486158]">{t.noResultsHint}</p>
+            <p className="text-sm leading-6 text-[var(--pa-color-ink-muted)]">{t.noResultsHint}</p>
           )}
         </>
       ) : (
-        <p className="text-sm leading-6 text-[#486158]">{t.startHint}</p>
+        <p className="text-sm leading-6 text-[var(--pa-color-ink-muted)]">{t.startHint}</p>
       )}
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.13em] text-[#0d513b]">{t.browse}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.13em] text-[var(--pa-color-ink)]">{t.browse}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {(["pandas", "families", "map"] as const).map((path) => (
             <Link
-              className="inline-flex min-h-11 items-center rounded-full border border-[rgb(24_49_42/28%)] px-4 text-sm font-semibold hover:bg-[#dceadb]"
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--pa-color-line-strong)] px-4 text-sm font-semibold hover:bg-[var(--pa-color-surface-hover)]"
               href={`/${locale}/${path}` as Route}
               key={path}
             >

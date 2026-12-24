@@ -1,481 +1,536 @@
-/* Home: search first, one featured panda, then recent updates, places and favorites. */
 .page {
-  width: min(var(--pa-content-max), calc(100% - (2 * var(--pa-space-page))));
-  margin-inline: auto;
-  padding-bottom: 4rem;
-  font-size: var(--pa-text-body);
+  --gutter: max(clamp(1rem, 4.4vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The last section runs straight into the footer. */
+  margin-bottom: -4rem;
+  overflow-wrap: anywhere;
 }
 
-.page img {
-  display: block;
+.page h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* Buttons and links that act as buttons */
+
+.primary,
+.solid,
+.quiet {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  font-family: inherit;
+  font-size: var(--pa-text-body);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--pa-duration) var(--pa-ease);
+}
+
+.primary {
+  padding: 0.5rem 2rem;
+  background: var(--pa-color-highlight);
+  color: var(--pa-color-ink);
+}
+
+.primary:hover {
+  background: var(--pa-color-highlight-hover);
+}
+
+.solid {
+  padding: 0.5rem 2rem;
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.solid:hover {
+  background: var(--pa-color-accent-hover);
+}
+
+.quiet {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+}
+
+.quiet:hover {
+  text-decoration-thickness: 2px;
+}
+
+.page :is(a, button, input, select):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* 1. Your panda */
+
+.hero {
+  --ground: #2b3134;
+  display: grid;
+  background: var(--ground);
+  color: #fff;
+  transition: background-color 0.5s var(--pa-ease);
+}
+
+.heroPhoto {
+  position: relative;
+  min-height: min(62svh, 32rem);
+  margin: 0;
+  overflow: hidden;
+}
+
+.heroPhoto img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  animation: photo-in 0.5s var(--pa-ease);
 }
 
-.noPhoto {
-  display: grid;
-  width: 100%;
-  height: 100%;
-  place-items: center;
-  background: var(--pa-color-surface-subtle);
-  color: var(--pa-color-ink-muted);
+.heroPhoto figcaption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0.25rem 0.75rem;
+  background: var(--ground);
   font-size: var(--pa-text-meta);
+  transition: background-color 0.5s var(--pa-ease);
 }
 
-/* Secondary facts sit side by side, separated by space rather than punctuation. */
-.meta {
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.heroBody {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.75rem;
-  color: var(--pa-color-ink-muted);
-  font-size: var(--pa-text-meta);
-}
-
-/* hero */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 4rem;
-  align-items: center;
-  padding-block: 3rem 5rem;
-}
-
-.count {
-  margin: 0;
-  color: var(--pa-color-highlight-text);
-  font-size: var(--pa-text-meta);
-  font-weight: 600;
-}
-
-.hero h1 {
-  margin: 0.75rem 0 0;
-  font-size: var(--pa-text-display);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-/* The pill holds a pill button: inner radius = outer radius - padding, so both stay concentric. */
-.search {
-  --search-height: 3.5rem;
-  --search-pad: 0.375rem;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  max-width: 32rem;
-  height: var(--search-height);
-  margin-top: 2rem;
-  padding: var(--search-pad) var(--search-pad) var(--search-pad) 1.25rem;
-  border: var(--pa-border) solid var(--pa-color-line-strong);
-  border-radius: var(--pa-radius-pill);
-  background: var(--pa-color-surface);
-}
-
-.search:focus-within {
-  border-color: var(--pa-color-ink);
-  box-shadow: 0 0 0 var(--pa-border) var(--pa-color-ink);
-}
-
-.search svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex: none;
-  color: var(--pa-color-ink-muted);
-}
-
-.search input {
-  flex: 1;
   min-width: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--pa-color-ink);
-  font: inherit;
-}
-
-.search input::placeholder {
-  color: var(--pa-color-ink-muted);
-}
-
-.search input::-webkit-search-cancel-button {
-  display: none;
-}
-
-.search button {
-  height: 100%;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: var(--pa-radius-pill);
-  background: var(--pa-color-accent);
-  color: var(--pa-color-on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.search button:hover {
-  background: var(--pa-color-accent-hover);
-}
-
-.popular {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin: 1.25rem 0 0 1.25rem;
-  font-size: var(--pa-text-meta);
-}
-
-.popular span {
-  color: var(--pa-color-ink-muted);
-}
-
-.popular a {
-  color: var(--pa-color-ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.popular a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.stage {
-  position: relative;
-}
-
-.stagePhoto {
-  display: block;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--pa-radius-xl);
-  background: var(--pa-color-surface-subtle);
-}
-
-/* The one floating element on the page; it keeps the only shadow. */
-.leadCard {
-  position: absolute;
-  bottom: 1.5rem;
-  left: -2rem;
-  display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  width: min(22rem, 86%);
-  padding: 1.25rem;
-  border-radius: var(--pa-radius-lg);
-  background: var(--pa-color-surface);
-  box-shadow: var(--pa-shadow-float);
+  gap: 2rem;
+  padding: 2rem var(--gutter) 2.5rem;
 }
 
-.label {
+.heroBody h1 {
   margin: 0;
-  color: var(--pa-color-highlight-text);
-  font-size: var(--pa-text-meta);
-  font-weight: 600;
-}
-
-.leadName {
-  margin: 0;
-  font-size: var(--pa-text-title);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.quote {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: 0.25rem 0 0;
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-}
-
-.leadAction {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  gap: 0.25rem;
-  margin-top: 0.25rem;
-  color: var(--pa-color-ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.leadAction:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.leadAction svg,
-.more svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-/* sections */
-.section {
-  padding-block: 3.5rem;
-}
-
-.sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.sectionHead h2,
-.keep h2 {
-  margin: 0;
-  font-size: var(--pa-text-title);
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-.more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none;
-}
-
-.more:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  text-decoration: none;
-}
-
-.cardPhoto {
-  display: block;
-  aspect-ratio: 4 / 5;
-  margin-bottom: 0.5rem;
-  overflow: hidden;
-  border-radius: var(--pa-radius-lg);
-  background: var(--pa-color-surface-subtle);
-}
-
-.card:hover .cardName {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cardName {
-  font-weight: 700;
-}
-
-.cardQuote {
-  display: -webkit-box;
-  overflow: hidden;
-  margin-top: 0.25rem;
-  color: var(--pa-color-ink-muted);
-  line-height: 1.5;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.places {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  grid-auto-rows: 13rem;
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.places li:first-child {
-  grid-row: span 2;
-}
-
-.places[data-count="1"] {
-  grid-template-columns: 1fr;
-}
-
-.places[data-count="1"] li:first-child {
-  grid-row: auto;
-}
-
-.place {
-  position: relative;
-  display: flex;
-  height: 100%;
-  align-items: flex-end;
-  overflow: hidden;
-  padding: 1.25rem;
-  border-radius: var(--pa-radius-lg);
-  background: var(--pa-color-accent);
-  color: var(--pa-color-on-accent);
-  isolation: isolate;
-  text-decoration: none;
-}
-
-.place img,
-.place .noPhoto {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-
-.place .noPhoto {
-  background: var(--pa-color-accent);
-}
-
-.place::after {
-  content: "";
-  position: absolute;
-  inset: 40% 0 0;
-  z-index: -1;
-  background: linear-gradient(transparent, var(--black-a9));
-}
-
-.place:hover strong {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.place strong {
-  display: block;
-  font-size: var(--pa-text-title);
-  font-weight: 800;
-}
-
-.place small {
-  font-size: var(--pa-text-meta);
-}
-
-.keep {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.5rem 2rem;
-  margin-top: 1.5rem;
-  padding: 2rem;
-  border-radius: var(--pa-radius-xl);
-  background: var(--pa-color-surface-subtle);
-}
-
-.keep h2 {
-  flex: 1 1 16rem;
-}
-
-.keepAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 3rem;
-  padding: 0 1.5rem;
-  border-radius: var(--pa-radius-pill);
-  background: var(--pa-color-accent);
-  color: var(--pa-color-on-accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.keepAction:hover {
-  background: var(--pa-color-accent-hover);
-}
-
-.keepAction svg {
-  width: 1rem;
-  height: 1rem;
-  color: var(--pa-color-highlight);
-  fill: currentColor;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.2;
 }
 
 .faces {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.faces button {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+}
+
+.faces .face {
+  box-shadow: 0 0 0 0 var(--pa-color-highlight);
+  transform: scale(0.9);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow var(--pa-duration) var(--pa-ease);
+}
+
+.faces button:hover .face {
+  transform: scale(0.96);
+}
+
+.faces button[aria-pressed="true"] .face {
+  box-shadow: 0 0 0 5px var(--pa-color-highlight);
+  transform: scale(1);
+}
+
+.heroPanda {
+  margin-top: auto;
+}
+
+.hero[data-mine] h1 {
+  margin-top: auto;
+}
+
+.hero[data-mine] .heroPanda {
+  margin-top: 0;
+}
+
+.heroName {
+  margin: 0 0 0 -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(5.5rem, 13vw, 12.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.heroName[data-long] {
+  font-size: clamp(3.25rem, 6.6vw, 6.5rem);
+}
+
+.heroLine {
+  max-width: 26em;
+  margin: 0.875rem 0 0;
+  font-size: var(--pa-text-title);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.heroFacts {
+  display: grid;
+  gap: 0.625rem;
+  margin: 1.75rem 0 0;
+}
+
+.heroFacts > div {
+  display: grid;
+  grid-template-columns: minmax(6.5em, auto) 1fr;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+
+.heroFacts dd {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
   margin: 0;
-  padding: 0 0 0 0.75rem;
+}
+
+.heroFacts b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 2rem;
+}
+
+/* 2. What they are doing now */
+
+.now {
+  padding: clamp(3.5rem, 7.4vw, 6.75rem) var(--gutter);
+}
+
+.nowText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.2vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+.nowText > span {
+  display: block;
+}
+
+.nowText > span + span {
+  margin-top: 0.25em;
+}
+
+/* A place, a name and what it is doing each stay on one line. */
+.nowPanda,
+.nowWords {
+  display: inline-block;
+}
+
+.nowText .nowFace {
+  display: inline-block;
+  width: 1.12em;
+  margin-right: 0.12em;
+  vertical-align: -0.24em;
+}
+
+.nowText [data-asleep] .nowDoing {
+  color: var(--pa-color-ink-muted);
+}
+
+.nowText [data-asleep] .nowFace {
+  filter: grayscale(1) opacity(0.6);
+}
+
+.nowFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem 1.75rem;
+  margin-top: clamp(1.5rem, 2.8vw, 2.5rem);
+}
+
+.nowFoot small {
+  color: var(--pa-color-ink-muted);
+  font-size: var(--pa-text-meta);
+}
+
+/* 3. Faces */
+
+.quiz {
+  display: grid;
+  align-items: center;
+  gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter);
+  background: var(--pa-color-ink);
+  color: #fff;
+}
+
+.quizPhoto {
+  display: grid;
+  width: min(100%, 36rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  place-items: center;
+}
+
+/* The outline of a panda's head, slightly uneven like a real one. */
+.quizFrame {
+  width: 100%;
+  height: 100%;
+  border-radius: 48% 52% 46% 54% / 46% 46% 54% 54%;
+  background: #35393b;
+}
+
+.quizMark {
+  width: 70%;
+}
+
+.quiz h2 {
+  margin-bottom: 1.75rem;
+}
+
+.quizOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.quizOptions button {
+  min-height: 4rem;
+  padding: 0.5rem 1.75rem;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  background: #fff;
+  color: var(--pa-color-ink);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 900;
+  transition: background-color var(--pa-duration) var(--pa-ease), color var(--pa-duration) var(--pa-ease);
+}
+
+.quizOptions button:not([aria-disabled="true"]):hover {
+  background: var(--pa-color-highlight-soft);
+}
+
+.quizOptions button[aria-pressed="true"]:not([data-right]) {
+  background: #4a4e50;
+  color: #fff;
+}
+
+.quizOptions button[data-right] {
+  background: var(--pa-color-highlight);
+}
+
+.quizTip {
+  max-width: 32em;
+  margin: 1.5rem 0 0;
+  font-size: var(--pa-text-body);
+  line-height: 1.7;
+}
+
+.quizNext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+/* 4. Birthdays */
+
+.birthday {
+  display: grid;
+  align-items: center;
+  gap: 2rem 3rem;
+  padding: clamp(3rem, 5vw, 4.75rem) var(--gutter);
+  background: var(--pa-color-highlight);
+}
+
+.page .birthday h2 {
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.1;
+}
+
+.dateFields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.dateFields select {
+  min-height: 4rem;
+  max-width: 100%;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-ink);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 900;
+}
+
+.birthdayAnswer {
+  max-width: 26em;
+  min-height: 3.2em;
+  margin: 1.75rem 0 1.25rem;
+  font-size: var(--pa-text-title);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.ring {
+  width: min(100%, 40rem);
+  justify-self: center;
+}
+
+.ring g {
+  transition: transform 0.9s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.ring path {
+  fill: none;
+  stroke: var(--pa-color-ink);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.ring path[data-selected] {
+  stroke: #fff;
+  stroke-width: 9;
+}
+
+.ring text {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* 5. Everyone else */
+
+.find {
+  padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter);
+  background: var(--pa-color-surface-subtle);
+}
+
+.search {
+  display: flex;
+  max-width: 40rem;
+  margin-top: 1.75rem;
+  padding: 0.375rem;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-canvas);
+}
+
+.search:focus-within {
+  outline: 3px solid var(--pa-color-ink);
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  padding: 0 1.25rem;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--pa-text-body);
+}
+
+.page .search input:focus-visible {
+  outline: none;
+}
+
+.search button {
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+  font-family: inherit;
+  font-size: var(--pa-text-body);
+  font-weight: 700;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+  margin: clamp(2rem, 4vw, 3rem) 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 3.4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.5;
   list-style: none;
 }
 
-.faces li {
-  width: 3rem;
-  height: 3rem;
-  overflow: hidden;
-  margin-left: -0.75rem;
-  border-radius: 50%;
-  box-shadow: 0 0 0 0.1875rem var(--pa-color-surface-subtle);
+.names a {
+  background: linear-gradient(var(--pa-color-highlight), var(--pa-color-highlight)) 0 88% / 0 0.3em no-repeat;
+  color: inherit;
+  text-decoration: none;
+  transition: background-size var(--pa-duration) var(--pa-ease);
 }
 
-@media (max-width: 62.5rem) {
+.names a:is(:hover, :focus-visible) {
+  background-size: 100% 0.3em;
+}
+
+@media (min-width: 40rem) {
+  .faces {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 62.5rem) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3rem;
+    min-height: min(calc(100svh - 4.5rem), 58rem);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   }
 
-  .leadCard {
-    left: 1rem;
+  .heroPhoto {
+    min-height: 0;
   }
 
-  .cards {
+  .heroBody {
+    padding-block: clamp(2rem, 3.4vw, 3.5rem);
+  }
+
+  .quiz,
+  .birthday {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 37.5rem) {
-  .hero {
-    gap: 2rem;
-    padding-top: 1.5rem;
-  }
-
-  .search button {
-    display: none;
-  }
-
-  .popular {
-    margin-left: 0;
-  }
-
-  .stagePhoto {
-    aspect-ratio: 4 / 5;
-  }
-
-  .leadCard {
-    position: relative;
-    bottom: 0;
-    left: 0;
-    width: auto;
-    margin: -3.5rem 0.75rem 0;
-  }
-
-  .cards {
-    gap: 1.25rem 0.75rem;
-  }
-
-  .places {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 9rem;
-  }
-
-  .places li:first-child {
-    grid-column: span 2;
-    grid-row: auto;
-  }
-
-  .keep {
-    padding: 1.5rem;
   }
 }

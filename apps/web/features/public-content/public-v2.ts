@@ -106,6 +106,7 @@ function mapFacility(place: V2Place): PublicFacilitySummary {
     country_code: place.countryCode ?? null,
     locality: place.region ?? null,
     facility_type: place.placeType,
+    longitude: place.longitude ?? null,
   };
 }
 

@@ -122,6 +122,7 @@ export type PublicFacilitySummary = PublicInstitutionSummary & {
   country_code: string | null;
   locality: string | null;
   facility_type: string | null;
+  longitude?: number | null;
 };
 
 export interface LocalizedPublicContent {
