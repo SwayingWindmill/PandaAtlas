@@ -3,7 +3,7 @@ import type { PublicAtlasDataset } from "@/features/public-content/public-releas
 import { pandaCoverMedia } from "@/features/public-content/public-v2";
 import { fullDate, localDay } from "@/lib/my-panda/panda-day";
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail } from "@/lib/types";
+import type { PandaDetail, PandaStatus } from "@/lib/types";
 
 import { HOME_PICKS } from "./home-picks";
 
@@ -15,13 +15,17 @@ export interface NamedPanda {
   name: string;
 }
 
+export interface BirthdayPanda extends NamedPanda {
+  status: PandaStatus;
+}
+
 export interface HomeViewModel {
   picks: PandaCard[];
   /** The pick a new visitor sees first. It moves on by a day whenever the edge cache renders the page again. */
   pickOfTheDay: number;
   totalPublished: number;
-  /** Living pandas by the day of the year they were born, keyed MM-DD. */
-  birthdays: Record<string, NamedPanda[]>;
+  /** Pandas by the day of the year they were born, keyed MM-DD. */
+  birthdays: Record<string, BirthdayPanda[]>;
   /** The names on the wall, which move on with the pick. */
   names: NamedPanda[];
 }
@@ -40,11 +44,11 @@ export function homePickCandidates(pandas: PandaDetail[]): PandaDetail[] {
   return [...curated, ...others].slice(0, PICK_COUNT + 4);
 }
 
-function birthdaysByDay(pandas: PandaDetail[], locale: PublicLocale): Record<string, NamedPanda[]> {
-  const days: Record<string, NamedPanda[]> = {};
+function birthdaysByDay(pandas: PandaDetail[], locale: PublicLocale): Record<string, BirthdayPanda[]> {
+  const days: Record<string, BirthdayPanda[]> = {};
   for (const panda of pandas) {
     const birthDate = fullDate(panda.birth_date);
-    if (birthDate) (days[birthDate.slice(5)] ??= []).push(named(panda, locale));
+    if (birthDate) (days[birthDate.slice(5)] ??= []).push({ ...named(panda, locale), status: panda.status });
   }
   return days;
 }
@@ -73,6 +77,8 @@ export function buildHomeViewModel(
     const photo = asset ? pandaCoverMedia(asset, card.name, locale) : null;
     if (!photo) return [];
     const pick = HOME_PICKS.find((item) => item.slug === panda.slug);
+    // Commercial use of Pandapia photos is not confirmed yet (issue #961), so none stands in for a pick.
+    if (!pick && /pandapia/i.test(photo.credit ?? "")) return [];
     return [{
       ...card,
       photo,
@@ -87,7 +93,7 @@ export function buildHomeViewModel(
     picks,
     pickOfTheDay: day % picks.length,
     totalPublished: dataset.pandas.length,
-    birthdays: birthdaysByDay(dataset.pandas.filter((panda) => panda.status === "alive"), locale),
+    birthdays: birthdaysByDay(dataset.pandas, locale),
     names: namesOfTheDay(dataset.pandas, day, locale),
   };
 }

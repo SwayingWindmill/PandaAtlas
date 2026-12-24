@@ -55,7 +55,7 @@ test("a panda chosen on its own page takes over the home page", async ({ page })
   await expect(page.getByRole("heading", { level: 1, name: "今天的美香" })).toBeVisible();
 });
 
-const chosenEarlier = { slug: "tuan-tuan", nameZh: "团团", nameEn: "Tuan Tuan", photo: null, focus: null };
+const chosenEarlier = { slug: "gone-panda", nameZh: "旧朋友", nameEn: "Old Friend", photo: null, focus: null };
 
 function storeChoice(page: Page, panda: object) {
   return page.addInitScript(([key, value]) => {
@@ -64,22 +64,24 @@ function storeChoice(page: Page, panda: object) {
   }, [MY_PANDA_KEY, JSON.stringify(panda)]);
 }
 
-for (const status of ["deceased", "unknown"]) {
-  test(`a chosen panda whose life status is ${status} gets no day count, birthday or clock`, async ({ page }) => {
-    await storeChoice(page, chosenEarlier);
-    await page.route("**/api/my-panda/tuan-tuan?**", (route) => route.fulfill({
-      json: {
-        ...chosenEarlier, id: "tuan-tuan", name: "团团", href: "/zh/pandas/tuan-tuan", status, birthDate: "2004-09-01",
-        placeSlug: "taipei-zoo", placeName: "台北动物园", city: "台北", timeZone: "Asia/Taipei",
-        birthdayMates: [{ slug: "xi-lun", name: "喜伦" }], ground: null,
-      },
-    }));
+for (const { slug, name, born, status } of [
+  { slug: "tuan-tuan", name: "团团", born: "2004年9月1日", status: "生活状态已离世" },
+  { slug: "tai-shan", name: "泰山", born: "2005年7月9日", status: null },
+]) {
+  test(`${slug}, not known to be alive, gets no day count, birthday, clock or button`, async ({ page }) => {
+    await storeChoice(page, { ...chosenEarlier, slug, nameZh: name });
     await page.goto("/zh");
 
-    await expect(page.getByRole("heading", { level: 1, name: "你的团团" })).toBeVisible();
-    await expect(hero(page)).toContainText("出生2004年9月1日");
-    if (status === "deceased") await expect(hero(page)).toContainText("已离世");
+    await expect(page.getByRole("heading", { level: 1, name: `你的${name}` })).toBeVisible();
+    await expect(hero(page)).toContainText(`出生${born}`);
+    await expect(hero(page).getByText("生活状态")).toHaveCount(status ? 1 : 0);
+    if (status) await expect(hero(page)).toContainText(status);
     await expect(hero(page)).not.toContainText(/今天|来到世上|下个生日|大概|住在|同一天生日/);
+
+    await page.goto(`/zh/pandas/${slug}`);
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    // The button reads "我的熊猫" for the panda already chosen, so match both labels.
+    await expect(page.getByRole("button", { name: /我的熊猫/ })).toHaveCount(0);
   });
 }
 
@@ -96,9 +98,30 @@ test("a choice that is no longer published is cleared, and the page says so", as
   await storeChoice(page, chosenEarlier);
   await page.goto("/zh");
 
-  await expect(page.getByText("找不到团团的资料了，再选一只吧")).toBeVisible();
+  await expect(page.getByText("找不到旧朋友的资料了，再选一只吧")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "哪只是你的熊猫？" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "我的熊猫", exact: true })).toBeVisible();
+});
+
+test("a late answer about the old choice leaves a newer choice alone", async ({ page }) => {
+  await storeChoice(page, chosenEarlier);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/my-panda/gone-panda?**", async (route) => {
+    await held;
+    await route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("/zh");
+  await page.getByRole("button", { name: "换一只" }).click();
+  await page.getByRole("group", { name: "选一只熊猫" }).getByRole("button", { name: "喜伦" }).click();
+  await page.getByRole("button", { name: "就是它" }).click();
+  const answered = page.waitForResponse("**/api/my-panda/gone-panda?**");
+  release();
+  await answered;
+  await page.waitForTimeout(300);
+
+  await expect(page.getByRole("heading", { level: 1, name: "今天的喜伦" })).toBeVisible();
+  await expect(page.getByText("找不到旧朋友的资料了")).toHaveCount(0);
 });
 
 test("a failed request keeps the choice", async ({ page }) => {
@@ -106,8 +129,8 @@ test("a failed request keeps the choice", async ({ page }) => {
   await page.route("**/api/my-panda/**", (route) => route.fulfill({ status: 503, json: {} }));
   await page.goto("/zh");
 
-  await expect(page.getByRole("heading", { level: 1, name: "你的团团" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "看看团团" })).toHaveAttribute("href", "/zh/pandas/tuan-tuan");
+  await expect(page.getByRole("heading", { level: 1, name: "你的旧朋友" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "看看旧朋友" })).toHaveAttribute("href", "/zh/pandas/gone-panda");
   expect(await page.evaluate((key) => localStorage.getItem(key), MY_PANDA_KEY)).not.toBeNull();
 });
 
@@ -122,7 +145,19 @@ test("choosing and changing with the keyboard keeps the focus on the page", asyn
 test("the next birthday is counted on this year's calendar", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2027-02-20T04:00:00Z"));
   await openHome(page);
-  await expect(page.getByText("今天没有熊猫过生日。")).toContainText("下一个是美香，还有 152 天。");
+  // 泰山 has the earlier date, 9 July, but is not known to be alive.
+  await expect(page.getByText("下一个过生日的是")).toHaveText("下一个过生日的是美香，还有 152 天。");
+});
+
+test("a deceased panda's birthday is not celebrated, but answers a shared birthday", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-09-01T04:00:00Z"));
+  await openHome(page);
+  const section = page.locator("section", { has: page.getByRole("heading", { name: "哪只熊猫和你同一天生日？" }) });
+  await expect(section).toContainText("下一个过生日的是喜伦，还有 2 天。");
+
+  await section.getByRole("combobox", { name: "月" }).selectOption("9");
+  await section.getByRole("combobox", { name: "日" }).selectOption("1");
+  await expect(section).toContainText("你和团团（已离世）同一天生日。");
 });
 
 test("an unreadable stored choice leaves the page as a new visitor sees it", async ({ page }) => {

@@ -121,9 +121,8 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
     queryKey: ["my-panda", mine?.slug, locale],
     queryFn: async () => {
       const card = await fetchPandaCard(mine!.slug, locale);
-      if (!card) {
+      if (!card && forgetMyPanda(mine!.slug)) {
         setNotice({ text: t.lost(locale === "zh" ? mine!.nameZh : mine!.nameEn), visible: true });
-        forgetMyPanda();
       }
       return card;
     },

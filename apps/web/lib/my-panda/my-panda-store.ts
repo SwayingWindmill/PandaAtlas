@@ -76,7 +76,9 @@ export function saveMyPanda(panda: MyPanda): void {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function forgetMyPanda(): void {
+/** Clears the choice if it is still this panda, and says whether it did: a late answer must not undo a newer choice. */
+export function forgetMyPanda(slug: string): boolean {
+  if (readMyPanda()?.slug !== slug) return false;
   cachedPanda = null;
   try {
     window.localStorage.removeItem(MY_PANDA_STORAGE_KEY);
@@ -84,6 +86,7 @@ export function forgetMyPanda(): void {
     // Storage is blocked, so nothing was kept there.
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+  return true;
 }
 
 export function useMyPanda(): MyPanda | null {

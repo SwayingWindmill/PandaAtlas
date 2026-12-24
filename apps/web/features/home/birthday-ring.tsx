@@ -8,7 +8,7 @@ import { daysUntilBirthday, localDay } from "@/lib/my-panda/panda-day";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
-import type { NamedPanda } from "./home-view-model";
+import type { BirthdayPanda } from "./home-view-model";
 import styles from "./home-page.module.css";
 
 // A leap year, so 29 February has its own place on the ring.
@@ -29,9 +29,10 @@ const copy = {
     dayOption: (day: number) => `${day} 日`,
     date: (month: number, day: number) => `${month}月${day}日`,
     today: (names: ReactNode) => <>今天是{names}的生日。</>,
-    next: (names: ReactNode, days: number) => <>今天没有熊猫过生日。下一个是{names}，还有 {days} 天。</>,
+    next: (names: ReactNode, days: number) => <>下一个过生日的是{names}，还有 {days} 天。</>,
     yours: (names: ReactNode) => <>你和{names}同一天生日。</>,
-    near: (names: ReactNode, days: number) => <>还没有哪只熊猫在这天出生。离你最近的是{names}，只差 {days} 天。</>,
+    near: (names: ReactNode, days: number) => <>资料里还没有这天出生的熊猫。离你最近的是{names}，只差 {days} 天。</>,
+    deceased: "（已离世）",
     more: (count: number) => `等 ${count} 只`,
     calendar: "翻翻熊猫日历",
   },
@@ -44,9 +45,10 @@ const copy = {
     dayOption: (day: number) => String(day),
     date: (month: number, day: number) => new Date(Date.UTC(RING_YEAR, month - 1, day)).toLocaleString("en", { month: "short", day: "numeric", timeZone: "UTC" }),
     today: (names: ReactNode) => <>Happy birthday today to {names}.</>,
-    next: (names: ReactNode, days: number) => <>No panda has a birthday today. Next: {names}, in {days} {days === 1 ? "day" : "days"}.</>,
+    next: (names: ReactNode, days: number) => <>Next birthday: {names}, in {days} {days === 1 ? "day" : "days"}.</>,
     yours: (names: ReactNode) => <>You share your birthday with {names}.</>,
-    near: (names: ReactNode, days: number) => <>No known panda was born on this day. The closest is {names}, {days} {days === 1 ? "day" : "days"} away.</>,
+    near: (names: ReactNode, days: number) => <>No panda in our records was born on this day. The closest is {names}, {days} {days === 1 ? "day" : "days"} away.</>,
+    deceased: " (deceased)",
     more: (count: number) => ` and others, ${count} in all`,
     calendar: "Open the panda calendar",
   },
@@ -69,7 +71,7 @@ function marks(key: string, count: number): string {
   }).join("");
 }
 
-export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birthdays: Record<string, NamedPanda[]> }) {
+export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birthdays: Record<string, BirthdayPanda[]> }) {
   const t = copy[locale];
   const now = useNow();
   const [picked, setPicked] = useState<{ month: number; day: number } | null>(null);
@@ -87,14 +89,15 @@ export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birt
     const distance = Math.abs(dayIndex(other) - dayIndex(key));
     return Math.min(distance, RING_DAYS - distance);
   };
-  const closest = (distance: (other: string) => number) => keys.reduce((best, other) => (distance(other) < distance(best) ? other : best));
+  const closest = (days: string[], distance: (other: string) => number) => days.reduce((best, other) => (distance(other) < distance(best) ? other : best));
 
-  const names = (pandas: NamedPanda[]) => (
+  const names = (pandas: BirthdayPanda[]) => (
     <>
       {pandas.slice(0, NAMES_SHOWN).map((panda, index) => (
         <Fragment key={panda.slug}>
           {index ? (locale === "zh" ? "、" : ", ") : null}
           <Link href={`/${locale}/pandas/${panda.slug}` as Route}>{panda.name}</Link>
+          {panda.status === "deceased" ? t.deceased : null}
         </Fragment>
       ))}
       {pandas.length > NAMES_SHOWN ? t.more(pandas.length) : null}
@@ -104,13 +107,17 @@ export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birt
   function answer(): ReactNode {
     if (picked) {
       if (born) return t.yours(names(born));
-      const near = closest(apart);
+      const near = closest(keys, apart);
       return t.near(names(birthdays[near]!), apart(near));
     }
     if (!today) return null;
+    // Only pandas known to be alive have a birthday to look forward to.
+    const living = (other: string) => birthdays[other]!.filter((panda) => panda.status === "alive");
+    const livingDays = keys.filter((other) => living(other).length);
+    if (!livingDays.length) return null;
     const daysUntil = (other: string) => daysUntilBirthday(`${RING_YEAR}-${other}`, today.getTime());
-    const next = closest(daysUntil);
-    return daysUntil(next) ? t.next(names(birthdays[next]!), daysUntil(next)) : t.today(names(birthdays[next]!));
+    const next = closest(livingDays, daysUntil);
+    return daysUntil(next) ? t.next(names(living(next)), daysUntil(next)) : t.today(names(living(next)));
   }
 
   const daysInMonth = new Date(Date.UTC(RING_YEAR, month, 0)).getUTCDate();
