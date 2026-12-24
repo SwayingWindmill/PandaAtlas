@@ -351,7 +351,7 @@ export function TrustedProfilePage({
             </dl>
 
             <div className={styles.actions}>
-              {lifeStatusFact.value === "deceased" ? null : (
+              {envelope.data.panda.status !== "alive" ? null : (
                 <MyPandaButton
                   locale={locale}
                   panda={{

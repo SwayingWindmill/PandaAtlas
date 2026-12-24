@@ -55,6 +55,76 @@ test("a panda chosen on its own page takes over the home page", async ({ page })
   await expect(page.getByRole("heading", { level: 1, name: "今天的美香" })).toBeVisible();
 });
 
+const chosenEarlier = { slug: "tuan-tuan", nameZh: "团团", nameEn: "Tuan Tuan", photo: null, focus: null };
+
+function storeChoice(page: Page, panda: object) {
+  return page.addInitScript(([key, value]) => {
+    if (!sessionStorage.getItem("seeded")) localStorage.setItem(key!, value!);
+    sessionStorage.setItem("seeded", "1");
+  }, [MY_PANDA_KEY, JSON.stringify(panda)]);
+}
+
+for (const status of ["deceased", "unknown"]) {
+  test(`a chosen panda whose life status is ${status} gets no day count, birthday or clock`, async ({ page }) => {
+    await storeChoice(page, chosenEarlier);
+    await page.route("**/api/my-panda/tuan-tuan?**", (route) => route.fulfill({
+      json: {
+        ...chosenEarlier, id: "tuan-tuan", name: "团团", href: "/zh/pandas/tuan-tuan", status, birthDate: "2004-09-01",
+        placeSlug: "taipei-zoo", placeName: "台北动物园", city: "台北", timeZone: "Asia/Taipei",
+        birthdayMates: [{ slug: "xi-lun", name: "喜伦" }], ground: null,
+      },
+    }));
+    await page.goto("/zh");
+
+    await expect(page.getByRole("heading", { level: 1, name: "你的团团" })).toBeVisible();
+    await expect(hero(page)).toContainText("出生2004年9月1日");
+    if (status === "deceased") await expect(hero(page)).toContainText("已离世");
+    await expect(hero(page)).not.toContainText(/今天|来到世上|下个生日|大概|住在|同一天生日/);
+  });
+}
+
+test("a choice stored under an old address moves to the current one", async ({ page }) => {
+  await storeChoice(page, { ...chosenEarlier, slug: "meixiang", nameZh: "旧名字" });
+  await page.goto("/zh");
+
+  await expect(page.getByRole("heading", { level: 1, name: "今天的美香" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "我的熊猫：美香" })).toBeVisible();
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).slug, MY_PANDA_KEY)).toBe("mei-xiang");
+});
+
+test("a choice that is no longer published is cleared, and the page says so", async ({ page }) => {
+  await storeChoice(page, chosenEarlier);
+  await page.goto("/zh");
+
+  await expect(page.getByText("找不到团团的资料了，再选一只吧")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "哪只是你的熊猫？" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "我的熊猫", exact: true })).toBeVisible();
+});
+
+test("a failed request keeps the choice", async ({ page }) => {
+  await storeChoice(page, chosenEarlier);
+  await page.route("**/api/my-panda/**", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.goto("/zh");
+
+  await expect(page.getByRole("heading", { level: 1, name: "你的团团" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "看看团团" })).toHaveAttribute("href", "/zh/pandas/tuan-tuan");
+  expect(await page.evaluate((key) => localStorage.getItem(key), MY_PANDA_KEY)).not.toBeNull();
+});
+
+test("choosing and changing with the keyboard keeps the focus on the page", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole("button", { name: "就是它" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: /^今天的/ })).toBeFocused();
+  await page.getByRole("button", { name: "换一只" }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "哪只是你的熊猫？" })).toBeFocused();
+});
+
+test("the next birthday is counted on this year's calendar", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-02-20T04:00:00Z"));
+  await openHome(page);
+  await expect(page.getByText("今天没有熊猫过生日。")).toContainText("下一个是美香，还有 152 天。");
+});
+
 test("an unreadable stored choice leaves the page as a new visitor sees it", async ({ page }) => {
   await page.addInitScript((key) => localStorage.setItem(key, "{broken"), MY_PANDA_KEY);
   await openHome(page);
@@ -117,7 +187,7 @@ test("the home core content works without JavaScript", async ({ browser }) => {
   await page.goto("/zh");
 
   await expect(page.getByRole("heading", { level: 1, name: "哪只是你的熊猫？" })).toBeVisible();
-  await expect(page.locator('a[href="/zh/pandas/mei-xiang"]').first()).toBeAttached();
+  await expect(hero(page).getByRole("link", { name: /^看看/ })).toHaveAttribute("href", /^\/zh\/pandas\/.+/);
   await expect(page.getByRole("link", { name: "去认脸" })).toBeVisible();
   await context.close();
 });

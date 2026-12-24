@@ -76,6 +76,16 @@ export function saveMyPanda(panda: MyPanda): void {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+export function forgetMyPanda(): void {
+  cachedPanda = null;
+  try {
+    window.localStorage.removeItem(MY_PANDA_STORAGE_KEY);
+  } catch {
+    // Storage is blocked, so nothing was kept there.
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function useMyPanda(): MyPanda | null {
   return useSyncExternalStore(subscribe, readMyPanda, () => null);
 }

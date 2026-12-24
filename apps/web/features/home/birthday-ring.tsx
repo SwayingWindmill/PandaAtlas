@@ -4,7 +4,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
 
-import { localDay } from "@/lib/my-panda/panda-day";
+import { daysUntilBirthday, localDay } from "@/lib/my-panda/panda-day";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -82,8 +82,11 @@ export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birt
   if (!keys.length) return null;
 
   const born = birthdays[key];
-  const ahead = (other: string) => (dayIndex(other) - dayIndex(key) + RING_DAYS) % RING_DAYS;
-  const apart = (other: string) => Math.min(ahead(other), RING_DAYS - ahead(other));
+  // The visitor's date has no year, so this distance is measured on the ring.
+  const apart = (other: string) => {
+    const distance = Math.abs(dayIndex(other) - dayIndex(key));
+    return Math.min(distance, RING_DAYS - distance);
+  };
   const closest = (distance: (other: string) => number) => keys.reduce((best, other) => (distance(other) < distance(best) ? other : best));
 
   const names = (pandas: NamedPanda[]) => (
@@ -105,9 +108,9 @@ export function BirthdayRing({ locale, birthdays }: { locale: PublicLocale; birt
       return t.near(names(birthdays[near]!), apart(near));
     }
     if (!today) return null;
-    if (born) return t.today(names(born));
-    const next = closest(ahead);
-    return t.next(names(birthdays[next]!), ahead(next));
+    const daysUntil = (other: string) => daysUntilBirthday(`${RING_YEAR}-${other}`, today.getTime());
+    const next = closest(daysUntil);
+    return daysUntil(next) ? t.next(names(birthdays[next]!), daysUntil(next)) : t.today(names(birthdays[next]!));
   }
 
   const daysInMonth = new Date(Date.UTC(RING_YEAR, month, 0)).getUTCDate();

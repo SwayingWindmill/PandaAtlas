@@ -3,9 +3,9 @@ import type { PandaCoverMedia } from "@/features/public-content/public-v2";
 import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
 import { fullDate, placeTimeZone } from "@/lib/my-panda/panda-day";
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail, PublicFacilitySummary } from "@/lib/types";
+import type { PandaDetail, PandaStatus, PublicFacilitySummary } from "@/lib/types";
 
-/** What the home page and /api/my-panda know about one living panda. */
+/** What the home page and /api/my-panda know about one panda. */
 export interface PandaCard {
   id: string;
   slug: string;
@@ -13,6 +13,8 @@ export interface PandaCard {
   nameZh: string;
   nameEn: string;
   href: string;
+  /** Only a panda published as alive has a "today": its age, next birthday and local time. */
+  status: PandaStatus;
   birthDate: string | null;
   placeSlug: string | null;
   placeName: string | null;
@@ -53,6 +55,7 @@ export function buildPandaCard(
     nameZh: panda.name_zh,
     nameEn: panda.name_en ?? panda.name_zh,
     href: `/${locale}/pandas/${panda.slug}`,
+    status: panda.status,
     birthDate,
     placeSlug: facility?.canonical_slug ?? null,
     placeName,

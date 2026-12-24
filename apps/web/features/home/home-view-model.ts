@@ -17,12 +17,12 @@ export interface NamedPanda {
 
 export interface HomeViewModel {
   picks: PandaCard[];
-  /** The pick a new visitor sees first; it changes every day. */
+  /** The pick a new visitor sees first. It moves on by a day whenever the edge cache renders the page again. */
   pickOfTheDay: number;
   totalPublished: number;
-  /** Pandas by the day of the year they were born, keyed MM-DD. */
+  /** Living pandas by the day of the year they were born, keyed MM-DD. */
   birthdays: Record<string, NamedPanda[]>;
-  /** The names on the wall today. */
+  /** The names on the wall, which move on with the pick. */
   names: NamedPanda[];
 }
 
@@ -49,7 +49,7 @@ function birthdaysByDay(pandas: PandaDetail[], locale: PublicLocale): Record<str
   return days;
 }
 
-/** Pandas with a known home, a page of them per day, so the wall reads differently tomorrow. */
+/** Pandas with a known home, a page of them per day of rendering. */
 function namesOfTheDay(pandas: PandaDetail[], day: number, locale: PublicLocale): NamedPanda[] {
   // A few records have no Chinese name yet, so their Chinese page shows a romanized one; the wall skips them.
   const pool = [...new Map(pandas
@@ -87,7 +87,7 @@ export function buildHomeViewModel(
     picks,
     pickOfTheDay: day % picks.length,
     totalPublished: dataset.pandas.length,
-    birthdays: birthdaysByDay(dataset.pandas, locale),
+    birthdays: birthdaysByDay(dataset.pandas.filter((panda) => panda.status === "alive"), locale),
     names: namesOfTheDay(dataset.pandas, day, locale),
   };
 }

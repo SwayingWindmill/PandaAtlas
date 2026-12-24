@@ -86,8 +86,9 @@ export function dayOfLife(birthDate: string, today: number): number {
 export function daysUntilBirthday(birthDate: string, today: number): number {
   const month = Number(birthDate.slice(5, 7)) - 1;
   const day = Number(birthDate.slice(8, 10));
+  // A panda born on 29 February has its day on the 28th in other years, as on the moments page.
+  const inYear = (year: number) => Date.UTC(year, month, Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));
   const year = new Date(today).getUTCFullYear();
-  const thisYear = Date.UTC(year, month, day);
-  const next = thisYear >= today ? thisYear : Date.UTC(year + 1, month, day);
+  const next = inYear(year) >= today ? inYear(year) : inYear(year + 1);
   return Math.round((next - today) / DAY_MS);
 }

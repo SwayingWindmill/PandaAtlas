@@ -39,6 +39,13 @@ test("a birthday counts down to zero and then to next year", () => {
   assert.equal(daysUntilBirthday("2015-07-04", Date.UTC(2026, 6, 5)), 364);
 });
 
+test("a 29 February birthday falls on the 28th in other years", () => {
+  assert.equal(daysUntilBirthday("2016-02-29", Date.UTC(2027, 1, 27)), 1);
+  assert.equal(daysUntilBirthday("2016-02-29", Date.UTC(2027, 1, 28)), 0);
+  assert.equal(daysUntilBirthday("2016-02-29", Date.UTC(2028, 1, 28)), 1);
+  assert.equal(daysUntilBirthday("2016-02-29", Date.UTC(2027, 2, 1)), 365);
+});
+
 test("the day splits into feeding, rest and play", () => {
   assert.deepEqual(
     ["01:59", "02:00", "07:00", "10:30", "11:00", "12:00", "14:30", "21:00"].map(likelyActivity),

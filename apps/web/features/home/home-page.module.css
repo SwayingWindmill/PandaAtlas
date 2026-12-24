@@ -128,6 +128,15 @@
   line-height: 1.2;
 }
 
+.heroBody h1:focus {
+  outline: none;
+}
+
+.heroNotice {
+  margin: 0;
+  font-size: var(--pa-text-body);
+}
+
 .faces {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

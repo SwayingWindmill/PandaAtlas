@@ -5,12 +5,12 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { PandaFace } from "@/components/ui/panda-face";
 import type { PandaCard } from "@/features/my-panda/panda-card";
 import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime } from "@/lib/my-panda/panda-day";
-import { saveMyPanda, useMyPanda, useNow } from "@/lib/my-panda/my-panda-store";
+import { forgetMyPanda, saveMyPanda, useMyPanda, useNow, type MyPanda } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
 import { activityLabel, joinNames } from "./home-copy";
@@ -20,6 +20,10 @@ const copy = {
   zh: {
     ask: "哪只是你的熊猫？",
     mine: (name: string) => `今天的${name}`,
+    kept: (name: string) => `你的${name}`,
+    lost: (name: string) => `找不到${name}的资料了，再选一只吧`,
+    status: "生活状态",
+    deceased: "已离世",
     choose: "选一只熊猫",
     pick: "就是它",
     picked: (name: string) => `${name}是你的熊猫了`,
@@ -40,6 +44,10 @@ const copy = {
   en: {
     ask: "Which panda is yours?",
     mine: (name: string) => `${name} today`,
+    kept: (name: string) => `Your ${name}`,
+    lost: (name: string) => `We no longer have a page for ${name}. Choose another panda.`,
+    status: "Life status",
+    deceased: "Deceased",
     choose: "Choose a panda",
     pick: "This one",
     picked: (name: string) => `${name} is your panda now`,
@@ -59,10 +67,39 @@ const copy = {
   },
 } as const;
 
-async function fetchPandaCard(slug: string, locale: PublicLocale): Promise<PandaCard> {
+/** The card, or null when the panda is no longer published. */
+async function fetchPandaCard(slug: string, locale: PublicLocale): Promise<PandaCard | null> {
   const response = await fetch(`/api/my-panda/${encodeURIComponent(slug)}?locale=${locale}`);
+  if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Panda card ${slug}: ${response.status}`);
   return response.json() as Promise<PandaCard>;
+}
+
+function toMyPanda({ slug, nameZh, nameEn, photo, focus }: PandaCard): MyPanda {
+  return { slug, nameZh, nameEn, photo: photo?.src ?? null, focus };
+}
+
+/** What this browser remembers about the chosen panda, shown until its card arrives or when it cannot. */
+function rememberedCard(mine: MyPanda, locale: PublicLocale): PandaCard {
+  return {
+    id: mine.slug,
+    slug: mine.slug,
+    name: locale === "zh" ? mine.nameZh : mine.nameEn,
+    nameZh: mine.nameZh,
+    nameEn: mine.nameEn,
+    href: `/${locale}/pandas/${mine.slug}`,
+    status: "unknown",
+    birthDate: null,
+    placeSlug: null,
+    placeName: null,
+    city: null,
+    timeZone: null,
+    birthdayMates: [],
+    // The stored photo has no photographer with it, so it stays out of the large frame.
+    photo: null,
+    focus: null,
+    ground: null,
+  };
 }
 
 function birthDateLabel(birthDate: string, locale: PublicLocale): string {
@@ -76,35 +113,55 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
   const mine = useMyPanda();
   const [selected, setSelected] = useState(pickOfTheDay);
   const [changing, setChanging] = useState(false);
-  const [announcement, setAnnouncement] = useState("");
+  const [notice, setNotice] = useState<{ text: string; visible: boolean } | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   const minePick = mine ? picks.find((pick) => pick.slug === mine.slug) : undefined;
   const mineCard = useQuery({
     queryKey: ["my-panda", mine?.slug, locale],
-    queryFn: () => fetchPandaCard(mine!.slug, locale),
+    queryFn: async () => {
+      const card = await fetchPandaCard(mine!.slug, locale);
+      if (!card) {
+        setNotice({ text: t.lost(locale === "zh" ? mine!.nameZh : mine!.nameEn), visible: true });
+        forgetMyPanda();
+      }
+      return card;
+    },
     enabled: Boolean(mine) && !minePick,
     staleTime: 5 * 60_000,
   });
-  const chosen = minePick ?? mineCard.data;
-  const showingMine = Boolean(chosen) && !changing;
-  const panda = showingMine && chosen ? chosen : picks[selected]!;
-  const today = now ? localDay(now, panda.timeZone ?? "Asia/Shanghai") : null;
-  const time = now && panda.timeZone ? localTime(now, panda.timeZone) : null;
+  const published = minePick ?? mineCard.data;
+
+  // The header shows the stored name and photo on every page, so they follow what is published.
+  useEffect(() => {
+    if (!mine || !published) return;
+    const fresh = toMyPanda(published);
+    if (JSON.stringify(fresh) !== JSON.stringify(mine)) saveMyPanda(fresh);
+  }, [mine, published]);
+
+  const chosen = mine ? published ?? rememberedCard(mine, locale) : null;
+  const showingMine = chosen !== null && !changing;
+  const panda = showingMine ? chosen : picks[selected]!;
+  const alive = panda.status === "alive";
+  const today = now && alive ? localDay(now, panda.timeZone ?? "Asia/Shanghai") : null;
+  const time = now && alive && panda.timeZone ? localTime(now, panda.timeZone) : null;
   const line = [
-    panda.placeName ? t.livesAt(panda.placeName) : null,
-    panda.birthdayMates.length ? t.mates(joinNames(panda.birthdayMates.map((mate) => mate.name), locale)) : null,
+    alive && panda.placeName ? t.livesAt(panda.placeName) : null,
+    alive && panda.birthdayMates.length ? t.mates(joinNames(panda.birthdayMates.map((mate) => mate.name), locale)) : null,
   ].filter(Boolean).join(locale === "zh" ? "" : " ");
 
   function choose() {
-    saveMyPanda({
-      slug: panda.slug,
-      nameZh: panda.nameZh,
-      nameEn: panda.nameEn,
-      photo: panda.photo?.src ?? null,
-      focus: panda.focus,
-    });
+    saveMyPanda(toMyPanda(panda));
     setChanging(false);
-    setAnnouncement(t.picked(panda.name));
+    setNotice({ text: t.picked(panda.name), visible: false });
+    // The pressed button is about to go away; the heading takes the keyboard focus over.
+    headingRef.current?.focus();
+  }
+
+  function change() {
+    setChanging(true);
+    setNotice(null);
+    headingRef.current?.focus();
   }
 
   return (
@@ -129,7 +186,8 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
       </figure>
 
       <div className={styles.heroBody}>
-        <h1 id="home-title">{showingMine ? t.mine(panda.name) : t.ask}</h1>
+        <h1 id="home-title" ref={headingRef} tabIndex={-1}>{!showingMine ? t.ask : alive ? t.mine(panda.name) : t.kept(panda.name)}</h1>
+        <p className={notice?.visible ? styles.heroNotice : "sr-only"} role="status">{notice?.text}</p>
         {showingMine ? null : (
           <div className={styles.faces} role="group" aria-label={t.choose}>
             {picks.map((pick, index) => (
@@ -159,6 +217,9 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
                 <div><dt>{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(panda.birthDate, today))}</b></dd></div>
               </>
             ) : null}
+            {panda.status === "deceased" ? (
+              <div><dt>{t.status}</dt><dd><b>{t.deceased}</b></dd></div>
+            ) : null}
             {time && panda.city ? (
               <div>
                 <dt>{t.clock(panda.city)}</dt>
@@ -170,7 +231,7 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
             {showingMine ? (
               <>
                 <Link href={panda.href as Route} className={styles.primary}>{t.open(panda.name)}</Link>
-                <button type="button" className={styles.quiet} onClick={() => setChanging(true)}>{t.change}</button>
+                <button type="button" className={styles.quiet} onClick={change}>{t.change}</button>
               </>
             ) : (
               <>
@@ -181,7 +242,6 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
             )}
           </div>
         </div>
-        <p className="sr-only" role="status">{announcement}</p>
       </div>
     </section>
   );

@@ -14,7 +14,8 @@ export async function GET(request: NextRequest, { params }: MyPandaRouteContext)
   const locale = request.nextUrl.searchParams.get("locale") === "en" ? "en" : "zh";
   try {
     const { data } = await loadV2PublicAtlasDataset(locale);
-    const panda = data.pandas.find((item) => item.slug === slug);
+    const panda = data.pandas.find((item) => item.slug === slug)
+      ?? data.pandas.find((item) => item.identity?.legacy_slugs.some((legacy) => legacy.value === slug));
     if (!panda) return NextResponse.json({ code: "panda.notFound" }, { status: 404 });
     const cover = (await loadV2PandaCovers([panda.id])).get(panda.id);
     const card = buildPandaCard(panda, data, locale);
