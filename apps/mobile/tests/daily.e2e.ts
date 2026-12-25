@@ -4,8 +4,8 @@ import { signIn, testEmail } from "./support/session.ts";
 import { test } from "./support/test.ts";
 
 // The answer is drawn at random from published pandas, so the fan guesses fixture pandas until the puzzle ends,
-// solved or out of guesses; either way a finished puzzle is saved to the account.
-test("a signed-in fan finishes the Daily Panda and it joins the 图鉴", async ({ app, screen }) => {
+// solved or out of guesses. Only a solved one adds its panda to the 图鉴.
+test("a signed-in fan finishes the Daily Panda, and a solved one joins the 图鉴", async ({ app, screen }) => {
   await signIn(app, screen, testEmail("daily"));
   await app.open("/daily");
   const field = screen.getByLabel("猜一只熊猫");
@@ -21,6 +21,10 @@ test("a signed-in fan finishes the Daily Panda and it joins the 图鉴", async (
   }
 
   await expect(finished).toBeVisible();
+  if (await screen.getByText("这次没猜中").isVisible()) {
+    await expect(screen.getByText("已收进图鉴")).not.toBeVisible();
+    return;
+  }
   await expect(screen.getByText("已收进图鉴")).toBeVisible();
   await app.open("/book");
   await expect(screen.getByRole("link", /^No\.1，.+每日一猫/)).toBeVisible();

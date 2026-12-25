@@ -1,10 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { visitorDay } from "@zhipanda/my-panda";
 import { Image } from "expo-image";
-import { type Href, router } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { router } from "expo-router";
+import { ScrollView, View } from "react-native";
 
-import { Chevron } from "@/components/grouped-list";
 import { PandaFace } from "@/components/panda-face";
 import { PandaThumb } from "@/components/panda-thumb";
 import { PressScale } from "@/components/press-scale";
@@ -14,12 +13,10 @@ import { SectionHeader } from "@/components/section-header";
 import { Text } from "@/components/ui/text";
 import { WEEK_DAYS, whenLabel } from "@/features/birthdays/birthday-week";
 import { useFollowed } from "@/features/engagement/favorites";
-import { questionQueryOptions } from "@/features/guess/guess";
-import { useRound } from "@/features/guess/round";
+import { faceQueryOptions, goToUpcomingFace, upcomingFace, useFaceRound } from "@/features/guess/face-round";
 import { openPanda } from "@/features/pandas/panda-row";
 import type { PandaListItem } from "@/features/pandas/pandas";
 import { usePandaCover, usePandaCoverCredit } from "@/lib/covers";
-import { HAIRLINE } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 import { nextBirthdays } from "./my-panda";
@@ -31,14 +28,21 @@ const RING = 3;
 /** Faces in one row; more than this and the row stops being something to look through. */
 const BIRTHDAYS_SHOWN = 12;
 
-/** 认脸 on the home page: the photo of the question the 认脸 tab will ask. Hidden while there is no question. */
+/** 认脸 on the home page: the photo the 认脸 tab asks next. Hidden while there is no question. */
 export function FaceTeaser() {
-  const { data: question } = useQuery(questionQueryOptions(undefined, useRound()));
-  if (!question) return null;
+  const { data } = useQuery(faceQueryOptions(upcomingFace(useFaceRound())));
+  if (!data) return null;
   return (
-    <PressScale role="link" accessibilityLabel="这是谁？去认脸" onPress={() => router.push("/guess")}>
+    <PressScale
+      role="link"
+      accessibilityLabel="这是谁？去认脸"
+      onPress={() => {
+        goToUpcomingFace();
+        router.push("/guess");
+      }}
+    >
       <View className="overflow-hidden rounded-card bg-media-placeholder" style={{ aspectRatio: 1, borderCurve: "continuous" }}>
-        <RemoteImage source={question.photoUrl} contentFit="cover" transition={200} style={{ flex: 1 }} accessible={false} />
+        <RemoteImage source={data.question.photoUrl} contentFit="cover" transition={200} style={{ flex: 1 }} accessible={false} />
         <Scrim id="face-teaser" />
         <View className="absolute inset-x-0 bottom-0 flex-row flex-wrap items-end justify-between gap-row p-inset">
           <Text variant="hero" role="none" className="text-on-media">
@@ -135,36 +139,6 @@ export function FollowedFaces({ pandas }: { pandas: readonly PandaListItem[] }) 
           <Face key={panda.id} id={panda.id} slug={panda.slug} name={panda.name} spoken={panda.name} />
         ))}
       </FaceRow>
-    </View>
-  );
-}
-
-const MORE: { label: string; href: Href }[] = [
-  { label: "看直播", href: "/live" },
-  { label: "听熊猫叫", href: "/sounds" },
-  { label: "认识大熊猫", href: "/learn" },
-  { label: "熊猫日历", href: "/calendar" },
-  { label: "那年今天", href: "/on-this-day" },
-];
-
-export function MoreLinks() {
-  return (
-    <View>
-      {MORE.map(({ label, href }, index) => (
-        <Pressable
-          key={label}
-          role="link"
-          accessibilityLabel={label}
-          onPress={() => router.push(href)}
-          className="flex-row items-center justify-between border-border py-inset active:opacity-60"
-          style={{ borderTopWidth: index > 0 ? HAIRLINE : 0 }}
-        >
-          <Text variant="title" role="none">
-            {label}
-          </Text>
-          <Chevron />
-        </Pressable>
-      ))}
     </View>
   );
 }

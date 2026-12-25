@@ -10,6 +10,8 @@ import { Icon } from "@/components/icon";
 import { Cake, CalendarDays, Heart, type LucideIcon, MapPin } from "@/components/icons";
 import { PandaFace } from "@/components/panda-face";
 import { RemoteImage } from "@/components/remote-image";
+import { StageButton } from "@/components/stage-button";
+import { useStageTop } from "@/components/stage-page";
 import { Text } from "@/components/ui/text";
 import { semantic } from "@/design/tokens";
 import { useMilestonesOn } from "@/features/milestones/prefs";
@@ -63,25 +65,6 @@ function Fact({ icon, label, value, note }: { icon: LucideIcon; label: string; v
         </Text>
       ) : null}
     </View>
-  );
-}
-
-function HeroButton({ label, icon, primary = false, onPress }: { label: string; icon?: LucideIcon; primary?: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      role="button"
-      onPress={onPress}
-      className={cn(
-        "min-h-12 flex-row items-center justify-center gap-2 rounded-pill px-6 active:opacity-70",
-        primary ? "bg-pink" : "bg-on-media/15",
-      )}
-      style={{ borderCurve: "continuous" }}
-    >
-      {icon ? <Icon icon={icon} size="subhead" color={primary ? semantic.color.light.label : undefined} strokeWidth={2.2} /> : null}
-      <Text variant="headline" role="none" className={primary ? "text-black" : "text-on-media"}>
-        {label}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -227,15 +210,15 @@ function PandaPortrait({
 }
 
 /** The top of the home page: the fan's own panda, or the question which one it is. */
-export function MyPandaHero({ mine, pandas, onSwap }: {
+export function MyPandaHero({ mine, pandas }: {
   mine: PandaListItem | null;
   pandas: readonly PandaListItem[];
-  onSwap: () => void;
 }) {
   const insets = useSafeAreaInsets();
   // The panda being swapped, so choosing another one on its own page ends the swap too.
   const [swappingId, setSwappingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const toTop = useStageTop();
   const suggestions = suggestedPandas(pandas);
   const selected = suggestions.find(({ panda }) => panda.id === selectedId) ?? suggestions[0];
 
@@ -244,12 +227,12 @@ export function MyPandaHero({ mine, pandas, onSwap }: {
   if (mine && swappingId !== mine.id) {
     return (
       <PandaPortrait panda={mine} pick={pickOf(mine.slug)} pandas={pandas}>
-        <HeroButton primary label={`看看${/^[A-Za-z0-9]/.test(mine.name) ? " " : ""}${mine.name}`} onPress={() => openPanda(mine.slug)} />
-        <HeroButton
+        <StageButton primary label={`看看${/^[A-Za-z0-9]/.test(mine.name) ? " " : ""}${mine.name}`} onPress={() => openPanda(mine.slug)} />
+        <StageButton
           label="换一只"
           onPress={() => {
             setSwappingId(mine.id);
-            onSwap();
+            toTop();
           }}
         />
       </PandaPortrait>
@@ -280,8 +263,8 @@ export function MyPandaHero({ mine, pandas, onSwap }: {
   );
   const others = (
     <>
-      <HeroButton label="从全部熊猫里选" onPress={() => router.push("/find")} />
-      {mine ? <HeroButton label="不换了" onPress={() => setSwappingId(null)} /> : null}
+      <StageButton label="从全部熊猫里选" onPress={() => router.push("/find")} />
+      {mine ? <StageButton label="不换了" onPress={() => setSwappingId(null)} /> : null}
     </>
   );
 
@@ -298,7 +281,7 @@ export function MyPandaHero({ mine, pandas, onSwap }: {
 
   return (
     <PandaPortrait panda={selected.panda} pick={selected.pick} pandas={pandas} over={question}>
-      <HeroButton
+      <StageButton
         primary
         icon={Heart}
         label="就是它"
@@ -306,7 +289,7 @@ export function MyPandaHero({ mine, pandas, onSwap }: {
           successHaptic();
           chooseMyPanda(selected.panda);
           setSwappingId(null);
-          onSwap();
+          toTop();
           AccessibilityInfo.announceForAccessibility(`${selected.panda.name}是你的熊猫了`);
         }}
       />

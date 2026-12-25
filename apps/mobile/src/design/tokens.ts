@@ -189,7 +189,7 @@ export const colorRoleNotes: Record<ColorRole, string> = {
   separator: "Inset hairline row dividers.",
   tint: "What a fan can press or has chosen: a link, an action row, the selected tab, the focus ring.",
   graphic: "Strokes and fills that carry a value: rings, timeline nodes, bars, dots.",
-  pink: "The brand pink: the logo, 我的熊猫, 认脸, birthdays, and what is new or happening now. A ground or a ring, never text.",
+  pink: "The brand pink: the logo, 我的熊猫, 认脸, birthdays, and what is new or happening now. A ground or a ring; text only on black.",
   button: "The ground of the one filled button: black in light mode, white in dark.",
   buttonLabel: "The label on a filled button or on a graphic fill.",
   highlightSoft: "The ground of a chosen chip or a quiet capsule button, with `tint` text on it.",

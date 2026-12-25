@@ -17,14 +17,13 @@ import type { GuessAnswer, GuessQuestion } from "@/features/fan/api/types";
 import { ApiRequestError } from "@/lib/api/request";
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@zhipanda/my-panda";
+import { FACE_ROUND, visitorDay } from "@zhipanda/my-panda";
 
 import styles from "./face-game.module.css";
 import { dueFaces, forgetQuestion, readFaceMemory, rememberAnswer, writeFaceMemory } from "./face-memory";
 import { useSaveFaces, useSaveWaitingFaces } from "./use-save-faces";
 
-/** Each round gets harder towards the end. */
-const ROUND: ReadonlyArray<GuessQuestion["difficulty"]> = ["easy", "easy", "easy", "medium", "hard"];
+const ROUND: ReadonlyArray<GuessQuestion["difficulty"]> = FACE_ROUND;
 const DRAWS = 4;
 
 const copy = {

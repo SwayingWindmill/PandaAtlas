@@ -180,7 +180,7 @@ const SUGGESTIONS = 3;
 
 /**
  * Pandas worth comparing with `target`: first those a 认脸挑战 already puts next to it, then living pandas at the
- * same place (the ones 猜熊猫 offers as choices), nearest in age first. Never more than three.
+ * same place (the ones 认脸 offers as choices), nearest in age first. Never more than three.
  */
 export function compareSuggestions(
   target: CompareCandidate,

@@ -1,3 +1,5 @@
+import { type FaceMemory as Memory, facesDue, parseFaces, rememberFace, withoutQuestion } from "@zhipanda/my-panda";
+
 import type { GuessQuestion } from "@/features/fan/api/types";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -10,16 +12,9 @@ export interface MissedFace {
   due: number;
 }
 
-/** What this browser remembers of the face game. No account is needed. */
-export interface FaceMemory {
-  /** Ids of the pandas the visitor named right the last time they came up. */
-  known: string[];
-  missed: MissedFace[];
-}
+export type FaceMemory = Memory<MissedFace>;
 
 export const FACE_MEMORY_KEY = "zhipanda:faces:v1";
-const DAY_MS = 86_400_000;
-const MISSED_KEPT = 40;
 const EMPTY: FaceMemory = { known: [], missed: [] };
 
 /** The memory after one answer. A wrong one comes back the next day. */
@@ -27,15 +22,11 @@ export function rememberAnswer(
   memory: FaceMemory,
   { question, locale, pandaId, correct, today }: { question: GuessQuestion; locale: PublicLocale; pandaId: string; correct: boolean; today: number },
 ): FaceMemory {
-  const known = memory.known.filter((id) => id !== pandaId);
-  const missed = memory.missed.filter((item) => item.question.questionId !== question.questionId);
-  return correct
-    ? { known: [...known, pandaId], missed }
-    : { known, missed: [...missed, { question, locale, due: today + DAY_MS }].slice(-MISSED_KEPT) };
+  return rememberFace(memory, { face: { question, locale }, pandaId, correct, today });
 }
 
 export function dueFaces(memory: FaceMemory, locale: PublicLocale, today: number): GuessQuestion[] {
-  return memory.missed.filter((item) => item.locale === locale && item.due <= today).map((item) => item.question);
+  return facesDue(memory, today).filter((item) => item.locale === locale).map((item) => item.question);
 }
 
 function isMissedFace(value: unknown): value is MissedFace {
@@ -49,16 +40,7 @@ function isMissedFace(value: unknown): value is MissedFace {
 }
 
 export function parseFaceMemory(raw: string | null): FaceMemory {
-  if (!raw) return EMPTY;
-  try {
-    const value = JSON.parse(raw) as Partial<FaceMemory> | null;
-    return {
-      known: Array.isArray(value?.known) ? value.known.filter((id) => typeof id === "string") : [],
-      missed: Array.isArray(value?.missed) ? value.missed.filter(isMissedFace) : [],
-    };
-  } catch {
-    return EMPTY;
-  }
+  return parseFaces(raw, isMissedFace);
 }
 
 // Where storage is blocked, the memory lasts for this visit.
@@ -83,6 +65,5 @@ export function writeFaceMemory(memory: FaceMemory): void {
 
 /** A question that is no longer published cannot be asked again. */
 export function forgetQuestion(questionId: string): void {
-  const memory = readFaceMemory();
-  writeFaceMemory({ ...memory, missed: memory.missed.filter((item) => item.question.questionId !== questionId) });
+  writeFaceMemory(withoutQuestion(readFaceMemory(), questionId));
 }

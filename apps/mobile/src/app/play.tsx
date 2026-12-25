@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Chevron, useSingleColumn, useStacked } from "@/components/grouped-list";
+import { Chevron, useStacked } from "@/components/grouped-list";
 import { Icon } from "@/components/icon";
 import { Flame, Play } from "@/components/icons";
 import { Page } from "@/components/page";
@@ -28,7 +28,6 @@ import { useLearningCatalog } from "@/features/learning/use-catalog";
 import { loadPandaIndex } from "@/features/pandas/pandas";
 import { useSession } from "@/features/session/session";
 import { type StoryPhoto, useStoryPhotos } from "@/features/today/story-photos";
-import { openRoute } from "@/lib/open-route";
 import { authedApi } from "@/lib/api";
 import { loadLineage } from "@/lib/public-data";
 import { RADIUS } from "@/lib/surface";
@@ -36,7 +35,6 @@ import { IOS, useIOSColors } from "@/lib/theme";
 import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
 import { cn } from "@/lib/utils";
 
-const GAP = 12;
 const TWIN_AVATAR = 40;
 
 async function loadSignedInGames(): Promise<GameEntry[]> {
@@ -66,7 +64,7 @@ function collectDailyDates(games: readonly GameEntry[], daily: DailyPandaState |
     const day = toLocalDay(game.firstMetAt);
     if (day) dates.add(day);
   }
-  if (daily?.finished) {
+  if (daily?.solved) {
     dates.add(daily.puzzleDate);
   }
   return dates;
@@ -116,7 +114,7 @@ function SpotlightHero({
   const spoken = [
     "每日一猫",
     doneToday ? "今日已完成" : "今日待猜测",
-    streak > 0 ? `连猜 ${streak} 天` : null,
+    streak > 0 ? `连着猜中 ${streak} 天` : null,
     subtitle,
   ]
     .filter(Boolean)
@@ -152,7 +150,7 @@ function SpotlightHero({
               >
                 <Icon icon={Flame} size="footnote" tone="onMedia" strokeWidth={2} />
                 <Text variant="footnote" className="font-semibold text-on-media tabular-nums">
-                  {`连猜 ${streak} 天`}
+                  {`连着猜中 ${streak} 天`}
                 </Text>
               </View>
             ) : null}
@@ -186,36 +184,27 @@ function SpotlightHero({
 }
 
 function ChallengeTile({
-  id,
   title,
-  subtitle,
   badge,
   photo,
   href,
-  accessibilityLabel,
-  single,
   stacked,
 }: {
-  id: string;
   title: string;
-  subtitle: string;
   badge: string | null;
   photo: StoryPhoto | undefined;
   href: Href;
-  accessibilityLabel: string;
-  single: boolean;
   stacked: boolean;
 }) {
   return (
     <PressScale
       role="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={() => openRoute(href)}
-      containerStyle={single ? undefined : { flex: 1 }}
+      accessibilityLabel={badge ? `${title}，${badge}` : title}
+      onPress={() => router.push(href)}
     >
       <View
         className="overflow-hidden rounded-tile bg-media-placeholder"
-        style={{ borderCurve: "continuous", ...(stacked ? { minHeight: 152 } : { aspectRatio: 1.05 }) }}
+        style={{ borderCurve: "continuous", ...(stacked ? { minHeight: 152 } : { aspectRatio: 16 / 10 }) }}
       >
         {photo ? (
           <RemoteImage
@@ -226,7 +215,7 @@ function ChallengeTile({
             accessible={false}
           />
         ) : null}
-        <Scrim id={`play-card-${id}`} height="65%" />
+        <Scrim id="play-card" height="65%" />
         <View className={cn("justify-between gap-stack p-3.5", !stacked && "flex-1")}>
           {badge ? (
             <View className="self-start rounded-pill bg-glass-fallback px-2.5 py-1" style={{ borderCurve: "continuous" }}>
@@ -237,14 +226,9 @@ function ChallengeTile({
           ) : (
             <View />
           )}
-          <View className="gap-hair-gap">
-            <Text variant="headline" role="none" className="font-bold text-on-media" numberOfLines={stacked ? undefined : 1}>
-              {title}
-            </Text>
-            <Text variant="footnote" className="text-on-media/85" numberOfLines={stacked ? undefined : 2}>
-              {subtitle}
-            </Text>
-          </View>
+          <Text variant="title" role="none" className="text-on-media">
+            {title}
+          </Text>
         </View>
         <PhotoOutline radius={RADIUS.tile} />
       </View>
@@ -255,12 +239,11 @@ function ChallengeTile({
 export default function PlayScreen() {
   const colors = useIOSColors();
   const stacked = useStacked();
-  const single = useSingleColumn();
   const today = localToday();
   const month = monthKey(today);
   const { state: session } = useSession();
 
-  const photos = useStoryPhotos(`play:${today}`, 3);
+  const photos = useStoryPhotos(`play:${today}`, 2);
 
   const dailyQuery = useQuery({
     queryKey: ["explore", "daily-panda", today],
@@ -297,7 +280,6 @@ export default function PlayScreen() {
   useRefetchOnFocus(gamesQuery.refetch, session.status === "signedIn" || session.status === "signedOut");
 
   const games = gamesQuery.data;
-  const recognizedCount = useMemo(() => new Set((games ?? []).map((item) => item.pandaId)).size, [games]);
   const dailyDates = useMemo(() => collectDailyDates(games ?? [], dailyQuery.data), [games, dailyQuery.data]);
   const dailyDoneToday = Boolean(dailyQuery.data?.finished || dailyDates.has(today));
   const dailyStreak = useMemo(() => computeDailyStreak(dailyDates, today), [dailyDates, today]);
@@ -336,30 +318,13 @@ export default function PlayScreen() {
       <Animated.View entering={PAGE_ENTER} className="gap-stack">
         <SpotlightHero photo={photos[0]} doneToday={dailyDoneToday} streak={dailyStreak} stacked={stacked} />
 
-        <View className={single ? "gap-row" : "flex-row gap-row"} style={{ gap: GAP }}>
-          <ChallengeTile
-            id="guess"
-            title="猜熊猫"
-            subtitle="写真四选一识猫"
-            badge={recognizedCount > 0 ? `已认出 ${recognizedCount} 只` : "看图识猫"}
-            photo={photos[1]}
-            href="/guess"
-            accessibilityLabel={`猜熊猫，${recognizedCount > 0 ? `已认出 ${recognizedCount} 只` : "看图识猫"}，写真四选一识猫`}
-            single={single}
-            stacked={stacked}
-          />
-          <ChallengeTile
-            id="faces"
-            title="认脸挑战"
-            subtitle="分辨眼斑与耳形"
-            badge={faceChallengeCount > 0 ? `${faceChallengeCount} 组挑战` : null}
-            photo={photos[2]}
-            href="/learn/challenge"
-            accessibilityLabel={`认脸挑战${faceChallengeCount > 0 ? `，${faceChallengeCount} 组挑战` : ""}，分辨眼斑与耳形`}
-            single={single}
-            stacked={stacked}
-          />
-        </View>
+        <ChallengeTile
+          title="看眼圈和耳朵认熊猫"
+          badge={faceChallengeCount > 0 ? `${faceChallengeCount} 组` : null}
+          photo={photos[1]}
+          href="/learn/challenge"
+          stacked={stacked}
+        />
 
         <PressScale
           role="button"

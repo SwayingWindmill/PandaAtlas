@@ -43,7 +43,7 @@ export function useDailyPanda() {
     load();
   }
 
-  // A finished puzzle joins the fan's 图鉴 (cloud when signed in, local device when signed out).
+  // A solved puzzle joins the fan's 图鉴 (cloud when signed in, local device when signed out).
   const { state: session } = useSession();
   const accountId = session.status === "signedIn" ? session.accountId : null;
   const signedOut = session.status === "signedOut";
@@ -55,7 +55,7 @@ export function useDailyPanda() {
       void saveDailyResult(state).then((saved) => {
         if (active && saved) setSavedFor(`${accountId}:${state.puzzleDate}`);
       });
-    } else if (signedOut && state.answer?.pandaId) {
+    } else if (signedOut && state.solved && state.answer?.pandaId) {
       void recordGuestGame(state.answer.pandaId, "daily_panda", state.puzzleDate).then(() => {
         if (active) setSavedFor(`guest:${state.puzzleDate}`);
       });
@@ -66,7 +66,7 @@ export function useDailyPanda() {
   }, [state, accountId, signedOut]);
 
   const savedToBook =
-    state !== null && savedFor === `${accountId ?? (signedOut ? "guest" : "none")}:${state.puzzleDate}`;
+    state?.solved === true && savedFor === `${accountId ?? (signedOut ? "guest" : "none")}:${state.puzzleDate}`;
 
   // Opening 每日一猫 signed in counts the day for 每日打卡; quiet, once per day, never blocks the puzzle.
   const puzzleLoaded = state !== null;

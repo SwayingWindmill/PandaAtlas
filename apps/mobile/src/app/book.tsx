@@ -134,9 +134,9 @@ function WaysIn({ title, footer }: { title: string; footer?: string }) {
       <ListCell
         icon={ScanFace}
         label="认出"
-        detail="每日一猫和猜熊猫里猜中的熊猫，会自动记下"
+        detail="每日一猫里猜中、认脸时认对的熊猫，会自动记下"
         href="/daily"
-        accessibilityLabel="认出：每日一猫和猜熊猫里猜中的熊猫会自动记下，去猜今天的每日一猫"
+        accessibilityLabel="认出：每日一猫里猜中、认脸时认对的熊猫会自动记下，去猜今天的每日一猫"
       />
       <ListCell
         icon={Eye}
@@ -252,7 +252,7 @@ function Grid({ book, filter }: { book: Book; filter: Filter }) {
     <View className="gap-row">
       {entries.length === 0 ? (
         <Text variant="footnote" className="py-stack-tight text-muted-foreground">
-          {filter === "seen" ? "还没有标记过现场见到的熊猫" : "还没有通过每日一猫或猜熊猫认出熊猫"}
+          {filter === "seen" ? "还没有标记过现场见到的熊猫" : "还没有在每日一猫或认脸里认出熊猫"}
         </Text>
       ) : (
         <View className="flex-row flex-wrap" style={{ gap: GAP }}>
