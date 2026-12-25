@@ -88,10 +88,10 @@ test("someone born today can say so", async ({ page }) => {
 });
 
 test("a photo that waits for permission only shows on the day the visitor chose", async ({ page }) => {
-  await page.route("**/api/birthdays/09-03", (route) =>
+  await page.route((url) => url.pathname === "/api/birthdays" && url.searchParams.get("day") === "09-03", (route) =>
     route.fulfill({ json: { "xi-lun": { src: "/brand/zhipanda-mark.svg?photo", focus: null, onChoiceOnly: true } } }));
   const photo = page.getByRole("region", { name: "你的生日是" }).locator('img[src$="?photo"]');
-  const answered = page.waitForResponse("**/api/birthdays/09-03");
+  const answered = page.waitForResponse(/\/api\/birthdays\?day=09-03$/);
   await openBirthdays(page);
   await answered;
   await expect(page.getByText("下一个过生日的在9月3日")).toBeVisible();
@@ -115,9 +115,9 @@ test("the home page hands the chosen day over", async ({ page }) => {
 });
 
 test("the photos of a day are public, and an unknown day is not found", async ({ request }) => {
-  const known = await request.get("/api/birthdays/09-03");
+  const known = await request.get("/api/birthdays?day=09-03");
   expect(known.status()).toBe(200);
   expect(Object.keys(await known.json())).toEqual(["xi-lun"]);
-  expect(await (await request.get("/api/birthdays/01-01")).json()).toEqual({});
-  expect((await request.get("/api/birthdays/02-30")).status()).toBe(404);
+  expect(await (await request.get("/api/birthdays?day=01-01")).json()).toEqual({});
+  expect((await request.get("/api/birthdays?day=02-30")).status()).toBe(404);
 });

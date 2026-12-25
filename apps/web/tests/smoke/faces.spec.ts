@@ -157,6 +157,7 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   });
   await save.click();
   await expect(page).toHaveURL(/\/auth\/login\?next=%2Fzh%2Fgames%2Fguess$/);
+  expect(refused).toBe(2);
   expect(saved).toEqual([]);
 
   signedIn = true;

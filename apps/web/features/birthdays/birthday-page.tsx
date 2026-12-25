@@ -144,7 +144,7 @@ export function BirthdayPage({ locale, birthdays }: { locale: PublicLocale; birt
 
   const photos = useQuery({
     queryKey: ["birthday-photos", shown],
-    queryFn: () => requestJson<BirthdayPhotos>(`/api/birthdays/${shown}`),
+    queryFn: () => requestJson<BirthdayPhotos>(`/api/birthdays?day=${shown}`),
     enabled: shown !== null,
     staleTime: Infinity,
   }).data;

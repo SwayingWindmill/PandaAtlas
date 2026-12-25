@@ -7,13 +7,12 @@ import { loadV2PandaCovers, loadV2PublicPandaList } from "@/features/public-cont
 
 export const dynamic = "force-dynamic";
 
-interface BirthdayRouteContext {
-  params: Promise<{ day: string }>;
-}
-
-/** The photos of the pandas born on one day of the year, by slug. */
-export async function GET(_request: Request, { params }: BirthdayRouteContext) {
-  const { day } = await params;
+/**
+ * The photos of the pandas born on one day of the year, by slug.
+ * The day is a visitor's birthday: it is a query parameter because the Worker's logs keep the path but redact the query.
+ */
+export async function GET(request: Request) {
+  const day = new URL(request.url).searchParams.get("day") ?? "";
   if (!parseDayKey(day)) return NextResponse.json({ code: "birthday.notFound" }, { status: 404 });
   try {
     const { pandas } = await loadV2PublicPandaList();

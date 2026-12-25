@@ -86,6 +86,8 @@ test("a long text on the shared picture gets smaller instead of reaching the log
   const long = fitText(measure, text, "en");
   assert.ok(long.size < 68 && long.lines.length <= 3, JSON.stringify(long));
   assert.equal(long.lines.join(""), text);
+  const lonely = fitText((line) => line.length, "熊".repeat(14), "zh");
+  assert.ok(lonely.size < 68 && lonely.lines.at(-1).length > 1, JSON.stringify(lonely));
   for (const line of long.lines) assert.ok(measure(line.trimEnd()) * long.size <= 920, line);
 });
 

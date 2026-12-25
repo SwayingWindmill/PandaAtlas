@@ -20,11 +20,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The lines of the text at the largest size that leaves room for the logo below. `measure` gives a width at size 1. */
+/** The lines of the text at the largest size that leaves room for the logo below and no character alone on the last line. `measure` gives a width at size 1. */
 export function fitText(measure: (text: string) => number, text: string, locale: PublicLocale): { size: number; lines: string[] } {
   for (let size = TEXT_SIZE; ; size -= 4) {
     const lines = wrap((line) => measure(line) * size, text, locale);
-    if (lines.length <= TEXT_LINES || size <= 32) return { size, lines };
+    const alone = lines.length > 1 && lines.at(-1)!.trim().length === 1;
+    if ((lines.length <= TEXT_LINES && !alone) || size <= 32) return { size, lines };
   }
 }
 
