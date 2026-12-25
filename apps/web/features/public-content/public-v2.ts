@@ -77,6 +77,9 @@ function mapPlace(place: V2Place): PublicPlaceSummary {
     country_code: place.countryCode ?? null,
     locality: place.region ?? null,
     precision: place.region ? "locality" : "country",
+    position: typeof place.latitude === "number" && typeof place.longitude === "number"
+      ? { latitude: place.latitude, longitude: place.longitude }
+      : null,
     place_type: place.placeType,
     facility_ids: [place.placeId],
     institution_ids: place.institutionId ? [place.institutionId] : [],
@@ -308,10 +311,14 @@ const loadPandaCoversByKey = cache(async (idsKey: string): Promise<Map<string, P
   return new Map(covers.items.map((media) => [media.pandaId, mapMedia(media, EMPTY_EVIDENCE_MAP, publicMediaUrl)]));
 });
 
-export function loadV2PandaCovers(pandaIds: readonly string[]): Promise<Map<string, PandaDetail["media"][number]>> {
-  const idsKey = [...new Set(pandaIds)].sort().join(",");
-  if (idsKey === "") return Promise.resolve(new Map());
-  return loadPandaCoversByKey(idsKey);
+/** The API answers for this many pandas at a time. */
+const COVERS_PER_READ = 50;
+
+export async function loadV2PandaCovers(pandaIds: readonly string[]): Promise<Map<string, PandaDetail["media"][number]>> {
+  const ids = [...new Set(pandaIds)].sort();
+  const reads = Array.from({ length: Math.ceil(ids.length / COVERS_PER_READ) }, (_, index) =>
+    loadPandaCoversByKey(ids.slice(index * COVERS_PER_READ, (index + 1) * COVERS_PER_READ).join(",")));
+  return new Map((await Promise.all(reads)).flatMap((covers) => [...covers]));
 }
 
 export interface PandaCoverMedia {

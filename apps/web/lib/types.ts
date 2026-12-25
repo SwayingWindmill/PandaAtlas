@@ -109,6 +109,7 @@ export interface PublicPlaceSummary {
   country_code: string | null;
   locality: string | null;
   precision: "locality" | "country";
+  position?: { latitude: number; longitude: number } | null;
   place_type: string | null;
   facility_ids: string[];
   institution_ids: string[];

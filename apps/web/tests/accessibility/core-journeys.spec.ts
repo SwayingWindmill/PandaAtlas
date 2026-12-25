@@ -27,8 +27,9 @@ const coreJourneys = [
   { name: "English Home", path: "/en" },
   { name: "Chinese My Pandas", path: "/zh/me" },
   { name: "English My Pandas", path: "/en/me" },
-  { name: "Chinese Atlas discovery", path: "/zh/pandas?status=alive&sort=name" },
-  { name: "English Atlas discovery", path: "/en/pandas?status=alive&sort=name" },
+  { name: "Chinese panda homes", path: "/zh/pandas" },
+  { name: "Chinese pandas by year", path: "/zh/pandas?by=year" },
+  { name: "English panda list", path: "/en/pandas?status=alive" },
   { name: "Chinese trusted profile", path: "/zh/pandas/mei-xiang" },
   { name: "English trusted profile", path: "/en/pandas/mei-xiang" },
   { name: "Chinese panda map", path: "/zh/map" },
@@ -796,8 +797,8 @@ test("reduced-motion removes nonessential animation from core journeys", async (
   for (const path of [
     "/zh",
     "/en",
-    "/zh/pandas?status=alive&sort=name",
-    "/en/pandas?status=alive&sort=name",
+    "/zh/pandas",
+    "/en/pandas?status=alive",
     "/zh/pandas/mei-xiang",
     "/en/pandas/mei-xiang",
     "/zh/map",
@@ -1184,21 +1185,20 @@ test("ScrollPaddingSync updates for stacked sticky chrome, route transitions, an
     .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-bottom").trim()))
     .toBe("16px");
 
-  // Client-side App Router navigation to /zh/pandas where .filters stacks below Navbar1.
+  // A second bar at the top, on a page reached without a reload, adds to the first.
   await page.locator('header[data-sticky-chrome="top"] a[href="/zh/pandas"]').first().click();
-  await expect(page).toHaveURL(/\/zh\/pandas/);
-  await expect(page.locator('fieldset[data-sticky-chrome="top"]')).toBeVisible();
-
-  const stackedTopHeight = await page.evaluate(() => {
-    const elements = Array.from(document.querySelectorAll<HTMLElement>('[data-sticky-chrome="top"]'));
-    return elements.reduce((sum, element) => sum + Math.ceil(element.getBoundingClientRect().height), 0);
+  await expect(page.getByTestId("panda-index")).toBeVisible();
+  await page.evaluate(() => {
+    const bar = document.createElement("div");
+    bar.setAttribute("data-sticky-chrome", "top");
+    bar.style.height = "48px";
+    document.querySelector("main")!.prepend(bar);
   });
-  expect(stackedTopHeight).toBeGreaterThan(headerHeight);
   await expect
     .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--pa-scroll-padding-top").trim()))
-    .toBe(`${stackedTopHeight + 16}px`);
+    .toBe(`${headerHeight + 48 + 16}px`);
 
-  // Navigating back to /zh cleanly disconnects the route-specific .filters observer.
+  // It stops counting once its page is left.
   await page.locator('header[data-sticky-chrome="top"] a[href="/zh"]').first().click();
   await expect(page).toHaveURL(/\/zh$/);
   await expect

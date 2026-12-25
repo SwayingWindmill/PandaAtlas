@@ -1,0 +1,492 @@
+.index h1,
+.index h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* 1. The search and the three ways to look */
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) 0;
+}
+
+.top h1 {
+  font-size: clamp(3.25rem, 9.5vw, 9rem);
+}
+
+.top form {
+  display: flex;
+  max-width: 52rem;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 4px solid var(--pa-color-ink);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.top form:has(input:focus-visible) {
+  outline: 3px solid var(--pa-color-ink);
+  outline-offset: 6px;
+}
+
+.top input {
+  min-width: 0;
+  min-height: 4rem;
+  flex: 1;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.top input::placeholder {
+  color: var(--pa-color-ink-muted);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.top form input:focus-visible {
+  outline: none;
+}
+
+.top form button {
+  min-height: 3rem;
+  padding: 0.25rem 1.5rem;
+}
+
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0 2rem;
+}
+
+.views nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 2.6vw, 2.5rem);
+}
+
+.views nav a {
+  min-height: 3.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 6px solid transparent;
+  color: var(--pa-color-ink-muted);
+  font-size: var(--pa-text-title);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.views nav a:hover {
+  color: var(--pa-color-ink);
+}
+
+.views nav a[aria-current] {
+  border-color: var(--pa-color-ink);
+  color: var(--pa-color-ink);
+}
+
+/* 2. Where they live: a band of day and night, then the homes under each clock */
+
+.band {
+  position: relative;
+  display: grid;
+  overflow-x: auto;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-auto-flow: column;
+  border-block: 1px solid var(--pa-color-ink);
+}
+
+.band a {
+  display: grid;
+  min-height: 5.5rem;
+  align-content: center;
+  padding: 0.75rem 1rem;
+  background: var(--pa-color-canvas);
+  color: var(--pa-color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.band a[data-dark] {
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.band a:focus-visible {
+  outline-offset: -6px;
+}
+
+.band b {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.band a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+
+.clock {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.clock,
+.year {
+  scroll-margin-top: 4rem;
+}
+
+.clock > header,
+.year {
+  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter);
+}
+
+.clock > header {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--pa-color-line);
+}
+
+.year + .year {
+  border-top: 1px solid var(--pa-color-line);
+}
+
+.clock > header[data-dark],
+.home[data-dark] {
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.clock > header h2 {
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock > header h2 span {
+  white-space: nowrap;
+}
+
+.clock > header p {
+  display: flex;
+  min-height: 1.6em;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-size: var(--pa-text-title);
+}
+
+.home,
+.year {
+  display: grid;
+  gap: 1.75rem clamp(2rem, 5vw, 5rem);
+}
+
+.home {
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter);
+}
+
+.home h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.home h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.home p,
+.year p {
+  margin: 0.375rem 0 0;
+}
+
+.home > div > a,
+.year > div > a {
+  margin-top: 1rem;
+}
+
+/* Smaller faces on a phone, so a place fits on one screen. */
+@media (max-width: 40rem) {
+  .home ul,
+  .year ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 0.75rem;
+  }
+
+  .home ul b,
+  .year ul b {
+    font-size: 1.125rem;
+  }
+}
+
+.basis {
+  max-width: 60rem;
+  margin: 0;
+  padding: 1rem var(--gutter) 2rem;
+  color: var(--pa-color-ink-muted);
+}
+
+@media (min-width: 60rem) {
+  .home,
+  .year {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr);
+  }
+}
+
+/* 3. The year they were born */
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 1rem var(--gutter);
+  background: var(--pa-color-surface-subtle);
+}
+
+.jump a {
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  color: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.year h2 {
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  line-height: 1;
+}
+
+.rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+  background: var(--pa-color-surface-subtle);
+  font-size: var(--pa-text-title);
+}
+
+.rest p {
+  margin: 0;
+}
+
+/* 4. The wall of photos */
+
+.list {
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(4rem, 7vw, 7rem);
+}
+
+.list > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 3rem;
+  padding: 0 var(--gutter);
+}
+
+.list > header h2 {
+  font-family: var(--font-body);
+  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+}
+
+.list > header p {
+  margin: 0.5rem 0 0;
+  font-size: var(--pa-text-title);
+}
+
+.list > header .small {
+  max-width: 32em;
+  font-size: var(--pa-text-body);
+}
+
+.list > header > div > a {
+  margin-right: 1.5rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choices a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1.25rem;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-surface-subtle);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.choices a:hover {
+  background: var(--pa-color-surface-strong);
+}
+
+.choices a[aria-current] {
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.places {
+  padding: 2rem var(--gutter) 0;
+}
+
+.places h3 {
+  margin: 0;
+  font-size: var(--pa-text-body);
+  font-weight: 400;
+}
+
+.places ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  font-weight: 700;
+}
+
+.wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 2px;
+  margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .wall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .wall {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.wall a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.wall a:focus-visible {
+  outline-offset: -6px;
+}
+
+.photo {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--pa-color-surface-subtle);
+  place-items: center;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo[data-empty] img {
+  width: 40%;
+  height: auto;
+}
+
+.wall b {
+  display: block;
+  margin: 0.75rem 1rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.wall a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.2em;
+}
+
+.facts,
+.wall small {
+  display: block;
+  margin: 0.25rem 1rem 0;
+}
+
+.wall small {
+  color: var(--pa-color-ink-muted);
+}
+
+.none {
+  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter) 0;
+  font-size: var(--pa-text-title);
+}
+
+.none p {
+  margin: 0 0 0.5rem;
+}
+
+.none a {
+  margin-top: 1.25rem;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem var(--gutter) 0;
+}
+
+.pages > :last-child {
+  justify-self: end;
+}
+
+.pages > :first-child {
+  justify-self: start;
+}

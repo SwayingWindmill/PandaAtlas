@@ -78,12 +78,17 @@ export function textInLocale(text: string, locale: "zh" | "en"): string | null {
   return parts.find((part) => HAN.test(part) === (locale === "zh")) ?? null;
 }
 
+/** A parent whose own name nobody recorded is stored as "爱乐父系依赖节点"; people say "爱乐的爸爸". */
+function readableName(value: string): string {
+  return value.replace(/父系依赖节点$/u, "的爸爸").replace(/母系依赖节点$/u, "的妈妈");
+}
+
 export function primaryName(panda: V2Panda, locale: "zh" | "en"): string | null {
   const languageMatches = locale === "zh" ? ZH_LANGUAGE_TAGS : EN_LANGUAGE_TAGS;
   let fallback: string | null = null;
   for (const name of panda.names) {
     if (!languageMatches.has(name.languageTag)) continue;
-    if (name.isPrimary) return textInLocale(name.value, locale) ?? name.value;
+    if (name.isPrimary) return readableName(textInLocale(name.value, locale) ?? name.value);
     if (fallback === null) fallback = name.value;
   }
   return fallback;

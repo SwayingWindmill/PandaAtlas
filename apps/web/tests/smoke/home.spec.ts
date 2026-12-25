@@ -214,7 +214,7 @@ test("the home search opens the panda list with the query", async ({ page }) => 
   await page.getByRole("searchbox", { name: "搜索熊猫" }).press("Enter");
 
   await expect(page).toHaveURL(/\/zh\/pandas\?q=%E7%BE%8E%E9%A6%99$/);
-  await expect(page.getByTestId("atlas-result-summary")).toContainText("共找到 1 只");
+  await expect(page.getByTestId("index-found")).toContainText("找到 1 只");
 });
 
 test("the home core content works without JavaScript", async ({ browser }) => {

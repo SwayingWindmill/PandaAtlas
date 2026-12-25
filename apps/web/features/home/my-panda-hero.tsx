@@ -33,7 +33,7 @@ const copy = {
     all: "从全部熊猫里选",
     livesAt: (place: string) => `住在${place}。`,
     mates: (names: string) => `和${names}同一天生日。`,
-    credit: (name: string) => `摄影 ${name}`,
+    credit: (name: string) => `照片来自 ${name}`,
     failed: "它今天的情况没读出来。",
     retry: "再试一次",
   },

@@ -56,6 +56,28 @@ export function localTime(now: Date, timeZone: string): string {
   return `${hour}:${minute}`;
 }
 
+/** Minutes ahead of UTC in the given zone at that moment. */
+export function zoneOffset(now: Date, timeZone: string): number {
+  const { year, month, day, hour, minute } = localParts(now, timeZone);
+  return Math.round((Date.UTC(year, month - 1, day, Number(hour), Number(minute)) - Math.floor(now.getTime() / 60_000) * 60_000) / 60_000);
+}
+
+/** Whether the sun is down there. Low-precision solar position of the Astronomical Almanac, good to a minute or two. */
+export function isDark(now: Date, { latitude, longitude }: { latitude: number; longitude: number }): boolean {
+  const rad = Math.PI / 180;
+  const days = now.getTime() / DAY_MS - 10957.5;
+  const anomaly = (357.529 + 0.98560028 * days) * rad;
+  const sun = (280.459 + 0.98564736 * days + 1.915 * Math.sin(anomaly) + 0.02 * Math.sin(2 * anomaly)) * rad;
+  const tilt = 23.439 * rad;
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(sun), Math.cos(sun));
+  const declination = Math.asin(Math.sin(tilt) * Math.sin(sun));
+  const hourAngle = (280.46062 + 360.98564737 * days + longitude) * rad - ascension;
+  const height = Math.asin(Math.sin(latitude * rad) * Math.sin(declination)
+    + Math.cos(latitude * rad) * Math.cos(declination) * Math.cos(hourAngle));
+  // The upper edge of the sun, with the bending of its light, sets at 0.833 degrees below the horizon.
+  return height < -0.833 * rad;
+}
+
 /** Today's date in the given zone, as UTC midnight, so two such days subtract to whole days. */
 export function localDay(now: Date, timeZone: string): number {
   const { year, month, day } = localParts(now, timeZone);

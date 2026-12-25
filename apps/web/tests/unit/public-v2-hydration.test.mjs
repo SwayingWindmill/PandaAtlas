@@ -7,6 +7,7 @@ import {
   indexLineageParents,
   pandaIdsForInstitutionPlaces,
   pandaIdsForPlace,
+  primaryName,
 } from "../../features/public-content/public-v2-hydration.ts";
 
 /**
@@ -438,4 +439,10 @@ test("buildCorePandas scales linearly rather than quadratically as catalog size 
     ratio < 24,
     `Expected near-linear scaling for 8x input (500 -> 4000 pandas), got ${ratio.toFixed(2)}x (${smallMs.toFixed(2)} ms -> ${largeMs.toFixed(2)} ms)`,
   );
+});
+
+test("a parent known only through its child is named after the child", () => {
+  const named = (value) => ({ names: [{ value, nameKind: "official", languageTag: "zh-Hans", isPrimary: true }] });
+  assert.equal(primaryName(named("爱乐父系依赖节点"), "zh"), "爱乐的爸爸");
+  assert.equal(primaryName(named("秦岭秦秦母系依赖节点"), "zh"), "秦岭秦秦的妈妈");
 });
