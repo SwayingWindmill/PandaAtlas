@@ -71,6 +71,8 @@ test("a move is told once, by the home it leads to", () => {
     residencies: [stay("atlanta", "1999-11-05", "2024-10-12"), stay("chengdu", "2024-10-13")],
     events: [
       event("arrival", "1999-11-05", { toPlaceId: "atlanta" }),
+      // The journey starts a day before the new home does.
+      event("transfer", "2024-10-12", { toPlaceId: "chengdu" }),
       event("transfer", "2020-01-01", { toPlaceId: "china", eventStatus: "announced" }),
       event("naming", "1997-12-01"),
     ],
@@ -81,6 +83,54 @@ test("a move is told once, by the home it leads to", () => {
     ["moved", "1999-11-05", "亚特兰大动物园", false],
     ["moved", "2024-10-13", "成都大熊猫繁育研究基地", true],
   ]);
+});
+
+test("the written birthplace wins over the place in the birth event", () => {
+  const facts = [fact("life_status", "alive"), fact("birth_date", "2021-08-04")];
+  const events = [event("birth", "2021-08-04", { toPlaceId: "atlanta" })];
+  const born = (input) => build({ events, ...input }).life[0].place?.name ?? null;
+  const written = fact("birthplace", "China Conservation and Research Center for the Giant Panda, Sichuan");
+  assert.equal(born({ facts }), "亚特兰大动物园");
+  assert.equal(born({ facts: [...facts, written] }), null);
+  assert.equal(born({ facts: [...facts, written], locale: "en" }), "China Conservation and Research Center for the Giant Panda, Sichuan");
+  assert.equal(born({ facts: [...facts, fact("birthplace", "Chengdu Research Base of Giant Panda Breeding, Chengdu, Sichuan, China")] }), "成都大熊猫繁育研究基地");
+});
+
+test("the birth of a cub is not the birth of its mother", () => {
+  assert.deepEqual(build({ facts: [fact("life_status", "alive")], events: [event("birth", "2013-07-15", { participantIds: ["id-cub", "id-me"] })] }).life, []);
+});
+
+test("a stay that starts where the panda already was is not a move", () => {
+  const profile = build({
+    facts: [fact("life_status", "alive"), fact("birth_date", "2017-07-15"), fact("birthplace", "Chengdu Research Base")],
+    residencies: [stay("chengdu", "2024-04-01")],
+  });
+  assert.deepEqual(steps(profile), [["birth", "2017-07-15", "成都大熊猫繁育研究基地", true]]);
+});
+
+test("a panda known to be alive has no last day, and a status in doubt says so", () => {
+  const twin = build({ facts: [fact("local.life_status", "alive"), fact("birth_date", "2006-09-05"), fact("death_date", "2006-09-07")] });
+  assert.equal(twin.status, "alive");
+  assert.equal(twin.deathDate, null);
+  assert.deepEqual(twin.life.map((moment) => moment.kind), ["birth"]);
+
+  const doubt = (...facts) => build({ facts }).statusDoubt;
+  assert.equal(doubt(fact("life_status", "alive", "provisional")), "provisional");
+  assert.equal(doubt(fact("life_status", "deceased", "provisional")), "provisional");
+  assert.equal(doubt(fact("life_status", "deceased", "provisional"), fact("death_date", "2025-01-25")), null);
+  // The panda's own record settles it, but only when it says the same.
+  assert.equal(doubt(fact("life_status", "alive", "provisional"), fact("local.life_status", "alive")), null);
+  assert.equal(doubt(fact("life_status", "alive", "provisional"), fact("local.life_status", "deceased")), "provisional");
+});
+
+test("the last known home stays when nobody knows whether the panda is alive", () => {
+  assert.equal(build({ residencies: [stay("chengdu", "2024-10-13")] }).home.name, "成都大熊猫繁育研究基地");
+});
+
+test("internal notes are not listed as sources", () => {
+  const source = (sourceId, url) => ({ sourceId, publisher: "p", title: "t", url });
+  const profile = build({ evidence: [source("a", "https://example.org/a"), source("b", "local://src-b")] });
+  assert.deepEqual(profile.sources.map((item) => item.id), ["a"]);
 });
 
 test("a deceased panda has a last day and no home today", () => {
@@ -112,6 +162,7 @@ test("finds the parents and the twin a record names, in any of the ways it is wr
     fact("local.mother_subject_resolution", { name: "Zhang Ka / 张卡", subject_id: "zhang-ka" }, "provisional"),
     fact("local.twin", { subject_id: "yu-bao" }),
   ), [["mother", "zhang-ka", "provisional"], ["twin", "yu-bao", null]]);
+  assert.deepEqual(read(fact("local.mother", "lou-sheng-qinling"), { ...fact("local.parentage_assertion_status_override", null), status: "disputed" }), [["mother", "lou-sheng-qinling", "disputed"]]);
   assert.deepEqual(read(fact("local.parents", { father: "not established in reviewed source" })), []);
 });
 
@@ -137,7 +188,8 @@ test("names each relative by its place in the family, and a published parent win
 
 test("each language reads its own half of names, nicknames and meanings", () => {
   const input = {
-    names: [{ languageTag: "zh-Hans", nameKind: "alias", value: "Wo / 我", isPrimary: false }, { languageTag: "zh-Hans", nameKind: "alias", value: "Zi Yu / 子羽", isPrimary: false }],
+    names: [{ languageTag: "zh-Hans", nameKind: "alias", value: "Wo / 我", isPrimary: false }, { languageTag: "zh-Hans", nameKind: "alias", value: "Zi Yu / 子羽", isPrimary: false },
+      { languageTag: "zh-Hans", nameKind: "alias", value: "娅娅 lineage)", isPrimary: false }, { languageTag: "en", nameKind: "alias", value: "jia-jia-hk-2024", isPrimary: false }],
     facts: [fact("local.documented_nicknames", ["San Yan Mao / 三眼猫"]), fact("local.name_meaning", { name: "Meng Meng", meaning_en: "sweet dream", meaning_zh: "甜梦" })],
   };
   assert.deepEqual(build(input).nicknames, ["子羽", "三眼猫"]);

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { buildPandaCard } from "@/features/my-panda/panda-card";
+import { lifeStatusDoubt } from "@/features/profile/panda-profile";
 import { loadPandaRecord } from "@/features/profile/load-panda-profile";
 import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
 import { loadV2PandaCovers, loadV2PublicAtlasDataset, pandaCoverMedia } from "@/features/public-content/public-v2";
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, { params }: MyPandaRouteContext)
     const cover = (await loadV2PandaCovers([panda.id])).get(panda.id);
     const card = buildPandaCard(panda, data, locale);
     return NextResponse.json(
-      { ...card, photo: cover ? pandaCoverMedia(cover, card.name, locale) : null },
+      { ...card, statusDoubt: lifeStatusDoubt(record), photo: cover ? pandaCoverMedia(cover, card.name, locale) : null },
       { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" } },
     );
   } catch {

@@ -372,7 +372,7 @@ export const loadV2PublicPlace = cache(async (
   const events = requirePublicCollection(eventsResult).items;
   const place = findPlaceByReference(placesCollection.items, input);
   if (!place) return null;
-  const placeResidencies = residencies.filter((item) => item.placeId === place.placeId && item.startOn);
+  const placeResidencies = residencies.filter((item) => item.placeId === place.placeId);
   const placeEvents = events.filter(
     (event) => (event.fromPlaceId === place.placeId || event.toPlaceId === place.placeId) && event.occurredOn,
   );
@@ -385,7 +385,7 @@ export const loadV2PublicPlace = cache(async (
     lineage: [],
   };
   const pandaIds = pandaIdsForPlace(placeCore, place.placeId);
-  const pandaResidencies = residencies.filter((item) => item.startOn && pandaIds.has(item.pandaId));
+  const pandaResidencies = residencies.filter((item) => pandaIds.has(item.pandaId));
   const pandas = buildCorePandas({ ...placeCore, residencies: pandaResidencies }, pandaIds);
   return v2Envelope(
     { place: mapPlace(place), institutions: [], pandas },

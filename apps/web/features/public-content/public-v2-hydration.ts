@@ -73,7 +73,8 @@ const HAN = /[\u3400-\u9fff]/u;
 
 /** Some names and facts are written "Latin / 中文". Gives the half that reads in this language. */
 export function textInLocale(text: string, locale: "zh" | "en"): string | null {
-  const parts = text.split(/\s+\/\s+/u).map((part) => part.trim()).filter(Boolean);
+  // A remark in brackets can hold a "/" of its own: "Ya Guang / 娅光 (Ya Ya / 娅娅 lineage)".
+  const parts = text.replace(/\s*\([^()]*(?:\s\/\s[^()]*\)|$)/gu, "").split(/\s+\/\s+/u).map((part) => part.trim()).filter(Boolean);
   return parts.find((part) => HAN.test(part) === (locale === "zh")) ?? null;
 }
 
@@ -373,7 +374,7 @@ export function buildCorePandas(core: V2CoreDataset, pandaIds?: ReadonlySet<stri
 export function pandaIdsForPlace(core: Pick<V2CoreDataset, "residencies" | "events">, placeId: string): Set<string> {
   const pandaIds = new Set<string>();
   for (const residency of core.residencies) {
-    if (residency.startOn && residency.placeId === placeId) {
+    if ((residency.startOn || !residency.endOn) && residency.placeId === placeId) {
       pandaIds.add(residency.pandaId);
     }
   }

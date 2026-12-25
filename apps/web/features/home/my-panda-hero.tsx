@@ -185,6 +185,7 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
           <PandaToday
             locale={locale}
             status={panda.status}
+            statusDoubt={panda.statusDoubt}
             birthDate={panda.birthDate}
             city={panda.city}
             timeZone={panda.timeZone}

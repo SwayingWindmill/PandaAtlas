@@ -19,7 +19,7 @@ export interface InstitutionPandaItem {
   /** For example "雌性　2016 年出生". */
   detail: string;
   /** When the panda lived here, for example "2000 – 2023" or "2016 年至今". */
-  stay: string;
+  stay: string | null;
   /** Sorts residents and the history list: the first day the panda lived here. */
   since: string;
 }
@@ -136,9 +136,10 @@ export function buildInstitutionPageViewModel(
       .filter((residency) => here(residency.facility_id))
       .sort((left, right) => left.start_date.localeCompare(right.start_date));
     const first = stays[0];
-    if (!first) continue;
-    const last = stays.at(-1) ?? first;
-    const current = here(panda.current_place?.facility_id ?? null) && last.end_date === null;
+    const last = stays.at(-1);
+    // A panda can live here since a day nobody wrote down.
+    const current = here(panda.current_place?.facility_id ?? null) && !last?.end_date;
+    if (!first && !current) continue;
     const name = localizedPair(panda.name_zh, panda.name_en ?? undefined, locale);
     const item: InstitutionPandaItem = {
       id: panda.id,
@@ -146,8 +147,8 @@ export function buildInstitutionPageViewModel(
       name: name.display || panda.slug,
       alternateName: name.alternate,
       detail: pandaDetail(panda, locale),
-      stay: stayLabel(first.start_date, current ? null : last.end_date ?? last.start_date, locale),
-      since: first.start_date,
+      stay: first && last ? stayLabel(first.start_date, current ? null : last.end_date ?? last.start_date, locale) : null,
+      since: first?.start_date ?? "9999",
     };
     (current ? residents : formerResidents).push(item);
   }

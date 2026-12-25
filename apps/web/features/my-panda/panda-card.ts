@@ -1,3 +1,4 @@
+import type { Doubt } from "@/components/ui/doubt-mark";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
 import type { PandaCoverMedia } from "@/features/public-content/public-v2";
 import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
@@ -15,6 +16,8 @@ export interface PandaCard {
   href: string;
   /** Only a panda published as alive has a "today": its age, next birthday and local time. */
   status: PandaStatus;
+  /** Only /api/my-panda reads the panda's own record, so only it can tell. */
+  statusDoubt?: Doubt;
   birthDate: string | null;
   placeSlug: string | null;
   placeName: string | null;

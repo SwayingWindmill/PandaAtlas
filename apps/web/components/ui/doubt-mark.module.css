@@ -1,0 +1,15 @@
+.doubt {
+  display: inline-block;
+  margin-inline: 0.375em 0.125em;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-surface-subtle);
+  color: var(--pa-color-ink);
+  font-family: var(--font-body);
+  font-size: var(--pa-text-meta);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}

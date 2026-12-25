@@ -1,5 +1,6 @@
 "use client";
 
+import { DoubtMark, type Doubt } from "@/components/ui/doubt-mark";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime, yearsOld, type PandaActivity } from "@/lib/my-panda/panda-day";
 import { useNow } from "@/lib/my-panda/my-panda-store";
@@ -16,6 +17,7 @@ export const activityLabel: Record<PublicLocale, Record<PandaActivity, string>> 
 const copy = {
   zh: {
     status: "生活状态",
+    alive: "健在",
     deceased: "已离世",
     died: "离世",
     born: "出生",
@@ -29,6 +31,7 @@ const copy = {
   },
   en: {
     status: "Life status",
+    alive: "Alive",
     deceased: "Deceased",
     died: "Died",
     born: "Born",
@@ -48,9 +51,10 @@ function longDate(date: string, locale: PublicLocale): string {
 }
 
 /** How old a panda is today, when its birthday comes and what time it is there. Only a living panda has a today. */
-export function PandaToday({ locale, status, birthDate, deathDate = null, city = null, timeZone }: {
+export function PandaToday({ locale, status, statusDoubt = null, birthDate, deathDate = null, city = null, timeZone }: {
   locale: PublicLocale;
   status: PandaStatus;
+  statusDoubt?: Doubt;
   birthDate: string | null;
   deathDate?: string | null;
   /** Named beside the clock, where nothing else on the page says where it is. */
@@ -66,6 +70,9 @@ export function PandaToday({ locale, status, birthDate, deathDate = null, city =
 
   return (
     <dl className={styles.facts}>
+      {alive && statusDoubt ? (
+        <div><dt>{t.status}</dt><dd><b>{t.alive}</b><DoubtMark doubt={statusDoubt} locale={locale} /></dd></div>
+      ) : null}
       {birthDate && today === null ? (
         <div><dt><PandaIcon name="cake" />{t.born}</dt><dd><b>{longDate(birthDate, locale)}</b></dd></div>
       ) : null}
@@ -81,7 +88,7 @@ export function PandaToday({ locale, status, birthDate, deathDate = null, city =
       {status === "deceased" ? (
         <div>
           <dt>{deathDate ? t.died : t.status}</dt>
-          <dd><b>{deathDate ? longDate(deathDate, locale) : t.deceased}</b>{lived === null ? null : <span>{t.years(lived)}</span>}</dd>
+          <dd><b>{deathDate ? longDate(deathDate, locale) : t.deceased}</b><DoubtMark doubt={statusDoubt} locale={locale} />{lived === null ? null : <span>{t.years(lived)}</span>}</dd>
         </div>
       ) : null}
       {time ? (

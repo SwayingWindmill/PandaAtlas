@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 
 import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { StructuredDataScript } from "@/components/structured-data-script";
+import { DoubtMark, type Doubt } from "@/components/ui/doubt-mark";
 import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
 import { PandaIcon } from "@/components/ui/panda-icon";
@@ -19,7 +20,7 @@ import { familyStoriesForPanda, localizedEditorial } from "@/features/public-exp
 import type { PublicLocale } from "@/lib/locales";
 
 import { PandaFavoriteControl } from "./panda-favorite-control";
-import type { BirthDetails, DatePrecision, Doubt, LifeMoment, PandaProfile, ProfilePhoto, ProfilePlace, Relative } from "./panda-profile";
+import type { BirthDetails, DatePrecision, LifeMoment, PandaProfile, ProfilePhoto, ProfilePlace, Relative } from "./panda-profile";
 import styles from "./panda-profile-page.module.css";
 import { PandaSeenControl } from "./panda-seen-control";
 import { buildPandaStructuredData } from "./panda-structured-data";
@@ -28,11 +29,11 @@ const copy = {
   zh: {
     sex: { female: "雌性", male: "雄性", unknown: null },
     livesAt: (place: string) => `住在${place}`,
+    lastSeenAt: (place: string) => `最近的记录里住在${place}`,
     livesIn: (country: string) => `在${country}，具体住处暂无记录`,
     noHome: "住在哪里暂无记录",
     meaning: (text: string) => `名字的意思是“${text}”`,
     nicknames: (names: string[]) => `也叫${names.join("、")}`,
-    doubt: { provisional: "待确认", disputed: "有争议" },
     photo: (name: string, number: number) => `${name}的照片 ${number}`,
     credit: (name: string) => `摄影 ${name}`,
     source: "看原图出处",
@@ -72,11 +73,11 @@ const copy = {
   en: {
     sex: { female: "Female", male: "Male", unknown: null },
     livesAt: (place: string) => `Lives at ${place}`,
+    lastSeenAt: (place: string) => `Last recorded at ${place}`,
     livesIn: (country: string) => `In ${country}; the exact home is not on record`,
     noHome: "Its home is not on record",
     meaning: (text: string) => `The name means "${text}"`,
     nicknames: (names: string[]) => `Also called ${names.join(", ")}`,
-    doubt: { provisional: "Unconfirmed", disputed: "Disputed" },
     photo: (name: string, number: number) => `Photo ${number} of ${name}`,
     credit: (name: string) => `Photo: ${name}`,
     source: "Where this photo is from",
@@ -126,10 +127,6 @@ function dateLabel(date: string, precision: DatePrecision, locale: PublicLocale,
   }).format(new Date(`${date.padEnd(10, "-01")}T00:00:00Z`));
 }
 
-function DoubtMark({ doubt, t }: { doubt: Doubt; t: Copy }) {
-  return doubt ? <small className={styles.doubt}>{t.doubt[doubt]}</small> : null;
-}
-
 function PlaceLink({ place, locale, t }: { place: ProfilePlace | null; locale: PublicLocale; t: Copy }) {
   return place?.slug ? <Link href={`/${locale}/places/${place.slug}` as Route} className={styles.placeLink}>{t.place}</Link> : null;
 }
@@ -156,7 +153,7 @@ function Family({ relatives, locale, t }: { relatives: Relative[]; locale: Publi
             <b>{relative.name}</b>
             <span>{t.relation[relative.relation]}</span>
           </Link>
-          <DoubtMark doubt={relative.doubt} t={t} />
+          <DoubtMark doubt={relative.doubt} locale={locale} />
         </li>
       ))}
     </ul>
@@ -181,13 +178,13 @@ function Life({ moments, birth, locale, t }: { moments: LifeMoment[]; birth: Bir
           <li key={moment.id}>
             <p className={styles.year} aria-hidden={yearShown || undefined}>{yearShown ? null : year ?? t.now}</p>
             <div>
-              <h3>{t.moment[moment.kind](moment.place?.name ?? null)}<DoubtMark doubt={moment.doubt} t={t} /></h3>
+              <h3>{t.moment[moment.kind](moment.place?.name ?? null)}<DoubtMark doubt={moment.doubt} locale={locale} /></h3>
               {moment.date && moment.precision !== "year" ? (
                 <p><time dateTime={moment.date}>{dateLabel(moment.date, moment.precision, locale, false)}</time></p>
               ) : null}
-              {moment.kind === "birth" && birth ? <p>{birthLine(birth, locale, t)}<DoubtMark doubt={birth.doubt} t={t} /></p> : null}
+              {moment.kind === "birth" && birth ? <p>{birthLine(birth, locale, t)}<DoubtMark doubt={birth.doubt} locale={locale} /></p> : null}
               {moment.current && moment.kind !== "lives" ? <p>{t.stillHere}</p> : null}
-              {moment.current ? <PlaceLink place={moment.place} locale={locale} t={t} /> : null}
+              {moment.kind !== "left" ? <PlaceLink place={moment.place} locale={locale} t={t} /> : null}
             </div>
           </li>
         );
@@ -211,7 +208,9 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
   const home = profile.home;
   const stories = familyStoriesForPanda(profile.id);
   const stop = locale === "zh" ? "。" : ". ";
-  const homeLine = profile.status !== "alive" ? null : !home ? t.noHome : home.countryOnly ? t.livesIn(home.name) : t.livesAt(home.name);
+  const homeLine = profile.status === "unknown" ? home && t.lastSeenAt(home.name)
+    : profile.status === "deceased" ? null
+    : !home ? t.noHome : home.countryOnly ? t.livesIn(home.name) : t.livesAt(home.name);
   // Each sentence keeps its own mark: a settled home says nothing about the sex.
   const lines: Array<[string | null, Doubt]> = [
     [t.sex[profile.sex], profile.sexDoubt],
@@ -261,11 +260,12 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
             <h1 id="panda-name" lang={nameLanguage} data-long={name.length > 4 ? "" : undefined}>{name}</h1>
             {profile.alsoWritten.length ? <p className={styles.alsoWritten}>{profile.alsoWritten.map((item) => <span key={item}>{item}</span>)}</p> : null}
             <p className={styles.line}>
-              {lines.map(([line, doubt]) => (line ? <span key={line}>{line}<DoubtMark doubt={doubt} t={t} />{stop}</span> : null))}
+              {lines.map(([line, doubt]) => (line ? <span key={line}>{line}<DoubtMark doubt={doubt} locale={locale} />{stop}</span> : null))}
             </p>
             <PandaToday
               locale={locale}
               status={profile.status}
+              statusDoubt={profile.statusDoubt}
               birthDate={profile.birthDate}
               deathDate={profile.deathDate}
               timeZone={home?.timeZone ?? null}

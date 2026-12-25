@@ -15,6 +15,7 @@ import {
   type V2Panda,
   type V2Place,
 } from "@/features/public-content/public-v2-hydration";
+import type { Doubt } from "@/components/ui/doubt-mark";
 import type { PandaDetail, PandaStatus } from "@/lib/types";
 
 export type V2PandaDetail = components["schemas"]["PublicPandaDetailDto"];
@@ -24,9 +25,6 @@ type Relation =
   | "elder-brother" | "elder-sister" | "younger-brother" | "younger-sister" | "brother" | "sister" | "sibling"
   | "son" | "daughter" | "child"
   | "fathers-father" | "fathers-mother" | "mothers-father" | "mothers-mother";
-
-/** How sure the record is. Only what is not settled gets a mark on the page. */
-export type Doubt = "provisional" | "disputed" | null;
 
 export interface Relative {
   slug: string;
@@ -83,6 +81,7 @@ export interface PandaProfile {
   sex: PandaDetail["gender"];
   sexDoubt: Doubt;
   status: PandaStatus;
+  statusDoubt: Doubt;
   birthDate: string | null;
   deathDate: string | null;
   home: (ProfilePlace & { countryOnly: boolean; timeZone: string | null; doubt: Doubt }) | null;
@@ -126,26 +125,41 @@ function slugIn(value: unknown, keys: readonly string[]): string | null {
 
 /**
  * Some basics are only in the panda's own record, under "local.", and not yet in the published field.
- * A settled one counts as the field itself. A sex still waiting for confirmation is kept too, with its mark.
+ * A settled one counts as the field itself, and settles a published field that says the same.
+ * A sex still waiting for confirmation is kept too, with its mark.
  */
 export function withOwnRecord(panda: V2Panda): V2Panda {
-  const missing = ["life_status", "sex", "birth_date", "birth_date_precision", "death_date"].flatMap((fieldKey) => {
-    if (panda.facts.some((fact) => fact.fieldKey === fieldKey)) return [];
-    const own = usable(panda, [`local.${fieldKey}`])[0];
-    return own && (own.status === "confirmed" || fieldKey === "sex") ? [{ ...own, fieldKey }] : [];
+  const own = ["life_status", "sex", "birth_date", "birth_date_precision", "death_date"].flatMap((fieldKey) => {
+    const facts = usable(panda, [`local.${fieldKey}`]);
+    const fact = facts.find((item) => item.status === "confirmed") ?? facts[0];
+    return fact ? [{ ...fact, fieldKey }] : [];
   });
-  return missing.length ? { ...panda, facts: [...panda.facts, ...missing] } : panda;
+  const published = panda.facts.map((fact) =>
+    own.find((item) => item.status === "confirmed" && item.fieldKey === fact.fieldKey && item.value === fact.value) ?? fact);
+  const missing = own.filter((item) => !panda.facts.some((fact) => fact.fieldKey === item.fieldKey)
+    && (item.status === "confirmed" || item.fieldKey === "sex"));
+  return { ...panda, facts: [...published, ...missing] };
+}
+
+/** The doubt left about whether a panda is alive. A settled last day leaves none. */
+export function lifeStatusDoubt(panda: V2Panda): Doubt {
+  const status = pandaStatus(panda);
+  if (status === "unknown") return null;
+  if (status === "deceased" && usable(panda, ["death_date"]).some((fact) => fact.status === "confirmed")) return null;
+  return doubtOf(usable(panda, ["life_status"])[0]?.status ?? "confirmed");
 }
 
 /** The record names some parents and twins that have no published parentage record yet. */
 export function namedRelatives(panda: V2Panda): NamedRelative[] {
+  // This one says that the parentage is disputed, without saying which parent.
+  const disputed = panda.facts.some((fact) => fact.fieldKey === "local.parentage_assertion_status_override" && fact.status === "disputed");
   const read = (relation: NamedRelative["relation"], keys: readonly string[], valueKeys: readonly string[]) =>
     usable(panda, keys).flatMap((fact) => {
       const reference = slugIn(fact.value, valueKeys);
-      return reference ? [{ relation, reference, doubt: doubtOf(fact.status) }] : [];
+      return reference ? [{ relation, reference, doubt: disputed && relation !== "twin" ? "disputed" as const : doubtOf(fact.status) }] : [];
     }).slice(0, 1);
   return [
-    ...read("father", ["local.father_subject_resolution", "local.father", "local.parents"], ["subject_id", "father_id"]),
+    ...read("father", ["local.father_subject_resolution", "local.father", "local.parents"], ["subject_id", "father_id", "father"]),
     ...read("mother", ["local.mother_subject_resolution", "local.mother", "local.parents"], ["subject_id", "mother_id", "mother"]),
     ...read("twin", ["local.twin_subject_resolution", "local.twin", "local.twin_sibling"], ["subject_id", "twin_id"]),
   ];
@@ -163,7 +177,10 @@ function nicknames(panda: V2Panda, locale: PublicLocale, known: readonly string[
   const facts = usable(panda, ["local.documented_nicknames", "local.documented_nickname", "local.public_nickname", "local.affectionate_nickname"])
     .flatMap((fact) => (Array.isArray(fact.value) ? fact.value as unknown[] : [fact.value]))
     .flatMap((value) => (typeof value === "string" ? textInLocale(value, locale) ?? [] : []));
-  return [...new Set([...aliases, ...facts])].filter((name) => !known.includes(name)).slice(0, 4);
+  return [...new Set([...aliases, ...facts])]
+    // Some aliases are page addresses, or the cut-off end of a longer note.
+    .filter((name) => !known.includes(name) && !/^[a-z0-9]+(?:-[a-z0-9]+)+$/u.test(name) && !/^[^(]*\)/u.test(name))
+    .slice(0, 4);
 }
 
 function nameMeaning(panda: V2Panda, locale: PublicLocale): PandaProfile["nameMeaning"] {
@@ -207,14 +224,18 @@ function placeView(place: V2Place, locale: PublicLocale): ProfilePlace | null {
   return name ? { slug: place.placeType === "coarse_location" ? null : place.slug, name } : null;
 }
 
-/** Birthplaces are written by hand, so "Chengdu Research Base" has to find the place with the longer official name. */
-function birthplace(panda: V2Panda, places: readonly V2Place[], locale: PublicLocale): ProfilePlace | null {
+/**
+ * Birthplaces are written by hand: "Chengdu Research Base" has to find the place with the longer official name,
+ * and so has the official name with its city behind it.
+ */
+function birthplace(panda: V2Panda, places: readonly V2Place[], locale: PublicLocale): ProfilePlace | null | undefined {
   const written = usable(panda, ["birthplace", "local.birthplace", "local.birth_datetime"])
     .map((fact) => (isRecord(fact.value) ? fact.value.place : fact.value))
     .find((value) => typeof value === "string" && !/^\d{4}-/u.test(value));
-  if (typeof written !== "string") return null;
+  if (typeof written !== "string") return undefined;
   const match = places
-    .filter((place) => place.placeType !== "coarse_location" && place.nameEn?.includes(written))
+    .filter((place) => place.placeType !== "coarse_location" && place.nameEn
+      && (place.nameEn.includes(written) || written.startsWith(`${place.nameEn},`)))
     .sort((left, right) => left.nameEn!.length - right.nameEn!.length)[0];
   if (match) return placeView(match, locale);
   return HAN.test(written) === (locale === "zh") ? { slug: null, name: written } : null;
@@ -241,19 +262,22 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Publi
     // A plan or a cancelled move is not something that happened to the panda.
     && (event.eventStatus === "completed" || event.eventStatus === "disputed"));
   const birthDate = textFact(panda, BIRTH_DATE_FIELD_KEYS);
-  const birthEvent = events.find((event) => event.eventType === "birth");
-  const bornAt = birthDate ?? birthEvent?.occurredOn ?? null;
+  const bornAt = birthDate;
+  // A mother takes part in the birth of her cub, so only the birth on its own day is the panda's.
+  const birthEvent = events.find((event) => event.eventType === "birth" && event.occurredOn === bornAt);
   const moments: LifeMoment[] = [];
 
   if (bornAt) {
     const firstHome = stays.find((stay) => stay.startOn === bornAt);
+    const writtenBirthplace = birthplace(panda, places, locale);
     const birthFact = panda.facts.find((fact) => BIRTH_DATE_FIELD_KEYS.has(fact.fieldKey));
     moments.push({
       id: "birth",
       kind: "birth",
       date: bornAt,
       precision: precisionOf(textFact(panda, new Set(["birth_date_precision"])) ?? undefined) ?? (bornAt.length === 4 ? "year" : bornAt.length === 7 ? "month" : "day"),
-      place: viewOf(birthEvent?.toPlaceId) ?? viewOf(firstHome?.placeId) ?? birthplace(panda, places, locale),
+      // The written birthplace goes first, also when it has no name in this language: some birth events carry a later home.
+      place: writtenBirthplace === undefined ? viewOf(birthEvent?.toPlaceId) ?? viewOf(firstHome?.placeId) : writtenBirthplace,
       current: alive && firstHome !== undefined && firstHome === home,
       doubt: birthFact ? doubtOf(birthFact.status) : null,
     });
@@ -285,9 +309,10 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Publi
     const shared = { id: event.eventId, date, precision, current: false, doubt: doubtOf(event.eventStatus) };
     if (event.eventType === "naming") moments.push({ ...shared, kind: "naming", place: null });
     if (event.eventType === "public_debut") moments.push({ ...shared, kind: "debut", place: viewOf(event.toPlaceId) });
-    // A move is already told by the stay that starts or ends that day.
-    const told = moments.some((moment) => moment.date === date && ["birth", "moved", "left"].includes(moment.kind));
     const place = viewOf(event.toPlaceId);
+    // A move is already told by the stay that starts or ends that day, or by the arrival at the end of the same journey.
+    const told = moments.some((moment) => moment.date && ((moment.date === date && ["birth", "moved", "left"].includes(moment.kind))
+      || (moment.kind === "moved" && moment.place?.name === place?.name && Math.abs(Date.parse(moment.date) - Date.parse(date)) <= JOURNEY_MS)));
     if (MOVES.has(event.eventType) && place && !told) moments.push({ ...shared, kind: "moved", place });
   }
 
@@ -296,7 +321,17 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Publi
     moments.push({ id: "death", kind: "death", date: deathDate, precision: "day", place: null, current: false, doubt: deathFact ? doubtOf(deathFact.status) : null });
   }
 
-  return moments.sort((left, right) => (left.date ?? "9999").localeCompare(right.date ?? "9999"));
+  moments.sort((left, right) => (left.date ?? "9999").localeCompare(right.date ?? "9999"));
+  // Some stays start on the day somebody saw the panda. Where it already was is not a move.
+  let at: LifeMoment | null = null;
+  return moments.filter((moment) => {
+    if (moment.kind === "moved" && at?.place && at.kind !== "left" && at.place.name === moment.place?.name) {
+      at.current ||= moment.current;
+      return false;
+    }
+    if (["birth", "moved", "left"].includes(moment.kind)) at = moment;
+    return true;
+  });
 }
 
 function siblingRelation(panda: V2Panda, sibling: V2Panda): Relation {
@@ -378,12 +413,15 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
   const status = pandaStatus(panda);
   const birthPrecision = textFact(panda, new Set(["birth_date_precision"]));
   const birthDate = birthPrecision && birthPrecision !== "day" ? null : fullDate(textFact(panda, BIRTH_DATE_FIELD_KEYS));
-  const deathDate = fullDate(textFact(panda, new Set(["death_date", "identity.death_date"])));
-  const stay = status === "alive" ? currentStay(detail.residencies.filter((item) => item.pandaId === panda.pandaId)) : null;
+  // Some records of living pandas carry the last day of their twin.
+  const deathDate = status === "deceased" ? fullDate(textFact(panda, new Set(["death_date", "identity.death_date"]))) : null;
+  const stay = status !== "deceased" ? currentStay(detail.residencies.filter((item) => item.pandaId === panda.pandaId)) : null;
   const homePlace = stay ? places.find((place) => place.placeId === stay.placeId) : undefined;
   const home = homePlace ? placeView(homePlace, locale) : null;
   const countryOnly = homePlace?.placeType === "coarse_location";
-  const sourceById = new Map(detail.evidence.map((source) => [source.sourceId, source]));
+  // Some evidence is an internal note without a public address.
+  const evidence = detail.evidence.filter((source) => /^https?:\/\//u.test(source.url));
+  const sourceById = new Map(evidence.map((source) => [source.sourceId, source]));
   const seenPhotos = new Set<string>();
 
   return {
@@ -398,6 +436,7 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
     sex: pandaSex(panda),
     sexDoubt: doubtOf(panda.facts.find((fact) => fact.fieldKey === "sex")?.status ?? "confirmed"),
     status,
+    statusDoubt: lifeStatusDoubt(panda),
     birthDate,
     deathDate,
     home: stay && homePlace && home
@@ -419,7 +458,7 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
       const credit = [media.attributionText ?? media.creator, media.license ?? media.copyrightText].filter(Boolean).join(locale === "zh" ? "，" : ", ");
       return [{ id: media.assetId, src, credit: credit || null, sourceUrl: media.sourceId ? sourceById.get(media.sourceId)?.url ?? null : null }];
     }),
-    sources: detail.evidence.map((source) => ({ id: source.sourceId, publisher: source.publisher, title: source.title, url: source.url })),
+    sources: evidence.map((source) => ({ id: source.sourceId, publisher: source.publisher, title: source.title, url: source.url })),
     checkedOn: panda.facts.map((fact) => fact.lastVerifiedOn).sort().at(-1) ?? null,
   };
 }
