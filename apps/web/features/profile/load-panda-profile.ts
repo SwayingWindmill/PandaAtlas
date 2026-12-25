@@ -2,7 +2,9 @@ import "server-only";
 
 import { cache } from "react";
 
+import { HOME_PICKS } from "@/features/home/home-picks";
 import { buildPandaProfile, namedRelatives, withOwnRecord, type PandaProfile, type V2PandaDetail } from "@/features/profile/panda-profile";
+import { recordedHome, type RecordedHome } from "@/features/profile/recorded-home";
 import { loadV2PandaCovers } from "@/features/public-content/public-v2";
 import { EMPTY_EVIDENCE_MAP, mapMedia, type V2Panda } from "@/features/public-content/public-v2-hydration";
 import type { PublicLocale } from "@/lib/locales";
@@ -26,10 +28,22 @@ export async function loadPandaRecord(reference: string): Promise<V2Panda | null
   return detail && withOwnRecord(detail.panda);
 }
 
+/** Where a panda without a published home was last written down to live. */
+export async function loadRecordedHome(reference: string, locale: PublicLocale): Promise<RecordedHome | null> {
+  const [detail, places] = await Promise.all([loadDetail(reference), settlePublicRead(createServerV2Client().GET("/api/v2/places"))]);
+  return detail && recordedHome(detail.panda, requirePublicCollection(places).items, locale);
+}
+
 /** One gallery photo of a panda, or null when it is no longer published. */
 export async function loadPandaPhoto(reference: string, assetId: string): Promise<PandaDetail["media"][number] | null> {
   const media = (await loadDetail(reference))?.media.find((item) => item.assetId === assetId);
   return media ? mapMedia(media, EMPTY_EVIDENCE_MAP, publicMediaUrl) : null;
+}
+
+/** The photo chosen by hand for a well-known panda whose cover hides its face. */
+export async function loadPickPhoto(slug: string): Promise<PandaDetail["media"][number] | null> {
+  const photoId = HOME_PICKS.find((pick) => pick.slug === slug)?.photoId;
+  return photoId ? loadPandaPhoto(slug, photoId) : null;
 }
 
 export const loadPandaProfile = cache(async (reference: string, locale: PublicLocale): Promise<PandaProfile | null> => {

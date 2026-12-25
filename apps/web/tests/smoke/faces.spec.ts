@@ -138,7 +138,7 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   await page.goto("/zh/games/guess");
   await playRound(page, ["美香", "喜伦", "力力", "泰山", "美香"]);
   await expect(page.getByText("五张全对。")).toBeVisible();
-  const save = page.getByRole("button", { name: "收进我的图鉴" });
+  const save = page.getByRole("button", { name: "存到我的熊猫" });
   // The sign-in page is slow to open, and the visitor presses the button again.
   await page.route("**/auth/login?**", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -148,7 +148,7 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   await save.evaluate((button) => {
     let saving = false;
     new MutationObserver((_, observer) => {
-      if (button.textContent === "正在收…") saving = true;
+      if (button.textContent === "正在存…") saving = true;
       else if (saving) {
         observer.disconnect();
         (button as HTMLButtonElement).click();
@@ -162,7 +162,7 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
 
   signedIn = true;
   await page.goto("/zh/games/guess");
-  await expect(page.getByText("刚才认的脸已经收进你的图鉴。")).toBeVisible();
+  await expect(page.getByText("刚才认的脸已经存到“我的熊猫”。")).toBeVisible();
   expect(saved).toEqual(["q-1", "q-3", "q-4", "q-5"]);
   await page.reload();
   await expect(page.getByRole("group", { name: "选一个名字" })).toBeVisible();
@@ -185,11 +185,11 @@ test("trying a failed save again sends only what is missing", async ({ page }) =
   await page.goto("/zh/games/guess");
   await playRound(page, ["喜伦", "美香", "美香", "美香", "喜伦"]);
   await expect(heading(page, "还没有认得的脸")).toBeVisible();
-  const save = page.getByRole("button", { name: "收进我的图鉴" });
+  const save = page.getByRole("button", { name: "存到我的熊猫" });
   await save.click();
   await expect(page.getByText("没存上，再试一次")).toBeVisible();
   broken = false;
   await save.click();
-  await expect(page.getByText("收好了")).toBeVisible();
+  await expect(page.getByText("存好了")).toBeVisible();
   expect(sent).toEqual(["q-1", "q-2", "q-3", "q-4", "q-5"]);
 });

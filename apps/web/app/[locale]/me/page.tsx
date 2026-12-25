@@ -1,48 +1,57 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { MyPandasPage } from "@/features/my-pandas/my-pandas-page";
-import { buildMyPandasViewModel } from "@/features/my-pandas/my-pandas-view-model";
-import { loadV2PublicPandaList, v2PandaListEnvelope } from "@/features/public-content/public-v2";
+import { MePage } from "@/features/my-pandas/me-page";
+import { isCommunityIntakeUiEnabled, isEngagementUiEnabled, isFeedUiEnabled, isNotificationCenterEnabled } from "@/lib/feature-flags";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
-interface LocalizedMyPandasPageProps {
+interface LocalizedMePageProps {
   params: Promise<{ locale: string }>;
 }
 
-const metadataCopy = {
+const copy = {
   zh: {
     title: "我的熊猫 | 吱熊猫",
-    description: "管理收藏、动态、通知、足迹、游戏记录与其他账号私有熊猫体验。",
+    description: "我的熊猫今天怎么样，还有我认识的、收藏的和见过的熊猫。",
+    collections: "我的合集",
+    feed: "收藏动态",
+    inbox: "通知",
+    submissions: "我的投稿",
   },
   en: {
     title: "My Pandas | ZhiPanda",
-    description: "Manage favorites, activity, notifications, visits, game history, and other private panda experiences for your account.",
+    description: "How my panda is doing today, and the pandas I know, love and have seen.",
+    collections: "My collections",
+    feed: "News of my favorites",
+    inbox: "Notifications",
+    submissions: "My contributions",
   },
 } as const;
 
-export async function generateMetadata({ params }: LocalizedMyPandasPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: LocalizedMePageProps): Promise<Metadata> {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) return {};
-  const t = metadataCopy[locale];
-  return buildPublicMetadata({
-    locale,
-    title: t.title,
-    description: t.description,
-    path: "/me",
-    privatePage: true,
-  });
+  const { title, description } = copy[locale];
+  return buildPublicMetadata({ locale, title, description, path: "/me", privatePage: true });
 }
 
-export default async function LocalizedMyPandasPage({ params }: LocalizedMyPandasPageProps) {
+export default async function LocalizedMePage({ params }: LocalizedMePageProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
+  const t = copy[locale];
+  const links = [
+    isEngagementUiEnabled() && { href: `/${locale}/me/collections`, label: t.collections },
+    isFeedUiEnabled() && { href: `/${locale}/me/feed`, label: t.feed },
+    isNotificationCenterEnabled() && { href: `/${locale}/me/inbox`, label: t.inbox },
+    isCommunityIntakeUiEnabled() && { href: `/${locale}/me/submissions`, label: t.submissions },
+  ].filter((link) => link !== false);
 
-  const list = await loadV2PublicPandaList();
-  const envelope = v2PandaListEnvelope(list, locale);
-  const view = buildMyPandasViewModel(list, locale);
-  return <MyPandasPage locale={locale} view={view} envelope={envelope} />;
+  return (
+    <main id="main-content">
+      <MePage locale={locale} links={links} />
+    </main>
+  );
 }

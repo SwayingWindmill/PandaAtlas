@@ -32,29 +32,23 @@ async function mockSignedInSession(page: Page) {
   });
 }
 
-test("Panda Book progressbar exposes numeric aria-valuenow and aria-valuetext", async ({ page }, testInfo) => {
+test("the filled pages of the account pass", async ({ page }, testInfo) => {
   testInfo.setTimeout(AXE_TEST_TIMEOUT_MS);
+  const xiLun = "00000000-0000-4000-8000-000000000101";
+  const reads: Record<string, unknown[]> = {
+    favorites: [{ pandaId: xiLun, favoritedAt: "2026-07-18T00:00:00.000Z" }],
+    "seen-pandas": [{ seenId: "s", pandaId: xiLun, seenOn: "2025-10-02" }],
+    checkins: [{ checkinId: "v", placeId: "gone", visitedOn: "2025-10-02", note: "Rain" }],
+    collections: [{ collectionId: "c", name: "To see", pandaIds: [xiLun], createdAt: "", updatedAt: "" }],
+  };
   await mockSignedInSession(page);
-  await page.route("**/api/engagement/panda-book", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        knownCount: 3,
-        publishedCount: 10,
-        items: [],
-      }),
-    });
-  });
-
-  await page.goto("/en/me/panda-book");
-  const bar = page.getByRole("progressbar", { name: "3 of 10 pandas met" });
-  await expect(bar).toBeVisible();
-  await expect(bar).toHaveAttribute("aria-valuemin", "0");
-  await expect(bar).toHaveAttribute("aria-valuemax", "100");
-  await expect(bar).toHaveAttribute("aria-valuenow", "30");
-  await expect(bar).toHaveAttribute("aria-valuetext", "30%");
-  await expectNoWcagViolations(page, testInfo, "axe-panda-book");
+  await page.route("**/api/engagement/**", (route) =>
+    route.fulfill({ json: { items: reads[new URL(route.request().url()).pathname.split("/").at(-1)!] ?? [] } }));
+  for (const [path, landmark] of [["me", "My favorites"], ["me/collections", "To see"], ["me/memories", "Pandas I have seen"]] as const) {
+    await page.goto(`/en/${path}`);
+    await expect(page.getByRole("region", { name: landmark }).getByRole("link", { name: /Xi Lun/ })).toBeVisible();
+    await expectNoWcagViolations(page, testInfo, `axe-${path.replace("/", "-")}`);
+  }
 });
 
 for (const { locale, path, favoriteVisible, seenVisible, favoritePrefix, seenPrefix } of [

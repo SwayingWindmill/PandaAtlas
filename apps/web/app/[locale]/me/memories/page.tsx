@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { FanMemoriesPage } from "@/features/my-pandas/fan-memories-page";
+import { MemoriesPage } from "@/features/my-pandas/memories-page";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
@@ -12,12 +12,12 @@ interface MemoriesPageProps {
 
 const metadataCopy = {
   zh: {
-    title: "足迹与见过 | 吱熊猫",
-    description: "查看你去过的熊猫地点和亲眼见过的熊猫。",
+    title: "去过和见过 | 吱熊猫",
+    description: "你去过的熊猫的家，还有亲眼见过的熊猫。",
   },
   en: {
-    title: "Visits & pandas I've seen | ZhiPanda",
-    description: "Review panda places you've visited and pandas you've seen in person.",
+    title: "Visited and seen | ZhiPanda",
+    description: "The panda homes you have visited and the pandas you have seen in person.",
   },
 } as const;
 
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: MemoriesPageProps): Promise<M
   });
 }
 
-export default async function MemoriesPage({ params }: MemoriesPageProps) {
+export default async function MemoriesRoute({ params }: MemoriesPageProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
@@ -58,12 +58,8 @@ export default async function MemoriesPage({ params }: MemoriesPageProps) {
   }));
 
   return (
-    <>
-      <main id="main-content" className="bg-[var(--bg)] text-[var(--fg)]">
-        <div className="pa-shell">
-          <FanMemoriesPage locale={locale} pandas={pandas} places={places} />
-        </div>
-      </main>
-    </>
+    <main id="main-content">
+      <MemoriesPage locale={locale} pandas={pandas} places={places} />
+    </main>
   );
 }

@@ -1,0 +1,135 @@
+.page h1,
+.page h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 32em;
+  margin: 0.875rem 0 0;
+  font-size: var(--pa-text-title);
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* 1. The chosen panda */
+
+.mine {
+  display: grid;
+  align-items: center;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+  padding: clamp(2.5rem, 5vw, 5rem) var(--gutter);
+  background: var(--pa-color-surface-subtle);
+}
+
+.mine figure {
+  width: min(100%, 17rem);
+  margin: 0;
+}
+
+.mine figcaption {
+  margin-top: 0.75rem;
+  color: var(--pa-color-ink-muted);
+  font-size: var(--pa-text-meta);
+  text-align: center;
+}
+
+.bigFace {
+  width: 100%;
+}
+
+.noFace {
+  display: grid;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pa-color-canvas);
+  place-items: center;
+}
+
+.mine .failure {
+  margin-top: 0.875rem;
+}
+
+.mine h1 {
+  margin-left: -0.03em;
+  font-size: clamp(3.25rem, 8vw, 7.5rem);
+  line-height: 1.05;
+}
+
+.mine h1[data-long] {
+  font-size: clamp(2.5rem, 5vw, 4.75rem);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.75rem;
+  margin-top: 2rem;
+}
+
+/* 2. Rows of faces */
+
+.section {
+  display: grid;
+  gap: clamp(1.75rem, 3.4vw, 3rem);
+  justify-items: start;
+  padding: clamp(3rem, 5vw, 4.75rem) var(--gutter);
+  scroll-margin-top: 4.5rem;
+}
+
+.section + .section {
+  border-top: 1px solid var(--pa-color-line);
+}
+
+.section > header {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.section > ul {
+  width: 100%;
+}
+
+.section h2 {
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  line-height: 1.2;
+}
+
+.failure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  margin: 0;
+}
+
+/* 3. Everything else that is mine */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  padding: 1.5rem var(--gutter);
+  border-top: 1px solid var(--pa-color-line);
+}
+
+.links:empty {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .mine figure {
+    width: 100%;
+  }
+
+  .mine {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+}

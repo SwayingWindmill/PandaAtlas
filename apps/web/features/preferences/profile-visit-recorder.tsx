@@ -1,17 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { recordRecentProfile } from "@/features/preferences/profile-preferences";
 
-interface ProfileVisitRecorderProps {
-  stableId: string;
-  slug: string;
-}
+import { recordRecentPanda } from "@/features/preferences/recent-pandas";
 
-export function ProfileVisitRecorder({ stableId, slug }: ProfileVisitRecorderProps) {
-  useEffect(() => {
-    recordRecentProfile(stableId, [{ id: stableId, aliases: [slug] }]);
-  }, [slug, stableId]);
-
+export function ProfileVisitRecorder({ pandaId }: { pandaId: string }) {
+  useEffect(() => recordRecentPanda(pandaId), [pandaId]);
   return null;
 }

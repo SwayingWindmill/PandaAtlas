@@ -28,8 +28,6 @@ import type {
   NotificationMessage,
   NotificationPreference,
   NotificationPreferenceInput,
-  PandaBook,
-  PassportEntry,
   SavedGameAttempt,
   SeenPanda,
   SeenPandaInput,
@@ -106,25 +104,17 @@ export function setCollectionMembership(collectionId: string, pandaId: string, m
   });
 }
 
-export async function listGameAttempts(): Promise<GameAttempt[]> {
-  return (await requestJson<GameAttemptList>("/api/engagement/game-attempts")).items;
-}
-
 export function saveGameAttempt(attempt: GameAttemptInput): Promise<SavedGameAttempt> {
   return requestJson("/api/engagement/game-attempts", { method: "POST", body: JSON.stringify(attempt) });
 }
 
-export function getPandaBook(): Promise<PandaBook> {
-  return requestJson("/api/engagement/panda-book");
+export async function listGameAttempts(): Promise<GameAttempt[]> {
+  return (await requestJson<GameAttemptList>("/api/engagement/game-attempts")).items;
 }
 
 // The response also carries the evaluated result; the caller already has it from playing.
 export function saveDailyPandaResult(guessPandaIds: string[]): Promise<{ saved: boolean }> {
   return requestJson("/api/engagement/daily-panda-results", { method: "POST", body: JSON.stringify({ guessPandaIds }) });
-}
-
-export async function listPassportEntries(): Promise<PassportEntry[]> {
-  return (await requestJson<{ entries: PassportEntry[] }>("/api/engagement/passport")).entries;
 }
 
 export function getInbox(): Promise<NotificationInbox> {

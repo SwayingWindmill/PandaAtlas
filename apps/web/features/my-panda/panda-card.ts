@@ -21,6 +21,8 @@ export interface PandaCard {
   birthDate: string | null;
   placeSlug: string | null;
   placeName: string | null;
+  /** Where it was last written down to live, as a sentence, when no home is published. Only /api/my-panda can tell. */
+  lastRecordLine?: string | null;
   /** The word in front of the local time: a city for curated picks, otherwise the place itself. */
   city: string | null;
   timeZone: string | null;

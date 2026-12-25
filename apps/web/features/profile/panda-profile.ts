@@ -15,6 +15,7 @@ import {
   type V2Panda,
   type V2Place,
 } from "@/features/public-content/public-v2-hydration";
+import { recordedHome, type RecordedHome } from "@/features/profile/recorded-home";
 import type { Doubt } from "@/components/ui/doubt-mark";
 import type { PandaDetail, PandaStatus } from "@/lib/types";
 
@@ -50,7 +51,7 @@ export type DatePrecision = "day" | "month" | "year";
 
 export interface LifeMoment {
   id: string;
-  kind: "birth" | "moved" | "left" | "naming" | "debut" | "death" | "lives";
+  kind: "birth" | "moved" | "left" | "naming" | "debut" | "death" | "lives" | "recorded";
   /** Null only for a home whose first day is not known. */
   date: string | null;
   precision: DatePrecision;
@@ -85,6 +86,8 @@ export interface PandaProfile {
   birthDate: string | null;
   deathDate: string | null;
   home: (ProfilePlace & { countryOnly: boolean; timeZone: string | null; doubt: Doubt }) | null;
+  /** Where it was last written down to live, when no home with a stay is published. */
+  lastRecord: RecordedHome | null;
   birth: BirthDetails | null;
   life: LifeMoment[];
   relatives: Relative[];
@@ -248,7 +251,7 @@ function precisionOf(value: string | undefined): DatePrecision | null {
 const JOURNEY_MS = 7 * 86_400_000;
 const MOVES: ReadonlySet<string> = new Set(["arrival", "transfer", "return"]);
 
-function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: PublicLocale, deathDate: string | null): LifeMoment[] {
+function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: PublicLocale, deathDate: string | null, lastRecord: RecordedHome | null): LifeMoment[] {
   const { panda } = detail;
   const placeById = new Map(places.map((place) => [place.placeId, place]));
   const viewOf = (placeId: string | undefined) => {
@@ -314,6 +317,12 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Publi
     const told = moments.some((moment) => moment.date && ((moment.date === date && ["birth", "moved", "left"].includes(moment.kind))
       || (moment.kind === "moved" && moment.place?.name === place?.name && Math.abs(Date.parse(moment.date) - Date.parse(date)) <= JOURNEY_MS)));
     if (MOVES.has(event.eventType) && place && !told) moments.push({ ...shared, kind: "moved", place });
+  }
+
+  if (lastRecord?.seenOn) {
+    const { slug, name, seenOn, doubt } = lastRecord;
+    const precision = seenOn.length === 4 ? "year" : seenOn.length === 7 ? "month" : "day";
+    moments.push({ id: "recorded", kind: "recorded", date: seenOn, precision, place: { slug, name }, current: false, doubt });
   }
 
   if (deathDate) {
@@ -421,6 +430,7 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
   const countryOnly = homePlace?.placeType === "coarse_location";
   // Some evidence is an internal note without a public address.
   const evidence = detail.evidence.filter((source) => /^https?:\/\//u.test(source.url));
+  const lastRecord = status === "alive" && !home ? recordedHome(panda, places, locale) : null;
   const sourceById = new Map(evidence.map((source) => [source.sourceId, source]));
   const seenPhotos = new Set<string>();
 
@@ -447,8 +457,9 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
           doubt: doubtOf(stay.status),
         }
       : null,
+    lastRecord,
     birth: birthDetails(panda),
-    life: lifeOf(detail, places, locale, deathDate),
+    life: lifeOf(detail, places, locale, deathDate, lastRecord),
     relatives: familyOf(detail, lineage, named, relativePhotos, locale),
     inFamilyTree: lineage.some((link) => link.childId === panda.pandaId || link.parentId === panda.pandaId),
     photos: [...detail.media].sort((left, right) => left.displayOrder - right.displayOrder).flatMap((media) => {

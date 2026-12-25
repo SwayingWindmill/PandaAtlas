@@ -2,85 +2,56 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { LogIn } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function FanPageShell({
-  eyebrow,
-  eyebrowIcon,
-  title,
-  description,
-  headerExtra,
-  className = "grid gap-12 py-10",
-  titleClassName = "mt-3 text-4xl sm:text-5xl",
-  children,
-}: {
-  eyebrow: string;
-  eyebrowIcon?: ReactNode;
+import page from "@/components/ui/full-page.module.css";
+import { PandaIcon } from "@/components/ui/panda-icon";
+import { signInHref, type PrivateReadStatus } from "@/features/fan/api/session";
+import { focusHeading } from "@/lib/focus-heading";
+import type { PublicLocale } from "@/lib/locales";
+
+import styles from "./fan-page.module.css";
+
+const copy = {
+  zh: { back: "我的熊猫", loading: "正在读取……", signIn: "登录", failed: "暂时读不出来。", retry: "再试一次" },
+  en: { back: "My Pandas", loading: "Loading…", signIn: "Sign in", failed: "This cannot be read right now.", retry: "Try again" },
+} as const;
+
+/** A page of things the account keeps. What is on it shows once it has been read. */
+export function FanPageShell({ locale, path, title, description, signedOut, status, onRetry, children }: {
+  locale: PublicLocale;
+  /** Where signing in leads back to. */
+  path: string;
   title: string;
   description: string;
-  headerExtra?: ReactNode;
-  className?: string;
-  titleClassName?: string;
+  /** What signing in brings here. */
+  signedOut: string;
+  status: PrivateReadStatus;
+  onRetry: () => void;
   children: ReactNode;
 }) {
+  const t = copy[locale];
   return (
-    <div className={className}>
-      <header className="max-w-3xl">
-        {eyebrowIcon ? (
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
-            {eyebrowIcon}
-            {eyebrow}
-          </div>
-        ) : (
-          <p className="text-sm font-semibold text-[var(--accent)]">{eyebrow}</p>
-        )}
-        <h1 className={titleClassName} style={{ fontFamily: "var(--font-display)" }}>
-          {title}
-        </h1>
-        <p className="mt-4 text-base leading-8 text-[var(--muted)]">{description}</p>
-        {headerExtra}
+    <div className={`${page.page} ${styles.page}`}>
+      <header>
+        <Link href={`/${locale}/me` as Route} className={page.quiet}>{t.back}</Link>
+        <h1>{title}</h1>
+        <p>{description}</p>
       </header>
-      {children}
+      {status === "loading" ? <p role="status">{t.loading}</p>
+        : status === "signed-out" ? (
+          <div className={styles.signedOut}>
+            <p>{signedOut}</p>
+            <Link href={signInHref(path) as Route} className={page.primary}>{t.signIn}</Link>
+          </div>
+        )
+        : status !== "ready" ? (
+          <p role="alert" className={styles.failure}>
+            {t.failed}
+            <button type="button" className={page.quiet} onClick={(event) => { focusHeading(event.currentTarget); onRetry(); }}><PandaIcon name="again" />{t.retry}</button>
+          </p>
+        )
+        : children}
     </div>
-  );
-}
-
-export function FanPageLoading({ message }: { message: string }) {
-  return (
-    <p className="py-4 text-sm text-[var(--muted)]" role="status">
-      {message}
-    </p>
-  );
-}
-
-export function FanPageSignedOut({
-  message,
-  actionLabel,
-  href,
-}: {
-  message: string;
-  actionLabel: string;
-  href: Route;
-}) {
-  return (
-    <section className="rounded-2xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-6 sm:p-8">
-      <LogIn aria-hidden="true" />
-      <p className="mt-4 text-lg font-semibold">{message}</p>
-      <Link
-        href={href}
-        className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--accent)] px-5 py-3 font-semibold text-white"
-      >
-        {actionLabel}
-      </Link>
-    </section>
-  );
-}
-
-export function FanPageError({ message }: { message: string }) {
-  return (
-    <p className="rounded-xl border border-[var(--pa-color-accent-border-12)] bg-[var(--card)] p-5" role="alert">
-      {message}
-    </p>
   );
 }

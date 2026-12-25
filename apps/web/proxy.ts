@@ -46,8 +46,9 @@ function redirectToCanonicalRoute(request: NextRequest): NextResponse | null {
   const retiredGames = pathname.match(/^\/(zh|en)\/games$/);
   if (retiredGames) return redirect(`/${retiredGames[1]}/games/guess`);
 
-  const localizedPassportAlias = pathname.match(/^\/(zh|en)\/(?:my-pandas|me\/passport)$/);
-  if (localizedPassportAlias) return redirect(`/${localizedPassportAlias[1]}/me`);
+  // The panda book and the face game history became part of the "my pandas" page.
+  const retiredMine = pathname.match(/^\/(zh|en)\/(?:my-pandas|me\/(?:passport|panda-book|game-history))$/);
+  if (retiredMine) return redirect(`/${retiredMine[1]}/me`);
 
   // Localized pages resolve legacy slugs through the API, or return 404.
   const unlocalizedProfile = pathname.match(/^\/(?:atlas|pandas)\/([^/]+)$/);

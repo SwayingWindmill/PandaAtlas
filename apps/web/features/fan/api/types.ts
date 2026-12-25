@@ -34,20 +34,10 @@ export type GameAttemptList = Schemas["GameAttemptListDto"];
 export type GameAttemptInput = Schemas["GuessAnswerDto"];
 export type DailyPandaGuessFeedback = Schemas["DailyPandaGuessFeedbackDto"];
 export type SavedGameAttempt = Schemas["SavedGameAttemptDto"];
-export type PandaBook = Schemas["PandaBookDto"];
-export type PandaBookEntry = Schemas["PandaBookEntryDto"];
 export type NotificationMessage = Schemas["NotificationMessageDto"];
 export type NotificationBulkRead = Schemas["NotificationBulkReadResultDto"];
 export type NotificationPreference = Schemas["NotificationPreferenceDto"];
 export type NotificationPreferenceInput = Schemas["NotificationPreferenceInputDto"];
-
-// Composed by the Web app's own routes rather than one API operation.
-export interface PassportEntry {
-  pandaId: string;
-  relationshipState: "active" | null;
-  firstFollowedAt: string | null;
-  contributionCount: number;
-}
 
 export interface NotificationInbox {
   items: NotificationMessage[];
