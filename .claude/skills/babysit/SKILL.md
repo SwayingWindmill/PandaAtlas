@@ -27,7 +27,7 @@ Drive an open PR to green checks and resolved review threads using `gh`.
    - Active CI run: watch via `gh pr checks --watch` (blocks until completion, avoiding unnecessary timer chatter).
    - Asynchronous follow-ups: use Antigravity's `schedule` tool rather than shell `sleep`.
 
-4. **When to stop / merge (`AGENTS.md` §7).**
+4. **When to stop / merge (`AGENTS.md`).**
    - Do NOT enable auto-merge (`gh pr merge --auto`).
    - Only merge PRs opened in this conversation (any PR opened outside this conversation requires explicit user consent).
    - Before merging a PR opened in this conversation: confirm all required CI checks (`Development Verification` and `Mobile E2E`) are green, conflicts and review blockers are resolved, an independent reviewer (that did not write the change) gave `PASS` on the exact head SHA, and `baseRefName === "main"` (stop and ask if not `main`). Then merge with `gh pr merge <number> --squash --match-head-commit <reviewed-head>` (do NOT pass `--delete-branch`), clean up only the local worktree and branch created for this task, and watch `Development Verification` on `main`.

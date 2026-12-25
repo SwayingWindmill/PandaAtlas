@@ -40,7 +40,7 @@ echo "Original tree: $ORIGINAL_TREE"
 echo "Current tree:  $(git rev-parse HEAD^{tree})"
 ```
 
-Do not push if the tree changed unintentionally. Use `git push --force-with-lease` from your own worktree per `AGENTS.md` §7.
+Do not push if the tree changed unintentionally. Use `git push --force-with-lease` from your own worktree per `AGENTS.md`.
 
 ## Reviewer Guidance
 

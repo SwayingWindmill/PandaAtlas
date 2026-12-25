@@ -44,6 +44,5 @@ Live `main` plus GitHub issues and pull requests are the project-status source o
 - [Web runtime](apps/web/README.md)
 - [Web browser-test contract](apps/web/tests/README.md)
 - [Mobile app](apps/mobile/README.md)
-- [Mobile product brief](PRODUCT.md)
 - [Mobile design specification](DESIGN.md)
 - [Collector service](services/collector/README.md)

@@ -4,7 +4,7 @@
 
 1. Trace the affected subsystem directly (`codegraph_explore`, `read_file`, `GLOSSARY-MAP.md`, `docs/architecture/GLOSSARY.md`, `contracts/golden-dataset/GLOSSARY.md`, `docs/architecture/` ADRs, plus [`why`](../../why/SKILL.md) if touching historical defenses or thresholds).
 2. Run [`architect`](../../architect/SKILL.md) when crossing function or module boundaries (or [`arena`](../../arena/SKILL.md) for a large or contested design), plus [`blast-radius`](../../blast-radius/SKILL.md) when touching shared contracts or existing invariants.
-3. **UI layout mockup gate (`AGENTS.md` 「UI 与内容」)**: When a change alters the layout of a screen in `apps/mobile` or `apps/web`, draw a mockup of the changed screen first with real data and show it to the user BEFORE delegating or writing layout code. Write no layout code until the user approves the mockup. Put icons directly on the surface, never inside a tinted square or circle.
+3. **UI layout mockup gate (`AGENTS.md` 「界面与内容」)**: When a change alters the layout of a screen in `apps/mobile` or `apps/web`, draw a mockup of the changed screen first with real data and show it to the user BEFORE delegating or writing layout code. Write no layout code until the user approves the mockup. Put icons directly on the surface, never inside a tinted square or circle.
 4. Write the throughput checkpoint as four todo items (write `n/a: <reason>` if single-file/no fan-out rather than dropping items):
    - **Blocking first steps.** Gates/grounding before fan-out.
    - **Independent workstreams.** Disjoint files/services/layers parallelize; shared writes serialize.
@@ -16,7 +16,7 @@
    - Follow **Comments** rules and keep edits minimal; align shared primitives across consumers and verify each.
 6. Verify on the matching surface:
    - Mobile UI: [`apps/mobile/.claude/skills/verify/SKILL.md`](../../../../apps/mobile/.claude/skills/verify/SKILL.md) (`verify` at 390×844 local stack e2e, preview, or CI `mobile-e2e.yml`).
-   - Web UI: `docs/agents/frontend-review.md` and `npm run smoke:web` / `npm run smoke:web:matrix`.
+   - Web UI: `docs/design/zhipanda-design-system.md` and `npm run smoke:web` / `npm run smoke:web:matrix`.
    - Backend / Data / Collector / Scripts: `npm run verify:dev` (or `npm run verify:dev -- --base origin/main` after committing).
    - "Inconclusive" or wrong-surface is not a pass.
 7. Rebase/organize into small verifiable commits (**Sequence Work into Verifiable Units**).

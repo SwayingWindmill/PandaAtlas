@@ -47,12 +47,12 @@ export const TRUSTED_FAMILY_STORIES: PublicFamilyStoryRecord[] = [
         "localized_content": [
           {
             "locale": "zh-CN",
-            "summary": "泰山、宝宝、贝贝和小奇迹通过八条已确认亲本断言进入故事。",
+            "summary": "泰山、宝宝、贝贝和小奇迹通过八段已确认的亲子关系进入故事。",
             "title": "四个已发布子代"
           },
           {
             "locale": "en",
-            "summary": "Tai Shan, Bao Bao, Bei Bei, and Xiao Qi Ji enter through eight confirmed parentage assertions.",
+            "summary": "Tai Shan, Bao Bao, Bei Bei, and Xiao Qi Ji enter through eight confirmed parent and child links.",
             "title": "Four published offspring"
           }
         ],
@@ -253,12 +253,12 @@ export const TRUSTED_FAMILY_STORIES: PublicFamilyStoryRecord[] = [
         "localized_content": [
           {
             "locale": "zh-CN",
-            "summary": "晓晓与蕾蕾共享出生和命名事件，但继续保留各自档案与四条亲本断言。",
+            "summary": "晓晓与蕾蕾共享出生和命名事件，但继续保留各自的资料与四段亲子关系。",
             "title": "同日出生，独立身份"
           },
           {
             "locale": "en",
-            "summary": "Xiao Xiao and Lei Lei share birth and naming events while retaining separate profiles and four parentage assertions.",
+            "summary": "Xiao Xiao and Lei Lei share birth and naming events while retaining separate profiles and four parent and child links.",
             "title": "Born together, retained as distinct identities"
           }
         ],

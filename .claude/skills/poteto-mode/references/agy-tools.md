@@ -40,7 +40,7 @@ When running this repo in Claude Code:
 
 | Upstream reference | Repository equivalent |
 |--------------------|-----------------------|
-| App UI driver / `control-ui` | Mobile driver [`apps/mobile/.claude/skills/verify/SKILL.md`](../../../../apps/mobile/.claude/skills/verify/SKILL.md) (390×844 local stack e2e, preview, or CI `mobile-e2e.yml`); Web UI via `docs/agents/frontend-review.md` & `npm run smoke:web` |
+| App UI driver / `control-ui` | Mobile driver [`apps/mobile/.claude/skills/verify/SKILL.md`](../../../../apps/mobile/.claude/skills/verify/SKILL.md) (390×844 local stack e2e, preview, or CI `mobile-e2e.yml`); Web UI via `docs/design/zhipanda-design-system.md` & `npm run smoke:web` |
 | `comment-sicko` agent (`no-comments`) | Read [`../../no-comments/references/comment-sicko-prompt.md`](../../no-comments/references/comment-sicko-prompt.md) and pass it to `invoke_subagent` |
 | `principle-*` leaf directories | [`../references/principles/`](principles/) (`24` principle guides) |
 | Skill authoring guidance | Built-in `agy-customizations` skill, keeping `AGENTS.md` + `npm run check:repository-hygiene` mirror & LF rules |

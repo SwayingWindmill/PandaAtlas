@@ -1,6 +1,6 @@
 ### Worktree and workspace cleanup
 
-**This playbook deletes user state, so every safety gate below is mandatory.** Remember `AGENTS.md` §7: clean up only the worktree and local branch created by this task after merge; whenever `git worktree list` shows worktrees left behind by other sessions, list their statuses and obtain explicit user consent before removing any of them. Never touch the shared checkout `E:\Code\PandaAtlas`.
+**This playbook deletes user state, so every safety gate below is mandatory.** Remember `AGENTS.md`: clean up only the worktree and local branch created by this task after merge; whenever `git worktree list` shows worktrees left behind by other sessions, list their statuses and obtain explicit user consent before removing any of them. Never touch the shared checkout `E:\Code\PandaAtlas`.
 
 1. **Snapshot and audit.** Run natively:
    ```sh

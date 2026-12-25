@@ -30,7 +30,7 @@ const copy = {
     tentative: "暂定",
     excluded: "范围外关系",
     source: "主要来源",
-    relationship: "亲本断言",
+    relationship: "亲子关系",
     events: "引用事件",
     profile: "打开档案",
     lineage: "在家族谱系中查看",
@@ -51,7 +51,7 @@ const copy = {
     tentative: "Tentative",
     excluded: "Out-of-scope relationships",
     source: "Primary source",
-    relationship: "Parentage assertion",
+    relationship: "Parent and child",
     events: "Referenced events",
     profile: "Open profile",
     lineage: "View family lineage",
@@ -160,7 +160,7 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
           <section className={styles.section} id="members" aria-labelledby="members-title">
             <div className={styles.sectionHeader}>
               <div><p className={styles.eyebrow}>01 · Member constellation</p><h2 id="members-title">{t.members}</h2></div>
-              <p>{locale === "zh" ? "成员资格是编辑范围，不是亲缘证明。每条连接仍由独立亲本断言支持。" : "Membership is editorial scope, not proof of kinship. Every connection remains backed by an independent parentage assertion."}</p>
+              <p>{locale === "zh" ? "同在一个故事里，不代表有亲缘关系。每段亲子关系都有来源。" : "Being in the same story does not mean two pandas are related. Every parent and child link has a source."}</p>
             </div>
             <div className={styles.members}>
               {members.map((member) => (
@@ -179,7 +179,7 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
           <section className={styles.section} id="chapters" aria-labelledby="chapters-title">
             <div className={styles.sectionHeader}>
               <div><p className={styles.eyebrow}>02 · Reviewed chapters</p><h2 id="chapters-title">{t.chapters}</h2></div>
-              <p>{locale === "zh" ? "章节引用稳定 ID；撤回成员、事件或关系后，故事必须重新投影。" : "Chapters reference stable IDs; withdrawing a member, event, or relationship requires the story to be reprojected."}</p>
+              <p>{locale === "zh" ? "按时间读这一家的故事。" : "Read this family’s story in order."}</p>
             </div>
             <ol className={styles.chapterList}>
               {story.chapters.map((chapter, index) => {
