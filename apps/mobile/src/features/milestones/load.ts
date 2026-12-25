@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { type GameEntry, type SeenEntry, buildLifeList } from "@/features/book/book";
+import { type GameEntry, type SeenEntry, buildLifeList, mergeGames } from "@/features/book/book";
 import { loadGuestGames, loadGuestSeen, loadGuestVisits } from "@/features/engagement/guest-store";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import { type Visit, loadVisits } from "@/features/visits/visits";
@@ -44,15 +44,16 @@ export function guestMilestonesQueryOptions() {
 
 /** The fan's 里程碑, newest first, from the same records and numbering as the 图鉴 and 去过的地点. */
 export async function loadMilestones(): Promise<PersonalMilestone[]> {
-  const [games, seen, visits, index, places] = await Promise.all([
+  const [games, onDevice, seen, visits, index, places] = await Promise.all([
     authedApi.GET("/api/v2/me/panda-book"),
+    loadGuestGames(),
     authedApi.GET("/api/v2/me/seen-pandas"),
     loadVisits(),
     loadPandaIndex(),
     loadPlaces(),
   ]);
   if (!games.data || !seen.data) throw new Error("Milestones unavailable");
-  return assembleMilestones(games.data.items, seen.data.items, visits, index, places);
+  return assembleMilestones(mergeGames(games.data.items, onDevice), seen.data.items, visits, index, places);
 }
 
 /** Local guest milestones calculated from AsyncStorage + public catalog. */

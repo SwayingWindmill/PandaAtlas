@@ -95,7 +95,7 @@ export function yearRows(pandas: readonly PandaListItem[]): Extract<FindRow, { k
 }
 
 /** A wall of faces, so many to a row. */
-export function faceRows(pandas: readonly PandaListItem[], columns: number): FindRow[] {
+export function faceRows(pandas: readonly PandaListItem[], columns: number): Extract<FindRow, { kind: "faces" }>[] {
   return Array.from({ length: Math.ceil(pandas.length / columns) }, (_, row) => {
     const shown = pandas.slice(row * columns, (row + 1) * columns);
     return { kind: "faces", key: shown[0]!.id, pandas: shown };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { baseGroups, basePercent, baseProgress, buildLifeList, catalogPercent, entryDetail, filterEntries, monthDay, pickBaseLeadPandaId } from "./book";
+import { baseGroups, buildLifeList, entryDetail, filterEntries, mergeGames, monthDay, nearlyKnown, wallNote } from "./book";
 
 describe("buildLifeList", () => {
   const list = buildLifeList(
@@ -43,6 +43,15 @@ describe("buildLifeList", () => {
   });
 });
 
+describe("mergeGames", () => {
+  const face = (pandaId: string, firstMetAt: string, timesMet = 1) => ({ pandaId, firstGame: "guess_panda" as const, firstMetAt, timesMet });
+
+  it("keeps the faces a guest named after signing in, each once and with its first day", () => {
+    const merged = mergeGames([face("a", "2026-09-09T08:00:00Z", 2), face("b", "2026-05-01T08:00:00Z")], [face("a", "2026-08-01"), face("c", "2026-10-01")]);
+    expect(merged).toEqual([face("a", "2026-08-01", 3), face("b", "2026-05-01T08:00:00Z"), face("c", "2026-10-01")]);
+  });
+});
+
 describe("baseGroups", () => {
   const places = new Map([
     ["cd", { slug: "chengdu", placeType: "facility", name: "成都基地" }],
@@ -75,49 +84,34 @@ describe("baseGroups", () => {
     ]);
   });
 
-  it("says how far along a base is", () => {
-    expect(baseProgress(groups[0]!)).toBe("1 / 2");
-    expect(baseProgress(groups[1]!)).toBeNull();
+  it("finds the base with the fewest left to know", () => {
+    expect(nearlyKnown(groups)?.title).toBe("成都基地");
+    expect(nearlyKnown(groups.slice(1))).toBeNull();
+    expect(nearlyKnown([{ ...groups[0]!, known: 2 }])).toBeNull();
   });
 });
 
-describe("catalogPercent", () => {
-  it("rounds down, but shows at least 1% once a panda is met", () => {
-    expect(catalogPercent(18, 942)).toBe(1);
-    expect(catalogPercent(30, 942)).toBe(3);
-    expect(catalogPercent(0, 942)).toBe(0);
-    expect(catalogPercent(5, 0)).toBe(0);
-    expect(catalogPercent(942, 942)).toBe(100);
-  });
+it("notes under a face how or when the fan met it", () => {
+  const [entry] = buildLifeList(
+    [{ pandaId: "a", firstGame: "guess_panda", firstMetAt: "2025-06-01T08:00:00Z", timesMet: 1 }],
+    [{ pandaId: "a", seenOn: "2026-08-14", placeId: null, firstSeenAt: "2026-08-14T01:00:00Z" }],
+  ).entries;
+  expect(wallNote(entry!, "all", "2026")).toBe("见过");
+  expect(wallNote(entry!, "seen", "2026")).toBe("8月14日");
+  expect(wallNote(entry!, "recognized", "2026")).toBe("2025年6月1日");
 });
 
-describe("basePercent", () => {
-  it("computes the share of living residents known at a base", () => {
-    expect(basePercent({ known: 0, members: ["a", "b"] })).toBe(0);
-    expect(basePercent({ known: 1, members: [] })).toBe(0);
-    expect(basePercent({ known: 1, members: ["a", "b"] })).toBe(50);
-    expect(basePercent({ known: 2, members: ["a", "b"] })).toBe(100);
-    expect(basePercent({ known: 1, members: Array.from({ length: 200 }, (_, i) => `p-${i}`) })).toBe(1);
-  });
-});
-
-describe("pickBaseLeadPandaId", () => {
-  const byId = new Map([
-    ["a", { id: "a", hasFullBleedCover: false }],
-    ["b", { id: "b", hasFullBleedCover: true }],
-    ["c", { id: "c", hasFullBleedCover: true }],
-  ]);
-
-  it("prefers the first resident with a full-bleed cover", () => {
-    expect(pickBaseLeadPandaId(["missing", "a", "b", "c"], byId)).toBe("b");
-  });
-
-  it("falls back to the first member when none have a cover", () => {
-    expect(pickBaseLeadPandaId(["missing", "a"], byId)).toBe("missing");
-    expect(pickBaseLeadPandaId(["a"], byId)).toBe("a");
-  });
-
-  it("returns null when the base has no living residents", () => {
-    expect(pickBaseLeadPandaId([], byId)).toBeNull();
+describe("the day of a record", () => {
+  it("is the fan's own day, not the one in UTC", () => {
+    const zone = process.env.TZ;
+    process.env.TZ = "Asia/Shanghai";
+    try {
+      const [entry] = buildLifeList([{ pandaId: "a", firstGame: "guess_panda", firstMetAt: "2026-12-31T22:30:00Z", timesMet: 1 }], []).entries;
+      expect(entry!.firstOn).toBe("2027-01-01");
+      expect(wallNote(entry!, "recognized", "2027")).toBe("1月1日");
+    } finally {
+      process.env.TZ = zone;
+      if (zone === undefined) delete process.env.TZ;
+    }
   });
 });

@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
-import { LitCard } from "@/features/book/lit-card";
 import { localToday } from "@/features/engagement/seen";
 import { track } from "@/features/analytics/analytics";
 import { shareCardImage } from "@/features/pandas/share-card";
@@ -153,7 +152,7 @@ function Review({ data, year }: { data: YearReviewData; year: number }) {
           <StatTile icon={MapPin} label="去过" value={`${review.places} 处`} />
         </View>
         <Months months={review.months} busiest={review.busiest} />
-        <LitCard met={data.met} catalog={data.catalog} label="图鉴点亮" />
+        <Text variant="headline" className="tabular-nums">{`到今天，一共认识 ${data.met} 只大熊猫。`}</Text>
       </View>
       {firsts.length > 0 ? (
         <View className="gap-row">

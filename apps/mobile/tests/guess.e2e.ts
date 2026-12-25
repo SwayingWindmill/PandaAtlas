@@ -38,7 +38,7 @@ test("a fan goes through a round of five faces", async ({ app, screen }) => {
   await expect(screen.getByRole("heading", "趣味挑战")).toBeVisible();
 });
 
-test("signed in, a panda named right joins the 图鉴", async ({ app, screen }) => {
+test("signed in, a panda named right joins the known pandas", async ({ app, screen }) => {
   await signIn(app, screen, testEmail("guess"));
   await app.open("/guess");
   let result = await answer(screen, 0);
@@ -49,6 +49,6 @@ test("signed in, a panda named right joins the 图鉴", async ({ app, screen }) 
   expect(result.correct).toBe(true);
 
   await app.open("/book");
-  await expect(screen.getByRole("progressbar", /^点亮 \d+%$/)).toBeVisible();
-  await expect(screen.getByRole("link", /^No\.1，.+认脸时认出$/)).toBeVisible();
+  await expect(screen.getByText("1 只", { exact: true })).toBeVisible();
+  await expect(screen.getByRole("link", /^.+，.+认脸时认出$/)).toBeVisible();
 });

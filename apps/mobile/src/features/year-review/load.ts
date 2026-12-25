@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { loadCheckins } from "@/features/checkin/checkin";
+import { mergeGames } from "@/features/book/book";
+import { loadGuestGames } from "@/features/engagement/guest-store";
 import { localToday } from "@/features/engagement/seen";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import { useSession } from "@/features/session/session";
@@ -13,14 +15,14 @@ export interface YearReviewData {
   review: YearReview;
   pandas: ReadonlyMap<string, PandaListItem>;
   placeNames: ReadonlyMap<string, string>;
-  /** Pandas met in all (the 图鉴's 点亮) and every published panda. */
+  /** Pandas met in all, not only this year. */
   met: number;
-  catalog: number;
 }
 
 async function loadYearReview(year: number, today: string): Promise<YearReviewData> {
-  const [games, seen, visits, checkins, index, places] = await Promise.all([
+  const [games, onDevice, seen, visits, checkins, index, places] = await Promise.all([
     authedApi.GET("/api/v2/me/panda-book"),
+    loadGuestGames(),
     authedApi.GET("/api/v2/me/seen-pandas"),
     loadVisits(),
     loadCheckins(today),
@@ -34,13 +36,15 @@ async function loadYearReview(year: number, today: string): Promise<YearReviewDa
       return name ? [[id, name] as const] : [];
     }),
   );
-  const met = new Set([...games.data.items.map((item) => item.pandaId), ...seen.data.items.map((item) => item.pandaId)]).size;
+  const pandas = new Map(index.map((panda) => [panda.id, panda]));
+  // Counted as on 我: with what is only on this phone, without a panda that is no longer published.
+  const named = mergeGames(games.data.items, onDevice);
+  const met = new Set([...named, ...seen.data.items].map((item) => item.pandaId).filter((id) => pandas.has(id))).size;
   return {
-    review: yearReview({ year, today, games: games.data.items, seen: seen.data.items, visits, checkins: checkins.days }),
-    pandas: new Map(index.map((panda) => [panda.id, panda])),
+    review: yearReview({ year, today, games: named, seen: seen.data.items, visits, checkins: checkins.days }),
+    pandas,
     placeNames,
     met,
-    catalog: index.length,
   };
 }
 

@@ -198,7 +198,7 @@ describe("memoriesOn", () => {
       "3 年前的今天，你去过这里",
       "6 岁生日",
     ]);
-    expect(memories.map(ownRecord)).toEqual(["来自你的图鉴", "来自你的图鉴", "来自你的到访记录", "来自资料卡，这一条还没有单独的出处"]);
+    expect(memories.map(ownRecord)).toEqual(["来自你认识的熊猫", "来自你认识的熊猫", "来自你的到访记录", "来自资料卡，这一条还没有单独的出处"]);
   });
 
   it("keeps to one panda on its own page and leaves visits out there", () => {

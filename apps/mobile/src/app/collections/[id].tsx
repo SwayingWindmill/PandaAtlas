@@ -403,7 +403,7 @@ export default function CollectionScreen() {
             <View ref={confirmHeading} accessible className="gap-hair-gap">
               <Text variant="headline" role="heading">{`删除「${collection.name}」？`}</Text>
               <Text variant="subheadline" className="text-muted-foreground">
-                只删除这个合集，里面的熊猫和你的关注、图鉴都不受影响。
+                只删除这个合集，你的关注、见过和认出的熊猫都不受影响。
               </Text>
             </View>
             <Button variant="destructive" onPress={() => void destroy()} disabled={deleting}>

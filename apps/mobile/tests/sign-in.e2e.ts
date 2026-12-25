@@ -33,7 +33,7 @@ test("a fan signs in with an emailed code, names the account, stays signed in, a
 
 test("a wrong code is refused as wrong, and the field is cleared for another try", async ({ app, screen }) => {
   await app.open("/me");
-  await screen.getByRole("button", "绑定同步").tap();
+  await screen.getByRole("button", "登录").tap();
   await screen.getByRole("button", "用邮箱登录").tap();
   await screen.getByLabel("邮箱").fill(testEmail("wrong-code"));
   await screen.getByRole("button", "获取验证码").tap();
@@ -45,7 +45,7 @@ test("a wrong code is refused as wrong, and the field is cleared for another try
 test("a fan waits out the minute, asks for a new code, and signs in with it", async ({ app, screen }) => {
   const email = testEmail("resend");
   await app.open("/me");
-  await screen.getByRole("button", "绑定同步").tap();
+  await screen.getByRole("button", "登录").tap();
   await screen.getByRole("button", "用邮箱登录").tap();
   await screen.getByLabel("邮箱").fill(email);
   await screen.getByRole("button", "获取验证码").tap();
@@ -67,7 +67,7 @@ test("a fan waits out the minute, asks for a new code, and signs in with it", as
 test("a fan signs in by phone, and 账号与数据 lists the phone as the only sign-in method", async ({ app, screen, browser }) => {
   const phone = await freshTestPhone(TEST_PHONES.signIn);
   await app.open("/me");
-  await screen.getByRole("button", "绑定同步").tap();
+  await screen.getByRole("button", "登录").tap();
   // Phone is the first field; a number outside mainland China cannot ask for a code.
   await screen.getByLabel("手机号").fill("12345");
   await expect(screen.getByRole("button", "获取验证码")).toBeDisabled();
@@ -88,7 +88,7 @@ test("a fan signs in by phone, and 账号与数据 lists the phone as the only s
 test("a phone sign-in with a wrong code is refused, and the field is cleared", async ({ app, screen }) => {
   const phone = await freshTestPhone(TEST_PHONES.wrongCode);
   await app.open("/me");
-  await screen.getByRole("button", "绑定同步").tap();
+  await screen.getByRole("button", "登录").tap();
   await screen.getByLabel("手机号").fill(phone);
   await screen.getByRole("button", "获取验证码").tap();
   await expect(screen.getByText("验证码已发到 199****0006")).toBeVisible();
