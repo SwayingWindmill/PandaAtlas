@@ -17,7 +17,7 @@ import type { GuessAnswer, GuessQuestion } from "@/features/fan/api/types";
 import { ApiRequestError } from "@/lib/api/request";
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@/lib/my-panda/panda-day";
+import { visitorDay } from "@zhipanda/my-panda";
 
 import styles from "./face-game.module.css";
 import { dueFaces, forgetQuestion, readFaceMemory, rememberAnswer, writeFaceMemory } from "./face-memory";

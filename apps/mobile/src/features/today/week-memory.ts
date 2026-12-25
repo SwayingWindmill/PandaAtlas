@@ -1,9 +1,9 @@
 import type { Memory, MemoryKind, MemorySubject } from "@/features/on-this-day/on-this-day";
 
-/** How far ahead the head of 今天 looks for an anniversary, today included. */
+/** How far ahead the head of 那年今天 looks for an anniversary, today included. */
 export const WEEK_DAYS = 7;
 
-/** The kinds that can take the head of 今天, the first winning a tie on the same day. */
+/** The kinds that can take the head of 那年今天, the first winning a tie on the same day. */
 const KINDS: MemoryKind[] = ["home", "arrival", "birthday"];
 
 export interface WeekMemory {
@@ -13,18 +13,8 @@ export interface WeekMemory {
   /** 0 on the day itself. */
   daysLeft: number;
   years: number;
-  /** "回国 3 周年", "到新家 2 周年", "6 岁生日". */
-  title: string;
-  /** 那年今天, or 生日周 for a birthday. */
-  label: string;
   /** Every panda the day is about, in the order the records give them. */
   pandas: MemorySubject[];
-}
-
-function title(kind: WeekMemory["kind"], years: number): string {
-  if (kind === "home") return `回国 ${years} 周年`;
-  if (kind === "arrival") return `到新家 ${years} 周年`;
-  return `${years} 岁生日`;
 }
 
 /**
@@ -44,14 +34,11 @@ export function weekMemory(days: { date: string; memories: Memory[] }[], within 
       for (const memory of ofKind) {
         if (memory.years === years && !pandas.some((panda) => panda.key === memory.subject.key)) pandas.push(memory.subject);
       }
-      const known = kind as WeekMemory["kind"];
       return {
-        kind: known,
+        kind: kind as WeekMemory["kind"],
         date: day.date,
         daysLeft,
         years,
-        title: title(known, years),
-        label: known === "birthday" ? "生日周" : "那年今天",
         pandas,
       };
     }

@@ -375,16 +375,14 @@ export function memoriesOn(input: MemoryInput): Memory[] {
 }
 
 export interface MemoryPrefs {
-  /** 关闭那年今天: no card on 今天. */
-  off: boolean;
   /** 少显示: subject keys left out of 今天 and the 那年今天 page. */
   less: string[];
 }
 
-export const DEFAULT_PREFS: MemoryPrefs = { off: false, less: [] };
+export const DEFAULT_PREFS: MemoryPrefs = { less: [] };
 
 /**
- * What 今天 and the 那年今天 page show: no deceased panda (per DECEASED_POLICY), nothing shown less, and with
+ * What the 那年今天 page shows: no deceased panda (per DECEASED_POLICY), nothing shown less, and with
  * 里程碑 off, no 满月 or 满百天 and no "你的第 10 只"; with it on, that is said after the sentence.
  */
 export function visibleMemories(memories: Memory[], prefs: MemoryPrefs, milestonesOn = true): Memory[] {

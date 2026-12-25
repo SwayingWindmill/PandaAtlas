@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- licensed panda photos are served from the public media origin. */
 
-import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
+import type { PhotoFocus } from "@zhipanda/my-panda";
 import { cn } from "@/lib/utils";
 
 /** A round crop of a panda's photo, zoomed in on its face. The name beside it is the text alternative. */

@@ -150,7 +150,7 @@ export function NoPhotoIdentityHeader({
             className="items-center justify-center border-hairline border-border bg-card"
             style={{ width: 60, height: 60, borderRadius: RADIUS.tile, borderCurve: "continuous" }}
           >
-            <Text variant="title" allowFontScaling={false} className="font-bold">
+            <Text variant="title" allowFontScaling={false}>
               {nameInitial(profile.name)}
             </Text>
           </View>

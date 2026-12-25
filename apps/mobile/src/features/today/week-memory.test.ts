@@ -32,7 +32,7 @@ describe("weekMemory", () => {
       day("2026-11-05", [memory("home", "mei-xiang", 3), memory("home", "tian-tian", 3), memory("birthday", "bao-li", 3)]),
       day("2026-11-06", [memory("birthday", "qing-bao", 4)]),
     ]);
-    expect(hero).toMatchObject({ kind: "home", date: "2026-11-05", daysLeft: 1, title: "回国 3 周年", label: "那年今天" });
+    expect(hero).toMatchObject({ kind: "home", date: "2026-11-05", daysLeft: 1 });
     expect(hero?.pandas.map((panda) => panda.id)).toEqual(["mei-xiang", "tian-tian"]);
   });
 
@@ -41,7 +41,7 @@ describe("weekMemory", () => {
       day("2026-11-04", [memory("seen", "a", 1, { personal: true }), memory("arrival", "b", 2, { deceased: true })]),
       day("2026-11-05", [memory("birthday", "c", 6)]),
     ]);
-    expect(hero).toMatchObject({ kind: "birthday", title: "6 岁生日", label: "生日周", daysLeft: 1 });
+    expect(hero).toMatchObject({ kind: "birthday", daysLeft: 1 });
   });
 
   it("looks no further than seven days", () => {

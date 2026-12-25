@@ -37,8 +37,8 @@ export interface BirthdayCardData {
   photo: { url: string; credit: string | null } | null;
 }
 
-const { ink, sky, gray } = primitive.palette;
-/** Palette C on the card: the ink ground, white type, sky as the one accent. */
+const { ink, pink, gray } = primitive.palette;
+/** The card: a black ground, white type, pink as the one accent. */
 const DEEP = ink[950];
 /**
  * The card is an image: drawn on a 360×480 artboard and scaled to the width it gets, so the saved PNG
@@ -153,7 +153,7 @@ function Cover({ card, u }: { card: BirthdayCardData; u: number }) {
       </View>
       <View className="absolute" style={{ left: 22 * u, right: 22 * u, bottom: 20 * u }}>
         <View className="flex-row items-baseline" style={{ gap: 6 * u }}>
-          <T u={u} size={112} className="font-rounded font-extrabold tabular-nums" style={{ color: WHITE, lineHeight: 100 * u }}>
+          <T u={u} size={112} className="font-display tabular-nums" style={{ color: WHITE, lineHeight: 100 * u }}>
             {card.age}
           </T>
           <T u={u} size={22} className="font-semibold" style={{ color: WHITE }}>
@@ -248,7 +248,7 @@ function Medal({ card, u }: { card: BirthdayCardData; u: number }) {
             </Defs>
             <Rect x="0" y="0" width="1" height="1" fill={`url(#badge${id})`} />
           </Svg>
-          <T u={u} size={40} className="font-rounded font-extrabold tabular-nums" style={{ color: DEEP }}>
+          <T u={u} size={40} className="font-display tabular-nums" style={{ color: DEEP }}>
             {card.age}
           </T>
         </View>
@@ -260,7 +260,7 @@ function Medal({ card, u }: { card: BirthdayCardData; u: number }) {
         <T u={u} size={14} lines={1} className="text-center" style={{ color: WHITE, opacity: 0.7, marginTop: 6 * u }}>
           {card.nameEn ? `生日快乐，${card.nameEn}` : "生日快乐"}
         </T>
-        <T u={u} size={12} className="font-rounded font-semibold tabular-nums" style={{ color: sky[300], marginTop: 14 * u }}>
+        <T u={u} size={12} className="font-display tabular-nums" style={{ color: pink[400], marginTop: 14 * u }}>
           {`${dotted(card.birthDate)} — ${dotted(card.date)}`}
         </T>
       </View>
@@ -284,7 +284,7 @@ function Medal({ card, u }: { card: BirthdayCardData; u: number }) {
   );
 }
 
-/** C 园区海报: a striped sky frame, the photo inset, a tab with the name and age, the days left in sky. */
+/** C 园区海报: a striped pink frame, the photo inset, a tab with the name and age, the days left on black. */
 function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
   const id = useId().replaceAll(":", "");
   const count = 74 * u;
@@ -295,8 +295,8 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
       <Svg style={{ position: "absolute", inset: 0 }} width="100%" height="100%">
         <Defs>
           <Pattern id={`stripe${id}`} width={28 * u} height={28 * u} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <Rect x="0" y="0" width={14 * u} height={28 * u} fill={sky[50]} />
-            <Rect x={14 * u} y="0" width={14 * u} height={28 * u} fill={BC.stripe} />
+            <Rect x="0" y="0" width={14 * u} height={28 * u} fill={pink[50]} />
+            <Rect x={14 * u} y="0" width={14 * u} height={28 * u} fill={pink[100]} />
           </Pattern>
         </Defs>
         <Rect x="0" y="0" width="100%" height="100%" fill={`url(#stripe${id})`} />
@@ -306,9 +306,9 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
       </View>
       <View
         className="absolute items-center justify-center rounded-full"
-        style={{ top: 26 * u, right: 26 * u, width: count + 8 * u, height: count + 8 * u, backgroundColor: sky[50] }}
+        style={{ top: 26 * u, right: 26 * u, width: count + 8 * u, height: count + 8 * u, backgroundColor: pink[50] }}
       >
-        <View className="items-center justify-center rounded-full" style={{ width: count, height: count, backgroundColor: sky[600] }}>
+        <View className="items-center justify-center rounded-full" style={{ width: count, height: count, backgroundColor: DEEP }}>
           {card.inDays === 0 ? (
             <T u={u} size={20} className="font-bold" style={{ color: WHITE }}>
               今天
@@ -318,7 +318,7 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
               <T u={u} size={11} className="font-semibold" style={{ color: WHITE, opacity: 0.85 }}>
                 还有
               </T>
-              <T u={u} size={26} className="font-rounded font-extrabold tabular-nums" style={{ color: WHITE, lineHeight: 28 * u }}>
+              <T u={u} size={26} className="font-display tabular-nums" style={{ color: WHITE, lineHeight: 28 * u }}>
                 {card.inDays}
               </T>
               <T u={u} size={11} className="font-semibold" style={{ color: WHITE, opacity: 0.85 }}>
@@ -333,7 +333,7 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
           className="self-start justify-center"
           style={{ backgroundColor: WHITE, height: 31 * u, marginBottom: -1, paddingHorizontal: 18 * u, borderTopLeftRadius: 18 * u, borderTopRightRadius: 18 * u }}
         >
-          <T u={u} size={13} lines={1} className="font-rounded font-extrabold" style={{ color: sky[600] }}>
+          <T u={u} size={13} lines={1} className="font-display" style={{ color: DEEP }}>
             {`${(card.nameEn ?? card.name).toUpperCase()} ${ordinal(card.age)}`}
           </T>
         </View>
@@ -350,7 +350,7 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
         >
           <T u={u} size={30} lines={1} className="font-bold" style={{ color: gray.black }}>
             {`${card.name} `}
-            <Text allowFontScaling={false} className="font-rounded tabular-nums" style={{ color: sky[600] }}>
+            <Text allowFontScaling={false} className="font-display tabular-nums" style={{ color: DEEP }}>
               {card.age}
             </Text>
             {" 岁"}
@@ -364,7 +364,7 @@ function Poster({ card, u }: { card: BirthdayCardData; u: number }) {
         <QrCode value={card.url} size={BC.qr * u} />
       </View>
       <View className="absolute flex-row items-baseline" style={{ right: 16 * u, bottom: 16 * u + BC.qr * u + 4 * u, gap: 4 * u }}>
-        <T u={u} size={20} className="font-rounded font-bold tabular-nums" style={{ color: sky[600] }}>
+        <T u={u} size={20} className="font-display tabular-nums" style={{ color: DEEP }}>
           {`${Number(m)}.${Number(d)}`}
         </T>
         <T u={u} size={11} style={{ color: DEEP }}>

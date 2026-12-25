@@ -102,7 +102,7 @@ function MonthGrid({
                   <Text
                     variant="body"
                     className={cn(
-                      "font-rounded tabular-nums",
+                      "font-display tabular-nums",
                       isSelected
                         ? "font-semibold text-primary-foreground"
                         : isToday

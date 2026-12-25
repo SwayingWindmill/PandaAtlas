@@ -14,18 +14,18 @@ async function answerFirstOption(screen: Screen): Promise<void> {
   await expect(screen.getByRole("group", "选项").getByRole("button", /，是它$/)).toBeVisible();
 }
 
-test("a fan answers a 猜熊猫 question and sees which panda it was", async ({ app, screen }) => {
-  await app.open("/");
-  await screen.getByRole("link", "趣味挑战").tap();
-  await expect(screen.getByRole("heading", "趣味挑战")).toBeVisible();
-  await screen.getByRole("button", /^猜熊猫/).tap();
-  await expect(screen.getByText("猜熊猫　第 1 题")).toBeVisible();
-  await expect(screen.getByRole("link", /^返回/)).toBeVisible();
+test("a fan answers a 认脸 question and sees which panda it was", async ({ app, screen }) => {
+  await app.open("/guess");
+  await expect(screen.getByRole("heading", "这是谁？")).toBeVisible();
+  await expect(screen.getByText("第 1 题")).toBeVisible();
 
   await answerFirstOption(screen);
   await expect(screen.getByRole("button", /^看.+的资料$/)).toBeVisible();
   await screen.getByRole("button", "下一题").tap();
-  await expect(screen.getByText("猜熊猫　第 2 题")).toBeVisible();
+  await expect(screen.getByText("第 2 题")).toBeVisible();
+
+  await screen.getByRole("link", "更多玩法").tap();
+  await expect(screen.getByRole("heading", "趣味挑战")).toBeVisible();
 });
 
 test("signed in, the answered panda joins the 图鉴", async ({ app, screen }) => {

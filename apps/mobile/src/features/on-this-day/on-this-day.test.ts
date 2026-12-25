@@ -224,7 +224,7 @@ describe("visibleMemories", () => {
       }),
     );
     expect(memories).toHaveLength(3);
-    const shown = visibleMemories(memories, { off: false, less: ["panda:a"] });
+    const shown = visibleMemories(memories, { less: ["panda:a"] });
     expect(shown.map((memory) => memory.subject.id)).toEqual(DECEASED_POLICY.onToday ? ["b", "c"] : ["b"]);
   });
 });
@@ -255,8 +255,8 @@ describe("里程碑 on 那年今天", () => {
 
   it("goes with the 里程碑 switch: off drops 满月 and the note", () => {
     const memories = memoriesOn(base({ today: "2026-07-03", pandas: [panda("cub", "2026-06-03")] }));
-    expect(visibleMemories(memories, { off: false, less: [] }, true)).toHaveLength(1);
-    expect(visibleMemories(memories, { off: false, less: [] }, false)).toHaveLength(0);
+    expect(visibleMemories(memories, { less: [] }, true)).toHaveLength(1);
+    expect(visibleMemories(memories, { less: [] }, false)).toHaveLength(0);
   });
 
   it("says when a record was the fan's 1st panda or first time back, using the 图鉴's numbering", () => {
@@ -274,12 +274,12 @@ describe("里程碑 on 那年今天", () => {
         },
       }),
     );
-    const on = visibleMemories(memories, { off: false, less: [] }, true).map((memory) => memory.text);
+    const on = visibleMemories(memories, { less: [] }, true).map((memory) => memory.text);
     expect(on).toContain("2 年前的今天，你在每日一猫第一次认出它，是你的第一只熊猫");
     expect(on).toContain("1 年前的今天，你去过这里，是你第一次回来");
     // The 2nd panda is no milestone.
     expect(on).toContain("1 年前的今天，你在上野动物园见过它");
-    const off = visibleMemories(memories, { off: false, less: [] }, false).map((memory) => memory.text);
+    const off = visibleMemories(memories, { less: [] }, false).map((memory) => memory.text);
     expect(off).toContain("2 年前的今天，你在每日一猫第一次认出它");
   });
 });

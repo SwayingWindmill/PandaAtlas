@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { HomePage } from "@/features/home/home-page";
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { buildHomeViewModel, homePickCandidates } from "@/features/home/home-view-model";
 import { loadV2PandaCovers, loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
 import { loadPandaPhoto } from "@/features/profile/load-panda-profile";

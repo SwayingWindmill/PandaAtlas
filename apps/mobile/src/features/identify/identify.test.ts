@@ -27,6 +27,7 @@ function makePanda(overrides: Partial<PandaListItem> & Pick<PandaListItem, "id" 
   return {
     sex: null,
     birthDate: null,
+    alive: true,
     deceased: false,
     place: null,
     placeId: null,

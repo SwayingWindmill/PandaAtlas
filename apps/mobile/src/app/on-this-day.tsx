@@ -78,7 +78,7 @@ export default function OnThisDayScreen() {
             }}
           />
         ) : null}
-        {hero ? <WeekHero hero={hero} height={heroHeight} variant="page" /> : null}
+        {hero ? <WeekHero hero={hero} height={heroHeight} /> : null}
         {memories.length === 0 ? (
           <ScreenState
             message={`${range === "week" ? "这一周" : "这个月剩下的日子里"}没有往年记下的事。有确切日期和出处的生日、满月、搬家和回国，会在那一天出现在这里。`}
@@ -90,7 +90,6 @@ export default function OnThisDayScreen() {
             today={today}
             sources={sources}
             onLess={(memory) => change(showLess(prefs, memory.subject.key), `已少显示${memory.subject.name}。`)}
-            onOff={() => change({ ...prefs, off: true }, "探索页不再显示那年今天。")}
           />
         )}
         <OnThisDaySettings />

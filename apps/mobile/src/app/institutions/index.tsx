@@ -61,8 +61,8 @@ function NewsAndReturns() {
   if (!hasNews && !hasReturns) return null;
   return (
     <ListSection>
-      {hasNews ? <ListCell icon={Newspaper} label="场馆动态" href="/venue-news" last={!hasReturns} /> : null}
-      {hasReturns ? <ListCell icon={Plane} label="归国熊猫" href="/returning" last /> : null}
+      {hasNews ? <ListCell icon={Newspaper} label="场馆动态" role="link" href="/venue-news" last={!hasReturns} /> : null}
+      {hasReturns ? <ListCell icon={Plane} label="归国熊猫" role="link" href="/returning" last /> : null}
     </ListSection>
   );
 }

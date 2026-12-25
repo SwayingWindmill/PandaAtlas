@@ -587,14 +587,14 @@ export default function MeScreen() {
       >
         <Stack.Screen
           options={{
-            title: "我的",
+            title: "我",
             ...(Platform.OS === "ios" ? { headerRight: () => <SettingsAction /> } : NO_WEB_BAR_TITLE),
           }}
         />
         {ROOT_TITLE_IN_COLUMN ? (
           <View className="flex-row items-center justify-between gap-row">
             <Text variant="display" role="heading" aria-level={1}>
-              我的
+              我
             </Text>
             <SettingsAction />
           </View>

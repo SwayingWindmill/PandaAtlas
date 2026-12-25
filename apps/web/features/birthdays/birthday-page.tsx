@@ -14,8 +14,9 @@ import { PandaIcon } from "@/components/ui/panda-icon";
 import { useFocusTransition } from "@/components/ui/use-focus-return";
 import { requestJson } from "@/lib/api/request";
 import type { PublicLocale } from "@/lib/locales";
-import { useNow, type PhotoFocus } from "@/lib/my-panda/my-panda-store";
-import { visitorDay } from "@/lib/my-panda/panda-day";
+import type { PhotoFocus } from "@zhipanda/my-panda";
+import { useNow } from "@/lib/my-panda/my-panda-store";
+import { visitorDay } from "@zhipanda/my-panda";
 
 import { dateCopy } from "./birthday-copy";
 import styles from "./birthday-page.module.css";

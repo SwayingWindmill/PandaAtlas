@@ -145,7 +145,7 @@ function TintDemo() {
 
 function spec(style: Pick<TextStyle, "size" | "lineHeight" | "weight" | "family">) {
   const weight = { "400": "Regular", "600": "Semibold", "700": "Bold", "800": "Heavy" }[style.weight];
-  return `${style.size}/${style.lineHeight} ${weight}${style.family === "rounded" ? " Rounded" : ""}`;
+  return `${style.size}/${style.lineHeight} ${weight}${style.family === "display" ? " Chiron GoRound" : ""}`;
 }
 
 const SAMPLE: Record<string, string> = {

@@ -85,6 +85,7 @@ export class E2eFixtureService {
     for (const [index, fact] of [
       { fieldKey: "sex", value: "female" },
       { fieldKey: "birth_date", value: "2020-07-20" },
+      { fieldKey: "life_status", value: "alive" },
     ].entries()) {
       const assertionId = `e2e-fact-${index}:${run}`;
       await this.pandas.recordFactAssertion({
@@ -120,23 +121,28 @@ export class E2eFixtureService {
     }
 
     const today = shanghaiMonthDay();
-    const birthdayAssertionId = `e2e-birthday:${run}`;
-    const birthdayFact = { fieldKey: "birth_date", value: `2010-${today}` };
-    await this.pandas.recordFactAssertion({
-      assertionId: birthdayAssertionId,
-      pandaId: optionD.pandaId,
-      ...birthdayFact,
-      certainty: "confirmed",
-      lastVerifiedOn: "2026-10-26",
-      sourceIds: [sourceId],
-    });
-    await this.pandas.setFactConclusion({
-      pandaId: optionD.pandaId,
-      ...birthdayFact,
-      status: "confirmed",
-      lastVerifiedOn: "2026-10-26",
-      assertionIds: [birthdayAssertionId],
-    });
+    // The app counts days and birthdays only for a panda recorded as alive.
+    for (const [index, fact] of [
+      { fieldKey: "birth_date", value: `2010-${today}` },
+      { fieldKey: "life_status", value: "alive" },
+    ].entries()) {
+      const assertionId = `e2e-birthday-${index}:${run}`;
+      await this.pandas.recordFactAssertion({
+        assertionId,
+        pandaId: optionD.pandaId,
+        ...fact,
+        certainty: "confirmed",
+        lastVerifiedOn: "2026-10-26",
+        sourceIds: [sourceId],
+      });
+      await this.pandas.setFactConclusion({
+        pandaId: optionD.pandaId,
+        ...fact,
+        status: "confirmed",
+        lastVerifiedOn: "2026-10-26",
+        assertionIds: [assertionId],
+      });
+    }
 
     const lineageLinks: ReadonlyArray<readonly [string, string, ParentRole]> = [
       [panda.pandaId, optionC.pandaId, "mother"],

@@ -2,7 +2,7 @@
 
 import { DoubtMark, type Doubt } from "@/components/ui/doubt-mark";
 import { PandaIcon } from "@/components/ui/panda-icon";
-import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime, yearsOld, type PandaActivity } from "@/lib/my-panda/panda-day";
+import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime, yearsOld, type PandaActivity } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 import type { PandaStatus } from "@/lib/types";

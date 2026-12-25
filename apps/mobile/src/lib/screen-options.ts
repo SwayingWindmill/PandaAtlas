@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import { semantic } from "@/design/tokens";
+import { primitive, semantic } from "@/design/tokens";
 import { IOS, type AppearanceScheme } from "@/lib/theme";
 
 /**
@@ -23,8 +23,8 @@ export function stackScreenOptions(scheme: AppearanceScheme) {
     headerTintColor: colors.tint,
     headerBackTitle: "返回",
     headerBackButtonDisplayMode: "minimal" as const,
-    headerTitleStyle: { color: colors.label, fontWeight: "600" as const },
-    headerLargeTitleStyle: { color: colors.label, fontWeight: "700" as const, fontSize: semantic.text.display.size },
+    headerTitleStyle: { color: colors.label, fontFamily: primitive.fontFamily.display },
+    headerLargeTitleStyle: { color: colors.label, fontFamily: primitive.fontFamily.display, fontSize: semantic.text.display.size },
     contentStyle: { backgroundColor: colors.groupedBackground },
     ...(opaque
       ? {

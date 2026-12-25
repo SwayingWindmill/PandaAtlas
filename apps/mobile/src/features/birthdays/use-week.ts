@@ -10,6 +10,6 @@ export function useBirthdayWeek() {
   const today = localToday();
   return useQuery({
     queryKey: ["birthday-week", today],
-    queryFn: async () => birthdayWeek(await loadPandaIndex(), today),
+    queryFn: async () => birthdayWeek((await loadPandaIndex()).filter((panda) => panda.alive), today),
   });
 }

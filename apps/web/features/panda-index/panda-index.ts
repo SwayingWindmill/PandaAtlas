@@ -1,7 +1,7 @@
 import type { PandaIndexQuery } from "@/features/panda-index/panda-index-query";
 import type { V2PublicPandaListItem } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
-import { fullDate, placeTimeZone, zoneOffset } from "@/lib/my-panda/panda-day";
+import { fullDate, placeTimeZone, zoneOffset } from "@zhipanda/my-panda";
 import type { PublicPlaceSummary } from "@/lib/types";
 
 export const PAGE_SIZE = 48;

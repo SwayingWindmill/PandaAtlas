@@ -29,8 +29,8 @@ function ReadingHeader() {
 }
 
 /**
- * The 科普 reading column (DESIGN.md, "Reading column"): the `paper` ground, the large title kept in
- * the column with a secondary line under it naming the kind of page (DESIGN.md: no kicker above a title),
+ * The 科普 reading column : the `paper` ground, the large title kept in
+ * the column with a secondary line under it naming the kind of page (no kicker above a title),
  * and the reading set below. Terms, face guides
  * and the challenge use it; an article draws its own column because its lead photo comes first.
  * The column arrives with `enter` once, when the page first has its data.

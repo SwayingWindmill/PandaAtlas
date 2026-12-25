@@ -1,5 +1,5 @@
-import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
-import { daysUntilBirthday } from "@/lib/my-panda/panda-day";
+import type { PhotoFocus } from "@zhipanda/my-panda";
+import { daysUntilBirthday } from "@zhipanda/my-panda";
 
 /** One request for faces takes at most this many pandas, and a page shows this many at a time. */
 export const MAX_FACES = 24;

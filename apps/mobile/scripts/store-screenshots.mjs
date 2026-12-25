@@ -28,7 +28,7 @@ const DEVICES = {
 };
 
 const SCREENS = [
-  { name: "explore", route: "/" },
+  { name: "my-panda", route: "/" },
   { name: "find", route: "/find" },
   { name: "map", route: "/map" },
   { name: "panda", route: `/pandas/${flags.panda}` },

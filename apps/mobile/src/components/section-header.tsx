@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/text";
 /**
  * A section's title on a photo-led page (今天, 图鉴, 我的), as App Store and Music head a shelf:
  * the name in `title`, an optional count in the secondary label after it, and an optional
- * trailing link in the tint ("全部", "看日历"), and an optional leading secondary glyph naming the
+ * underlined trailing link ("全部", "看日历"), and an optional leading secondary glyph naming the
  * section's kind. Not for grouped lists; those take a footnote header.
  */
 export function SectionHeader({
@@ -42,7 +42,7 @@ export function SectionHeader({
           hitSlop={8}
           className="min-h-11 justify-end active:opacity-60"
         >
-          <Text variant="body" className="text-primary">
+          <Text variant="body" className="font-semibold text-primary underline">
             {action.label}
           </Text>
         </Pressable>

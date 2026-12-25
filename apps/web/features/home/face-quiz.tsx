@@ -13,7 +13,7 @@ import { fanMutationOptions } from "@/features/fan/api/queries";
 import type { GuessQuestion } from "@/features/fan/api/types";
 import { readFaceMemory, rememberAnswer, writeFaceMemory } from "@/features/games/face-memory";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@/lib/my-panda/panda-day";
+import { visitorDay } from "@zhipanda/my-panda";
 
 import styles from "./home-page.module.css";
 

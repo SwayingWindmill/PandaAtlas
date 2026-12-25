@@ -24,11 +24,10 @@ policy (`apps/web/features/legal/documents.ts`) and turn off IP storage in the S
 
 Screens are styled with Tailwind class names through [Uniwind](https://docs.uniwind.dev/)
 (Tailwind 4). The design tokens live in `src/design/tokens.ts` (primitives → semantic roles → component
-sizes); `npm run design:tokens` regenerates `src/global.css` and the front matter of the root
-`DESIGN.md`, which holds the rules for the app. `/dev/design-system` shows every token in a dev
-build. Use the token classes (`bg-background`, `text-muted-foreground`, `border-hairline
+sizes); `npm run design:tokens` regenerates `src/global.css`. The rules for the website and the app are
+in `docs/design/zhipanda-design-system.md`. `/dev/design-system` shows every token in a dev build. Use the token classes (`bg-background`, `text-muted-foreground`, `border-hairline
 border-border`, `text-title`, `p-inset`, `rounded-tile`) rather than hex values or `StyleSheet`.
-The website keeps its own Radix tokens.
+The heading font (`font-display`) is cut by `apps/web/scripts/build-display-font.py`.
 
 UI components come from [React Native Reusables](https://reactnativereusables.com/), the shadcn/ui
 port built on RN Primitives. Its CLI copies each component's source into `src/components/ui/`,
@@ -72,7 +71,7 @@ Add a native dependency with `npx expo install <package>` so its version matches
 
 ### Store screenshots
 
-`npm run store:screenshots -w @zhipanda/mobile` saves six screens (探索, 找熊猫, 地图, a panda, its family, a venue) in light and dark at 1320×2868 (iPhone 6.9"), 1242×2688 (iPhone 6.5"), 2064×2752 (iPad 13") and 1080×1920 (Android) to `store-screenshots/`. It drives the web build with production's public data, so start `node apps/mobile/scripts/preview-production.mjs` first. `--panda <slug>` and `--venue <slug>` pick the subjects; `--only <device>` makes one size. It is the web rendering, with no iOS status bar.
+`npm run store:screenshots -w @zhipanda/mobile` saves six screens (我的熊猫, 找熊猫, 地图, a panda, its family, a venue) in light and dark at 1320×2868 (iPhone 6.9"), 1242×2688 (iPhone 6.5"), 2064×2752 (iPad 13") and 1080×1920 (Android) to `store-screenshots/`. It drives the web build with production's public data, so start `node apps/mobile/scripts/preview-production.mjs` first. `--panda <slug>` and `--venue <slug>` pick the subjects; `--only <device>` makes one size. It is the web rendering, with no iOS status bar.
 
 ### Over-the-air updates
 

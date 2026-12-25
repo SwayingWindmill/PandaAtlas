@@ -354,7 +354,7 @@ export default function VisitsScreen() {
     if (Platform.OS === "ios") {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          title: `${longDate(visit.visitedOn)} · ${placeLabelFor(visit)}`,
+          title: `${longDate(visit.visitedOn)}　${placeLabelFor(visit)}`,
           options: ["查看纪念票根", "删除这条记录", "取消"],
           destructiveButtonIndex: 1,
           cancelButtonIndex: 2,

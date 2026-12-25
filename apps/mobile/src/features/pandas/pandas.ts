@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { areaOf } from "@/features/pandas/areas";
 import { api } from "@/lib/api";
-import { displayName, pandaBirthDate, pandaIsDeceased, pandaSex } from "@/lib/panda";
+import { displayName, pandaBirthDate, pandaIsAlive, pandaIsDeceased, pandaSex } from "@/lib/panda";
 import { queryClient } from "@/lib/query-client";
 import { comparePandas } from "./order";
 
@@ -19,6 +19,8 @@ export interface PandaListItem {
   name: string;
   sex: "male" | "female" | null;
   birthDate: string | null;
+  /** Recorded as alive. Neither this nor `deceased` when the record does not say. */
+  alive: boolean;
   deceased: boolean;
   place: string | null;
   /** Where it lives now, if anywhere is known. */
@@ -137,6 +139,7 @@ export function toPandaListItem(panda: PandaSummary): PandaListItem {
     name: displayName(panda),
     sex: pandaSex(panda),
     birthDate: pandaBirthDate(panda),
+    alive: pandaIsAlive(panda),
     deceased: pandaIsDeceased(panda),
     place,
     placeId: placeRecord?.placeId ?? null,

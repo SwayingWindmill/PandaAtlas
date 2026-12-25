@@ -3,13 +3,7 @@ import { useUniwind } from "uniwind";
 
 import { semantic } from "@/design/tokens";
 
-/**
- * The color roles for both appearances, straight from the design tokens (src/design/tokens.ts),
- * so code, global.css and DESIGN.md can't drift. Grouped backgrounds, labels and separators are the
- * iOS system values. v2.15 (direction C 熊猫): panda black and white,
- * neutral grey cards, one sky-blue tint (#0A6CDB light, #5AB4FF dark). The filled button is ink
- * with a white label in light mode and white with a black label in dark. No warm accent.
- */
+/** The color roles for both appearances, straight from the design tokens, so code and global.css can't drift. */
 export const IOS = semantic.color;
 
 export type AppearanceScheme = keyof typeof IOS;

@@ -2,7 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { buildPandaProfile, namedRelatives, withOwnRecord, type PandaProfile, type V2PandaDetail } from "@/features/profile/panda-profile";
 import { recordedHome, type RecordedHome } from "@/features/profile/recorded-home";
 import { loadV2PandaCovers } from "@/features/public-content/public-v2";

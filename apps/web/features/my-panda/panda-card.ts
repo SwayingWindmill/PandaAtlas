@@ -1,8 +1,8 @@
 import type { Doubt } from "@/components/ui/doubt-mark";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
 import type { PandaCoverMedia } from "@/features/public-content/public-v2";
-import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
-import { fullDate, placeTimeZone } from "@/lib/my-panda/panda-day";
+import type { PhotoFocus } from "@zhipanda/my-panda";
+import { fullDate, placeTimeZone } from "@zhipanda/my-panda";
 import type { PublicLocale } from "@/lib/locales";
 import type { PandaDetail, PandaStatus, PublicFacilitySummary } from "@/lib/types";
 

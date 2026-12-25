@@ -1,4 +1,4 @@
-import { type Href, router } from "expo-router";
+import type { Href } from "expo-router";
 import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
 
@@ -29,6 +29,7 @@ import {
 import { useMonthThemes } from "@/features/challenges/month-themes";
 import { saveChallengeState, useChallengeState } from "@/features/challenges/prefs";
 import { localToday } from "@/features/engagement/seen";
+import { openRoute } from "@/lib/open-route";
 import { tapHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ function ProgressCard({ done, total, left }: { done: number; total: number; left
       <ProgressRing value={total > 0 ? done / total : 0} size="large" accessibilityLabel={`完成 ${done} / ${total}`}>
         <Text role="none">
           <Text variant="figure">{done}</Text>
-          <Text variant="subheadline" className="font-rounded font-semibold text-muted-foreground tabular-nums">
+          <Text variant="subheadline" className="font-display text-muted-foreground tabular-nums">
             {`/${total}`}
           </Text>
         </Text>
@@ -112,7 +113,7 @@ function TaskRow({
           {on ? (
             <Icon icon={Check} size="footnote" tone="onButton" strokeWidth={3} />
           ) : (
-            <Text variant="footnote" className="font-rounded font-semibold text-muted-foreground tabular-nums">
+            <Text variant="footnote" className="font-display text-muted-foreground tabular-nums">
               {number}
             </Text>
           )}
@@ -122,7 +123,7 @@ function TaskRow({
       <Pressable
         role="link"
         accessibilityHint="打开对应页面"
-        onPress={() => router.push(href)}
+        onPress={() => openRoute(href)}
         className="min-h-13 min-w-0 flex-1 flex-row items-center gap-row pr-inset active:opacity-60"
       >
         <Text variant="body" className={cn("min-w-0 flex-1", on ? "text-muted-foreground" : "font-semibold")}>

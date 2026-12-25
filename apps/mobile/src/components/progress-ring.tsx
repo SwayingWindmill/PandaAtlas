@@ -64,7 +64,7 @@ export function ProgressRing({
         ) : null}
       </Svg>
       {children ?? (label ? (
-        <Text variant={size === "small" ? "footnote" : "subheadline"} className="font-rounded font-semibold tabular-nums" role="none">
+        <Text variant={size === "small" ? "footnote" : "subheadline"} className="font-display tabular-nums" role="none">
           {label}
         </Text>
       ) : null)}

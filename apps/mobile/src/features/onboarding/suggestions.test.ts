@@ -8,6 +8,7 @@ const panda = (id: string, birthDate: string | null, place: string | null, decea
   name: id,
   sex: null,
   birthDate,
+  alive: !deceased,
   deceased,
   place,
   placeId: null,
