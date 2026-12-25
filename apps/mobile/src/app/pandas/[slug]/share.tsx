@@ -23,7 +23,7 @@ import {
 } from "@/features/birthdays/birthday-card";
 import { nextBirthday } from "@/features/birthdays/birthday-week";
 import { localToday } from "@/features/engagement/seen";
-import { type Profile, profileQueryOptions } from "@/features/pandas/profile";
+import { longDate, type Profile, profileQueryOptions } from "@/features/pandas/profile";
 import { component } from "@/design/tokens";
 import { track } from "@/features/analytics/analytics";
 import { copyLink, profileUrl, shareCardImage, shareLink } from "@/features/pandas/share-card";
@@ -73,7 +73,7 @@ function Card({ profile, cardRef }: { profile: Profile; cardRef: RefObject<Compo
           {profile.name}
         </Text>
         <View className="flex-row flex-wrap gap-x-5 gap-y-2">
-          {profile.facts.map((fact) => (
+          {shareFacts(profile).map((fact) => (
             <View key={fact.label}>
               <Text variant="footnote" className="text-muted-foreground">
                 {fact.label}
@@ -119,9 +119,25 @@ function Action({ icon, label, onPress, disabled }: { icon: LucideIcon; label: s
   );
 }
 
+const SEX = { female: "雌性", male: "雄性" } as const;
+
+/** What the ordinary card says under the name. What nobody knows is left out. */
+function shareFacts(profile: Profile): { label: string; value: string }[] {
+  const { sex, birthDate, status, home, deathDate, relatives } = profile;
+  const parents = (["mother", "father"] as const).flatMap((role) => relatives.find(({ relation }) => relation === role)?.name ?? []);
+  const facts: [string, string | null][] = [
+    ["性别", sex === "unknown" ? null : SEX[sex]],
+    ["生日", birthDate && longDate(birthDate)],
+    ["离世", status === "deceased" ? (deathDate ? longDate(deathDate) : "已离世") : null],
+    ["住在", home?.name ?? null],
+    ["父母", parents.join("　") || null],
+  ];
+  return facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+}
+
 /** The 生日卡 for a living panda with a full birth date; null otherwise, and the ordinary card shows. */
 function birthdayCardOf(profile: Profile): BirthdayCardData | null {
-  if (profile.deceased || !profile.birthDate) return null;
+  if (profile.status !== "alive" || !profile.birthDate) return null;
   const next = nextBirthday(profile.birthDate, localToday());
   if (!next || next.age < 1) return null;
   const cover = profile.photos[0];
@@ -129,8 +145,8 @@ function birthdayCardOf(profile: Profile): BirthdayCardData | null {
     name: profile.name,
     nameEn: profile.nameEn,
     birthDate: profile.birthDate,
-    place: profile.visit?.place ?? null,
-    sex: profile.sex,
+    place: profile.home?.name ?? null,
+    sex: profile.sex === "unknown" ? null : profile.sex,
     url: profileUrl(profile.slug),
     ...next,
     photo: cover ? { url: cover.url, credit: cover.credit } : null,

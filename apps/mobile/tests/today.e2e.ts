@@ -29,7 +29,7 @@ test("a panda chosen on its own page tells its age and next birthday at home", a
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();
   // stack.ts publishes it as alive, born on 2020-07-20.
   await expect(screen.getByLabel(/^来到世上，第 [0-9,]+ 天，[0-9]+ 岁$/)).toBeVisible();
-  await expect(screen.getByLabel(/^下个生日，(还有 [0-9]+ 天|就是今天)$/)).toBeVisible();
+  await expect(screen.getByLabel(/^下个生日，(还有 [0-9]+ 天|就是今天)，7月20日$/)).toBeVisible();
   await screen.getByRole("button", `看看${panda.name}`).tap();
   await expect(screen.getByRole("button", `${panda.name}是你的熊猫，去首页看它`)).toBeVisible();
 });

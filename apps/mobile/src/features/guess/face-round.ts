@@ -94,7 +94,10 @@ interface UpcomingFace {
 async function nextFace(step: number): Promise<UpcomingFace> {
   const day = visitorDay(new Date());
   const [due] = facesDue(await memory.read(), day);
-  if (due) return { question: due.question, again: true, day };
+  if (due) {
+    asked.add(due.question.questionId);
+    return { question: due.question, again: true, day };
+  }
   const difficulty = FACE_ROUND[step] ?? "easy";
   let question = await draw(difficulty);
   // Draws are random, so a face already asked can come up again.

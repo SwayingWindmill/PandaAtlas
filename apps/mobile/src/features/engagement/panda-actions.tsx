@@ -1,14 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
-import { Icon } from "@/components/icon";
 import { Bell, Check, Eye, Heart } from "@/components/icons";
-import { useStacked } from "@/components/grouped-list";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
-import { semantic } from "@/design/tokens";
+import { StageButton } from "@/components/stage-button";
 import { track } from "@/features/analytics/analytics";
 import { setFollowing, useFollowed } from "@/features/engagement/favorites";
 import { guestSeenQueryOptions, setGuestFollowing, setGuestSeen } from "@/features/engagement/guest-store";
@@ -22,31 +18,22 @@ import { checkNativePushPermission, registerPushDeviceForAccount } from "@/featu
 import { chooseMyPanda, useMyPanda } from "@/features/my-panda/store";
 import { useSession } from "@/features/session/session";
 import { selectionHaptic, successHaptic, tapHaptic } from "@/lib/haptics";
-import { cn } from "@/lib/utils";
-
-/** 关注 takes a little more of the row than 见过, as the primary action. */
-const FOLLOW_FLEX = { flex: 1.3 } as const;
-const SEEN_FLEX = { flex: 1 } as const;
 
 /**
- * 选它做我的熊猫 under a panda's name, in the pink that belongs to it, then 关注 (the filled capsule, grey once
- * followed) and 见过. Signed-out fans store actions locally on the device and sync after sign-in.
+ * 选它做我的熊猫 on a panda's stage, in the pink that belongs to it, then 关注 and 见过. Only a panda recorded as
+ * alive can be chosen. Signed-out fans store actions locally on the device and sync after sign-in.
  */
 export function PandaActions({
   pandaId,
   slug,
   name,
-  deceased = false,
+  alive,
 }: {
   pandaId: string;
   slug: string;
   name: string;
-  deceased?: boolean;
+  alive: boolean;
 }) {
-  const stacked = useStacked();
-  const row = stacked ? "flex-row flex-wrap items-center gap-2.5" : "flex-row items-center gap-2.5";
-  const fill = stacked ? undefined : FOLLOW_FLEX;
-  const half = stacked ? undefined : SEEN_FLEX;
   const { state } = useSession();
   const followed = useFollowed();
   const mine = useMyPanda();
@@ -142,38 +129,33 @@ export function PandaActions({
     });
   };
 
-  if (deceased) return null;
-
   const isMine = mine?.panda?.id === pandaId;
   return (
     <>
-      <Pressable
-        role="button"
-        accessibilityLabel={isMine ? `${name}是你的熊猫，去首页看它` : `选${name}做我的熊猫`}
-        disabled={mine === null}
-        onPress={() => {
-          if (isMine) {
-            router.dismissTo("/");
-            return;
-          }
-          successHaptic();
-          chooseMyPanda({ id: pandaId, slug, name });
-        }}
-        className={cn("min-h-12 flex-row items-center justify-center gap-2 rounded-pill px-6 active:opacity-70", isMine ? "border-2 border-pink" : "bg-pink")}
-        style={{ borderCurve: "continuous" }}
-      >
-        <Icon icon={isMine ? Check : Heart} size="subhead" color={isMine ? undefined : semantic.color.light.label} tone="label" strokeWidth={2.2} />
-        <Text variant="headline" role="none" className={isMine ? undefined : "text-black"}>
-          {isMine ? "它是你的熊猫" : "选它做我的熊猫"}
-        </Text>
-      </Pressable>
-      <View className={row}>
-        <Button
-          variant="secondary"
-          className="px-5"
-          style={fill}
-          disabled={(!signedIn && !signedOut) || followed === null}
+      <View className="flex-row flex-wrap gap-row">
+        {alive ? (
+          <StageButton
+            primary={!isMine}
+            ringed={isMine}
+            icon={isMine ? Check : Heart}
+            label={isMine ? "它是你的熊猫" : "选它做我的熊猫"}
+            accessibilityLabel={isMine ? `${name}是你的熊猫，去首页看它` : `选${name}做我的熊猫`}
+            disabled={mine === null}
+            onPress={() => {
+              if (isMine) {
+                router.dismissTo("/");
+                return;
+              }
+              successHaptic();
+              chooseMyPanda({ id: pandaId, slug, name });
+            }}
+          />
+        ) : null}
+        <StageButton
+          icon={following ? Check : Bell}
+          label={following ? "已关注" : "关注"}
           accessibilityLabel={following ? `已关注${name}，点按取消` : `关注${name}`}
+          disabled={(!signedIn && !signedOut) || followed === null}
           onPress={() => {
             tapHaptic();
             if (!signedIn && !signedOut) return;
@@ -185,23 +167,14 @@ export function PandaActions({
               void setGuestFollowing(pandaId, !following);
             }
           }}
-        >
-          <Icon icon={Bell} size="subhead" tone="label" strokeWidth={2} />
-          <Text className="text-body font-semibold">{following ? "已关注" : "关注"}</Text>
-        </Button>
-        <Button
-          variant="secondary"
-          className="px-4"
-          style={half}
-          disabled={(!signedIn && !signedOut) || toggleSeen.isPending || seen === undefined}
+        />
+        <StageButton
+          icon={seen ? Check : Eye}
+          label={seen ? `见过${seen.seenOn ? `　${shortDay(seen.seenOn)}` : ""}` : "见过"}
           accessibilityLabel={seen ? `${seen.seenOn ? shortDay(seen.seenOn) : ""}见过${name}，点按取消` : `记下见过${name}`}
+          disabled={(!signedIn && !signedOut) || toggleSeen.isPending || seen === undefined}
           onPress={() => toggleSeen.mutate()}
-        >
-          <Icon icon={Eye} size="subhead" tone="label" strokeWidth={2} />
-          <Text className="text-body font-semibold" numberOfLines={1}>
-            {seen ? `见过${seen.seenOn ? `　${shortDay(seen.seenOn)}` : ""}` : "见过"}
-          </Text>
-        </Button>
+        />
       </View>
       <FirstFollowPushPrompt
         visible={signedIn && promptAccountId === accountId}

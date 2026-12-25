@@ -4,39 +4,37 @@ import { fixture, runSuffix } from "./support/fixture.ts";
 import { openedTabs, recordOpenedTabs } from "./support/opened-tabs.ts";
 import { test } from "./support/test.ts";
 
-test("a profile states sex, birth, home, studbook and parents, and links directly to the timeline", async ({ app, screen }) => {
+test("a profile tells who the panda is, how it is today, its family and its life", async ({ app, screen }) => {
   const { panda, zoo } = fixture();
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();
-  // The unified 3-column strip shows birthday (with birth year and age), current home, and studbook.
-  await expect(screen.getByLabel(/雌性$/)).toBeVisible();
-  await expect(screen.getByLabel(/^生日，7月20日，2020 年 .*已确认$/)).toBeVisible();
-  await expect(screen.getByRole("link", /^现居，成都/)).toBeVisible();
-  await expect(screen.getByLabel("谱系号，未记录")).toBeVisible();
+  await expect(screen.getByText(`雌性。住在${zoo.facility}。`)).toBeVisible();
+  await expect(screen.getByLabel(/^来到世上，第 [0-9,]+ 天，[0-9]+ 岁$/)).toBeVisible();
+  await expect(screen.getByLabel(/^下个生日，(还有 [0-9]+ 天|就是今天)，7月20日$/)).toBeVisible();
+
+  await expect(screen.getByRole("heading", `${panda.name}的一家`)).toBeVisible();
   await expect(screen.getByRole("link", `妈妈，选项丙${runSuffix()}`)).toBeVisible();
   await expect(screen.getByRole("link", `爸爸，选项丁${runSuffix()}`)).toBeVisible();
 
-  await screen.getByRole("link", "时间线").tap();
-  await expect(screen.getByRole("heading", `${panda.name}的时间线`)).toBeVisible();
-  await expect(screen.getByText(/住过 1 个地方/)).toBeVisible();
-  await expect(screen.getByText(`住进${zoo.facility}`)).toBeVisible();
+  await expect(screen.getByRole("heading", `${panda.name}的经历`)).toBeVisible();
+  await expect(screen.getByLabel("2020年7月20日，出生")).toBeVisible();
+  await screen.getByRole("link", `2021年3月1日，搬到${zoo.facility}，现在还住在这里`).tap();
+  await expect(screen.getByRole("heading", zoo.name)).toBeVisible();
 });
 
-test("a sparse profile keeps missing metrics quiet and places correction at the footer", async ({ app, screen }) => {
-  const { panda, notice } = fixture();
-  // 选项乙 has no photo, no recorded sex, birth or home, and no life events.
+test("a panda with little on record keeps what is known and asks for the rest", async ({ app, screen }) => {
+  const { notice } = fixture();
+  // 选项乙 has no photo, no recorded sex, birth or home, and no life events; only its mother is known.
   await app.open(`/pandas/${notice.slug}`);
   await expect(screen.getByRole("heading", notice.name)).toBeVisible();
-  await expect(screen.getByRole("button", new RegExp(`查看${notice.name}的照片`))).toHaveCount(0);
-  await expect(screen.getByLabel("生日，未记录")).toBeVisible();
-  await expect(screen.getByLabel("现居，未记录")).toBeVisible();
-  await expect(screen.getByLabel("谱系号，未记录")).toBeVisible();
-  await screen.getByRole("button", "信息有遗漏？帮我们补充").tap();
+  await expect(screen.getByText("还没有它的照片")).toBeVisible();
+  await expect(screen.getByRole("link", `妈妈，选项丙${runSuffix()}`)).toBeVisible();
+  await expect(screen.getByRole("heading", `${notice.name}的经历`)).toHaveCount(0);
+  await expect(screen.getByLabel(/^来到世上/)).toHaveCount(0);
+  // Only a panda recorded as alive can be chosen.
+  await expect(screen.getByRole("button", `选${notice.name}做我的熊猫`)).toHaveCount(0);
+  await screen.getByRole("button", "资料有误？告诉我们").tap();
   await expect(screen.getByText("登录后才能纠错", { exact: false })).toBeVisible();
-
-  await app.open(`/pandas/${panda.slug}`);
-  await expect(screen.getByRole("heading", panda.name)).toBeVisible();
-  await expect(screen.getByRole("button", `查看${panda.name}的照片，共 2 张`)).toBeVisible();
 });
 
 test("找熊猫's area chips narrow the list to pandas living there", async ({ app, screen }) => {
@@ -60,22 +58,19 @@ test("找熊猫's area chips narrow the list to pandas living there", async ({ a
   await expect(screen.getByRole("button", new RegExp(`^${notice.name}`))).toBeVisible();
 });
 
-test("profile uses a single-scroll canvas without middle tabs and links directly to photos, tree and tools", async ({ app, screen, browser }) => {
-  const { panda } = fixture();
+test("a profile leads to the panda's zoo, its relations and a comparison", async ({ app, screen }) => {
+  const { panda, zoo } = fixture();
+  await app.open(`/pandas/${panda.slug}`);
+  await screen.getByRole("link", `去${zoo.facility}看它`).tap();
+  await expect(screen.getByRole("heading", zoo.name)).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
-  await expect(screen.getByLabel(/^生日，7月20日，2020 年 .*已确认$/)).toBeVisible();
-  const segmentedCount = await browser.evaluate(
-    () => document.querySelectorAll('[role="radiogroup"][aria-label="资料分区"]').length,
-  );
-  expect(segmentedCount).toBe(0);
+  await screen.getByRole("link", "它和别的熊猫是什么关系").tap();
+  await expect(screen.getByRole("button", `第一只，${panda.name}`)).toBeVisible();
 
-  await expect(screen.getByRole("link", "全部 2 张")).toBeVisible();
-  await expect(screen.getByRole("link", "家族树")).toBeVisible();
-  await expect(screen.getByRole("link", "时间线")).toBeVisible();
-  await expect(screen.getByRole("button", `生成${panda.name}的名片卡`)).toBeVisible();
-  await expect(screen.getByRole("button", `查询${panda.name}的亲缘关系`)).toBeVisible();
-  await expect(screen.getByRole("button", `和别的熊猫比一比${panda.name}`)).toBeVisible();
+  await app.open(`/pandas/${panda.slug}`);
+  await screen.getByRole("link", "和别的熊猫比一比").tap();
+  await expect(screen.getByRole("heading", "并排比一比")).toBeVisible();
 });
 
 test("venue exposes clickable live cam link and resident filter tabs", async ({ app, screen, browser }) => {

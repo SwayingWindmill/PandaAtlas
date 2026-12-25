@@ -1,11 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { BIRTH_DATE_FIELD_KEYS, lifeStatusDoubt, pandaStatus, recordedHomeLine, textFact } from "@zhipanda/my-panda";
 import { buildPandaCard } from "@/features/my-panda/panda-card";
 import { withPhoto } from "@/features/my-panda/panda-card-photo";
-import { lifeStatusDoubt } from "@/features/profile/panda-profile";
-import { recordedHomeLine } from "@/features/profile/recorded-home";
 import { loadPandaRecord, loadPickPhoto, loadRecordedHome } from "@/features/profile/load-panda-profile";
-import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
 import { loadV2PandaCovers, loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
 
 export const dynamic = "force-dynamic";

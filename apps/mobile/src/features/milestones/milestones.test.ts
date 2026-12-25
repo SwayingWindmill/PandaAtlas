@@ -6,7 +6,6 @@ import {
   addMonths,
   cubDayOn,
   milestoneNumbers,
-  pandaMilestones,
   personalMilestones,
   visitNumbers,
   visitTitle,
@@ -94,56 +93,5 @@ describe("personalMilestones", () => {
   it("keeps every number in one config, with no goal past the counts", () => {
     expect(MILESTONE_CONFIG.pandas).toEqual([1, 10, 50, 100, 200]);
     expect(Object.fromEntries(milestoneNumbers(entries))).toEqual({ p1: 1, p10: 10 });
-  });
-});
-
-describe("pandaMilestones", () => {
-  const born = { birthDate: "2020-07-20", birthSourceIds: ["src-birth"], children: [] };
-
-  it("tells 满月, 满百天 and the configured birthdays that have come, with the birth's sources", () => {
-    const out = pandaMilestones({ ...born, today: "2030-07-20" });
-    expect(out.map((item) => [item.kind, item.date, item.text])).toEqual([
-      ["month", "2020-08-20", "满月"],
-      ["hundred", "2020-10-28", "满百天"],
-      ["age", "2021-07-20", "1 岁生日"],
-      ["age", "2030-07-20", "10 岁生日"],
-    ]);
-    expect(out.every((item) => item.sourceIds[0] === "src-birth" && item.note === "按出生日期推算")).toBe(true);
-  });
-
-  it("stops at the death date", () => {
-    const out = pandaMilestones({ ...born, today: "2026-10-30", deathDate: "2020-09-30" });
-    expect(out.map((item) => item.kind)).toEqual(["month"]);
-  });
-
-  it("needs a day of birth", () => {
-    expect(pandaMilestones({ ...born, birthDate: "2020-07", today: "2026-10-30" })).toEqual([]);
-  });
-
-  it("is a parent from the first cub with a dated birth and a sourced link, twins together", () => {
-    const out = pandaMilestones({
-      ...born,
-      birthDate: null,
-      today: "2026-10-30",
-      children: [
-        { id: "c3", name: "晓晓", birthDate: "2021-06-23", role: "mother", sourceIds: ["src-l1"] },
-        { id: "c4", name: "蕾蕾", birthDate: "2021-06-23", role: "mother", sourceIds: ["src-l2"] },
-        { id: "c5", name: "无出处", birthDate: "2019-01-01", role: "mother", sourceIds: [] },
-        { id: "c6", name: "日期不详", birthDate: "2018", role: "mother", sourceIds: ["src-l3"] },
-      ],
-    });
-    expect(out).toEqual([
-      expect.objectContaining({
-        kind: "parent",
-        date: "2021-06-23",
-        text: "当妈妈了，蕾蕾和晓晓出生",
-        sourceIds: ["src-l2", "src-l1"],
-      }),
-    ]);
-  });
-
-  it("says nothing of a cub not yet born on the day", () => {
-    const children = [{ id: "c", name: "幼崽", birthDate: "2027-01-01", role: "father" as const, sourceIds: ["s"] }];
-    expect(pandaMilestones({ ...born, birthDate: null, today: "2026-10-30", children })).toEqual([]);
   });
 });

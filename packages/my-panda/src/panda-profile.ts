@@ -1,9 +1,12 @@
 import type { components } from "@zhipanda/api-client";
 
-import { fullDate, placeTimeZone } from "@zhipanda/my-panda";
-import type { PublicLocale } from "@/lib/locales";
+import { fullDate, placeTimeZone } from "./panda-day.ts";
 import {
   BIRTH_DATE_FIELD_KEYS,
+  type Doubt,
+  type Locale,
+  type PandaSex,
+  type PandaStatus,
   currentStay,
   pandaSex,
   pandaStatus,
@@ -14,20 +17,19 @@ import {
   type V2Media,
   type V2Panda,
   type V2Place,
-} from "@/features/public-content/public-v2-hydration";
-import { recordedHome, type RecordedHome } from "@/features/profile/recorded-home";
-import type { Doubt } from "@/components/ui/doubt-mark";
-import type { PandaDetail, PandaStatus } from "@/lib/types";
+} from "./panda-record.ts";
+import { type RecordedHome, recordedHome } from "./recorded-home.ts";
 
 export type V2PandaDetail = components["schemas"]["PublicPandaDetailDto"];
 
-type Relation =
+export type Relation =
   | "father" | "mother" | "twin"
   | "elder-brother" | "elder-sister" | "younger-brother" | "younger-sister" | "brother" | "sister" | "sibling"
   | "son" | "daughter" | "child"
   | "fathers-father" | "fathers-mother" | "mothers-father" | "mothers-mother";
 
 export interface Relative {
+  id: string;
   slug: string;
   name: string;
   relation: Relation;
@@ -79,7 +81,7 @@ export interface PandaProfile {
   alsoWritten: string[];
   nicknames: string[];
   nameMeaning: { text: string; doubt: Doubt } | null;
-  sex: PandaDetail["gender"];
+  sex: PandaSex;
   sexDoubt: Doubt;
   status: PandaStatus;
   statusDoubt: Doubt;
@@ -168,12 +170,12 @@ export function namedRelatives(panda: V2Panda): NamedRelative[] {
   ];
 }
 
-export function nameOf(panda: V2Panda, locale: PublicLocale): string {
+export function nameOf(panda: V2Panda, locale: Locale): string {
   const other = locale === "zh" ? "en" : "zh";
   return primaryName(panda, locale) ?? primaryName(panda, other) ?? panda.canonicalSlug;
 }
 
-function nicknames(panda: V2Panda, locale: PublicLocale, known: readonly string[]): string[] {
+function nicknames(panda: V2Panda, locale: Locale, known: readonly string[]): string[] {
   const aliases = panda.names
     .filter((name) => !name.isPrimary && name.nameKind === "alias" && name.languageTag.startsWith(locale))
     .flatMap((name) => textInLocale(name.value, locale) ?? []);
@@ -186,7 +188,7 @@ function nicknames(panda: V2Panda, locale: PublicLocale, known: readonly string[
     .slice(0, 4);
 }
 
-function nameMeaning(panda: V2Panda, locale: PublicLocale): PandaProfile["nameMeaning"] {
+function nameMeaning(panda: V2Panda, locale: Locale): PandaProfile["nameMeaning"] {
   for (const fact of usable(panda, ["local.name_meaning"])) {
     const value: unknown = isRecord(fact.value) ? fact.value[`meaning_${locale}`] : fact.value;
     const text = typeof value === "string" ? textInLocale(value, locale) : null;
@@ -222,7 +224,7 @@ function birthDetails(panda: V2Panda): BirthDetails | null {
 /** The one published place that is a whole country has neither a Chinese name nor a country code. */
 const COUNTRY_ZH: Readonly<Record<string, string>> = { China: "中国" };
 
-function placeView(place: V2Place, locale: PublicLocale): ProfilePlace | null {
+function placeView(place: V2Place, locale: Locale): ProfilePlace | null {
   const name = locale === "zh" ? place.nameZh ?? COUNTRY_ZH[place.nameEn ?? ""] ?? place.nameEn : place.nameEn ?? place.nameZh;
   return name ? { slug: place.placeType === "coarse_location" ? null : place.slug, name } : null;
 }
@@ -231,7 +233,7 @@ function placeView(place: V2Place, locale: PublicLocale): ProfilePlace | null {
  * Birthplaces are written by hand: "Chengdu Research Base" has to find the place with the longer official name,
  * and so has the official name with its city behind it.
  */
-function birthplace(panda: V2Panda, places: readonly V2Place[], locale: PublicLocale): ProfilePlace | null | undefined {
+function birthplace(panda: V2Panda, places: readonly V2Place[], locale: Locale): ProfilePlace | null | undefined {
   const written = usable(panda, ["birthplace", "local.birthplace", "local.birth_datetime"])
     .map((fact) => (isRecord(fact.value) ? fact.value.place : fact.value))
     .find((value) => typeof value === "string" && !/^\d{4}-/u.test(value));
@@ -251,7 +253,7 @@ function precisionOf(value: string | undefined): DatePrecision | null {
 const JOURNEY_MS = 7 * 86_400_000;
 const MOVES: ReadonlySet<string> = new Set(["arrival", "transfer", "return"]);
 
-function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: PublicLocale, deathDate: string | null, lastRecord: RecordedHome | null): LifeMoment[] {
+function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Locale, deathDate: string | null, lastRecord: RecordedHome | null): LifeMoment[] {
   const { panda } = detail;
   const placeById = new Map(places.map((place) => [place.placeId, place]));
   const viewOf = (placeId: string | undefined) => {
@@ -358,7 +360,7 @@ function familyOf(
   lineage: readonly V2Lineage[],
   named: ReadonlyArray<NamedRelative & { panda: V2Panda }>,
   photos: ReadonlyMap<string, string>,
-  locale: PublicLocale,
+  displayName: (panda: V2Panda) => string,
 ): Relative[] {
   const { panda } = detail;
   const pandaById = new Map(detail.relatives.map((relative) => [relative.pandaId, relative]));
@@ -368,8 +370,9 @@ function familyOf(
   const add = (relative: V2Panda | undefined, relation: (relative: V2Panda) => Relation, doubt: Doubt = null) => {
     if (!relative || relative.pandaId === panda.pandaId || family.has(relative.pandaId)) return;
     family.set(relative.pandaId, {
+      id: relative.pandaId,
       slug: relative.canonicalSlug,
-      name: nameOf(relative, locale),
+      name: displayName(relative),
       relation: relation(relative),
       photo: photos.get(relative.pandaId) ?? null,
       doubt,
@@ -402,7 +405,7 @@ function familyOf(
   return [...family.values()];
 }
 
-export function buildPandaProfile({ detail: published, places, lineage, named, relativePhotos, photoUrl, locale }: {
+export function buildPandaProfile({ detail: published, places, lineage, named, relativePhotos, photoUrl, locale, displayName = (panda) => nameOf(panda, locale) }: {
   detail: V2PandaDetail;
   places: readonly V2Place[];
   lineage: readonly V2Lineage[];
@@ -410,11 +413,13 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
   named: ReadonlyArray<NamedRelative & { panda: V2Panda }>;
   relativePhotos: ReadonlyMap<string, string>;
   photoUrl: (media: V2Media) => string | null;
-  locale: PublicLocale;
+  locale: Locale;
+  /** For a client that writes some names in its own way. */
+  displayName?: (panda: V2Panda) => string;
 }): PandaProfile {
   const detail = { ...published, panda: withOwnRecord(published.panda) };
   const { panda } = detail;
-  const name = nameOf(panda, locale);
+  const name = displayName(panda);
   const nameZh = nameOf(panda, "zh");
   const nameEn = nameOf(panda, "en");
   const pinyin = panda.names.find((item) => item.languageTag === "pinyin")?.value;
@@ -460,7 +465,7 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
     lastRecord,
     birth: birthDetails(panda),
     life: lifeOf(detail, places, locale, deathDate, lastRecord),
-    relatives: familyOf(detail, lineage, named, relativePhotos, locale),
+    relatives: familyOf(detail, lineage, named, relativePhotos, displayName),
     inFamilyTree: lineage.some((link) => link.childId === panda.pandaId || link.parentId === panda.pandaId),
     photos: [...detail.media].sort((left, right) => left.displayOrder - right.displayOrder).flatMap((media) => {
       const src = photoUrl(media);

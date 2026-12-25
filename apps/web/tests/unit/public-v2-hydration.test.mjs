@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { performance } from "node:perf_hooks";
 import test from "node:test";
 
+import { primaryName } from "@zhipanda/my-panda";
+
 import {
   buildCorePandas,
   indexLineageParents,
   pandaIdsForInstitutionPlaces,
   pandaIdsForPlace,
-  primaryName,
 } from "../../features/public-content/public-v2-hydration.ts";
 
 /**

@@ -17,8 +17,6 @@ export const MILESTONE_CONFIG = {
   pandas: [1, 10, 50, 100, 200],
   /** The Nth visit to one place that is a milestone: the first time, the first time back, then a few more. */
   visits: [2, 5, 10, 20],
-  /** A panda's birthdays told as milestones on its timeline (each birthday is still on 那年今天). */
-  birthdays: [1, 10, 20, 30],
   /** Days after birth for 满百天. */
   hundredDays: 100,
 } as const;
@@ -159,75 +157,4 @@ export function personalMilestones(input: {
 export function milestoneNumbers(entries: Pick<LifeEntry, "pandaId" | "number">[]): Map<string, number> {
   const nodes = new Set<number>(MILESTONE_CONFIG.pandas);
   return new Map(entries.filter((entry) => nodes.has(entry.number)).map((entry) => [entry.pandaId, entry.number]));
-}
-
-// ——— A panda's ———
-
-export type PandaMilestoneKind = "month" | "hundred" | "age" | "parent";
-
-export interface PandaMilestone {
-  id: string;
-  kind: PandaMilestoneKind;
-  date: string;
-  text: string;
-  /** Source ids: the birth's for days counted from it, the parent link's (and the cub's birth's) for a parent. */
-  sourceIds: string[];
-  /** Said under the text when the day is worked out rather than recorded. */
-  note?: string;
-}
-
-/** Said under a day worked out from the birth date. */
-export const COUNTED_NOTE = "按出生日期推算";
-
-/**
- * The milestones in a panda's own life that have happened by `today` (and, for a panda that has died, while
- * it lived): 满月 and 满百天 when the day of birth is known, the birthdays in MILESTONE_CONFIG.birthdays, and
- * becoming a mother or father, the day its first cub with a known birthday was born.
- */
-export function pandaMilestones(input: {
-  birthDate: string | null;
-  deathDate?: string | null;
-  today: string;
-  /** Sources of the birth (the birth event's); empty when only the profile states it. */
-  birthSourceIds: string[];
-  /** "mother" or "father" for this panda in each parent link to a child, with that child's birth. */
-  children: { id: string; name: string; birthDate: string | null; role: "mother" | "father"; sourceIds: string[] }[];
-}): PandaMilestone[] {
-  const out: PandaMilestone[] = [];
-  const until = [input.today, isDay(input.deathDate) ? input.deathDate : null]
-    .filter((value): value is string => Boolean(value))
-    .sort()[0]!;
-  const happened = (date: string) => date <= until;
-  const born = isDay(input.birthDate) ? input.birthDate : null;
-  if (born) {
-    const days: [PandaMilestoneKind, string, string][] = [
-      ["month", addMonths(born, 1), CUB_DAY_TEXT.month],
-      ["hundred", addDays(born, MILESTONE_CONFIG.hundredDays), CUB_DAY_TEXT.hundred],
-      ...MILESTONE_CONFIG.birthdays.map((age): [PandaMilestoneKind, string, string] => [
-        "age",
-        addMonths(born, age * 12),
-        `${age} 岁生日`,
-      ]),
-    ];
-    for (const [kind, date, text] of days) {
-      if (!happened(date)) continue;
-      out.push({ id: `${kind}:${date}`, kind, date, text, sourceIds: input.birthSourceIds, note: COUNTED_NOTE });
-    }
-  }
-  const cubs = input.children
-    .filter((child) => isDay(child.birthDate) && child.sourceIds.length > 0 && happened(child.birthDate!))
-    .sort((a, b) => a.birthDate!.localeCompare(b.birthDate!) || a.name.localeCompare(b.name, "zh-CN"));
-  const first = cubs[0];
-  if (first) {
-    const twins = cubs.filter((child) => child.birthDate === first.birthDate);
-    const names = twins.map((child) => child.name).join("和");
-    out.push({
-      id: `parent:${first.birthDate}`,
-      kind: "parent",
-      date: first.birthDate!,
-      text: `当${first.role === "mother" ? "妈妈" : "爸爸"}了，${names}出生`,
-      sourceIds: [...new Set(twins.flatMap((child) => child.sourceIds))],
-    });
-  }
-  return out;
 }

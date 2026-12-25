@@ -1,272 +1,67 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { DOUBT_WORDS, type LifeMoment, RELATION_WORDS, type Relative, birthLine, dateLabel, momentTitle } from "@zhipanda/my-panda";
+import { type Href, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { useCSSVariable } from "uniwind";
+import { type ReactNode, useState } from "react";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Chevron, useStacked } from "@/components/grouped-list";
+import { Chevron } from "@/components/grouped-list";
 import { Icon } from "@/components/icon";
-import {
-  BookOpen,
-  Calendar,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Columns,
-  ExternalLink,
-  House,
-  IdCard,
-  type LucideIcon,
-  Mars,
-  Network,
-  Newspaper,
-  Plane,
-  Ruler,
-  ScanFace,
-  Sparkles,
-  Venus,
-} from "@/components/icons";
+import { ChevronDown, ChevronRight, ExternalLink } from "@/components/icons";
+import { type LinkItem, LinkList } from "@/components/link-list";
+import { PandaFace } from "@/components/panda-face";
 import { PandaThumb } from "@/components/panda-thumb";
-import { PhotoOutline } from "@/components/photo-outline";
 import { PressScale } from "@/components/press-scale";
 import { RemoteImage } from "@/components/remote-image";
-import { Timeline } from "@/components/timeline";
+import { SectionHeader } from "@/components/section-header";
 import { Text } from "@/components/ui/text";
-import { relativesOf } from "@/features/family/family";
-import { entryBySlug, learningText } from "@/features/learning/catalog";
+import { institutionListQueryOptions } from "@/features/institutions/institutions";
+import { learningText, visibleTips } from "@/features/learning/catalog";
 import { useLearningCatalog } from "@/features/learning/use-catalog";
+import { useMilestonesOn } from "@/features/milestones/prefs";
+import { pickOf } from "@/features/my-panda/my-panda";
+import { doubtText } from "@/features/my-panda/portrait";
+import { sourceLine } from "@/features/on-this-day/memory-group";
+import { DECEASED_POLICY, isCubDay } from "@/features/on-this-day/on-this-day";
 import { openPanda } from "@/features/pandas/panda-row";
-import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
-import { type Profile, longDate } from "@/features/pandas/profile";
-import { openPandaCorrection } from "@/features/pandas/profile-overview";
-import type { HighlightIcon, LifeStageInfo, ProfileHighlight } from "@/features/pandas/rich-facts";
-import { sameCohortPandas } from "@/features/pandas/same-cohort";
-import type { MilestoneKind } from "@/features/timeline/timeline";
+import type { Photo, Profile } from "@/features/pandas/profile";
 import { loadPandaNews, loadVenueNews, mergePandaNewsItems } from "@/features/venue-news/venue-news";
-import { usePandaCover } from "@/lib/covers";
-import { nameInitial } from "@/lib/panda";
-import { HAIRLINE, PAGE_COLUMN, RADIUS } from "@/lib/surface";
-import { cn } from "@/lib/utils";
+import { resolveVenueLiveCamUrl } from "@/features/viewing/venue-live";
+import { HAIRLINE } from "@/lib/surface";
 
-const KIND_WORD: Record<MilestoneKind, string> = {
-  birth: "出生",
-  cub: "产仔",
-  move: "迁居",
-  arrive: "迁居",
-  home: "回国",
-  debut: "亮相",
-  naming: "命名",
-  death: "离世",
-  stay: "入住",
-  leave: "迁出",
-  month: "满月",
-  hundred: "百天",
-  age: "生日",
-  parent: "产仔",
-};
+const FACE = 72;
+/** Some fathers have more than thirty cubs. */
+const RELATIVES_SHOWN = 12;
+const PHOTO_HEIGHT = 260;
 
-const INITIAL_SOURCES_SHOWN = 5;
-const STAGE_LABELS = ["幼崽", "亚成体", "成年", "老年"] as const;
-const STAGE_WEIGHTS = [0.9, 1.1, 1.7, 1.1] as const;
-
-const HIGHLIGHT_ICONS: Record<HighlightIcon, LucideIcon> = {
-  house: House,
-  sparkles: Sparkles,
-  ruler: Ruler,
-  clock: Clock,
-  calendar: Calendar,
-};
-
-function SectionHeaderLink({
-  title,
-  actionLabel,
-  accessibilityLabel,
-  onPress,
-}: {
-  title: string;
-  actionLabel: string;
-  accessibilityLabel: string;
-  onPress: () => void;
-}) {
-  return (
-    <View className="flex-row items-baseline justify-between gap-3">
-      <Text variant="headline" role="heading" className="min-w-0 shrink font-bold">
-        {title}
-      </Text>
-      <Pressable
-        role="link"
-        accessibilityLabel={accessibilityLabel}
-        hitSlop={{ top: 13, bottom: 13, left: 12, right: 12 }}
-        onPress={onPress}
-        className="flex-row items-center gap-0.5 active:opacity-60"
-      >
-        <Text variant="footnote" className="font-semibold text-primary">
-          {actionLabel}
-        </Text>
-        <Icon icon={ChevronRight} size={13} tone="tint" strokeWidth={2.2} />
-      </Pressable>
-    </View>
-  );
+export function openPandaCorrection(slug: string) {
+  router.push({ pathname: "/pandas/[slug]/correct", params: { slug } });
 }
 
-/** Smooth top gradient + compact horizontal initial monogram header for pandas without published photos. */
-export function NoPhotoIdentityHeader({
-  profile,
-  adoptionName,
-  leadBio,
-}: {
-  profile: Profile;
-  adoptionName: string | null;
-  leadBio: string | null;
-}) {
-  const insets = useSafeAreaInsets();
-  const [tint, ground] = useCSSVariable(["--color-highlight-soft", "--color-background"]);
-  const sexIcon = profile.sex === "male" ? Mars : profile.sex === "female" ? Venus : null;
-  const sexSpoken = profile.sex === "male" ? "，雄性" : profile.sex === "female" ? "，雌性" : "";
-
-  return (
-    <View>
-      <View aria-hidden style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 112 }}>
-        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id={`panda-plate-${profile.id}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={String(tint)} stopOpacity={1} />
-              <Stop offset="0.65" stopColor={String(tint)} stopOpacity={0.35} />
-              <Stop offset="1" stopColor={String(ground)} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect x="0" y="0" width="100%" height="100%" fill={`url(#panda-plate-${profile.id})`} />
-        </Svg>
-      </View>
-      <View className="gap-2.5 px-gutter" style={[PAGE_COLUMN, { paddingTop: insets.top + 58 }]}>
-        <View className="flex-row items-center gap-3.5">
-          <View
-            accessible={false}
-            aria-hidden
-            importantForAccessibility="no-hide-descendants"
-            className="items-center justify-center border-hairline border-border bg-card"
-            style={{ width: 60, height: 60, borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-          >
-            <Text variant="title" allowFontScaling={false}>
-              {nameInitial(profile.name)}
-            </Text>
-          </View>
-          <View className="min-w-0 flex-1">
-            <View className="flex-row items-baseline justify-between gap-2">
-              <Text variant="display" role="heading" className="min-w-0 shrink">
-                {profile.name}
-              </Text>
-              {adoptionName ? (
-                <Text variant="footnote" className="shrink-0 font-semibold text-primary">
-                  {`认养名　${adoptionName}`}
-                </Text>
-              ) : null}
-            </View>
-            {profile.nameEn || sexIcon ? (
-              <View className="flex-row items-center gap-1.5" accessible accessibilityLabel={`${profile.nameEn ?? ""}${sexSpoken}`}>
-                {profile.nameEn ? (
-                  <Text variant="subheadline" className="min-w-0 shrink text-muted-foreground" numberOfLines={2}>
-                    {profile.nameEn}
-                  </Text>
-                ) : null}
-                {sexIcon ? <Icon icon={sexIcon} size="footnote" tone="secondary" strokeWidth={2.4} /> : null}
-              </View>
-            ) : null}
-          </View>
-        </View>
-        {leadBio ? (
-          <Text variant="subheadline" className="text-muted-foreground">
-            {leadBio}
-          </Text>
-        ) : null}
-      </View>
-    </View>
-  );
+function openSource(url: string) {
+  void WebBrowser.openBrowserAsync(url);
 }
 
-/** Borderless 3-column strip (`生日 | 现居 | 谱系号`) with calm muted dashes for unrecorded cells. */
-export function UnifiedMetricStrip({ profile }: { profile: Profile }) {
-  const stacked = useStacked();
-  const visit = !profile.deceased ? profile.visit : null;
-
+/** What happened on this day in an earlier year. */
+export function Memories({ profile }: { profile: Profile }) {
+  const sources = new Map(profile.sources.map((source) => [source.id, source]));
+  // 满月 and 满百天 are 里程碑, and go with its switch.
+  const milestonesOn = useMilestonesOn();
+  const memories = profile.memories.filter((memory) => milestonesOn || !isCubDay(memory));
+  if (memories.length === 0) return null;
   return (
-    <View className={cn("border-t-hairline border-b-hairline border-border py-0.5", stacked ? "gap-1 py-1.5" : "flex-row items-stretch")}>
-      {profile.metrics.map((metric, index) => {
-        const onPress =
-          metric.key === "place" && metric.link && visit
-            ? () => router.push({ pathname: "/institutions/[slug]", params: { slug: visit.institutionSlug } })
-            : metric.key === "studbook" && metric.link
-              ? () => router.push({ pathname: "/learn/terms/[slug]", params: { slug: "studbook" } })
-              : undefined;
-
-        const isPrimaryLink = metric.key === "place" && metric.link && Boolean(visit);
-        const content = (
-          <View
-            className={cn(
-              stacked ? "flex-row items-center justify-between gap-3 py-1.5" : "min-w-0 flex-1 items-center justify-center px-1.5 py-2",
-            )}
-          >
-            <Text
-              variant="footnote"
-              className={cn("font-medium text-muted-foreground", stacked && "shrink-0")}
-              numberOfLines={1}
-            >
-              {metric.label}
-            </Text>
-            <View className={cn("min-w-0 overflow-hidden", stacked ? "flex-1 items-end" : "mt-0.5 w-full items-center")}>
-              <View className="min-w-0 max-w-full flex-row items-center justify-center gap-0.5 overflow-hidden">
-                <Text
-                  variant="headline"
-                  className={cn(
-                    "min-w-0 shrink font-bold tabular-nums",
-                    metric.muted ? "text-tertiary-foreground" : isPrimaryLink ? "text-primary" : undefined,
-                  )}
-                  numberOfLines={stacked ? undefined : 1}
-                >
-                  {metric.value}
-                </Text>
-                {onPress ? (
-                  <Icon
-                    icon={ChevronRight}
-                    size={12}
-                    tone={isPrimaryLink ? "tint" : "secondary"}
-                    strokeWidth={2.2}
-                  />
-                ) : null}
-              </View>
-              {metric.sub ? (
-                <Text
-                  variant="footnote"
-                  className={cn("min-w-0 max-w-full text-muted-foreground", !stacked && "text-center")}
-                  numberOfLines={stacked ? undefined : 1}
-                >
-                  {metric.sub}
-                </Text>
-              ) : null}
-            </View>
-          </View>
-        );
-
+    <View className="gap-row">
+      <SectionHeader title={profile.status === "deceased" ? DECEASED_POLICY.heading : "那年今天"} />
+      {memories.map((memory) => {
+        const source = sourceLine(memory, memory.sourceIds.map((id) => sources.get(id)).find(Boolean));
         return (
-          <View key={metric.key} className={cn(stacked ? undefined : "min-w-0 flex-1 flex-row items-stretch")}>
-            {!stacked && index > 0 ? <View className="my-2 w-hairline bg-border" /> : null}
-            {onPress ? (
-              <Pressable
-                role="link"
-                accessibilityLabel={metric.spoken}
-                onPress={onPress}
-                className="min-w-0 flex-1 active:opacity-60"
-              >
-                {content}
-              </Pressable>
-            ) : (
-              <View className="min-w-0 flex-1" accessible accessibilityLabel={metric.spoken}>
-                {content}
-              </View>
-            )}
+          <View key={memory.key} className="gap-hair-gap">
+            <Text variant="body">{memory.text}</Text>
+            {source ? (
+              <Text variant="footnote" className="text-muted-foreground">
+                {source}
+              </Text>
+            ) : null}
           </View>
         );
       })}
@@ -274,38 +69,183 @@ export function UnifiedMetricStrip({ profile }: { profile: Profile }) {
   );
 }
 
-/** Horizontal photo peek strip leading directly into the full zoomable gallery. */
-export function PhotoPeekStrip({ profile }: { profile: Profile }) {
-  if (profile.photos.length < 2) return null;
-  const shown = profile.photos.slice(0, 8);
+function RelativeFace({ relative, width }: { relative: Relative; width: `${number}%` }) {
+  const pick = pickOf(relative.slug);
+  const relation = RELATION_WORDS.zh[relative.relation];
   return (
-    <View className="gap-2.5">
-      <SectionHeaderLink
-        title="照片"
-        actionLabel={`全部 ${profile.photos.length} 张`}
-        accessibilityLabel={`全部 ${profile.photos.length} 张`}
-        onPress={() => router.push({ pathname: "/pandas/[slug]/photos", params: { slug: profile.slug } })}
+    <PressScale
+      role="link"
+      accessibilityLabel={`${relation}${doubtText(relative.doubt)}，${relative.name}`}
+      onPress={() => openPanda(relative.slug)}
+      containerStyle={{ width }}
+      className="items-center gap-hair-gap px-1"
+    >
+      {pick && !pick.photoId && relative.photo ? (
+        <PandaFace url={relative.photo} focus={pick.focus} size={FACE} />
+      ) : (
+        <PandaThumb pandaId={relative.id} name={relative.name} size={FACE} />
+      )}
+      <Text variant="subheadline" className="text-center font-semibold" numberOfLines={2}>
+        {relative.name}
+      </Text>
+      <Text variant="footnote" className="text-center text-muted-foreground">
+        {relation}
+      </Text>
+      {relative.doubt ? (
+        <Text variant="footnote" className="text-center text-muted-foreground">
+          {DOUBT_WORDS.zh[relative.doubt]}
+        </Text>
+      ) : null}
+    </PressScale>
+  );
+}
+
+export function FamilySection({ profile }: { profile: Profile }) {
+  const { width, fontScale } = useWindowDimensions();
+  const [all, setAll] = useState(false);
+  if (profile.relatives.length === 0) return null;
+  const shown = all || profile.relatives.length <= RELATIVES_SHOWN + 1 ? profile.relatives : profile.relatives.slice(0, RELATIVES_SHOWN);
+  const columns = Math.max(2, Math.min(6, Math.floor(width / (92 * Math.min(fontScale, 1.6)))));
+  return (
+    <View className="gap-row">
+      <SectionHeader
+        title={`${profile.name}的一家`}
+        action={
+          profile.inFamilyTree
+            ? { label: "看家谱", href: { pathname: "/pandas/[slug]/family", params: { slug: profile.slug } } }
+            : undefined
+        }
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="gap-2.5 px-gutter">
-        {shown.map((photo, index) => (
+      <View className="flex-row flex-wrap gap-y-stack">
+        {shown.map((relative) => (
+          <RelativeFace key={relative.id} relative={relative} width={`${100 / columns}%`} />
+        ))}
+      </View>
+      {shown.length < profile.relatives.length ? (
+        <QuietAction label={`还有 ${profile.relatives.length - shown.length} 只，都看看`} onPress={() => setAll(true)} />
+      ) : null}
+    </View>
+  );
+}
+
+function momentHref(moment: LifeMoment, venues: Profile["venues"]): Href | null {
+  const slug = moment.kind === "left" ? null : moment.place?.slug;
+  if (!slug) return null;
+  const venue = venues[slug];
+  return venue
+    ? { pathname: "/institutions/[slug]", params: { slug: venue } }
+    : { pathname: "/places/[slug]", params: { slug } };
+}
+
+function Moment({ moment, year, birth, href }: { moment: LifeMoment; year: string | null; birth: string | null; href: Href | null }) {
+  const title = momentTitle(moment, "zh");
+  const day = moment.date && moment.precision !== "year" ? dateLabel(moment.date, moment.precision, "zh", false) : null;
+  const doubt = doubtText(moment.doubt);
+  const stays = moment.current && moment.kind !== "lives";
+  const row = (
+    <View className="min-w-0 flex-1 flex-row gap-row">
+      <Text variant="stat" style={{ width: 68 }}>
+        {year}
+      </Text>
+      <View className="min-w-0 flex-1 gap-hair-gap">
+        <Text variant="headline">
+          {title}
+          {doubt}
+        </Text>
+        {day || birth ? (
+          <Text variant="subheadline" className="text-muted-foreground">
+            {[day, birth].filter(Boolean).join("，")}
+          </Text>
+        ) : null}
+        {stays ? (
+          <View className="mt-1 self-start rounded-pill bg-pink px-3 py-1">
+            <Text variant="footnote" className="font-semibold text-black">
+              现在还住在这里
+            </Text>
+          </View>
+        ) : null}
+      </View>
+    </View>
+  );
+  // Several things in one year show the year once; a screen reader hears it each time.
+  const spoken = [moment.date ? dateLabel(moment.date, moment.precision, "zh") : "现在", `${title}${doubt}`, birth, stays ? "现在还住在这里" : null]
+    .filter(Boolean)
+    .join("，");
+  if (!href) {
+    return (
+      <View accessible accessibilityLabel={spoken} className="flex-row py-row">
+        {row}
+      </View>
+    );
+  }
+  return (
+    <Pressable role="link" accessibilityLabel={spoken} onPress={() => router.push(href)} className="flex-row items-center gap-row py-row active:opacity-60">
+      {row}
+      <Chevron />
+    </Pressable>
+  );
+}
+
+/** Its life by year: born, moved, named, met the public, died. */
+export function LifeSection({ profile }: { profile: Profile }) {
+  const { life } = profile;
+  const birth = profile.birth ? `${birthLine(profile.birth, "zh")}${doubtText(profile.birth.doubt)}` : null;
+  if (life.length === 0) return null;
+  return (
+    <View className="gap-stack-tight">
+      <SectionHeader title={`${profile.name}的${profile.status === "deceased" ? "一生" : "经历"}`} />
+      <View>
+        {life.map((moment, index) => {
+          const year = moment.date?.slice(0, 4) ?? "现在";
+          return (
+            <Moment
+              key={moment.id}
+              moment={moment}
+              year={life[index - 1]?.date?.slice(0, 4) === year ? null : year}
+              birth={moment.kind === "birth" ? birth : null}
+              href={momentHref(moment, profile.venues)}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function openPhoto(slug: string, index: number) {
+  router.push({ pathname: "/pandas/[slug]/photos", params: { slug, index: String(index) } });
+}
+
+export function PhotosSection({ profile, shown }: { profile: Profile; shown: Photo | null }) {
+  const rest = profile.photos.flatMap((photo, index) => (photo === shown ? [] : [{ photo, index }]));
+  if (rest.length === 0) return null;
+  return (
+    <View className="gap-row">
+      <SectionHeader
+        title="更多照片"
+        action={{
+          label: `全部 ${profile.photos.length} 张`,
+          href: { pathname: "/pandas/[slug]/photos", params: { slug: profile.slug } },
+        }}
+      />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="gap-stack-tight px-gutter">
+        {rest.map(({ photo, index }) => (
           <PressScale
             key={photo.id}
             role="link"
             accessibilityLabel={`照片 ${index + 1}`}
-            onPress={() =>
-              router.push({
-                pathname: "/pandas/[slug]/photos",
-                params: { slug: profile.slug, index: String(index) },
-              })
-            }
+            onPress={() => openPhoto(profile.slug, index)}
+            className="gap-hair-gap"
+            style={{ width: PHOTO_HEIGHT * 0.8 }}
           >
-            <View
-              className="overflow-hidden bg-secondary"
-              style={{ width: 142, height: 114, borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-            >
-              <RemoteImage source={photo.url} style={{ width: 142, height: 114 }} contentFit="cover" accessible={false} />
-              <PhotoOutline radius={RADIUS.tile} />
+            <View className="overflow-hidden rounded-card bg-media-placeholder" style={{ height: PHOTO_HEIGHT, borderCurve: "continuous" }}>
+              <RemoteImage source={photo.url} contentFit="cover" transition={200} style={{ flex: 1 }} accessible={false} />
             </View>
+            {photo.creator ?? photo.source ? (
+              <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
+                {`照片来自 ${photo.creator ?? photo.source}`}
+              </Text>
+            ) : null}
           </PressScale>
         ))}
       </ScrollView>
@@ -313,691 +253,139 @@ export function PhotoPeekStrip({ profile }: { profile: Profile }) {
   );
 }
 
-/** Horizontal highlight cards from curated facts (enclosure, birth weight/time, twin rank, first-year weight). */
-export function HighlightCarousel({ highlights }: { highlights: ProfileHighlight[] }) {
-  if (highlights.length === 0) return null;
+/** How to tell this panda from the others, when somebody has written it down. */
+export function FaceGuideSection({ profile }: { profile: Profile }) {
+  const { state } = useLearningCatalog();
+  const guide = state.status === "ready" ? state.catalog.faceGuides.find((item) => item.pandaSlug === profile.slug) : undefined;
+  const tips = guide ? visibleTips(guide.tips).slice(0, 3) : [];
+  if (!guide || tips.length === 0) return null;
   return (
-    <View className="gap-2">
-      <Text variant="headline" role="heading" className="font-bold">
-        小档案
-      </Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="gap-2.5 px-gutter">
-        {highlights.map((item, index) => {
-          const tint = index === 0;
-          const Glyph = HIGHLIGHT_ICONS[item.icon];
-          return (
-            <View
-              key={item.key}
-              accessible
-              accessibilityLabel={`${item.label}，${item.value}${item.note ? `，${item.note}` : ""}`}
-              className={cn("justify-between gap-1.5 px-3.5 py-2.5", tint ? "bg-highlight-soft" : "bg-card")}
-              style={{ minWidth: 134, maxWidth: 196, borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-            >
-              <View className="flex-row items-center gap-1.5">
-                <Icon icon={Glyph} size="footnote" tone={tint ? "tint" : "secondary"} strokeWidth={2.1} />
-                <Text variant="footnote" className={cn("font-semibold", tint ? "text-primary" : "text-muted-foreground")} numberOfLines={1}>
-                  {item.label}
-                </Text>
-              </View>
-              <View>
-                <Text variant="headline" className="font-bold tabular-nums" numberOfLines={1}>
-                  {item.value}
-                </Text>
-                {item.note ? (
-                  <Text variant="footnote" className={cn("mt-0.5", tint ? "text-primary" : "text-muted-foreground")} numberOfLines={1}>
-                    {item.note}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-          );
-        })}
-      </ScrollView>
-    </View>
-  );
-}
-
-/** Appearance feature pills + feeding/care notes when verified data is available. */
-export function TraitsAndCareSection({
-  name,
-  traits,
-}: {
-  name: string;
-  traits: Profile["rich"]["traits"];
-}) {
-  if (!traits) return null;
-  return (
-    <View className="gap-2">
-      <View className="flex-row items-center gap-1.5">
-        <Icon icon={ScanFace} size="subhead" tone="label" strokeWidth={1.9} />
-        <Text variant="headline" role="heading" className="min-w-0 shrink font-bold">
-          {`认出${name}`}
-        </Text>
-      </View>
-      {traits.pills.length > 0 ? (
-        <View className="flex-row flex-wrap gap-1.5">
-          {traits.pills.map((pill) => (
-            <View key={pill} className="rounded-pill bg-card px-3 py-1">
-              <Text variant="footnote" className="font-semibold">
-                {pill}
-              </Text>
-            </View>
-          ))}
+    <View className="gap-row">
+      <SectionHeader
+        title={`怎么认出${profile.name}`}
+        action={{ label: "看全部", href: { pathname: "/learn/faces/[slug]", params: { slug: guide.slug } }, accessibilityLabel: `${profile.name}的认脸指南` }}
+      />
+      {tips.map((tip) => (
+        <View key={tip.key} className="gap-hair-gap">
+          <Text variant="headline">{learningText(tip.label)}</Text>
+          <Text variant="body">{learningText(tip.body)}</Text>
         </View>
-      ) : null}
-      {traits.careNote ? (
-        <Text variant="subheadline" className="text-muted-foreground">
-          {traits.careNote}
-        </Text>
-      ) : null}
-    </View>
-  );
-}
-
-/** Four-stage growth bar + countdown to next birthday, placed mid-scroll away from the live venue bar. */
-export function LifeStageSection({ stage }: { stage: LifeStageInfo | null }) {
-  const ground = String(useCSSVariable("--color-background"));
-  if (!stage) return null;
-
-  return (
-    <View className="gap-1.5" accessible accessibilityLabel={`成长阶段，${stage.stageLabel}，${stage.countdownText}`}>
-      <View className="flex-row items-baseline justify-between gap-2">
-        <Text variant="footnote" className="font-semibold">
-          成长阶段
-        </Text>
-        <Text variant="footnote" className="font-semibold tabular-nums text-primary">
-          {stage.countdownText}
-        </Text>
-      </View>
-      <View className="justify-center" style={{ height: 12 }}>
-        <View className="flex-row" style={{ gap: 3 }}>
-          {STAGE_WEIGHTS.map((weight, index) => (
-            <View
-              key={STAGE_LABELS[index]}
-              className={cn("rounded-pill", index <= stage.stageIndex ? "bg-graphic" : "bg-secondary")}
-              style={{ flex: weight, height: 5 }}
-            />
-          ))}
-        </View>
-        <View
-          className="absolute rounded-pill bg-primary"
-          style={{
-            left: `${stage.dotPercent}%`,
-            marginLeft: -5.5,
-            width: 11,
-            height: 11,
-            borderWidth: 2,
-            borderColor: ground,
-          }}
-        />
-      </View>
-      <View className="flex-row justify-between gap-2">
-        {STAGE_LABELS.map((label, index) => (
-          <Text
-            key={label}
-            variant="footnote"
-            className={index === stage.stageIndex ? "font-semibold" : "text-muted-foreground"}
-            numberOfLines={1}
-          >
-            {label}
-          </Text>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/** Dual-stop journey card or timeline summary with direct link to the full timeline screen. */
-export function JourneyRouteSection({ profile }: { profile: Profile }) {
-  const stacked = useStacked();
-  const route = profile.rich.routeSummary;
-  const fallbackEvents = [...profile.events]
-    .reverse()
-    .slice(0, 3)
-    .map((event) => ({ key: event.id, date: event.date, meta: event.kind, title: event.text }));
-  const hasPlaces = Boolean(route) || profile.placesLived.length > 0 || Boolean(profile.move);
-
-  if (!hasPlaces && fallbackEvents.length === 0) return null;
-
-  const title = hasPlaces ? "去过的地方" : "经历";
-  const openTimeline = () => router.push({ pathname: "/pandas/[slug]/timeline", params: { slug: profile.slug } });
-
-  return (
-    <View className="gap-2">
-      <SectionHeaderLink title={title} actionLabel="时间线" accessibilityLabel="时间线" onPress={openTimeline} />
-      {route ? (
-        <Pressable
-          role="link"
-          accessibilityLabel={`去过的地方，从${route.fromPlace}到${route.toPlace}，打开时间线`}
-          onPress={openTimeline}
-          className="gap-2 bg-card px-4 py-3 active:opacity-75"
-          style={{ borderRadius: RADIUS.group, borderCurve: "continuous" }}
-        >
-          <View className={stacked ? "gap-2" : "flex-row items-center gap-2.5"}>
-            <View className="min-w-0 flex-1">
-              <Text variant="subheadline" className="font-bold" numberOfLines={stacked ? undefined : 1}>
-                {route.fromPlace}
-              </Text>
-              <Text variant="footnote" className="tabular-nums text-muted-foreground" numberOfLines={1}>
-                {route.fromYears}
-              </Text>
-            </View>
-            {stacked ? null : (
-              <View className="flex-row items-center gap-1.5" style={{ width: 58 }}>
-                <View className="flex-1 bg-border" style={{ height: 1.5 }} />
-                <Icon icon={Plane} size="footnote" tone="tint" strokeWidth={2} />
-                <View className="flex-1 bg-border" style={{ height: 1.5 }} />
-              </View>
-            )}
-            <View className={cn("min-w-0 flex-1", !stacked && "items-end")}>
-              <Text
-                variant="subheadline"
-                className="font-bold text-primary"
-                numberOfLines={stacked ? undefined : 1}
-              >
-                {route.toPlace}
-              </Text>
-              <Text variant="footnote" className="tabular-nums text-muted-foreground" numberOfLines={1}>
-                {route.toYears}
-              </Text>
-            </View>
-          </View>
-          {route.note ? (
-            <>
-              <View className="bg-border" style={{ height: HAIRLINE }} />
-              <Text variant="footnote" className="text-muted-foreground">
-                {route.note}
-              </Text>
-            </>
-          ) : null}
-        </Pressable>
-      ) : profile.move ? (
-        <Pressable
-          role="link"
-          accessibilityLabel={`${profile.move.year} 年从${profile.move.from}到${profile.move.to}，打开时间线`}
-          onPress={openTimeline}
-          className="flex-row items-center justify-between gap-3 bg-card px-4 py-3 active:opacity-75"
-          style={{ borderRadius: RADIUS.group, borderCurve: "continuous" }}
-        >
-          <View className="min-w-0 flex-1 flex-row items-center gap-2">
-            <Icon icon={Plane} size="subhead" tone="label" />
-            <Text variant="subheadline" className="min-w-0 flex-1 font-semibold" numberOfLines={2}>
-              {`${profile.move.from} → ${profile.move.to}`}
-            </Text>
-          </View>
-          <Text variant="footnote" className="shrink-0 tabular-nums text-muted-foreground">
-            {profile.move.year}
-          </Text>
-        </Pressable>
-      ) : profile.placesLived.length > 0 ? (
-        <Pressable
-          role="link"
-          accessibilityLabel={`去过 ${profile.placesLived.map((p) => p.place).join("、")}，打开时间线`}
-          onPress={openTimeline}
-          className="gap-1.5 bg-card px-4 py-3 active:opacity-75"
-          style={{ borderRadius: RADIUS.group, borderCurve: "continuous" }}
-        >
-          {profile.placesLived.slice(0, 3).map((stay, idx) => (
-            <View key={`${stay.place}-${idx}`} className="flex-row items-baseline justify-between gap-3">
-              <Text variant="subheadline" className={cn("min-w-0 flex-1 font-semibold", stay.current && "text-primary")} numberOfLines={2}>
-                {stay.place}
-              </Text>
-              {stay.years ? (
-                <Text variant="footnote" className="shrink-0 tabular-nums text-muted-foreground">
-                  {stay.years}
-                </Text>
-              ) : null}
-            </View>
-          ))}
-        </Pressable>
-      ) : (
-        <View className="bg-card px-4 py-3" style={{ borderRadius: RADIUS.group, borderCurve: "continuous" }}>
-          <Timeline
-            items={fallbackEvents.map((ev) => ({
-              key: ev.key,
-              date: ev.date,
-              meta: KIND_WORD[ev.meta],
-              title: ev.title,
-            }))}
-          />
-        </View>
-      )}
-    </View>
-  );
-}
-
-function RelativePortrait({
-  pandaId,
-  name,
-  photoUrl,
-  width,
-  height,
-  rounded,
-}: {
-  pandaId: string | null;
-  name: string;
-  photoUrl: string | null;
-  width: number;
-  height: number;
-  rounded: number;
-}) {
-  const cachedCover = usePandaCover(photoUrl || !pandaId ? undefined : pandaId);
-  const uri = photoUrl ?? cachedCover ?? null;
-  const fallback = (
-    <Text variant="headline" allowFontScaling={false} className="font-bold text-muted-foreground">
-      {nameInitial(name)}
-    </Text>
-  );
-  return (
-    <View
-      className="overflow-hidden bg-secondary"
-      style={{ width, height, borderRadius: rounded, borderCurve: "continuous" }}
-      accessible={false}
-      aria-hidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <RemoteImage source={uri ? { uri } : undefined} fallback={fallback} style={{ width, height }} contentFit="cover" accessible={false} />
-    </View>
-  );
-}
-
-/** Relatives strip merging canonical family members with verified `local.*` relative records. */
-export function FamilyStripSection({ profile }: { profile: Profile }) {
-  const stacked = useStacked();
-  const { data: index = [] } = useQuery(pandaIndexQueryOptions());
-
-  const canonical = profile.family ? relativesOf(profile.family) : [];
-  const combined: { id: string | null; slug: string | null; name: string; relation: string; photoUrl: string | null }[] =
-    canonical.map((member) => ({
-      id: member.id,
-      slug: member.slug,
-      name: member.name,
-      relation: member.relation,
-      photoUrl: member.photoUrl,
-    }));
-
-  const bySlug = new Map(index.map((item) => [item.slug, item]));
-  const byName = new Map<string, (typeof index)[number]>();
-  const seenNames = new Set<string>();
-  for (const item of index) {
-    if (!seenNames.has(item.name)) {
-      byName.set(item.name, item);
-      seenNames.add(item.name);
-    } else {
-      byName.delete(item.name);
-    }
-  }
-
-  for (const extra of profile.rich.extraRelatives) {
-    const matched = (extra.slug ? bySlug.get(extra.slug) : undefined) ?? byName.get(extra.name);
-    const resolvedSlug = matched?.slug ?? extra.slug;
-    const resolvedId = matched?.id ?? null;
-    if (combined.some((m) => (resolvedSlug && m.slug === resolvedSlug) || m.name === extra.name)) continue;
-    combined.push({
-      id: resolvedId,
-      slug: resolvedSlug,
-      name: extra.name,
-      relation: extra.relation,
-      photoUrl: null,
-    });
-  }
-
-  if (combined.length === 0) return null;
-
-  const openTree = () => router.push({ pathname: "/pandas/[slug]/family", params: { slug: profile.slug } });
-
-  return (
-    <View className="gap-2">
-      <SectionHeaderLink title="家人" actionLabel="家族树" accessibilityLabel="家族树" onPress={openTree} />
-      {combined.length <= 2 ? (
-        <View className={stacked ? "gap-2" : "flex-row gap-2.5"}>
-          {combined.map((member, index) => {
-            const key = member.id ?? member.slug ?? `${member.relation}-${member.name}-${index}`;
-            const spoken = `${member.relation}，${member.name}`;
-            const body = (
-              <View
-                className="min-w-0 flex-1 flex-row items-center gap-2.5 bg-card px-3 py-2"
-                style={{ borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-              >
-                {member.id ? (
-                  <PandaThumb pandaId={member.id} name={member.name} photoUrl={member.photoUrl} size={38} shape="round" />
-                ) : (
-                  <RelativePortrait pandaId={null} name={member.name} photoUrl={null} width={38} height={38} rounded={19} />
-                )}
-                <View className="min-w-0 flex-1">
-                  <Text variant="subheadline" className="font-bold" numberOfLines={stacked ? undefined : 1}>
-                    {member.name}
-                  </Text>
-                  <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-                    {member.relation}
-                  </Text>
-                </View>
-                {member.slug ? <Chevron /> : null}
-              </View>
-            );
-            return member.slug ? (
-              <Pressable
-                key={key}
-                role="link"
-                accessibilityLabel={spoken}
-                onPress={() => openPanda(member.slug!)}
-                className="min-w-0 flex-1 active:opacity-75"
-              >
-                {body}
-              </Pressable>
-            ) : (
-              <View key={key} className="min-w-0 flex-1" accessible accessibilityLabel={spoken}>
-                {body}
-              </View>
-            );
-          })}
-        </View>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="gap-2.5 px-gutter">
-          {combined.slice(0, 12).map((member, index) => {
-            const key = member.id ?? member.slug ?? `${member.relation}-${member.name}-${index}`;
-            const spoken = `${member.relation}，${member.name}`;
-            const card = (
-              <View
-                className="overflow-hidden bg-card"
-                style={{ width: 92, borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-              >
-                <RelativePortrait
-                  pandaId={member.id}
-                  name={member.name}
-                  photoUrl={member.photoUrl}
-                  width={92}
-                  height={66}
-                  rounded={0}
-                />
-                <View className="px-2 py-1.5">
-                  <Text variant="footnote" className="font-bold" numberOfLines={1}>
-                    {member.name}
-                  </Text>
-                  <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-                    {member.relation}
-                  </Text>
-                </View>
-              </View>
-            );
-            return member.slug ? (
-              <PressScale key={key} role="link" accessibilityLabel={spoken} onPress={() => openPanda(member.slug!)}>
-                {card}
-              </PressScale>
-            ) : (
-              <View key={key} accessible accessibilityLabel={spoken}>
-                {card}
-              </View>
-            );
-          })}
-        </ScrollView>
-      )}
-    </View>
-  );
-}
-
-/** Compact 3-button tool strip (`名片卡`, `查关系`, `比一比`). */
-export function QuickToolsBar({ slug, name }: { slug: string; name: string }) {
-  const stacked = useStacked();
-  const tools = [
-    {
-      key: "card",
-      label: "名片卡",
-      spoken: `生成${name}的名片卡`,
-      icon: IdCard,
-      onPress: () => router.push({ pathname: "/pandas/[slug]/share", params: { slug } }),
-    },
-    {
-      key: "rel",
-      label: "查关系",
-      spoken: `查询${name}的亲缘关系`,
-      icon: Network,
-      onPress: () => router.push({ pathname: "/relationship", params: { from: slug } }),
-    },
-    {
-      key: "cmp",
-      label: "比一比",
-      spoken: `和别的熊猫比一比${name}`,
-      icon: Columns,
-      onPress: () => router.push({ pathname: "/compare", params: { a: slug } }),
-    },
-  ] as const;
-
-  return (
-    <View className={cn("flex-row gap-2", stacked && "flex-wrap")}>
-      {tools.map((tool) => (
-        <PressScale
-          key={tool.key}
-          role="button"
-          accessibilityLabel={tool.spoken}
-          onPress={tool.onPress}
-          containerStyle={stacked ? { minWidth: "46%", flexGrow: 1 } : { flex: 1, minWidth: 0 }}
-        >
-          <View
-            className="min-h-11 flex-row items-center justify-center gap-1.5 bg-card px-2.5"
-            style={{ borderRadius: RADIUS.control, borderCurve: "continuous" }}
-          >
-            <Icon icon={tool.icon} size="footnote" tone="tint" strokeWidth={2} />
-            <Text variant="footnote" className="font-semibold" numberOfLines={1}>
-              {tool.label}
-            </Text>
-          </View>
-        </PressScale>
       ))}
     </View>
   );
 }
 
-/** Same-year cohort row of living peers. */
-export function SameCohortSection({ profile }: { profile: Profile }) {
-  const stacked = useStacked();
-  const { data: index } = useQuery(pandaIndexQueryOptions());
-  const cohort = index ? sameCohortPandas(profile, index, 4) : null;
-  if (!cohort) return null;
-
-  return (
-    <View className="gap-2">
-      <View className="flex-row items-baseline justify-between gap-2">
-        <Text variant="headline" role="heading" className="font-bold">
-          同年生
-        </Text>
-        <Text variant="footnote" className="text-muted-foreground">
-          {cohort.label}
-        </Text>
-      </View>
-      <View className={cn("flex-row gap-2", stacked && "flex-wrap")}>
-        {cohort.items.map(({ panda, dateLabel }) => (
-          <PressScale
-            key={panda.id}
-            role="link"
-            accessibilityLabel={`同年生，${panda.name}，${dateLabel}`}
-            onPress={() => openPanda(panda.slug)}
-            containerStyle={stacked ? { minWidth: "46%", flexGrow: 1 } : { flex: 1, minWidth: 0 }}
-            className="w-full min-w-0 items-center gap-1 overflow-hidden"
-          >
-            <PandaThumb pandaId={panda.id} name={panda.name} size={48} shape="round" />
-            <Text variant="footnote" className="w-full text-center font-semibold" numberOfLines={1}>
-              {panda.name}
-            </Text>
-            <Text variant="footnote" className="w-full text-center tabular-nums text-muted-foreground" numberOfLines={1}>
-              {dateLabel}
-            </Text>
-          </PressScale>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/** Official venue announcements mentioning this panda, shown when present. */
-export function PandaVenueNewsCard({ slug }: { slug: string }) {
+/** Announcements and reports that name this panda, newest first. */
+export function NewsSection({ profile }: { profile: Profile }) {
   const { data: venueItems } = useQuery({
     queryKey: ["public", "venue-news", "all"],
     queryFn: () => loadVenueNews(),
     staleTime: 300_000,
   });
   const { data: pandaItems } = useQuery({
-    queryKey: ["public", "panda-news", slug],
-    queryFn: () => loadPandaNews(slug),
+    queryKey: ["public", "panda-news", profile.slug],
+    queryFn: () => loadPandaNews(profile.slug),
     staleTime: 300_000,
   });
-  const matching = mergePandaNewsItems(venueItems ?? [], pandaItems ?? [], slug, 3);
-  if (matching.length === 0) return null;
-
+  const items = mergePandaNewsItems(venueItems ?? [], pandaItems ?? [], profile.slug, 3);
+  if (items.length === 0) return null;
   return (
-    <View className="gap-2">
-      {matching.map((item) => (
-        <PressScale
-          key={item.id}
-          role="link"
-          accessibilityLabel={`场馆动态，${item.headline}，${item.sourcePublisher}`}
-          accessibilityHint="在浏览器中打开"
-          onPress={() => void WebBrowser.openBrowserAsync(item.sourceUrl)}
-        >
-          <View
-            className="flex-row items-center gap-2.5 bg-card px-3.5 py-2.5"
-            style={{ borderRadius: RADIUS.tile, borderCurve: "continuous" }}
+    <View className="gap-stack-tight">
+      <SectionHeader title={`${profile.name}的消息`} />
+      <View>
+        {items.map((item, index) => (
+          <Pressable
+            key={item.id}
+            role="link"
+            accessibilityLabel={`${item.headline}，${item.sourcePublisher}，${item.publishedOn}`}
+            accessibilityHint="在浏览器中打开"
+            onPress={() => openSource(item.sourceUrl)}
+            className="flex-row items-center gap-row border-border py-row active:opacity-60"
+            style={{ borderTopWidth: index > 0 ? HAIRLINE : 0 }}
           >
-            <Icon icon={Newspaper} size="footnote" tone="tint" strokeWidth={2} />
-            <View className="min-w-0 flex-1">
-              <Text variant="subheadline" className="font-semibold" numberOfLines={2}>
-                {item.headline}
-              </Text>
-              <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
+            <View className="min-w-0 flex-1 gap-hair-gap">
+              <Text variant="headline">{item.headline}</Text>
+              <Text variant="footnote" className="text-muted-foreground">
                 {`${item.sourcePublisher}　${item.publishedOn}`}
               </Text>
             </View>
             <Icon icon={ExternalLink} size="footnote" tone="tertiary" strokeWidth={2} />
-          </View>
-        </PressScale>
-      ))}
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
-/** One related science/learning article matched cleanly to the panda's traits or age stage. */
-export function RecommendedArticleCard({ articleSlug }: { articleSlug: string }) {
-  const { state } = useLearningCatalog();
-  if (state.status !== "ready") return null;
+/** Going to see it, then what else there is to do with it. */
+export function ProfileLinks({ profile }: { profile: Profile }) {
+  const { slug, home } = profile;
+  const venue = profile.status === "alive" && home?.slug ? profile.venues[home.slug] : undefined;
+  const { data: institutions } = useQuery({ ...institutionListQueryOptions(), enabled: venue !== undefined });
+  const live = venue
+    ? resolveVenueLiveCamUrl(venue, institutions?.find((item) => item.slug === venue)?.profile?.liveCamUrl)
+    : null;
+  const links: LinkItem[] = [
+    ...(venue ? [{ label: `去${home!.name}看它`, href: { pathname: "/institutions/[slug]", params: { slug: venue } } } as const] : []),
+    ...(live ? [{ label: "看那里的直播", url: live }] : []),
+    { label: "它和别的熊猫是什么关系", href: { pathname: "/relationship", params: { from: slug } } },
+    { label: "和别的熊猫比一比", href: { pathname: "/compare", params: { a: slug } } },
+  ];
+  return <LinkList links={links} />;
+}
 
-  const article = entryBySlug(state.catalog.articles, articleSlug) ?? state.catalog.articles[0];
-  if (!article) return null;
-
-  const title = learningText(article.title);
+function QuietAction({ label, spoken, expanded, onPress, children }: { label: string; spoken?: string; expanded?: boolean; onPress: () => void; children?: ReactNode }) {
   return (
-    <PressScale
-      role="link"
-      accessibilityLabel={`科普延伸阅读，${title}`}
-      onPress={() => router.push({ pathname: "/learn/articles/[slug]", params: { slug: article.slug } })}
+    <Pressable
+      role="button"
+      accessibilityLabel={spoken}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      onPress={onPress}
+      className="min-h-11 flex-row items-center gap-1 self-start active:opacity-60"
     >
-      <View
-        className="flex-row items-center gap-2.5 bg-card px-3.5 py-2.5"
-        style={{ borderRadius: RADIUS.tile, borderCurve: "continuous" }}
-      >
-        <Icon icon={BookOpen} size="subhead" tone="tint" strokeWidth={1.9} />
-        <View className="min-w-0 flex-1">
-          <Text variant="subheadline" className="font-semibold" numberOfLines={1}>
-            {title}
-          </Text>
-          <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-            {`${article.category}　科普延伸阅读`}
-          </Text>
-        </View>
-        <Chevron />
-      </View>
-    </PressScale>
+      <Text variant="subheadline" className="font-semibold">
+        {label}
+      </Text>
+      {children}
+    </Pressable>
   );
 }
 
-/** Collapsible footer sources + low-key correction prompt + optional photo credit. */
-export function QuietProfileFooter({ profile }: { profile: Profile }) {
-  const [expanded, setExpanded] = useState(false);
-  const [showAll, setShowAll] = useState(false);
-
-  const sources = profile.sources;
-  const shown = showAll ? sources : sources.slice(0, INITIAL_SOURCES_SHOWN);
-  const hiddenCount = sources.length - shown.length;
-  const coverCredit = profile.photos[0]?.credit;
-
+/** Where all of this is written down, and how to say that it is wrong. */
+export function SourcesSection({ profile }: { profile: Profile }) {
+  const [open, setOpen] = useState(false);
+  const { sources, checkedOn } = profile;
   return (
-    <View className="mt-1 gap-1 border-t-hairline border-border pt-2">
+    <View>
       {sources.length > 0 ? (
-        <View>
-          <Pressable
-            role="button"
-            accessibilityLabel={`资料来源，${sources.length} 处`}
-            accessibilityState={{ expanded }}
-            onPress={() => setExpanded((prev) => !prev)}
-            className="min-h-11 flex-row items-center justify-between gap-2 active:opacity-60"
-          >
-            <Text variant="footnote" className="font-semibold text-muted-foreground">
-              资料来源
-            </Text>
-            <View className="flex-row items-center gap-1">
-              <Text variant="footnote" className="tabular-nums text-muted-foreground">
-                {`${sources.length} 处`}
+        <QuietAction label={`资料来自 ${sources.length} 处`} expanded={open} onPress={() => setOpen(!open)}>
+          <Icon icon={open ? ChevronDown : ChevronRight} size="footnote" strokeWidth={2.2} />
+        </QuietAction>
+      ) : null}
+      {open ? (
+        <View className="pb-row">
+          {sources.map((source) => (
+            <Pressable
+              key={source.id}
+              role="link"
+              accessibilityLabel={`${source.publisher}，${source.title}`}
+              accessibilityHint="在浏览器中打开"
+              onPress={() => openSource(source.url)}
+              className="min-h-11 justify-center border-border py-stack-tight active:opacity-60"
+              style={{ borderTopWidth: HAIRLINE }}
+            >
+              <Text variant="subheadline">{source.title}</Text>
+              <Text variant="footnote" className="text-muted-foreground">
+                {source.publisher}
               </Text>
-              <Icon icon={expanded ? ChevronDown : ChevronRight} size={14} tone="tertiary" strokeWidth={2.2} />
-            </View>
-          </Pressable>
-          {expanded ? (
-            <View className="pb-1">
-              {shown.map((source) => (
-                <Pressable
-                  key={source.id}
-                  role="link"
-                  accessibilityLabel={`${source.publisher}，${source.title}，核实于 ${longDate(source.lastVerifiedOn)}`}
-                  accessibilityHint="在浏览器中打开"
-                  onPress={() => void WebBrowser.openBrowserAsync(source.url)}
-                  className="min-h-11 flex-row items-center justify-between gap-3 border-t-hairline border-border py-2 active:opacity-60"
-                >
-                  <View className="min-w-0 flex-1">
-                    <Text variant="footnote" className="font-semibold" numberOfLines={2}>
-                      {source.title}
-                    </Text>
-                    <Text variant="footnote" className="text-muted-foreground" numberOfLines={1}>
-                      {`${source.publisher}　${longDate(source.lastVerifiedOn)}`}
-                    </Text>
-                  </View>
-                  <Icon icon={ExternalLink} size={13} tone="tertiary" strokeWidth={2} />
-                </Pressable>
-              ))}
-              {hiddenCount > 0 ? (
-                <Pressable
-                  role="button"
-                  onPress={() => setShowAll(true)}
-                  className="min-h-11 justify-center border-t-hairline border-border active:opacity-60"
-                >
-                  <Text variant="footnote" className="font-semibold text-primary">
-                    {`显示全部 ${sources.length} 条`}
-                  </Text>
-                </Pressable>
-              ) : null}
-            </View>
-          ) : null}
+            </Pressable>
+          ))}
         </View>
       ) : null}
-
-      <Pressable
-        role="button"
-        accessibilityLabel="信息有遗漏？帮我们补充"
-        onPress={() => openPandaCorrection(profile.slug)}
-        className="min-h-11 flex-row items-center justify-between gap-2 active:opacity-60"
-      >
-        <Text variant="footnote" className="text-muted-foreground">
-          信息有遗漏？
-        </Text>
-        <View className="flex-row items-center gap-0.5">
-          <Text variant="footnote" className="font-medium text-muted-foreground">
-            帮我们补充
-          </Text>
-          <Icon icon={ChevronRight} size={12} tone="tertiary" strokeWidth={2.1} />
-        </View>
-      </Pressable>
-
-      {coverCredit ? (
-        <Text variant="footnote" className="text-muted-foreground">
-          {`封面照片：${coverCredit}`}
+      <QuietAction label="资料有误？告诉我们" onPress={() => openPandaCorrection(profile.slug)} />
+      {checkedOn ? (
+        <Text variant="footnote" className="pt-hair-gap text-muted-foreground">
+          {`最近一次核对：${dateLabel(checkedOn, "day", "zh")}`}
         </Text>
       ) : null}
     </View>

@@ -2,11 +2,19 @@ import "server-only";
 
 import { cache } from "react";
 
-import { HOME_PICKS } from "@zhipanda/my-panda";
-import { buildPandaProfile, namedRelatives, withOwnRecord, type PandaProfile, type V2PandaDetail } from "@/features/profile/panda-profile";
-import { recordedHome, type RecordedHome } from "@/features/profile/recorded-home";
+import {
+  HOME_PICKS,
+  buildPandaProfile,
+  namedRelatives,
+  recordedHome,
+  withOwnRecord,
+  type PandaProfile,
+  type RecordedHome,
+  type V2Panda,
+  type V2PandaDetail,
+} from "@zhipanda/my-panda";
 import { loadV2PandaCovers } from "@/features/public-content/public-v2";
-import { EMPTY_EVIDENCE_MAP, mapMedia, type V2Panda } from "@/features/public-content/public-v2-hydration";
+import { EMPTY_EVIDENCE_MAP, mapMedia } from "@/features/public-content/public-v2-hydration";
 import type { PublicLocale } from "@/lib/locales";
 import { publicMediaUrl } from "@/lib/media/public-media";
 import { readPublicResource, requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
