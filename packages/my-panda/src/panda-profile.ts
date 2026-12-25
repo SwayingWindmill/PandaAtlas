@@ -86,6 +86,7 @@ export interface PandaProfile {
   status: PandaStatus;
   statusDoubt: Doubt;
   birthDate: string | null;
+  birthDoubt: Doubt;
   deathDate: string | null;
   home: (ProfilePlace & { countryOnly: boolean; timeZone: string | null; doubt: Doubt }) | null;
   /** Where it was last written down to live, when no home with a stay is published. */
@@ -128,21 +129,29 @@ function slugIn(value: unknown, keys: readonly string[]): string | null {
   return typeof found === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(found) ? found : null;
 }
 
+/** The day in a death fact: "2016-12-28", "2020-08-27T10:00:00+08:00" or { date: "2016-12-28", … }. */
+function deathDay(fact: Fact): Fact[] {
+  const written = isRecord(fact.value) ? fact.value.date : fact.value;
+  const day = typeof written === "string" ? fullDate(written.slice(0, 10)) : null;
+  return day ? [{ ...fact, value: day }] : [];
+}
+
 /**
  * Some basics are only in the panda's own record, under "local.", and not yet in the published field.
- * A settled one counts as the field itself, and settles a published field that says the same.
- * A sex still waiting for confirmation is kept too, with its mark.
+ * One counts as the field itself, with its mark while it is not settled.
+ * A settled one also settles a published field that says the same.
  */
 export function withOwnRecord(panda: V2Panda): V2Panda {
   const own = ["life_status", "sex", "birth_date", "birth_date_precision", "death_date"].flatMap((fieldKey) => {
-    const facts = usable(panda, [`local.${fieldKey}`]);
+    const facts = fieldKey === "death_date"
+      ? usable(panda, ["local.death_date", "local.death_datetime"]).flatMap(deathDay)
+      : usable(panda, [`local.${fieldKey}`]);
     const fact = facts.find((item) => item.status === "confirmed") ?? facts[0];
     return fact ? [{ ...fact, fieldKey }] : [];
   });
   const published = panda.facts.map((fact) =>
     own.find((item) => item.status === "confirmed" && item.fieldKey === fact.fieldKey && item.value === fact.value) ?? fact);
-  const missing = own.filter((item) => !panda.facts.some((fact) => fact.fieldKey === item.fieldKey)
-    && (item.status === "confirmed" || item.fieldKey === "sex"));
+  const missing = own.filter((item) => !panda.facts.some((fact) => fact.fieldKey === item.fieldKey));
   return { ...panda, facts: [...published, ...missing] };
 }
 
@@ -152,6 +161,11 @@ export function lifeStatusDoubt(panda: V2Panda): Doubt {
   if (status === "unknown") return null;
   if (status === "deceased" && usable(panda, ["death_date"]).some((fact) => fact.status === "confirmed")) return null;
   return doubtOf(usable(panda, ["life_status"])[0]?.status ?? "confirmed");
+}
+
+/** The doubt left about the day a panda was born. */
+export function birthDateDoubt(panda: V2Panda): Doubt {
+  return doubtOf(panda.facts.find((fact) => BIRTH_DATE_FIELD_KEYS.has(fact.fieldKey))?.status ?? "confirmed");
 }
 
 /** The record names some parents and twins that have no published parentage record yet. */
@@ -275,7 +289,6 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Local
   if (bornAt) {
     const firstHome = stays.find((stay) => stay.startOn === bornAt);
     const writtenBirthplace = birthplace(panda, places, locale);
-    const birthFact = panda.facts.find((fact) => BIRTH_DATE_FIELD_KEYS.has(fact.fieldKey));
     moments.push({
       id: "birth",
       kind: "birth",
@@ -284,7 +297,7 @@ function lifeOf(detail: V2PandaDetail, places: readonly V2Place[], locale: Local
       // The written birthplace goes first, also when it has no name in this language: some birth events carry a later home.
       place: writtenBirthplace === undefined ? viewOf(birthEvent?.toPlaceId) ?? viewOf(firstHome?.placeId) : writtenBirthplace,
       current: alive && firstHome !== undefined && firstHome === home,
-      doubt: birthFact ? doubtOf(birthFact.status) : null,
+      doubt: birthDateDoubt(panda),
     });
   }
 
@@ -453,6 +466,7 @@ export function buildPandaProfile({ detail: published, places, lineage, named, r
     status,
     statusDoubt: lifeStatusDoubt(panda),
     birthDate,
+    birthDoubt: birthDateDoubt(panda),
     deathDate,
     home: stay && homePlace && home
       ? {

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { BIRTH_DATE_FIELD_KEYS, HOME_PICKS, fullDate, pandaStatus, textFact } from "@zhipanda/my-panda";
+import { BIRTH_DATE_FIELD_KEYS, HOME_PICKS, birthDateDoubt, fullDate, pandaStatus, textFact } from "@zhipanda/my-panda";
 import { MAX_FACES, type PandaFaceCard } from "@/features/my-pandas/panda-face-card";
 import { loadPandaRecord, loadPickPhoto } from "@/features/profile/load-panda-profile";
 import { loadV2PandaCovers, loadV2PublicPandaList } from "@/features/public-content/public-v2";
@@ -12,7 +12,7 @@ async function birthdayOf(panda: { id: string; status: string; birth_date: strin
   const listed = fullDate(panda.birth_date);
   if (panda.status === "alive" && listed) return listed;
   const record = await loadPandaRecord(panda.id);
-  return record && pandaStatus(record) === "alive" ? fullDate(textFact(record, BIRTH_DATE_FIELD_KEYS)) : null;
+  return record && pandaStatus(record) === "alive" && !birthDateDoubt(record) ? fullDate(textFact(record, BIRTH_DATE_FIELD_KEYS)) : null;
 }
 
 /** Name, face and birthday of the pandas a visitor keeps, in the order asked. Those no longer published are left out. */

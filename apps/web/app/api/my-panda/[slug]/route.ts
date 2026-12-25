@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { BIRTH_DATE_FIELD_KEYS, lifeStatusDoubt, pandaStatus, recordedHomeLine, textFact } from "@zhipanda/my-panda";
+import { BIRTH_DATE_FIELD_KEYS, birthDateDoubt, lifeStatusDoubt, pandaStatus, recordedHomeLine, textFact } from "@zhipanda/my-panda";
 import { buildPandaCard } from "@/features/my-panda/panda-card";
 import { withPhoto } from "@/features/my-panda/panda-card-photo";
 import { loadPandaRecord, loadPickPhoto, loadRecordedHome } from "@/features/profile/load-panda-profile";
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: MyPandaRouteContext)
     const [{ data }, record] = await Promise.all([loadV2PublicAtlasDataset(locale), loadPandaRecord(slug)]);
     const listed = data.pandas.find((item) => item.id === record?.pandaId);
     if (!record || !listed) return NextResponse.json({ code: "panda.notFound" }, { status: 404 });
-    const panda = { ...listed, status: pandaStatus(record), birth_date: textFact(record, BIRTH_DATE_FIELD_KEYS) };
+    const panda = { ...listed, status: pandaStatus(record), birth_date: birthDateDoubt(record) ? null : textFact(record, BIRTH_DATE_FIELD_KEYS) };
     const card = buildPandaCard(panda, data, locale);
     const [photo, recorded] = await Promise.all([
       loadPickPhoto(panda.slug).then(async (photo) => photo ?? (await loadV2PandaCovers([panda.id])).get(panda.id)),

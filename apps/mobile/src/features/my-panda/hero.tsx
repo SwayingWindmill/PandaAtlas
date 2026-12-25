@@ -55,7 +55,7 @@ function FaceChoice({ suggestion, selected, onPress }: { suggestion: Suggestion;
 
 /** One panda over the whole width: its photo, its name, and how it is right now. */
 function PandaPortrait({
-  panda,
+  panda: listed,
   pick,
   pandas,
   over,
@@ -72,7 +72,11 @@ function PandaPortrait({
   const insets = useSafeAreaInsets();
   const now = useNow();
   const { data: places } = useQuery(placesQueryOptions());
-  const { data: profile } = useQuery(profileQueryOptions(panda.slug));
+  const { data: profile } = useQuery(profileQueryOptions(listed.slug));
+  // Whether many pandas are alive, and when they were born, is only in their own record, which the list does not have.
+  const panda = profile
+    ? { ...listed, alive: profile.status === "alive", deceased: profile.status === "deceased", birthDate: profile.birthDate }
+    : listed;
   const cover = usePandaCover(pick?.photoId ? undefined : panda.id);
   const photo = pick?.photoId ? profile?.photos.find((item) => item.id === pick.photoId) : profile?.photos[0];
   const url = photo?.url ?? cover;
@@ -85,7 +89,7 @@ function PandaPortrait({
   const lives = place && place.placeType !== "coarse_location" ? placeName(place) : null;
   const today = pandaNow(panda, place, now);
   const milestonesOn = useMilestonesOn();
-  const mates = panda.alive ? birthdayMates(panda, pandas) : [];
+  const mates = panda.alive && !profile?.birthDoubt ? birthdayMates(panda, pandas) : [];
   // Its birthday is told by the count below, so only the other things that happened on this day are said here.
   const memory = panda.alive ? profile?.memories.find((item) => item.kind !== "birthday" && (milestonesOn || !isCubDay(item))) : undefined;
   const line = [
@@ -131,7 +135,14 @@ function PandaPortrait({
             </Text>
           ) : null}
         </View>
-        <PandaFacts now={today} city={city} birthDate={panda.birthDate} deathDate={panda.deceased ? (profile?.deathDate ?? "unknown") : null} />
+        <PandaFacts
+          now={today}
+          city={city}
+          birthDate={panda.birthDate}
+          birthDoubt={profile?.birthDoubt}
+          deathDate={panda.deceased ? (profile?.deathDate ?? "unknown") : null}
+          doubt={profile?.statusDoubt}
+        />
         <View className="flex-row flex-wrap gap-row">{children}</View>
         {url && credit ? (
           <Text variant="footnote" className="text-on-media">

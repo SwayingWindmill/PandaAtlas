@@ -59,6 +59,7 @@ export function PandaFacts({
   now: { age, clock },
   city,
   birthDate,
+  birthDoubt = null,
   deathDate,
   doubt = null,
 }: {
@@ -66,6 +67,7 @@ export function PandaFacts({
   /** Named beside the clock where it is known, "成都现在". */
   city: string | null;
   birthDate: string | null;
+  birthDoubt?: Doubt;
   /** Null for a panda not known to have died, "unknown" when only the day is missing. */
   deathDate: string | null;
   /** How sure it is that the panda is alive, or has died. */
@@ -77,7 +79,7 @@ export function PandaFacts({
       {age ? (
         <>
           <Fact icon={CalendarDays} label="来到世上" value={`第 ${age.days.toLocaleString("en-US")} 天`} note={`${age.years} 岁`} />
-          <Fact icon={Cake} label="下个生日" value={age.untilBirthday ? `还有 ${age.untilBirthday} 天` : "就是今天"} note={birthDate ? dateLabel(birthDate, "day", "zh", false) : undefined} />
+          <Fact icon={Cake} label="下个生日" value={age.untilBirthday ? `还有 ${age.untilBirthday} 天` : "就是今天"} note={birthDate ? `${dateLabel(birthDate, "day", "zh", false)}${doubtText(birthDoubt)}` : undefined} />
         </>
       ) : null}
       {clock ? (
@@ -90,7 +92,7 @@ export function PandaFacts({
       ) : null}
       {deathDate ? (
         <>
-          {birthDate ? <Fact icon={Cake} label="出生" value={dateLabel(birthDate, "day", "zh")} /> : null}
+          {birthDate ? <Fact icon={Cake} label="出生" value={dateLabel(birthDate, "day", "zh")} note={doubtText(birthDoubt) || undefined} /> : null}
           {deathDate === "unknown" ? (
             <Text variant="body" className="text-on-media">
               {`已离世${doubtText(doubt)}`}

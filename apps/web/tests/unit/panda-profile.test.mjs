@@ -146,11 +146,31 @@ test("the panda's own record fills a missing field only when it is settled, exce
   const own = withOwnRecord(panda("me", "我", "Wo", [
     fact("local.life_status", "alive", "provisional"), fact("local.birth_date", "2016-07-26"), fact("local.sex", "male", "provisional"),
   ]));
-  assert.deepEqual(own.facts.filter((item) => !item.fieldKey.startsWith("local.")).map((item) => [item.fieldKey, item.value]), [["sex", "male"], ["birth_date", "2016-07-26"]]);
+  assert.deepEqual(own.facts.filter((item) => !item.fieldKey.startsWith("local.")).map((item) => [item.fieldKey, item.value]), [["life_status", "alive"], ["sex", "male"], ["birth_date", "2016-07-26"]]);
   const profile = build({ facts: [fact("sex", "female"), fact("local.sex", "male")] });
   assert.equal(profile.sex, "female");
   assert.equal(profile.sexDoubt, null);
   assert.equal(build({ facts: [fact("local.sex", "male", "provisional")] }).sexDoubt, "provisional");
+});
+
+test("what a record says before it is settled is shown with its mark, a death above all", () => {
+  const died = build({ facts: [fact("local.life_status", "deceased", "provisional"), fact("birth_date", "2002-08-23"), fact("local.death_date", "2012-08-30", "provisional")] });
+  assert.deepEqual([died.status, died.statusDoubt, died.deathDate], ["deceased", "provisional", "2012-08-30"]);
+  assert.equal(died.life.at(-1).doubt, "provisional");
+  const cub = build({ facts: [fact("local.life_status", "alive"), fact("local.birth_date", "2023-07-31", "provisional")] });
+  assert.deepEqual([cub.birthDate, cub.birthDoubt, cub.life[0].doubt], ["2023-07-31", "provisional", "provisional"]);
+  assert.equal(build({ facts: [fact("birth_date", "2023-07-31"), fact("local.birth_date", "2023-07-31", "provisional")] }).birthDoubt, null);
+});
+
+test("reads the day a panda died in any of the ways it is written, the settled one first", () => {
+  const diedOn = (...facts) => {
+    const { deathDate, statusDoubt } = build({ facts: [fact("local.life_status", "deceased"), ...facts] });
+    return [deathDate, statusDoubt];
+  };
+  assert.deepEqual(diedOn(fact("local.death_datetime", "2020-08-27T10:00:00+08:00")), ["2020-08-27", null]);
+  assert.deepEqual(diedOn(fact("local.death_date", "2016-12-28", "provisional"), fact("local.death_datetime", { date: "2016-12-28", time: "04:50" })), ["2016-12-28", null]);
+  assert.deepEqual(diedOn(fact("local.death_date", { date: "2022-07-12", cause: "?" }, "provisional")), ["2022-07-12", null]);
+  assert.deepEqual(diedOn(fact("local.death_date", "2020")), [null, null]);
 });
 
 test("finds the parents and the twin a record names, in any of the ways it is written", () => {

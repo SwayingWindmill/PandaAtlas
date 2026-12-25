@@ -172,7 +172,7 @@ export async function loadProfile(slug: string): Promise<Profile> {
     memories: memoriesOn({
       today: localToday(),
       pandas: [
-        { id: profile.id, slug: profile.slug, name: profile.name, birthDate: profile.birthDate, deceased: profile.status === "deceased" },
+        { id: profile.id, slug: profile.slug, name: profile.name, birthDate: profile.birthDoubt ? null : profile.birthDate, deceased: profile.status === "deceased" },
       ],
       events: detail.events,
       residencies: detail.residencies,

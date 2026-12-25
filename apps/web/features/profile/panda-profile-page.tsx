@@ -200,6 +200,7 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
               status={profile.status}
               statusDoubt={profile.statusDoubt}
               birthDate={profile.birthDate}
+              birthDoubt={profile.birthDoubt}
               deathDate={profile.deathDate}
               timeZone={home?.timeZone ?? null}
             />
@@ -279,7 +280,7 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
           </section>
         ) : null}
 
-        {profile.birthDate ? (
+        {profile.birthDate && !profile.birthDoubt ? (
           <section className={styles.birthday} aria-labelledby="panda-birthday-title">
             <p className={styles.birthdayDate} aria-hidden="true">{dateLabel(profile.birthDate, "day", locale, false)}</p>
             <div>

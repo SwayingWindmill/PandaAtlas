@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { type Doubt, dateLabel } from "@zhipanda/my-panda";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ComponentRef, type RefObject, useRef, useState } from "react";
@@ -21,9 +22,10 @@ import {
   type BirthdayCardData,
   type BirthdayCardStyle,
 } from "@/features/birthdays/birthday-card";
+import { doubtText } from "@/features/my-panda/portrait";
 import { nextBirthday } from "@/features/birthdays/birthday-week";
 import { localToday } from "@/features/engagement/seen";
-import { longDate, type Profile, profileQueryOptions } from "@/features/pandas/profile";
+import { type Profile, profileQueryOptions } from "@/features/pandas/profile";
 import { component } from "@/design/tokens";
 import { track } from "@/features/analytics/analytics";
 import { copyLink, profileUrl, shareCardImage, shareLink } from "@/features/pandas/share-card";
@@ -123,27 +125,34 @@ const SEX = { female: "雌性", male: "雄性" } as const;
 
 /** What the ordinary card says under the name. What nobody knows is left out. */
 function shareFacts(profile: Profile): { label: string; value: string }[] {
-  const { sex, birthDate, status, home, deathDate, relatives } = profile;
-  const parents = (["mother", "father"] as const).flatMap((role) => relatives.find(({ relation }) => relation === role)?.name ?? []);
-  const facts: [string, string | null][] = [
-    ["性别", sex === "unknown" ? null : SEX[sex]],
-    ["生日", birthDate && longDate(birthDate)],
-    ["离世", status === "deceased" ? (deathDate ? longDate(deathDate) : "已离世") : null],
-    ["住在", home?.name ?? null],
-    ["父母", parents.join("　") || null],
+  const { sex, status, home, deathDate, relatives } = profile;
+  const birth = profile.life.find(({ kind }) => kind === "birth");
+  const parents = (["mother", "father"] as const).flatMap((role) => {
+    const parent = relatives.find(({ relation, doubt }) => relation === role && doubt !== "disputed");
+    return parent ? `${parent.name}${doubtText(parent.doubt)}` : [];
+  });
+  const facts: [label: string, value: string | null, doubt: Doubt][] = [
+    ["性别", sex === "unknown" ? null : SEX[sex], profile.sexDoubt],
+    ["生日", birth?.date ? dateLabel(birth.date, birth.precision, "zh") : null, birth?.doubt ?? null],
+    ["离世", status === "deceased" ? (deathDate ? dateLabel(deathDate, "day", "zh") : "已离世") : null, profile.statusDoubt],
+    // Of a panda nobody knows to be alive, the home is only an old record.
+    ["住在", status === "alive" ? (home?.name ?? null) : null, home?.doubt ?? null],
+    ["父母", parents.join("　") || null, null],
   ];
-  return facts.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+  // The card goes out into the world without the page behind it, so what is disputed stays off it.
+  return facts.flatMap(([label, value, doubt]) => (value && doubt !== "disputed" ? [{ label, value: `${value}${doubtText(doubt)}` }] : []));
 }
 
-/** The 生日卡 for a living panda with a full birth date; null otherwise, and the ordinary card shows. */
+/** The 生日卡 for a living panda whose day of birth is settled; null otherwise, and the ordinary card shows. */
 function birthdayCardOf(profile: Profile): BirthdayCardData | null {
-  if (profile.status !== "alive" || !profile.birthDate) return null;
+  if (profile.status !== "alive" || !profile.birthDate || profile.birthDoubt) return null;
   const next = nextBirthday(profile.birthDate, localToday());
   if (!next || next.age < 1) return null;
   const cover = profile.photos[0];
   return {
     name: profile.name,
-    nameEn: profile.nameEn,
+    // Without an English name of its own it is the Chinese one again.
+    nameEn: profile.nameEn === profile.name || profile.nameEn === profile.nameZh ? null : profile.nameEn,
     birthDate: profile.birthDate,
     place: profile.home?.name ?? null,
     sex: profile.sex === "unknown" ? null : profile.sex,

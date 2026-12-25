@@ -51,11 +51,12 @@ function longDate(date: string, locale: PublicLocale): string {
 }
 
 /** How old a panda is today, when its birthday comes and what time it is there. Only a living panda has a today. */
-export function PandaToday({ locale, status, statusDoubt = null, birthDate, deathDate = null, city = null, timeZone }: {
+export function PandaToday({ locale, status, statusDoubt = null, birthDate, birthDoubt = null, deathDate = null, city = null, timeZone }: {
   locale: PublicLocale;
   status: PandaStatus;
   statusDoubt?: Doubt;
   birthDate: string | null;
+  birthDoubt?: Doubt;
   deathDate?: string | null;
   /** Named beside the clock, where nothing else on the page says where it is. */
   city?: string | null;
@@ -74,7 +75,7 @@ export function PandaToday({ locale, status, statusDoubt = null, birthDate, deat
         <div><dt>{t.status}</dt><dd><b>{t.alive}</b><DoubtMark doubt={statusDoubt} locale={locale} /></dd></div>
       ) : null}
       {birthDate && today === null ? (
-        <div><dt><PandaIcon name="cake" />{t.born}</dt><dd><b>{longDate(birthDate, locale)}</b></dd></div>
+        <div><dt><PandaIcon name="cake" />{t.born}</dt><dd><b>{longDate(birthDate, locale)}</b><DoubtMark doubt={birthDoubt} locale={locale} /></dd></div>
       ) : null}
       {birthDate && today !== null ? (
         <>
@@ -82,7 +83,7 @@ export function PandaToday({ locale, status, statusDoubt = null, birthDate, deat
             <dt><PandaIcon name="days" />{t.age}</dt>
             <dd><b>{t.days(dayOfLife(birthDate, today))}</b><span>{t.years(yearsOld(birthDate, today))}</span></dd>
           </div>
-          <div><dt><PandaIcon name="cake" />{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(birthDate, today))}</b></dd></div>
+          <div><dt><PandaIcon name="cake" />{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(birthDate, today))}</b><DoubtMark doubt={birthDoubt} locale={locale} /></dd></div>
         </>
       ) : null}
       {status === "deceased" ? (

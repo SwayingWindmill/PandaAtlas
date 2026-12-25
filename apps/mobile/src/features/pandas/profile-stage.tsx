@@ -91,6 +91,7 @@ export function ProfileStage({ profile, scrollY, onHeight }: { profile: Profile;
             now={today}
             city={pick && pick.placeSlug === home?.slug ? pick.city.zh : null}
             birthDate={birthDate}
+            birthDoubt={profile.birthDoubt}
             deathDate={status === "deceased" ? (profile.deathDate ?? "unknown") : null}
             doubt={profile.statusDoubt}
           />
