@@ -1,10 +1,7 @@
 // The 图鉴 as a personal life list: every panda a fan has met, in the two ways the app knows —
 // 见过 (marked in person) and 认出 (picked out in 每日一猫 or 认脸) — plus the places they have
-// been (去过). One ring counts the pandas met against the published catalog (点亮); each base
-// counts the pandas living there now.
+// been (去过). Each base counts the living pandas whose home it is.
 // Pure functions over API data, so the screen stays a view and the rules are unit tested.
-
-import type { PandaListItem } from "@/features/pandas/pandas";
 
 export type Game = "daily_panda" | "guess_panda";
 
@@ -172,33 +169,16 @@ function sortGroups(groups: Group[]): Group[] {
   );
 }
 
-/** "1 / 2": pandas met out of those living at a base now; null when nobody lives there any more. */
-export function baseProgress(group: Pick<Group, "known" | "members">): string | null {
-  return group.members.length === 0 ? null : `${group.known} / ${group.members.length}`;
+/** The started base with the fewest pandas left to know, or null. */
+export function nearlyKnown(groups: readonly Group[]): Group | null {
+  const left = (group: Group) => group.members.length - group.known;
+  return groups.filter((group) => group.known > 0 && left(group) > 0).sort((a, b) => left(a) - left(b) || b.known - a.known)[0] ?? null;
 }
 
-/** Whole percent of living residents known at a base (0 when none known or empty; at least 1% when >= 1 known). */
-export function basePercent(group: Pick<Group, "known" | "members">): number {
-  return catalogPercent(group.known, group.members.length);
-}
-
-/** Picks a base's lead resident avatar, preferring the first resident with a reviewed full-bleed cover. */
-export function pickBaseLeadPandaId(
-  memberIds: readonly string[],
-  byId: ReadonlyMap<string, Pick<PandaListItem, "id" | "hasFullBleedCover">>,
-): string | null {
-  if (memberIds.length === 0) return null;
-  for (const id of memberIds) {
-    if (byId.get(id)?.hasFullBleedCover) return id;
-  }
-  return memberIds[0] ?? null;
-}
-
-/**
- * 点亮: the share of the published catalog the fan has met, as a whole percent rounded down, so the
- * ring never claims more than is true; any panda met shows at least 1%.
- */
-export function catalogPercent(met: number, total: number): number {
-  if (total <= 0 || met <= 0) return 0;
-  return Math.min(100, Math.max(1, Math.floor((met / total) * 100)));
+/** What stands under a face on the wall: the way the fan met it, or the day in a view of only one way. */
+export function wallNote(entry: LifeEntry, filter: Filter, thisYear: string): string {
+  const met = filter === "recognized" ? entry.recognized : filter === "seen" ? entry.seen : null;
+  if (!met) return entry.seen ? "见过" : "认出";
+  const [year] = met.on.split("-");
+  return year === thisYear ? monthDay(met.on) : `${year}年${monthDay(met.on)}`;
 }

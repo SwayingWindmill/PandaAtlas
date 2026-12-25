@@ -62,7 +62,7 @@ export default function MilestonesScreen() {
     return (
       <Page title="里程碑">
         <ScreenState
-          message="里程碑已关闭，图鉴、那年今天和时间线里也不再标出。"
+          message="里程碑已关闭，那年今天和时间线里也不再标出。"
           actionLabel="打开里程碑"
           onAction={() => {
             tapHaptic();

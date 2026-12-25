@@ -399,7 +399,7 @@ export function isCubDay(memory: Pick<Memory, "kind">): boolean {
 
 /** Where a memory's line under the sentence says it comes from, when it has no published source. */
 export function ownRecord(memory: Memory): string | null {
-  if (memory.kind === "seen" || memory.kind === "recognized") return "来自你的图鉴";
+  if (memory.kind === "seen" || memory.kind === "recognized") return "来自你认识的熊猫";
   if (memory.kind === "visit") return "来自你的到访记录";
   if (isCubDay(memory) && memory.sourceIds.length === 0) return "按资料卡的出生日期推算";
   if (memory.sourceIds.length === 0) return "来自资料卡，这一条还没有单独的出处";

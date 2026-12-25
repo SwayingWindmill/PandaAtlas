@@ -19,7 +19,7 @@ test("a signed-in fan follows a panda and marks it seen, and both survive a relo
   await expect(screen.getByText(`见过　${todayLabel()}`)).toBeVisible();
 
   await app.open("/me");
-  await expect(screen.getByLabel("关注 1 只")).toBeVisible();
+  await expect(screen.getByRole("link", "我的关注，1 只")).toBeVisible();
   await app.open("/following");
   await expect(screen.getByRole("button", new RegExp(`^${panda.name}`))).toBeVisible();
 
@@ -30,7 +30,7 @@ test("a signed-in fan follows a panda and marks it seen, and both survive a relo
   await expect(screen.getByRole("button", `记下见过${panda.name}`)).toBeVisible();
 
   await app.open("/me");
-  await expect(screen.getByRole("link", "还没有关注的熊猫，去找熊猫")).toBeVisible();
+  await expect(screen.getByRole("link", { name: "我的关注", exact: true })).toBeVisible();
 });
 
 test("a signed-out guest follows and marks a panda seen locally, survives reload, and syncs upon sign-in", async ({ app, screen, browser }) => {
@@ -46,12 +46,12 @@ test("a signed-out guest follows and marks a panda seen locally, survives reload
   await expect(screen.getByText(`见过　${todayLabel()}`)).toBeVisible();
 
   await app.open("/me");
-  await expect(screen.getByLabel("关注 1 只")).toBeVisible();
+  await expect(screen.getByRole("link", "我的关注，1 只")).toBeVisible();
 
-  await screen.getByRole("button", "绑定同步").tap();
+  await screen.getByRole("button", "登录").tap();
   await enterCode(screen, testEmail("guest-sync"));
   await expect(screen.getByRole("button", "改名字")).toBeVisible();
-  await expect(screen.getByLabel("关注 1 只")).toBeVisible();
+  await expect(screen.getByRole("link", "我的关注，1 只")).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByRole("button", `已关注${panda.name}，点按取消`)).toBeVisible();

@@ -280,7 +280,7 @@ export function SouvenirTicket({
               </Text>
               {allSeenAtVenue ? (
                 <Text variant="footnote" className="font-semibold text-primary">
-                  全部收入图鉴
+                  这里的你都认识了
                 </Text>
               ) : extraCount > 0 ? (
                 <Text variant="footnote" className="text-muted-foreground tabular-nums">

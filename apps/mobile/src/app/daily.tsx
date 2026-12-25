@@ -89,7 +89,7 @@ export default function DailyPandaScreen() {
             <View className="flex-row items-center justify-center gap-hair-gap">
               <Icon icon={Check} size="footnote" tone="tint" />
               <Text variant="footnote" className="text-primary">
-                已收进图鉴
+                已加入认识的熊猫
               </Text>
             </View>
           ) : null}
@@ -103,7 +103,7 @@ export default function DailyPandaScreen() {
           ) : null}
           {savedToBook && signedOut ? (
             <Button variant="plain" onPress={() => router.push("/sign-in")}>
-              <Text>绑定邮箱同步图鉴</Text>
+              <Text>登录，换了手机也在</Text>
             </Button>
           ) : null}
           <Text variant="footnote" className="text-center text-muted-foreground">

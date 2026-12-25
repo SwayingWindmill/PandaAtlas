@@ -335,7 +335,7 @@ export default function FindScreen() {
             case "year":
               return <YearRow row={item} />;
             case "faces":
-              return <WallRow row={item} columns={columns} />;
+              return <WallRow pandas={item.pandas} columns={columns} />;
             case "result":
               return (
                 <View className="px-gutter" style={PAGE_COLUMN}>

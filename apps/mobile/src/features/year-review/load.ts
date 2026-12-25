@@ -13,9 +13,8 @@ export interface YearReviewData {
   review: YearReview;
   pandas: ReadonlyMap<string, PandaListItem>;
   placeNames: ReadonlyMap<string, string>;
-  /** Pandas met in all (the 图鉴's 点亮) and every published panda. */
+  /** Pandas met in all, not only this year. */
   met: number;
-  catalog: number;
 }
 
 async function loadYearReview(year: number, today: string): Promise<YearReviewData> {
@@ -40,7 +39,6 @@ async function loadYearReview(year: number, today: string): Promise<YearReviewDa
     pandas: new Map(index.map((panda) => [panda.id, panda])),
     placeNames,
     met,
-    catalog: index.length,
   };
 }
 

@@ -1,19 +1,22 @@
 import { memo } from "react";
-import { FlatList, Pressable, View, useWindowDimensions } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 
 import { Chip } from "@/components/chip";
 import { Chevron } from "@/components/grouped-list";
 import { SideStrip } from "@/components/side-strip";
 import { Text } from "@/components/ui/text";
 import { ACTIVITY } from "@/features/my-panda/my-panda";
-import { FACE_CELL, Face } from "@/features/pandas/face";
+import { FACE_CELL, Face, type FaceLook } from "@/features/pandas/face";
+import { FaceStrip } from "@/features/pandas/face-strip";
 import type { PandaListItem } from "@/features/pandas/pandas";
-import { PAGE_COLUMN, PAGE_MAX_WIDTH, GUTTER, pageColumn } from "@/lib/surface";
+import { PAGE_COLUMN, pageColumn } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 import type { FaceFilter, FindRow } from "./rows";
 
 type Row<K extends FindRow["kind"]> = Extract<FindRow, { kind: K }>;
+
+const lifeNote = ({ deceased }: PandaListItem): FaceLook => (deceased ? { note: "已离世" } : {});
 
 /** Black where it is dark. In the dark theme the page is black already, so the places with daylight are the lighter ones. */
 const NIGHT = "bg-black";
@@ -32,35 +35,6 @@ export function ClockRow({ row: { city, time, activity, dark } }: { row: Row<"cl
         </Text>
       </View>
     </View>
-  );
-}
-
-/** A row of faces to look through sideways. Only those near the screen are drawn. */
-function Faces({ pandas, label, onDark, birthdays }: { pandas: readonly PandaListItem[]; label: string; onDark?: boolean; birthdays?: ReadonlySet<string> }) {
-  const { width } = useWindowDimensions();
-  // The row starts at the column and runs on to the edge of the window.
-  const edge = Math.max(GUTTER, (width - PAGE_MAX_WIDTH) / 2 + GUTTER);
-  return (
-    <FlatList
-      horizontal
-      data={pandas}
-      keyExtractor={(panda) => panda.id}
-      initialNumToRender={Math.ceil(width / FACE_CELL) + 1}
-      showsHorizontalScrollIndicator={false}
-      accessibilityLabel={label}
-      contentContainerClassName="gap-stack-tight"
-      contentContainerStyle={{ paddingHorizontal: edge }}
-      renderItem={({ item }) => (
-        <Face
-          id={item.id}
-          slug={item.slug}
-          name={item.name}
-          note={birthdays?.has(item.id) ? "今天生日" : !birthdays && item.deceased ? "已离世" : null}
-          ringed={birthdays?.has(item.id)}
-          onDark={onDark}
-        />
-      )}
-    />
   );
 }
 
@@ -88,7 +62,12 @@ export function HomeRow({ row: { home, dark, birthdays }, onOpen }: { row: Row<"
         </View>
         {onOpen ? <Chevron /> : null}
       </Pressable>
-      <Faces pandas={home.pandas} label={`住在${home.name}的熊猫`} onDark={dark === true} birthdays={birthdays} />
+      <FaceStrip
+        pandas={home.pandas}
+        label={`住在${home.name}的熊猫`}
+        onDark={dark === true}
+        look={({ id }) => (birthdays.has(id) ? { note: "今天生日", ringed: true } : {})}
+      />
     </View>
   );
 }
@@ -104,7 +83,7 @@ export function YearRow({ row: { year, pandas } }: { row: Row<"year"> }) {
           {`${pandas.length} 只`}
         </Text>
       </View>
-      <Faces pandas={pandas} label={`${year} 年出生的熊猫`} />
+      <FaceStrip pandas={pandas} label={`${year} 年出生的熊猫`} look={lifeNote} />
     </View>
   );
 }
@@ -115,12 +94,13 @@ export function useWallColumns(): number {
   return Math.max(2, Math.floor(pageColumn(width) / (FACE_CELL * Math.min(fontScale, 1.6))));
 }
 
-export const WallRow = memo(function WallRow({ row, columns }: { row: Row<"faces">; columns: number }) {
+/** One row of the wall. `look` must keep its identity between renders, or every row is drawn again. */
+export const WallRow = memo(function WallRow({ pandas, columns, look = lifeNote }: { pandas: readonly PandaListItem[]; columns: number; look?: (panda: PandaListItem) => FaceLook }) {
   const { width } = useWindowDimensions();
   return (
     <View className="flex-row px-gutter pb-inset" style={PAGE_COLUMN}>
-      {row.pandas.map((panda) => (
-        <Face key={panda.id} id={panda.id} slug={panda.slug} name={panda.name} note={panda.deceased ? "已离世" : null} width={pageColumn(width) / columns} />
+      {pandas.map((panda) => (
+        <Face key={panda.id} id={panda.id} slug={panda.slug} name={panda.name} width={pageColumn(width) / columns} {...look(panda)} />
       ))}
     </View>
   );
