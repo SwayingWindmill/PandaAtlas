@@ -28,6 +28,7 @@ import { useLearningCatalog } from "@/features/learning/use-catalog";
 import { loadPandaIndex } from "@/features/pandas/pandas";
 import { useSession } from "@/features/session/session";
 import { type StoryPhoto, useStoryPhotos } from "@/features/today/story-photos";
+import { openRoute } from "@/lib/open-route";
 import { authedApi } from "@/lib/api";
 import { loadLineage } from "@/lib/public-data";
 import { RADIUS } from "@/lib/surface";
@@ -209,7 +210,7 @@ function ChallengeTile({
     <PressScale
       role="button"
       accessibilityLabel={accessibilityLabel}
-      onPress={() => router.push(href)}
+      onPress={() => openRoute(href)}
       containerStyle={single ? undefined : { flex: 1 }}
     >
       <View

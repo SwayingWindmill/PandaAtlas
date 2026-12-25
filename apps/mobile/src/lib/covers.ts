@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
@@ -56,6 +56,13 @@ async function loadCoverStore(): Promise<Map<string, string | null>> {
   return hydratePromise;
 }
 
+/** Remembers who each cover is from. It is not kept for offline use. */
+function rememberCredits(items: readonly { pandaId: string; attributionText?: string | null }[]): void {
+  for (const { pandaId, attributionText } of items) {
+    queryClient.setQueryData(["public", "panda-cover-credit", pandaId], attributionText ?? null);
+  }
+}
+
 /** Persists `pandaId -> url | null` into AsyncStorage so resident thumbnails render when offline. */
 export function saveOfflineCovers(entries: ReadonlyMap<string, string | null>): Promise<void> {
   if (entries.size === 0) return saveChain;
@@ -90,6 +97,7 @@ export async function fetchAndCachePandaCovers(pandaIds: readonly string[]): Pro
     const chunk = uniqueIds.slice(start, start + BATCH);
     const { data, error } = await api.GET("/api/v2/panda-covers", { params: { query: { ids: chunk.join(",") } } });
     if (error || !data) throw new Error("Covers unavailable");
+    rememberCredits(data.items);
     const batchUrls = new Map(data.items.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
     for (const id of chunk) {
       const url = batchUrls.get(id) ?? null;
@@ -134,6 +142,7 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
     try {
       const { data, error } = await api.GET("/api/v2/panda-covers", { params: { query: { ids: chunk.join(",") } } });
       if (error || !data) throw new Error("Covers unavailable");
+      rememberCredits(data.items);
       const found = new Map(data.items.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
       for (const id of chunk) {
         const url = found.get(id) ?? null;
@@ -170,6 +179,7 @@ function flush() {
     void api.GET("/api/v2/panda-covers", { params: { query: { ids: ids.join(",") } } })
       .then(({ data }) => {
         if (!data) throw new Error("Covers unavailable");
+        rememberCredits(data.items);
         const found = new Map(data.items.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
         const persist = new Map<string, string | null>();
         for (const [id, waiters] of chunk) {
@@ -215,5 +225,11 @@ export function usePandaCover(pandaId: string | undefined): string | null {
     staleTime: COVER_STALE_TIME,
     networkMode: "always",
   });
+  return data ?? null;
+}
+
+/** Who the cover is from, once `usePandaCover` has fetched it. Null when that is not known, as offline. */
+export function usePandaCoverCredit(pandaId: string): string | null {
+  const { data } = useQuery<string | null>({ queryKey: ["public", "panda-cover-credit", pandaId], queryFn: skipToken });
   return data ?? null;
 }

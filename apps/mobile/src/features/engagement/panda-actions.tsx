@@ -153,7 +153,7 @@ export function PandaActions({
         disabled={mine === null}
         onPress={() => {
           if (isMine) {
-            router.navigate("/");
+            router.dismissTo("/");
             return;
           }
           successHaptic();

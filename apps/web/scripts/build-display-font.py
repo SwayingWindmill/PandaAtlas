@@ -66,6 +66,6 @@ if __name__ == "__main__":
     fonts = WEB / "public" / "fonts"
     names = published_names()
     write(sys.argv[1], LATIN, fonts / "zhipanda-display-latin.woff2")
-    write(sys.argv[1], names | source_characters(WEB / "app", WEB / "components", WEB / "features"), fonts / "zhipanda-display-cjk.woff2")
+    write(sys.argv[1], names | source_characters(WEB / "app", WEB / "components", WEB / "features", WEB.parents[1] / "packages" / "my-panda" / "src"), fonts / "zhipanda-display-cjk.woff2")
     # The app sets no weight on this font, so a question mark from the system face would come out thin.
     write(sys.argv[1], LATIN | names | common_characters() | set("？！") | source_characters(MOBILE / "src"), MOBILE / "assets" / "fonts" / "zhipanda-display.ttf")

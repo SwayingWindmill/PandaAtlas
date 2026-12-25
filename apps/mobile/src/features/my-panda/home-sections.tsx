@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { visitorDay } from "@zhipanda/my-panda";
+import { Image } from "expo-image";
 import { type Href, router } from "expo-router";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { Chevron } from "@/components/grouped-list";
+import { PandaFace } from "@/components/panda-face";
 import { PandaThumb } from "@/components/panda-thumb";
 import { PressScale } from "@/components/press-scale";
 import { RemoteImage } from "@/components/remote-image";
@@ -16,12 +18,14 @@ import { questionQueryOptions } from "@/features/guess/guess";
 import { useRound } from "@/features/guess/round";
 import { openPanda } from "@/features/pandas/panda-row";
 import type { PandaListItem } from "@/features/pandas/pandas";
+import { usePandaCover, usePandaCoverCredit } from "@/lib/covers";
 import { HAIRLINE } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 import { nextBirthdays } from "./my-panda";
 import { useNow } from "./store";
 
+const MARK = require("../../../assets/images/splash-icon.png");
 const FACE = 72;
 const RING = 3;
 /** Faces in one row; more than this and the row stops being something to look through. */
@@ -51,7 +55,15 @@ export function FaceTeaser() {
   );
 }
 
-function Face({ id, slug, name, note, spoken, ringed = false }: { id: string; slug: string; name: string; note?: string; spoken: string; ringed?: boolean }) {
+/** A face the page picked, not the fan: our mark stands in for a photo from Pandapia or of unknown source. */
+function PickedFace({ id }: { id: string }) {
+  const cover = usePandaCover(id);
+  const credit = usePandaCoverCredit(id);
+  if (cover && credit && !/pandapia/i.test(credit)) return <PandaFace url={cover} focus={null} size={FACE} />;
+  return <Image source={MARK} style={{ width: FACE, height: FACE }} contentFit="contain" accessible={false} />;
+}
+
+function Face({ id, slug, name, note, spoken, picked = false, ringed = false }: { id: string; slug: string; name: string; note?: string; spoken: string; picked?: boolean; ringed?: boolean }) {
   return (
     <PressScale
       role="link"
@@ -61,7 +73,7 @@ function Face({ id, slug, name, note, spoken, ringed = false }: { id: string; sl
       style={{ width: FACE + RING * 4 }}
     >
       <View className={cn("rounded-full", ringed ? "border-pink" : "border-transparent")} style={{ borderWidth: RING, padding: RING }}>
-        <PandaThumb pandaId={id} name={name} size={FACE} />
+        {picked ? <PickedFace id={id} /> : <PandaThumb pandaId={id} name={name} size={FACE} />}
       </View>
       <Text variant="subheadline" className="text-center font-semibold" numberOfLines={1}>
         {name}
@@ -101,6 +113,7 @@ export function BirthdayFaces({ pandas }: { pandas: readonly PandaListItem[] }) 
               name={panda.name}
               note={when}
               spoken={`${panda.name}，${when} ${age} 岁`}
+              picked
               ringed={inDays === 0}
             />
           );

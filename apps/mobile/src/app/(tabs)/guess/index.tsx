@@ -47,6 +47,13 @@ type Load =
 
 const TITLE = "这是谁？";
 
+/** The choice made and, once sent, what it came to. It belongs to one question: a refresh can bring another. */
+interface Answered {
+  questionId: string;
+  chosen: string;
+  outcome: GuessOutcome | null;
+}
+
 type Level = "any" | GuessDifficulty;
 
 type Probes = Partial<Record<GuessDifficulty, LevelProbe>>;
@@ -91,7 +98,7 @@ function pairs<T>(items: readonly T[]): T[][] {
 function MoreGames() {
   return (
     <ListSection>
-      <ListCell label="更多玩法" href="/play" last />
+      <ListCell label="更多玩法" role="link" href="/play" last />
     </ListSection>
   );
 }
@@ -100,8 +107,7 @@ export default function GuessScreen() {
   const colors = useIOSColors();
   const { state: session } = useSession();
   const round = useRound();
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<GuessOutcome | null>(null);
+  const [answered, setAnswered] = useState<Answered | null>(null);
   const [answerFailed, setAnswerFailed] = useState(false);
   const [level, setLevel] = useState<Level>("any");
   const [emptyLevels, setEmptyLevels] = useState<Probes>({});
@@ -109,6 +115,9 @@ export default function GuessScreen() {
   const checks = useQuery(levelChecksQueryOptions());
   const drawn = useQuery(questionQueryOptions(level === "any" ? undefined : level, round));
   const empty = drawn.error instanceof NoQuestionError;
+  const current = answered?.questionId === drawn.data?.questionId ? answered : null;
+  const chosen = current?.chosen ?? null;
+  const outcome = current?.outcome ?? null;
   const load: Load = drawn.data
     ? { status: "ready", question: drawn.data }
     : drawn.isError
@@ -128,27 +137,27 @@ export default function GuessScreen() {
   function changeLevel(value: Level) {
     if (value === level) return;
     selectionHaptic();
-    setChosen(null);
-    setOutcome(null);
+    setAnswered(null);
     setAnswerFailed(false);
     setLevel(value);
   }
 
   function choose(question: GuessQuestion, pandaId: string) {
     if (chosen || drawn.isPlaceholderData) return;
-    setChosen(pandaId);
+    const { questionId } = question;
+    setAnswered({ questionId, chosen: pandaId, outcome: null });
     setAnswerFailed(false);
-    answerQuestion(question.questionId, pandaId, session.status === "signedIn")
+    answerQuestion(questionId, pandaId, session.status === "signedIn")
       .then((result) => {
         if (result.correct) successHaptic();
         else selectionHaptic();
-        setOutcome(result);
+        setAnswered((now) => (now?.questionId === questionId ? { ...now, outcome: result } : now));
         if (session.status === "signedOut") {
           void recordGuestGame(result.answerPandaId, "guess_panda", localToday()).catch(() => undefined);
         }
       })
       .catch(() => {
-        setChosen(null);
+        setAnswered((now) => (now?.questionId === questionId ? null : now));
         setAnswerFailed(true);
       });
   }
@@ -265,8 +274,7 @@ export default function GuessScreen() {
           <View className="gap-stack-tight pt-stack-tight">
             <Button
               onPress={() => {
-                setChosen(null);
-                setOutcome(null);
+                setAnswered(null);
                 nextRound();
               }}
             >

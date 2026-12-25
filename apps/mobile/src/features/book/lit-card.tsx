@@ -110,7 +110,7 @@ export function LitCard({
                   <Text variant="footnote" style={{ color: IOS.dark.secondaryLabel }} role="none">
                     {item.label}
                   </Text>
-                  <Text variant="headline" className="font-display text-on-media tabular-nums" role="none">
+                  <Text variant="headline" className="font-display font-normal text-on-media tabular-nums" role="none">
                     {`${item.value.toLocaleString("zh-CN")} ${item.unit}`}
                   </Text>
                 </View>

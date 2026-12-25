@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { HomePick } from "@zhipanda/my-panda";
-import { StatusBar } from "expo-status-bar";
-import { router, useIsFocused } from "expo-router";
+import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
 import { AccessibilityInfo, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -13,10 +12,12 @@ import { PandaFace } from "@/components/panda-face";
 import { RemoteImage } from "@/components/remote-image";
 import { Text } from "@/components/ui/text";
 import { semantic } from "@/design/tokens";
+import { useMilestonesOn } from "@/features/milestones/prefs";
+import { isCubDay } from "@/features/on-this-day/on-this-day";
 import { openPanda } from "@/features/pandas/panda-row";
 import { type PandaListItem, placeName, placesQueryOptions } from "@/features/pandas/pandas";
 import { longDate, photosQueryOptions, profileQueryOptions } from "@/features/pandas/profile";
-import { usePandaCover } from "@/lib/covers";
+import { usePandaCover, usePandaCoverCredit } from "@/lib/covers";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { PAGE_COLUMN } from "@/lib/surface";
 import { cn } from "@/lib/utils";
@@ -131,15 +132,18 @@ function PandaPortrait({
   const cover = usePandaCover(pick?.photoId ? undefined : panda.id);
   const photo = pick?.photoId ? profile?.photos.find((item) => item.id === pick.photoId) : profile?.photos[0];
   const url = photo?.url ?? cover;
+  const coverCredit = usePandaCoverCredit(panda.id);
+  const credit = photo ? (photo.creator ?? photo.source) : coverCredit;
   const ground = pick?.ground ?? semantic.color.light.button;
   const height = Math.round(Math.min(windowHeight * (over ? 0.42 : 0.56), width * 1.25));
 
   const place = panda.placeId ? places?.get(panda.placeId) : undefined;
   const lives = place && place.placeType !== "coarse_location" ? placeName(place) : null;
   const { age, clock } = pandaNow(panda, place, now);
+  const milestonesOn = useMilestonesOn();
   const mates = panda.alive ? birthdayMates(panda, pandas) : [];
   // Its birthday is told by the count below, so only the other things that happened on this day are said here.
-  const memory = panda.alive ? profile?.memories.find((item) => item.kind !== "birthday") : undefined;
+  const memory = panda.alive ? profile?.memories.find((item) => item.kind !== "birthday" && (milestonesOn || !isCubDay(item))) : undefined;
   const line = [
     panda.alive && lives ? `住在${lives}。` : null,
     mates.length > 0 ? `跟${mates.join("、")}同一天生日。` : null,
@@ -207,9 +211,9 @@ function PandaPortrait({
           </View>
         ) : null}
         <View className="flex-row flex-wrap gap-row">{children}</View>
-        {photo?.creator || photo?.source ? (
+        {url && credit ? (
           <Text variant="footnote" className="text-on-media">
-            {`照片来自 ${photo.creator ?? photo.source}`}
+            {`照片来自 ${credit}`}
           </Text>
         ) : null}
         {!hasPhoto ? (
@@ -223,36 +227,30 @@ function PandaPortrait({
 }
 
 /** The top of the home page: the fan's own panda, or the question which one it is. */
-export function MyPandaHero({ mine, pandas, pastHero, onSwap }: {
+export function MyPandaHero({ mine, pandas, onSwap }: {
   mine: PandaListItem | null;
   pandas: readonly PandaListItem[];
-  pastHero: boolean;
   onSwap: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const focused = useIsFocused();
-  const [changing, setChanging] = useState(false);
+  // The panda being swapped, so choosing another one on its own page ends the swap too.
+  const [swappingId, setSwappingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const suggestions = suggestedPandas(pandas);
   const selected = suggestions.find(({ panda }) => panda.id === selectedId) ?? suggestions[0];
-  // The photo runs under the status bar. A tab that is out of sight must not keep the clock white.
-  const statusBar = focused && !pastHero ? <StatusBar style="light" /> : null;
 
-  if (mine && !changing) {
+  if (mine && swappingId !== mine.id) {
     return (
-      <>
-        {statusBar}
-        <PandaPortrait panda={mine} pick={pickOf(mine.slug)} pandas={pandas}>
-          <HeroButton primary label={`看看${/^[A-Za-z0-9]/.test(mine.name) ? " " : ""}${mine.name}`} onPress={() => openPanda(mine.slug)} />
-          <HeroButton
-            label="换一只"
-            onPress={() => {
-              setChanging(true);
-              onSwap();
-            }}
-          />
-        </PandaPortrait>
-      </>
+      <PandaPortrait panda={mine} pick={pickOf(mine.slug)} pandas={pandas}>
+        <HeroButton primary label={`看看${/^[A-Za-z0-9]/.test(mine.name) ? " " : ""}${mine.name}`} onPress={() => openPanda(mine.slug)} />
+        <HeroButton
+          label="换一只"
+          onPress={() => {
+            setSwappingId(mine.id);
+            onSwap();
+          }}
+        />
+      </PandaPortrait>
     );
   }
 
@@ -281,37 +279,36 @@ export function MyPandaHero({ mine, pandas, pastHero, onSwap }: {
   const others = (
     <>
       <HeroButton label="从全部熊猫里选" onPress={() => router.push("/find")} />
-      {mine ? <HeroButton label="不换了" onPress={() => setChanging(false)} /> : null}
+      {mine ? <HeroButton label="不换了" onPress={() => setSwappingId(null)} /> : null}
     </>
   );
 
-  return (
-    <>
-      {statusBar}
-      {selected ? (
-        <PandaPortrait panda={selected.panda} pick={selected.pick} pandas={pandas} over={question}>
-          <HeroButton
-            primary
-            icon={Heart}
-            label="就是它"
-            onPress={() => {
-              successHaptic();
-              chooseMyPanda(selected.panda);
-              setChanging(false);
-              onSwap();
-              AccessibilityInfo.announceForAccessibility(`${selected.panda.name}是你的熊猫了`);
-            }}
-          />
+  if (!selected) {
+    return (
+      <View className="bg-black pb-section">
+        {question}
+        <View className="flex-row flex-wrap gap-row px-gutter" style={PAGE_COLUMN}>
           {others}
-        </PandaPortrait>
-      ) : (
-        <View className="bg-black pb-section">
-          {question}
-          <View className="flex-row flex-wrap gap-row px-gutter" style={PAGE_COLUMN}>
-            {others}
-          </View>
         </View>
-      )}
-    </>
+      </View>
+    );
+  }
+
+  return (
+    <PandaPortrait panda={selected.panda} pick={selected.pick} pandas={pandas} over={question}>
+      <HeroButton
+        primary
+        icon={Heart}
+        label="就是它"
+        onPress={() => {
+          successHaptic();
+          chooseMyPanda(selected.panda);
+          setSwappingId(null);
+          onSwap();
+          AccessibilityInfo.announceForAccessibility(`${selected.panda.name}是你的熊猫了`);
+        }}
+      />
+      {others}
+    </PandaPortrait>
   );
 }

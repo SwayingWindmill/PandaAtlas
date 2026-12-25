@@ -29,6 +29,7 @@ import {
 import { useMonthThemes } from "@/features/challenges/month-themes";
 import { saveChallengeState, useChallengeState } from "@/features/challenges/prefs";
 import { localToday } from "@/features/engagement/seen";
+import { openRoute } from "@/lib/open-route";
 import { tapHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +123,7 @@ function TaskRow({
       <Pressable
         role="link"
         accessibilityHint="打开对应页面"
-        onPress={() => router.push(href)}
+        onPress={() => openRoute(href)}
         className="min-h-13 min-w-0 flex-1 flex-row items-center gap-row pr-inset active:opacity-60"
       >
         <Text variant="body" className={cn("min-w-0 flex-1", on ? "text-muted-foreground" : "font-semibold")}>

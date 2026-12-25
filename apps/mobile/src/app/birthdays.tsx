@@ -60,7 +60,7 @@ function WeekStrip({ today, week }: { today: string; week: WeekBirthday[] }) {
             <Text variant="footnote" className={cn("font-semibold", isToday ? "text-background" : "text-muted-foreground")}>
               {WEEKDAY[new Date(`${date}T00:00:00Z`).getUTCDay()]}
             </Text>
-            <Text variant="headline" className={cn("font-display tabular-nums", isToday && "text-background")}>
+            <Text variant="headline" className={cn("font-display font-normal tabular-nums", isToday && "text-background")}>
               {Number(date.slice(8, 10))}
             </Text>
             <View

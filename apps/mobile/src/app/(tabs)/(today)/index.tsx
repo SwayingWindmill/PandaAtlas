@@ -1,7 +1,9 @@
-import { useScrollToTop } from "expo-router/react-navigation";
 import { useQuery } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
+import { useScrollToTop } from "expo-router/react-navigation";
+import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
-import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, type ScrollViewInstance, View } from "react-native";
+import { type NativeScrollEvent, type NativeSyntheticEvent, Platform, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LoadFailed } from "@/components/load-failed";
@@ -18,6 +20,9 @@ import { PAGE_COLUMN } from "@/lib/surface";
 export default function MyPandaScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useBottomClearance();
+  const focused = useIsFocused();
+  // The native tab bar makes iOS inset this scroll view by the status bar. The photo is pulled up under it.
+  const top = Platform.OS === "ios" ? insets.top : 0;
   const refreshControl = usePullToRefresh();
   const scroll = useRef<ScrollViewInstance>(null);
   useScrollToTop(scroll);
@@ -27,28 +32,31 @@ export default function MyPandaScreen() {
   const { data: pandas, isError, refetch } = useQuery(pandaIndexQueryOptions());
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    setPastHero(event.nativeEvent.contentOffset.y > heroHeight - insets.top);
+    setPastHero(event.nativeEvent.contentOffset.y > heroHeight - top - insets.top);
   }
 
   // A panda that is no longer published leaves the question open again.
   const mine = (stored?.panda && pandas?.find((panda) => panda.id === stored.panda?.id)) || null;
 
+  const failed = isError && !pandas;
   return (
     <>
-      {pastHero ? <StatusBarCover /> : null}
+      {pastHero ? <StatusBarCover ios /> : null}
+      {/* A tab that is out of sight must not keep the clock white. */}
+      {focused && !pastHero && !failed ? <StatusBar style="light" /> : null}
       <ScrollView
         ref={scroll}
         className="flex-1 bg-background"
-        contentInsetAdjustmentBehavior="never"
+        contentInsetAdjustmentBehavior="automatic"
         refreshControl={refreshControl}
         onScroll={onScroll}
         scrollEventThrottle={64}
         contentContainerStyle={{ paddingBottom: bottom }}
       >
-        <View onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
+        <View style={{ marginTop: -top }} onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
           {stored && pandas ? (
-            <MyPandaHero mine={mine} pandas={pandas} pastHero={pastHero} onSwap={() => scroll.current?.scrollTo({ y: 0, animated: true })} />
-          ) : isError && !pandas ? (
+            <MyPandaHero mine={mine} pandas={pandas} onSwap={() => scroll.current?.scrollTo({ y: -top, animated: true })} />
+          ) : failed ? (
             <View className="px-gutter" style={[PAGE_COLUMN, { paddingTop: insets.top + 24 }]}>
               <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} />
             </View>

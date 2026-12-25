@@ -11,6 +11,7 @@ on:
       - "apps/web/**"
       - "services/api/**"
       - "packages/api-client/**"
+      - "packages/my-panda/**"
       - "infra/supabase/migrations/**"
       - "package.json"
       - "package-lock.json"
