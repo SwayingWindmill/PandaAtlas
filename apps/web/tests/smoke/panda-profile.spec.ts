@@ -7,7 +7,7 @@ test("a panda page shows the panda today, its life, its photos and where the fac
 
   await expect(page.getByRole("heading", { level: 1, name: "美香" })).toBeVisible();
   await expect(page.getByTestId("panda-photo").getByRole("img", { name: "美香的照片 1" })).toBeVisible();
-  await expect(page.getByTestId("panda-photo")).toContainText("摄影 Fixture Photographer");
+  await expect(page.getByTestId("panda-photo")).toContainText("照片来自 Fixture Photographer");
   await expect(page.getByText("28 岁")).toBeVisible();
   await expect(page.getByText("就是今天")).toBeVisible();
 
