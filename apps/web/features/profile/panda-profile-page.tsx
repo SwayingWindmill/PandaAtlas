@@ -35,7 +35,7 @@ const copy = {
     meaning: (text: string) => `名字的意思是“${text}”`,
     nicknames: (names: string[]) => `也叫${names.join("、")}`,
     photo: (name: string, number: number) => `${name}的照片 ${number}`,
-    credit: (name: string) => `摄影 ${name}`,
+    credit: (name: string) => `照片来自 ${name}`,
     source: "看原图出处",
     noPhoto: (name: string) => `还没有${name}的照片`,
     family: (name: string) => `${name}的一家`,

@@ -52,6 +52,7 @@ test("one choice is added to another and taken away again, without JavaScript", 
   await page.getByRole("link", { name: "Male", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/pandas\?sex=male$/);
   await expect(pandas).toHaveCount(3);
+  await expect(page.getByText(/so they are missing here/)).toBeVisible();
   await page.getByRole("link", { name: "Deceased", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/pandas\?status=deceased&sex=male$/);
   await expect(page.getByText("1 panda found")).toBeVisible();

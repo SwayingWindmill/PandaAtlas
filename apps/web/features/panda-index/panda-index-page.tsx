@@ -32,8 +32,8 @@ const copy = {
     list: "全部",
     listed: "这里只列了名单上写明住处的熊猫，其他的可以在“全部”里找。",
     undated: (count: number) => `名单上还有 ${count} 只没写出生年份，有些在资料页里能看到。`,
-    statusNote: "有些熊猫只在资料页里写明是否在世，这里筛不出来。",
-    credit: (name: string) => `摄影 ${name}`,
+    filterNote: "有些熊猫的性别、是否在世只写在资料页里，这里筛不出来。",
+    credit: (name: string) => `照片来自 ${name}`,
     aliveTitle: "在世的熊猫",
     deceasedTitle: "已离世的熊猫",
     comma: "，",
@@ -73,7 +73,7 @@ const copy = {
     list: "All",
     listed: "Only pandas whose home is given in the list are shown here. Look for the others under “All”.",
     undated: (count: number) => `The list gives no year of birth for ${count} more. Some of their profiles do.`,
-    statusNote: "Some pandas are only marked as living or deceased on their own profile, so they are missing here.",
+    filterNote: "For some pandas, only their own profile gives their sex or says whether they are alive, so they are missing here.",
     credit: (name: string) => `Photo: ${name}`,
     aliveTitle: "Living pandas",
     deceasedTitle: "Deceased pandas",
@@ -242,7 +242,7 @@ function List({ content, query, everyone, faces, locale, t }: {
         <div className={everyone && !query.status && !query.sex ? "sr-only" : undefined}>
           <h2 id="index-list-title" className={title ? undefined : "sr-only"}>{title ?? t.list}</h2>
           <p data-testid="index-found">{t.found(result.total)}</p>
-          {query.status ? <p className={styles.small}>{t.statusNote}</p> : null}
+          {query.status || query.sex ? <p className={styles.small}>{t.filterNote}</p> : null}
           {place ? <Link href={`/${locale}/places/${place.slug}` as Route} className={page.quiet}><PandaIcon name="pin" />{t.placeLink}</Link> : null}
           {nearYears.map((year) => (
             <Link key={year} href={pandaIndexHref(locale, { view: "list", born: year }) as Route} className={page.quiet}>{t.earlier(year)}</Link>

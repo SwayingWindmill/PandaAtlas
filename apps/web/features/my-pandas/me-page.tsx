@@ -37,7 +37,7 @@ const copy = {
     open: (name: string) => `看看${name}`,
     change: "换一只",
     livesAt: (place: string) => `住在${place}`,
-    credit: (name: string) => `摄影 ${name}`,
+    credit: (name: string) => `照片来自 ${name}`,
     noScript: "这一页要打开 JavaScript 才能用。",
     known: "认识的熊猫",
     knownCount: (count: number) => `已经认识 ${count} 只了。`,
