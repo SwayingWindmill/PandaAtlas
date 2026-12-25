@@ -160,7 +160,7 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
           <section className={styles.section} id="members" aria-labelledby="members-title">
             <div className={styles.sectionHeader}>
               <div><p className={styles.eyebrow}>01 · Member constellation</p><h2 id="members-title">{t.members}</h2></div>
-              <p>{locale === "zh" ? "同在一个故事里，不代表有亲缘关系。每段亲子关系都另有来源。" : "Being in the same story does not mean two pandas are related. Each parent and child link has its own source."}</p>
+              <p>{locale === "zh" ? "同在一个故事里，不代表有亲缘关系。每段亲子关系都有来源。" : "Being in the same story does not mean two pandas are related. Every parent and child link has a source."}</p>
             </div>
             <div className={styles.members}>
               {members.map((member) => (
