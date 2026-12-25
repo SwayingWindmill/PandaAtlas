@@ -3,7 +3,9 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
+import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PandaCard } from "@/features/my-panda/panda-card";
 import { likelyActivity, localTime } from "@/lib/my-panda/panda-day";
 import { useNow } from "@/lib/my-panda/my-panda-store";
@@ -61,7 +63,7 @@ export function NowLine({ locale, pandas }: { locale: PublicLocale; pandas: Pand
         })}
       </p>
       <div className={styles.nowFoot}>
-        <Link href={`/${locale}/map` as Route} className={styles.solid}>{t.map}</Link>
+        <Link href={`/${locale}/map` as Route} className={page.solid}><PandaIcon name="pin" />{t.map}</Link>
         <small>{t.basis}</small>
       </div>
     </section>

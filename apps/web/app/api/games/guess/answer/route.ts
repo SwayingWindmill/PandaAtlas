@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
         name,
         slug: answerPanda.canonicalSlug,
       },
-      recognitionTips: answerResult.data.recognitionTips,
+      // Tips are published in Chinese only so far.
+      recognitionTips: locale === "zh" ? answerResult.data.recognitionTips : answerResult.data.recognitionTips.filter((tip) => !/[㐀-鿿]/u.test(tip)),
     },
     { headers: { "Cache-Control": "no-store" } },
   );

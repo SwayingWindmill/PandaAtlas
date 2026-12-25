@@ -33,8 +33,10 @@ const coreJourneys = [
   { name: "English trusted profile", path: "/en/pandas/mei-xiang" },
   { name: "Chinese panda map", path: "/zh/map" },
   { name: "English panda map", path: "/en/map" },
-  { name: "Chinese Guess Panda game", path: "/zh/games/guess" },
-  { name: "English Guess Panda game", path: "/en/games/guess" },
+  { name: "Chinese face game", path: "/zh/games/guess" },
+  { name: "English face game", path: "/en/games/guess" },
+  { name: "Chinese birthdays", path: "/zh/birthdays" },
+  { name: "English birthdays on a chosen day", path: "/en/birthdays#09-01" },
   { name: "Chinese place entity", path: "/zh/places/wolong-shenshuping-base" },
   { name: "English place entity", path: "/en/places/wolong-shenshuping-base" },
   { name: "Chinese institution page", path: "/zh/institutions/smithsonian-national-zoo" },
@@ -432,7 +434,7 @@ test("Daily Panda retains input focus while pending, announces updates, and focu
   await scanForWcagViolations(page, testInfo, "axe-daily-panda-finished");
 });
 
-test("Guess Panda preserves focus across Start, Answer, and Next transitions and announces outcomes", async ({ page }, testInfo) => {
+test("The face game moves focus with each answer and each new face", async ({ page }, testInfo) => {
   const XI_LUN_ID = "00000000-0000-4000-8000-000000000101";
   const MEI_XIANG_ID = "2939c16f-1938-5629-928c-b36b1d5cd6ed";
   let questionCount = 0;
@@ -447,7 +449,6 @@ test("Guess Panda preserves focus across Start, Answer, and Next transitions and
         questionId: `q-${questionCount}`,
         difficulty: "medium",
         imageUrl: "/media/pandas/photos/xi-lun.png",
-        imageAlt: "Published panda photo to identify",
         options: [
           { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
           { pandaId: XI_LUN_ID, name: "Xi Lun" },
@@ -474,40 +475,33 @@ test("Guess Panda preserves focus across Start, Answer, and Next transitions and
   await page.goto("/en/games/guess");
   await page.waitForLoadState("networkidle");
 
-  const politeRegion = page.locator('[data-slot="live-announcer-polite"][role="status"][aria-live="polite"][aria-atomic="true"]');
-  await expect(politeRegion).toHaveCount(1);
-
-  // Start round: focus must not drop to body while loading, then moves to question heading
-  const startButton = page.getByRole("button", { name: "Start guessing" });
-  await startButton.focus();
-  await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
-
-  const questionHeading = page.getByRole("heading", { level: 2, name: "Can you recognize this panda from a photo?" });
-  await expect(questionHeading).toBeVisible();
-  await expect(questionHeading).toBeFocused();
-
-  // Answer wrong: focus must not drop to body while pending, then moves to outcome heading
+  // The first face leaves the focus alone; the game has not been touched yet.
+  const question = page.getByRole("heading", { level: 1, name: "Who is this?" });
   const wrongChoice = page.getByRole("button", { name: "Mei Xiang" });
+  await expect(wrongChoice).toBeVisible();
+  await expect(question).not.toBeFocused();
+
+  // Focus stays on the pressed name while the answer is pending, then the heading says how it went.
   await wrongChoice.focus();
   await page.keyboard.press("Enter");
   expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
-
-  const outcomeHeading = page.getByRole("heading", { level: 3, name: /Not this time — this is Xi Lun\./ });
-  await expect(outcomeHeading).toBeVisible();
-  await expect(outcomeHeading).toBeFocused();
-  await expect(politeRegion).toContainText("Not this time — this is Xi Lun.");
+  const outcome = page.getByRole("heading", { level: 1, name: "This is Xi Lun" });
+  await expect(outcome).toBeFocused();
+  await expect(page.getByRole("list", { name: "This round" }).getByRole("listitem").first()).toHaveText("missed");
   await expect(page.locator("button .sr-only", { hasText: /^Correct$/ })).toHaveCount(1);
   await expect(page.locator("button .sr-only", { hasText: /^Incorrect$/ })).toHaveCount(1);
-  await scanForWcagViolations(page, testInfo, "axe-guess-panda-answered");
+  await scanForWcagViolations(page, testInfo, "axe-faces-answered");
 
-  // Next panda: focus must not drop to body while loading, then returns to question heading
-  const nextButton = page.getByRole("button", { name: "Next panda" });
+  const nextButton = page.getByRole("button", { name: "Next face" });
   await nextButton.focus();
   await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
-  await expect(outcomeHeading).toHaveCount(0);
-  await expect(questionHeading).toBeFocused();
+  await expect(question).toBeFocused();
+  for (const next of ["Next face", "Next face", "Next face", "See how you did"]) {
+    await page.getByRole("button", { name: "Xi Lun" }).press("Enter");
+    await page.getByRole("button", { name: next }).press("Enter");
+  }
+  await expect(page.getByRole("heading", { level: 1, name: "1 panda you know by face" })).toBeFocused();
+  await scanForWcagViolations(page, testInfo, "axe-faces-result");
 });
 
 test("learn article term tooltip is hoverable, dismissible with Escape, and re-openable", async ({ page }) => {
@@ -939,7 +933,7 @@ test("/auth/login exposes one main#main-content landmark and matching language a
 for (const fanRoute of [
   { path: "/zh/me/memories", heading: "足迹与见过" },
   { path: "/zh/me/panda-book", heading: "熊猫图鉴" },
-  { path: "/zh/me/game-history", heading: "已保存的猜熊猫记录" },
+  { path: "/zh/me/game-history", heading: "认脸记录" },
   { path: "/zh/me/collections", heading: "收藏与合集" },
 ]) {
   test(`${fanRoute.path} renders a persistent h1 in loading, signed-out, error, and ready states`, async ({ page }, testInfo) => {

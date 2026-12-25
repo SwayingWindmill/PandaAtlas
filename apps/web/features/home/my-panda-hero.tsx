@@ -7,7 +7,9 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
+import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PandaCard } from "@/features/my-panda/panda-card";
 import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime } from "@/lib/my-panda/panda-day";
 import { forgetMyPanda, saveMyPanda, useMyPanda, useNow, type MyPanda } from "@/lib/my-panda/my-panda-store";
@@ -208,12 +210,12 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
           {line ? <p className={styles.heroLine}>{line}</p> : null}
           <dl className={styles.heroFacts}>
             {panda.birthDate && today === null ? (
-              <div><dt>{t.born}</dt><dd><b>{birthDateLabel(panda.birthDate, locale)}</b></dd></div>
+              <div><dt><PandaIcon name="cake" />{t.born}</dt><dd><b>{birthDateLabel(panda.birthDate, locale)}</b></dd></div>
             ) : null}
             {panda.birthDate && today !== null ? (
               <>
-                <div><dt>{t.age}</dt><dd><b>{t.days(dayOfLife(panda.birthDate, today))}</b></dd></div>
-                <div><dt>{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(panda.birthDate, today))}</b></dd></div>
+                <div><dt><PandaIcon name="days" />{t.age}</dt><dd><b>{t.days(dayOfLife(panda.birthDate, today))}</b></dd></div>
+                <div><dt><PandaIcon name="cake" />{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(panda.birthDate, today))}</b></dd></div>
               </>
             ) : null}
             {panda.status === "deceased" ? (
@@ -221,22 +223,22 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
             ) : null}
             {time && panda.city ? (
               <div>
-                <dt>{t.clock(panda.city)}</dt>
-                <dd><b>{time}</b><span>{t.doing(activityLabel[locale][likelyActivity(time)])}</span></dd>
+                <dt><PandaIcon name="pin" />{t.clock(panda.city)}</dt>
+                <dd><b>{time}</b><span className={styles.heroDoing}><PandaIcon name={likelyActivity(time)} />{t.doing(activityLabel[locale][likelyActivity(time)])}</span></dd>
               </div>
             ) : null}
           </dl>
           <div className={styles.heroActions}>
             {showingMine ? (
               <>
-                <Link href={panda.href as Route} className={styles.primary}>{t.open(panda.name)}</Link>
-                <button type="button" className={styles.quiet} onClick={change}>{t.change}</button>
+                <Link href={panda.href as Route} className={page.primary}>{t.open(panda.name)}</Link>
+                <button type="button" className={page.quiet} onClick={change}>{t.change}</button>
               </>
             ) : (
               <>
-                <button type="button" className={styles.primary} onClick={choose}>{t.pick}</button>
-                <Link href={panda.href as Route} className={styles.quiet}>{t.open(panda.name)}</Link>
-                <Link href={`/${locale}/pandas` as Route} className={styles.quiet}>{t.all}</Link>
+                <button type="button" className={page.primary} onClick={choose}><PandaIcon name="heart" />{t.pick}</button>
+                <Link href={panda.href as Route} className={page.quiet}>{t.open(panda.name)}</Link>
+                <Link href={`/${locale}/pandas` as Route} className={page.quiet}>{t.all}</Link>
               </>
             )}
           </div>

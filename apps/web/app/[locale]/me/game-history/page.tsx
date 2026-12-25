@@ -13,11 +13,11 @@ interface GameHistoryRouteProps {
 const copy = {
   zh: {
     title: "游戏历史 | 我的熊猫 | 吱熊猫",
-    description: "查看你主动保存的 Guess Panda 游戏结果。",
+    description: "查看你保存过的认脸结果。",
   },
   en: {
     title: "Game history | My Pandas | ZhiPanda",
-    description: "Review Guess Panda results you explicitly saved to your account.",
+    description: "Review face game results you explicitly saved to your account.",
   },
 } as const;
 

@@ -20,10 +20,10 @@ interface PandaReference {
 const copy = {
   zh: {
     eyebrow: "我的熊猫 · 游戏",
-    title: "已保存的猜熊猫记录",
-    body: "这里只有你主动保存的 Guess Panda 结果。匿名游玩不会写入账号，也没有排行榜。",
+    title: "认脸记录",
+    body: "这里只有你保存过的认脸结果。匿名游玩不会写入账号，也没有排行榜。",
     empty: "还没有保存过游戏结果。",
-    play: "去玩猜熊猫",
+    play: "去认脸",
     signIn: "登录后查看跨设备同步的游戏历史。",
     signInAction: "登录",
     unavailable: "游戏历史暂时无法读取。",
@@ -34,10 +34,10 @@ const copy = {
   },
   en: {
     eyebrow: "My Pandas · Games",
-    title: "Saved Guess Panda results",
-    body: "Only Guess Panda results you explicitly save appear here. Anonymous play writes nothing to your account and there is no leaderboard.",
+    title: "Saved face game results",
+    body: "Only face game results you explicitly save appear here. Anonymous play writes nothing to your account and there is no leaderboard.",
     empty: "You have not saved a game result yet.",
-    play: "Play Guess Panda",
+    play: "Play the face game",
     signIn: "Sign in to view your synced game history.",
     signInAction: "Sign in",
     unavailable: "Game history is temporarily unavailable.",
