@@ -52,7 +52,7 @@ Date-matched panda birthdays and published historical milestones (`/on-this-day`
 
 ## Games and Grounded Q&A
 
-- **Guess Panda** (猜熊猫): Multiple-choice photo identification challenge using published panda photos (`/api/v2/games/guess/*`, `/guess`).
+- **Guess Panda** (猜熊猫; 认脸 on the website): Multiple-choice photo identification challenge using published panda photos (`/api/v2/games/guess/*`, `/guess`).
 - **Daily Panda** (每日一猫): Daily clue-based panda deduction puzzle and guess history (`/api/v2/games/daily-panda*`, `/daily`).
 - **Ask Panda** (问问熊猫): Grounded question-answering over published panda facts and learning articles (`/api/v2/ask*`, `/learn/ask`).
 

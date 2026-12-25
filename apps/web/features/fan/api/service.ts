@@ -160,8 +160,8 @@ export function submitContribution(body: V2ContributionInput): Promise<V2Contrib
 }
 
 // The guess game is public: every question is a fresh server-side draw, so it is requested, not cached.
-export function getGuessQuestion(locale: PublicLocale): Promise<GuessQuestion> {
-  return requestJson(`/api/games/guess/question?locale=${locale}`);
+export function getGuessQuestion({ locale, difficulty }: { locale: PublicLocale; difficulty?: GuessQuestion["difficulty"] }): Promise<GuessQuestion> {
+  return requestJson(`/api/games/guess/question?locale=${locale}${difficulty ? `&difficulty=${difficulty}` : ""}`);
 }
 
 export function getDailyPanda(): Promise<DailyPandaPuzzle> {

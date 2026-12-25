@@ -1,0 +1,20 @@
+.ring {
+  width: min(100%, 40rem);
+  justify-self: center;
+}
+
+.ring g {
+  transition: transform 0.9s cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+
+.ring path {
+  fill: none;
+  stroke: var(--pa-color-ink);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.ring path[data-selected] {
+  stroke: #fff;
+  stroke-width: 9;
+}

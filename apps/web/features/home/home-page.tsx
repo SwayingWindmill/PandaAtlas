@@ -1,6 +1,8 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import page from "@/components/ui/full-page.module.css";
+import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PublicLocale } from "@/lib/locales";
 
 import { BirthdayRing } from "./birthday-ring";
@@ -30,7 +32,7 @@ const copy = {
 export function HomePage({ locale, model }: { locale: PublicLocale; model: HomeViewModel }) {
   const t = copy[locale];
   return (
-    <div className={styles.page}>
+    <div className={`${page.page} ${styles.page}`}>
       <MyPandaHero locale={locale} picks={model.picks} pickOfTheDay={model.pickOfTheDay} />
       <NowLine locale={locale} pandas={model.picks} />
       <FaceQuiz locale={locale} />
@@ -40,14 +42,14 @@ export function HomePage({ locale, model }: { locale: PublicLocale; model: HomeV
         <form action={`/${locale}/pandas`} method="get" role="search" className={styles.search}>
           <label htmlFor="home-search" className="sr-only">{t.searchLabel}</label>
           <input id="home-search" name="q" type="search" placeholder={t.searchPlaceholder} autoComplete="off" />
-          <button type="submit">{t.search}</button>
+          <button type="submit"><PandaIcon name="find" />{t.search}</button>
         </form>
         <ul className={styles.names}>
           {model.names.map((panda) => (
             <li key={panda.slug}><Link href={`/${locale}/pandas/${panda.slug}` as Route}>{panda.name}</Link></li>
           ))}
         </ul>
-        <Link href={`/${locale}/pandas` as Route} className={styles.solid}>{t.all}</Link>
+        <Link href={`/${locale}/pandas` as Route} className={page.solid}>{t.all}</Link>
       </section>
     </div>
   );

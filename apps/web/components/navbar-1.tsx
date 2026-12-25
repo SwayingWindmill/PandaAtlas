@@ -55,7 +55,7 @@ export function Navbar1({
   const myPanda = useMyPanda();
   const myPandaName = myPanda ? (zh ? myPanda.nameZh : myPanda.nameEn) : null;
 
-  // Five flat destinations, no dropdowns. Personal pages live behind "My Pandas".
+  // Flat destinations, no dropdowns. Personal pages live behind "My Pandas".
   const sections: NavSection[] = [
     { label: zh ? "熊猫" : "Pandas", href: `/${locale}/pandas` },
     {
@@ -64,8 +64,8 @@ export function Navbar1({
       matches: [`/${locale}/places`, `/${locale}/institutions`],
     },
     { label: zh ? "家谱" : "Family tree", href: `/${locale}/families` },
-    { label: zh ? "日历" : "Calendar", href: `/${locale}/moments` },
-    { label: zh ? "游戏" : "Games", href: `/${locale}/games` },
+    { label: zh ? "认脸" : "Faces", href: `/${locale}/games/guess`, matches: [`/${locale}/games`] },
+    { label: zh ? "生日" : "Birthdays", href: `/${locale}/birthdays`, matches: [`/${locale}/moments`] },
     { label: zh ? "科普" : "Learn", href: `/${locale}/learn` },
   ];
 
@@ -101,7 +101,7 @@ export function Navbar1({
                     href={section.href as Route}
                     aria-current={isSectionActive(section) ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-10 items-center rounded-full px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
+                      "inline-flex min-h-10 items-center rounded-full px-2.5 whitespace-nowrap xl:px-3.5 text-[inherit] font-[inherit] text-[var(--pa-color-ink-muted)] transition-colors duration-250 ease-out hover:text-[var(--pa-color-ink)] focus-visible:bg-[var(--pa-color-surface-subtle)]",
                       isSectionActive(section) && "bg-[var(--pa-color-surface-subtle)] font-semibold text-[var(--pa-color-ink)]",
                     )}
                   >
@@ -125,7 +125,7 @@ export function Navbar1({
             hrefLang={languageHrefLang}
             lang={languageHrefLang}
             aria-label={zh ? "English" : "中文"}
-            className="hidden min-h-11 items-center px-2 text-base font-medium text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)] lg:inline-flex"
+            className="hidden min-h-11 items-center px-2 whitespace-nowrap text-base font-medium text-[var(--pa-color-ink-muted)] hover:text-[var(--pa-color-ink)] lg:inline-flex"
           >
             {zh ? "English" : "中文"}
           </Link>

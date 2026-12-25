@@ -17,11 +17,12 @@ async function signIn(page: Page) {
 
 test("serves localized panda game routes and lists them in the sitemap", async ({ page, request }) => {
   for (const locale of ["zh", "en"] as const) {
-    const hub = await request.get(`/${locale}/games`);
+    const hub = await request.get(`/${locale}/games`, { maxRedirects: 0 });
     const random = await request.get(`/${locale}/games/random`, { maxRedirects: 0 });
     const guess = await request.get(`/${locale}/games/guess`);
     const daily = await request.get(`/${locale}/games/daily`);
-    expect(hub.status()).toBe(200);
+    expect(hub.status()).toBe(308);
+    expect(hub.headers().location).toMatch(new RegExp(`/${locale}/games/guess$`));
     expect(daily.status()).toBe(200);
     expect(random.status()).toBe(307);
     expect(random.headers().location).toMatch(new RegExp(`/${locale}/pandas/[a-z0-9-]+$`));
@@ -30,16 +31,19 @@ test("serves localized panda game routes and lists them in the sitemap", async (
 
   const sitemap = await request.get("/sitemap.xml");
   const xml = await sitemap.text();
-  expect(xml).toContain("/zh/games");
+  expect(xml).not.toContain("/zh/games<");
   expect(xml).not.toContain("/games/random");
   expect(xml).toContain("/en/games/guess");
   expect(xml).toContain("/zh/games/daily");
+  expect(xml).toContain("/zh/birthdays");
 
-  await page.goto("/zh/games");
-  await expect(page.getByRole("heading", { level: 1, name: "轻松玩一会儿，也认识一只新熊猫。" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "随机一只" })).toHaveAttribute("href", "/zh/games/random");
-  await expect(page.getByRole("link", { name: "开始猜" })).toHaveAttribute("href", "/zh/games/guess");
+  await page.goto("/zh/games/guess");
   await expect(page.getByRole("link", { name: "猜今天的熊猫" })).toHaveAttribute("href", "/zh/games/daily");
+  const navigation = page.getByRole("navigation", { name: "主导航" });
+  await expect(navigation.getByRole("link", { name: "认脸" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/zh/games/daily");
+  await expect(navigation.getByRole("link", { name: "认脸" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("main").getByRole("link", { name: "去认脸" })).toHaveAttribute("href", "/zh/games/guess");
 });
 
 test("plays Daily Panda: a wrong guess reveals a clue, the right one gives the answer", async ({ page }) => {

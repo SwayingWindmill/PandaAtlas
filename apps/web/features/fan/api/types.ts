@@ -57,7 +57,6 @@ export interface NotificationInbox {
 export interface GuessQuestion {
   questionId: string;
   imageUrl: string;
-  imageAlt: string;
   difficulty: "easy" | "medium" | "hard";
   options: Array<{ pandaId: string; name: string }>;
 }

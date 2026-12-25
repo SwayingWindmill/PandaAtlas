@@ -54,7 +54,6 @@ export async function GET(request: NextRequest) {
     {
       questionId: questionResult.data.questionId,
       imageUrl: publicMediaUrl(questionResult.data.photoObjectKey),
-      imageAlt: locale === "zh" ? "待猜熊猫的公开照片" : "Published panda photo to identify",
       difficulty: questionResult.data.difficulty,
       options,
     },
