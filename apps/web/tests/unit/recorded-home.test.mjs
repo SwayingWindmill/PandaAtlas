@@ -12,7 +12,7 @@ module.registerHooks({
   },
 });
 
-const { recordedHome, recordedHomeLine } = await import("../../features/profile/recorded-home.ts");
+const { recordedHome, recordedHomeLine } = await import("@zhipanda/my-panda");
 const { byNextBirthday } = await import("../../features/my-pandas/panda-face-card.ts");
 const { parseRecentPandas } = await import("../../features/preferences/recent-pandas.ts");
 

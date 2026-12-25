@@ -1,3 +1,4 @@
+import type { PhotoFocus } from "@zhipanda/my-panda";
 import { Link } from "expo-router";
 import type { ReactNode } from "react";
 import { Platform, Pressable, View } from "react-native";
@@ -12,7 +13,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable } from "uniwind";
 import { RemoteImage } from "@/components/remote-image";
 
-
 /**
  * A full-bleed photograph under the status bar that stretches from its bottom edge on pull-down and
  * drifts a little slower than the page on scroll, as Music and App Store heroes do. On iOS 18+ it
@@ -24,6 +24,8 @@ export function StretchyHero({
   scrollY,
   onPress,
   label,
+  focus,
+  ground,
   overlay,
 }: {
   url: string;
@@ -31,6 +33,10 @@ export function StretchyHero({
   scrollY: SharedValue<number>;
   onPress?: () => void;
   label: string;
+  /** Where to look when the photo is cropped. */
+  focus?: PhotoFocus | null;
+  /** Fills the frame until the photo arrives. */
+  ground?: string;
   overlay?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -49,10 +55,10 @@ export function StretchyHero({
       ],
     };
   });
-  const photo = <RemoteImage source={url} style={{ flex: 1 }} contentFit="cover" accessible={false} transition={200} />;
+  const photo = <RemoteImage source={url} style={{ flex: 1 }} contentFit="cover" contentPosition={focus ? { left: `${focus.x}%`, top: `${focus.y}%` } : "center"} accessible={false} transition={200} />;
   return (
     <View style={{ height, overflow: Platform.OS === "web" ? "hidden" : "visible" }}>
-      <Animated.View style={[{ height, backgroundColor: muted }, stretch]}>
+      <Animated.View style={[{ height, backgroundColor: ground ?? muted }, stretch]}>
         <Link.AppleZoomTarget>
           {onPress ? (
             <Pressable onPress={onPress} role="button" accessibilityLabel={label} style={{ flex: 1 }}>

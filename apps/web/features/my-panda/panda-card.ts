@@ -1,4 +1,4 @@
-import type { Doubt } from "@/components/ui/doubt-mark";
+import type { Doubt } from "@zhipanda/my-panda";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
 import type { PandaCoverMedia } from "@/features/public-content/public-v2";
 import type { PhotoFocus } from "@zhipanda/my-panda";

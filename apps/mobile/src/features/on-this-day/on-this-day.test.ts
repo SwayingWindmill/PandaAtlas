@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { LifeEvent, Residency } from "../timeline/timeline";
+import type { LifeEvent, Residency } from "./life-event";
 
 import {
   DECEASED_POLICY,

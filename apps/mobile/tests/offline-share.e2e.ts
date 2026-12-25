@@ -62,7 +62,7 @@ test("started again without a connection, the app shows the list and profile it 
   await screen.getByLabel("搜索熊猫").fill(panda.name);
   await screen.getByRole("button", new RegExp(`^${panda.name}`)).tap();
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();
-  await expect(screen.getByLabel(/^生日，7月20日，2020 年 .*已确认$/)).toBeVisible();
+  await expect(screen.getByLabel(/^下个生日，(还有 [0-9]+ 天|就是今天)，7月20日$/)).toBeVisible();
 });
 
 test("a profile shares as an image card", async ({ app, screen, browser }) => {
@@ -72,7 +72,7 @@ test("a profile shares as an image card", async ({ app, screen, browser }) => {
 
   const card = screen.getByLabel(`${panda.name}的分享卡片`);
   await expect(card).toBeVisible();
-  await expect(card.getByText("2020 年 7 月 20 日")).toBeVisible();
+  await expect(card.getByText("2020年7月20日")).toBeVisible();
   await expect(card.getByText(`扫码看${panda.name}的家谱、照片和近况`)).toBeVisible();
 
   await screen.getByRole("button", "复制链接").tap();

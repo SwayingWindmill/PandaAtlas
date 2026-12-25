@@ -1,68 +1,30 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { components } from "@zhipanda/api-client";
+import { type PandaProfile, buildPandaProfile, namedRelatives } from "@zhipanda/my-panda";
 
 import { localToday } from "@/features/engagement/seen";
-import { type Family, familyCoverIds, familyOf } from "@/features/family/family";
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { memoryPlaces } from "@/features/on-this-day/load";
 import { type Memory, memoriesOn } from "@/features/on-this-day/on-this-day";
-import { shortPlace } from "@/features/pandas/areas";
-import { currentPlaceId, loadPlaces, placeName } from "@/features/pandas/pandas";
-import { type PlaceLived, type Stat, type UnifiedMetric, headlineStats, infobox, placesLived, unifiedMetrics } from "@/features/pandas/profile-facts";
-import { type RichProfileFacts, extractRichFacts } from "@/features/pandas/rich-facts";
+import { loadPlaces } from "@/features/pandas/pandas";
 import { publicMediaUrl } from "@/lib/api";
 import { loadPandaCovers } from "@/lib/covers";
-import { type MilestoneKind, describeEvent } from "@/features/timeline/timeline";
-import { displayName, englishName, pandaBirthDate, pandaDeathDate, pandaFactStatus, pandaIsDeceased, pandaSex } from "@/lib/panda";
+import { displayName } from "@/lib/panda";
 import { loadLineage } from "@/lib/public-data";
 import { loadPandaDetail } from "@/lib/public-panda";
 
 type Schemas = components["schemas"];
-type Institution = Schemas["PublicInstitutionSummaryDto"];
-type LifeEvent = Schemas["PublicLifeEventSummaryDto"];
-type Place = Schemas["PublicPlaceSummaryDto"];
 
-export interface Profile {
-  id: string;
-  slug: string;
-  name: string;
-  /** The English name, when it differs from `name`: the second line of a 生日卡. */
-  nameEn: string | null;
-  /** YYYY-MM-DD (or a partial date), for the 生日卡. */
-  birthDate: string | null;
-  deathDate: string | null;
-  sex: "male" | "female" | null;
-  deceased: boolean;
-  /**
-   * How sure the record is of the birth date and of 在世/离世. The page draws these as a check and a
-   * hollow dot; the words go to VoiceOver only.
-   */
-  certainty: { birth: "confirmed" | "pending" | null; life: "confirmed" | "pending" | null };
+export interface Profile extends Omit<PandaProfile, "photos"> {
   /** Cover first; empty when no photo is published. */
   photos: Photo[];
-  facts: { label: string; value: string }[];
-  /** Birthday, age and where it lives (or when it died): the stat tiles under the name. */
-  stats: Stat[];
-  /** Unified v3.7 3-column metrics: 生日 | 现居 (or 离世) | 谱系号. */
-  metrics: [UnifiedMetric, UnifiedMetric, UnifiedMetric];
-  /** Structured bio, highlights, traits, route and life stage extracted from verified local.* facts. */
-  rich: RichProfileFacts;
-  /** The last move between two places it lived, said short: 华盛顿 → 卧龙, 2023. */
-  move: { from: string; to: string; year: string } | null;
-  /** Oldest first. */
-  events: { id: string; kind: MilestoneKind; date: string; text: string; sourceIds: string[] }[];
   /**
    * What happened on this day in an earlier year, from its own dated and sourced records. Shown here even
-   * for a panda that has died, as 纪念 (DECEASED_POLICY); 少显示 on 今天 does not reach its own page.
+   * for a panda that has died (DECEASED_POLICY); 少显示 on 今天 does not reach its own page.
    */
   memories: Memory[];
-  /** Null when the lineage could not be loaded; the rest of the profile still shows. */
-  family: Family | null;
-  /** Every place it has lived, newest first. */
-  placesLived: PlaceLived[];
-  /** Where to see the panda now, when its facility belongs to a published institution. */
-  visit: { place: string; address: string | null; institutionSlug: string } | null;
-  sources: Source[];
+  /** The institution page of each place it lived at that has one, by the place's slug. */
+  venues: Readonly<Record<string, string>>;
 }
 
 export interface Photo {
@@ -76,40 +38,10 @@ export interface Photo {
   source: string | null;
 }
 
-export interface Source {
-  id: string;
-  publisher: string;
-  title: string;
-  url: string;
-  lastVerifiedOn: string;
-}
-
-async function visitOf(
-  place: Place | undefined,
-  prefetchedInstitutions?: Institution[],
-): Promise<Profile["visit"]> {
-  if (!place?.institutionId) return null;
-  const institutions = prefetchedInstitutions ?? (await loadInstitutionList().catch(() => []));
-  const institution = institutions.find((item) => item.institutionId === place.institutionId);
-  const name = placeName(place);
-  if (!institution || !name) return null;
-  return { place: name, address: place.visitGuide?.address?.zh ?? null, institutionSlug: institution.slug };
-}
-
 /** "2020-07-20" → "2020 年 7 月 20 日"; month and year precision stay as precise as the record. */
 export function longDate(value: string): string {
   const [year, month, day] = value.split("-");
   return [`${year} 年`, month && `${Number(month)} 月`, day && `${Number(day)} 日`].filter(Boolean).join(" ");
-}
-
-type DatedEvent = LifeEvent & { occurredOn: string };
-
-/** 2023.11.08, or 2023.11 and 2023 when the record is only that precise. */
-function eventDate(event: DatedEvent): string {
-  const [year = event.occurredOn, month, day] = event.occurredOn.slice(0, 10).split("-");
-  if (event.occurredPrecision === "year" || !month) return year;
-  if (event.occurredPrecision === "month" || !day) return `${year}.${month}`;
-  return `${year}.${month}.${day}`;
 }
 
 /**
@@ -124,26 +56,6 @@ export function shortPublisher(publisher: string): string {
 
 /** Publishers with a settled Chinese short name. */
 const CHINESE_NAMES: Record<string, string> = { Smithsonian: "史密森" };
-
-const MOVES = new Set(["transfer", "return", "arrival"]);
-
-/**
- * The latest move from one facility to another, each said short. A move whose record names only the country
- * it went to takes the place of the stay that starts that day. Null when either end has no short name.
- */
-function lastMove(
-  completed: DatedEvent[],
-  residencies: Schemas["PublicResidencySummaryDto"][],
-  places: Map<string, Place>,
-): Profile["move"] {
-  const event = completed.filter((item) => MOVES.has(item.eventType) && item.fromPlaceId).at(-1);
-  if (!event) return null;
-  const from = shortPlace(places.get(event.fromPlaceId ?? ""));
-  const arrivedAt = residencies.find((stay) => stay.startOn?.slice(0, 10) === event.occurredOn.slice(0, 10))?.placeId;
-  const to = shortPlace(places.get(event.toPlaceId ?? "")) ?? shortPlace(places.get(arrivedAt ?? ""));
-  if (!from || !to || from.short === to.short) return null;
-  return { from: from.short, to: to.short, year: event.occurredOn.slice(0, 4) };
-}
 
 /** The panda's photos for viewing: cover first, then display order; evidence images are not photos of it. */
 export function photosOf(
@@ -216,114 +128,63 @@ export const profileQueryOptions = (slug: string) =>
 
 export async function loadProfile(slug: string): Promise<Profile> {
   const placesPromise = loadPlaces();
-  const lineagePromise = loadLineage().catch(() => null);
-  const institutionsPromise = loadInstitutionList().catch(() => [] as Institution[]);
+  const lineagePromise = loadLineage().catch(() => []);
+  const institutionsPromise = loadInstitutionList().catch(() => []);
   // Prevent unhandled rejection if detail fails before places is awaited.
   placesPromise.catch(() => undefined);
 
   const detail = await loadPandaDetail(slug);
-  const coversPromise = loadPandaCovers(familyCoverIds(detail));
-  const [places, lineage, institutions, covers] = await Promise.all([
+  const { panda, relatives } = detail;
+  // Parents and twins that only the panda's own record names. One that is not published is left out.
+  const namedPromise = Promise.all(
+    namedRelatives(panda).map(async (item) => {
+      const relative =
+        relatives.find((other) => other.canonicalSlug === item.reference) ??
+        (await loadPandaDetail(item.reference).then((found) => found.panda, () => null));
+      return relative ? [{ ...item, panda: relative }] : [];
+    }),
+  ).then((found) => found.flat());
+  const coversPromise = namedPromise.then((named) =>
+    loadPandaCovers([...relatives, ...named.map((item) => item.panda)].map((relative) => relative.pandaId)),
+  );
+  const [places, lineage, institutions, named, covers] = await Promise.all([
     placesPromise,
     lineagePromise,
     institutionsPromise,
+    namedPromise,
     coversPromise,
   ]);
-  const { panda, residencies, events, media, evidence } = detail;
-  const place = (id: string | undefined) => placeName(id ? places.get(id) : undefined);
 
-  const sex = pandaSex(panda);
-  const birthDate = pandaBirthDate(panda);
-  const deceased = pandaIsDeceased(panda);
-  const deathDate = pandaDeathDate(panda);
-  const currentPlaceRecord = deceased ? undefined : places.get(currentPlaceId(residencies) ?? "");
-  const currentPlace = placeName(currentPlaceRecord);
-  const family = lineage ? await familyOf(detail, lineage, covers).catch(() => null) : null;
-  const completed = events
-    .filter((event): event is DatedEvent => event.eventStatus === "completed" && Boolean(event.occurredOn))
-    .sort((a, b) => a.occurredOn.localeCompare(b.occurredOn));
-  // A birth event also names the mother; hers is not where she was born.
-  const birth = events.find(
-    (event) => event.eventStatus === "completed" && describeEvent(event, place, birthDate)?.kind === "birth",
-  );
-  const lived = placesLived(residencies, (id) => place(id));
-  const visit = await visitOf(currentPlaceRecord, institutions);
-  const short = shortPlace(currentPlaceRecord) ?? (currentPlace ? { short: currentPlace, sub: null } : null);
-  const today = localToday();
-  const birthCertainty = birthDate ? pandaFactStatus(panda, "birth_date") : null;
-  const rich = extractRichFacts({
-    panda,
-    birthPlace: place(birth?.toPlaceId),
-    currentPlace: short,
-    currentPlaceFull: visit?.place ?? currentPlace,
-    placesLived: lived,
-    canonicalMotherName: family?.mother?.name ?? null,
-    today,
+  const profile = buildPandaProfile({
+    detail,
+    places: [...places.values()],
+    lineage,
+    named,
+    relativePhotos: new Map([...covers].flatMap(([id, url]) => (url ? [[id, url] as const] : []))),
+    photoUrl: (media) => publicMediaUrl(media.objectKey),
+    locale: "zh",
+    displayName,
   });
-  const metrics = unifiedMetrics({
-    birthDate,
-    birthConfirmed: birthCertainty === "confirmed",
-    deceased,
-    deathDate,
-    place: short,
-    hasInstitution: Boolean(visit),
-    studbookNumber: rich.studbookNumber,
-    today,
-  });
-  const facts = infobox({
-    sex,
-    birthDate,
-    birthPlace: place(birth?.toPlaceId),
-    deceased,
-    deathDate,
-    currentPlace,
-    parents: [family?.father?.name, family?.mother?.name].filter((name): name is string => Boolean(name)),
-    longDate,
-  });
-
+  const institutionSlugs = new Map(institutions.map((institution) => [institution.institutionId, institution.slug]));
   return {
-    id: panda.pandaId,
-    slug: panda.canonicalSlug,
-    name: displayName(panda),
-    nameEn: englishName(panda) === displayName(panda) ? null : englishName(panda),
-    birthDate,
-    deathDate,
-    sex,
-    deceased,
-    certainty: { birth: birthCertainty, life: pandaFactStatus(panda, "life_status") },
-    photos: photosOf(media, evidence),
-    facts,
-    stats: headlineStats({
-      birthDate,
-      deceased,
-      deathDate,
-      place: short,
-      today,
-    }),
-    metrics,
-    rich,
-    move: lastMove(completed, residencies, places),
-    // Only what happened: an announced plan is not part of the panda's life yet.
-    events: completed.flatMap((event) => {
-      const told = describeEvent(event, place, birthDate);
-      return told
-        ? [{ id: event.eventId, kind: told.kind, date: eventDate(event), text: told.text, sourceIds: event.sourceIds }]
-        : [];
-    }),
+    ...profile,
+    photos: photosOf(detail.media, detail.evidence),
     memories: memoriesOn({
-      today,
-      pandas: [{ id: panda.pandaId, slug: panda.canonicalSlug, name: displayName(panda), birthDate, deceased }],
-      events,
-      residencies,
+      today: localToday(),
+      pandas: [
+        { id: profile.id, slug: profile.slug, name: profile.name, birthDate: profile.birthDoubt ? null : profile.birthDate, deceased: profile.status === "deceased" },
+      ],
+      events: detail.events,
+      residencies: detail.residencies,
       places: memoryPlaces(places),
-      pandaId: panda.pandaId,
+      pandaId: profile.id,
       includeDeceased: true,
     }),
-    family,
-    placesLived: lived,
-    visit,
-    sources: evidence
-      .map(({ sourceId, publisher, title, url, lastVerifiedOn }) => ({ id: sourceId, publisher, title, url, lastVerifiedOn }))
-      .sort((a, b) => b.lastVerifiedOn.localeCompare(a.lastVerifiedOn)),
+    venues: Object.fromEntries(
+      [...places.values()].flatMap((place) => {
+        const venue = place.institutionId ? institutionSlugs.get(place.institutionId) : undefined;
+        return venue ? [[place.slug, venue]] : [];
+      }),
+    ),
   };
 }

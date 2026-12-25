@@ -29,6 +29,7 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 
 ## Features
 
+- [Panda profile](./panda-profile.md) covers a panda's own page: how it is today, 选它做我的熊猫, 关注, 见过, its family, its life, photos, links and sources.
 - [Photo viewer](./photo-viewer.md) covers a panda's full-screen photos: paging, zoom, share and save.
 - [Home, live hall, map and me](./explore.md) covers the 我的熊猫 home tab, choosing a panda, 认脸, `/live`, the 地图 tab (`我去过 N` passport, `?filter=visited`, `时间轴` button, and vertical timeline rail) and the 我 tab.
 - [Compare, play, book & editorial](./compare-play-book.md) covers v4.5 比一比 (`/compare` + `/comparisons` redirect), pre-filled `/relationship?a=...&b=...`, `/play`, `/book`, `/learn`, `/returning`, `/pandas/[slug]/family`, and `/week` → `/on-this-day` redirect.

@@ -1,6 +1,17 @@
 import "server-only";
 
 import type { components } from "@zhipanda/api-client";
+import {
+  BIRTH_DATE_FIELD_KEYS,
+  pandaSex,
+  pandaStatus,
+  primaryName,
+  textFact,
+  type V2Lineage,
+  type V2Panda,
+  type V2Place,
+  type V2Residency,
+} from "@zhipanda/my-panda";
 import { cache } from "react";
 
 export type { PublicCoverage } from "@/features/public-content/public-release";
@@ -14,22 +25,13 @@ import type {
 } from "@/features/public-content/public-release";
 import { findPlaceByReference } from "@/features/public-content/place-reference";
 import {
-  BIRTH_DATE_FIELD_KEYS,
   EMPTY_EVIDENCE_MAP,
   buildCorePandas,
   mapMedia,
   mapSource,
   pandaIdsForPlace,
-  pandaSex,
-  pandaStatus,
-  primaryName,
-  textFact,
   type V2CoreDataset,
-  type V2Lineage,
-  type V2Panda,
-  type V2Place,
   type V2Release,
-  type V2Residency,
 } from "@/features/public-content/public-v2-hydration";
 import type { MomentQuery, PublicMomentOccurrence } from "@/features/public-experiences/moments";
 import type { PublicLocale } from "@/lib/locales";

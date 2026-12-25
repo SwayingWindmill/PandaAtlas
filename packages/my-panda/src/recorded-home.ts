@@ -1,6 +1,4 @@
-import type { Doubt } from "@/components/ui/doubt-mark";
-import type { PublicLocale } from "@/lib/locales";
-import { textInLocale, type V2Panda, type V2Place } from "@/features/public-content/public-v2-hydration";
+import { type Doubt, type Locale, textInLocale, type V2Panda, type V2Place } from "./panda-record.ts";
 
 /** Where somebody last wrote down that a panda lives. It has no first day, so it is not a home with a stay of its own. */
 export interface RecordedHome {
@@ -94,7 +92,7 @@ const recordDay = (record: PlaceRecord) => record.seenOn ?? record.fact.lastVeri
 const latestFirst = (left: PlaceRecord, right: PlaceRecord) => recordDay(right).localeCompare(recordDay(left));
 
 /** The newest record of where a panda lives, or null when there is none or the panda has left there since. */
-export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale: PublicLocale): RecordedHome | null {
+export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale: Locale): RecordedHome | null {
   const facts = panda.facts.filter((fact) => LOCATION_KEY.test(fact.fieldKey) && !UNCHECKED_KEY.test(fact.fieldKey));
   const seen = facts.flatMap((fact) => placeRecord(fact, NAME_KEYS)).sort(latestFirst)[0];
   if (!seen) return null;
@@ -131,7 +129,7 @@ export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale:
   };
 }
 
-export function recordedHomeLine({ name, seenOn }: Pick<RecordedHome, "name" | "seenOn">, locale: PublicLocale): string {
+export function recordedHomeLine({ name, seenOn }: Pick<RecordedHome, "name" | "seenOn">, locale: Locale): string {
   const when = seenOn && new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
     year: "numeric",
     month: seenOn.length > 4 ? "long" : undefined,

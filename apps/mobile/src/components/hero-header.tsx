@@ -9,12 +9,12 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { Icon } from "@/components/icon";
 import { ChevronLeft, Ellipsis, type LucideIcon, Share } from "@/components/icons";
-import { StatusBarCover } from "@/components/status-bar-cover";
 import { Text } from "@/components/ui/text";
-import { component } from "@/design/tokens";
+import { component, semantic } from "@/design/tokens";
 import { selectionHaptic } from "@/lib/haptics";
 import { NATIVE_SYMBOLS, nanoSymbol } from "@/lib/native-symbols";
 import { useIOSColors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 /**
  * Lucide `share` and `chevron-left`, because the system bar takes images, not components: custom SF
@@ -43,11 +43,12 @@ function goBack() {
  * Scroll state for a page that opens on a full-bleed photo. `scrollY` drives the photo's stretch;
  * `pastHero` turns true once the page has scrolled `heroHeight` points, which is when the page's
  * own title has gone under the bar. The scroll is read on the UI thread; React only hears the
- * two crossings, not every frame.
+ * crossings, not every frame. A page whose photo stands on a dark stage passes where the stage ends too.
  */
-export function useHeroScroll(heroHeight: number) {
+export function useHeroScroll(heroHeight: number, stageHeight = heroHeight) {
   const scrollY = useSharedValue(0);
   const [pastHero, setPastHero] = useState(false);
+  const [pastStage, setPastStage] = useState(false);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.set(event.contentOffset.y);
   });
@@ -58,7 +59,14 @@ export function useHeroScroll(heroHeight: number) {
     },
     [heroHeight],
   );
-  return { scrollY, onScroll, pastHero };
+  useAnimatedReaction(
+    () => scrollY.get() > stageHeight,
+    (past, before) => {
+      if (past !== before) scheduleOnRN(setPastStage, past);
+    },
+    [stageHeight],
+  );
+  return { scrollY, onScroll, pastHero, pastStage };
 }
 
 /** The custom SF Symbol for a toolbar button in a native build; nothing in Expo Go, which uses `icon`. */
@@ -75,7 +83,8 @@ function nativeGlyph(name: "back" | "share") {
  * scrolled under it, and the system scroll-edge effect keeps it legible over the page.
  * A page opened straight from a link has no back button, so it gets one that goes to 今天.
  *
- * Earlier iOS, Android and web: no bar; back, share and 更多 sit on the photo as bare white glyphs.
+ * Earlier iOS, Android and web: back, share and 更多 sit on the photo as bare white glyphs, then in a bar
+ * of the page ground with the title once the photo has scrolled away.
  */
 export interface HeroMenuItem {
   label: string;
@@ -86,11 +95,14 @@ export interface HeroMenuItem {
 export function HeroHeader({
   title,
   pastHero,
+  stage,
   onShare,
   menu,
 }: {
   title: string;
   pastHero: boolean;
+  /** The ground of the dark stage the page is still on, if any. The bar takes it until the stage is past. */
+  stage?: string;
   onShare?: () => void;
   /** The page's less frequent actions behind a 更多 button, top right, after share. */
   menu?: HeroMenuItem[];
@@ -101,13 +113,14 @@ export function HeroHeader({
       <>
         <Stack.Screen options={{ headerShown: false, title }} />
         {/* With no bar, the status bar sits on the photo, then on the page once the photo has scrolled away. */}
-        {pastHero ? <StatusBarCover /> : <StatusBar style="light" />}
-        <FloatingToolbar onShare={onShare} menu={menu} />
+        {pastHero && !stage ? null : <StatusBar style="light" />}
+        <FloatingToolbar title={title} pastHero={pastHero} stage={stage} onShare={onShare} menu={menu} />
       </>
     );
   }
   return (
     <>
+      {stage ? <StatusBar style="light" /> : null}
       <Stack.Screen
         options={{
           headerShown: true,
@@ -117,6 +130,7 @@ export function HeroHeader({
           headerTintColor: label,
           title,
           headerTitle: pastHero ? title : "",
+          headerTitleStyle: { color: stage ? semantic.color.light.onMedia : label },
         }}
       />
       {router.canGoBack() ? null : (
@@ -173,8 +187,8 @@ const SIZE = component.glassButton.size;
 /** A bare glyph over a photo keeps its edge with a soft shadow instead of a disc. */
 const GLYPH_SHADOW = { filter: "drop-shadow(0px 1px 3px rgba(0,0,0,0.45))" } as const;
 
-/** A white glyph straight on the photo, with a 44pt hit area. */
-function BareButton({ icon, label, onPress, size = 25 }: { icon: LucideIcon; label: string; onPress: () => void; size?: number }) {
+/** A glyph with a 44pt hit area, white straight on the photo or in the label color on the page. */
+function BareButton({ icon, label, onPress, onPage, size = 25 }: { icon: LucideIcon; label: string; onPress: () => void; onPage: boolean; size?: number }) {
   return (
     <Pressable
       role="button"
@@ -184,18 +198,19 @@ function BareButton({ icon, label, onPress, size = 25 }: { icon: LucideIcon; lab
       className="items-center justify-center active:opacity-60"
       style={{ width: SIZE, height: SIZE }}
     >
-      <View style={GLYPH_SHADOW}>
-        <Icon icon={icon} size={size} tone="onMedia" strokeWidth={2.4} />
+      <View style={onPage ? undefined : GLYPH_SHADOW}>
+        <Icon icon={icon} size={size} tone={onPage ? "label" : "onMedia"} strokeWidth={2.4} />
       </View>
     </Pressable>
   );
 }
 
 /** Back, share and 更多 over the photo where there is no system bar, fixed while the page scrolls. */
-function FloatingToolbar({ onShare, menu }: { onShare?: () => void; menu?: HeroMenuItem[] }) {
+function FloatingToolbar({ title, pastHero, stage, onShare, menu }: { title: string; pastHero: boolean; stage?: string; onShare?: () => void; menu?: HeroMenuItem[] }) {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const top = insets.top + 6;
+  const onPage = pastHero && !stage;
   function more() {
     if (!menu?.length) return;
     selectionHaptic();
@@ -211,14 +226,20 @@ function FloatingToolbar({ onShare, menu }: { onShare?: () => void; menu?: HeroM
   return (
     <View
       pointerEvents="box-none"
-      className="absolute right-0 left-0 flex-row justify-between px-4"
+      className={cn("absolute inset-x-0 top-0 flex-row items-center justify-between gap-row px-4", onPage && "bg-background")}
       // Rendered before the page so a screen reader reads 返回 first; zIndex keeps it over the scrolling content.
-      style={{ top, zIndex: 1 }}
+      style={{ paddingTop: top, paddingBottom: 6, zIndex: 1, backgroundColor: pastHero ? stage : undefined }}
     >
-      <BareButton icon={ChevronLeft} label="返回" onPress={goBack} size={28} />
+      <BareButton icon={ChevronLeft} label="返回" onPress={goBack} onPage={onPage} size={28} />
+      {pastHero ? (
+        // The page's own title says it to a screen reader.
+        <Text variant="headline" role="none" aria-hidden numberOfLines={1} className={cn("min-w-0 flex-1", !onPage && "text-on-media")}>
+          {title}
+        </Text>
+      ) : null}
       <View className="flex-row items-center">
-        {onShare ? <BareButton icon={Share} label="分享" onPress={onShare} size={23} /> : null}
-        {menu?.length ? <BareButton icon={Ellipsis} label="更多" onPress={more} /> : null}
+        {onShare ? <BareButton icon={Share} label="分享" onPress={onShare} onPage={onPage} size={23} /> : null}
+        {menu?.length ? <BareButton icon={Ellipsis} label="更多" onPress={more} onPage={onPage} /> : null}
       </View>
       {menu?.length ? (
         <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>

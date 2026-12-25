@@ -98,7 +98,7 @@ const STUDBOOK_KEYS = [
   "local.international_studbook_number",
 ] as const;
 
-/** Parses studbook number from panda facts aligned with `rich-facts.ts`, returning `#<id>` or `null`. */
+/** Parses studbook number from panda facts, returning `#<id>` or `null`. */
 function parseStudbookNumber(facts: PandaSummary["facts"]): string | null {
   for (const key of STUDBOOK_KEYS) {
     const entry = facts.find(

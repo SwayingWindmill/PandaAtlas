@@ -6,7 +6,7 @@ import { Baby, Cake, Eye, House, type LucideIcon, MapPin, Plane, ScanFace } from
 import { SourceBadge } from "@/components/source-badge";
 import { Text } from "@/components/ui/text";
 import { component } from "@/design/tokens";
-import type { Evidence } from "@/features/timeline/timeline";
+import type { Evidence } from "./life-event";
 import { selectionHaptic } from "@/lib/haptics";
 import { useBackToClose } from "@/lib/use-back-to-close";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,5 @@
 import type { components } from "@zhipanda/api-client";
+import { readableName } from "@zhipanda/my-panda";
 
 type PandaSummary = components["schemas"]["PublicPandaSummaryDto"];
 
@@ -39,11 +40,13 @@ function hanPart(value: string): string | null {
  * - "娅光 (Ya Ya", cut at a bracket on import, shows 娅光.
  * - "Tuan Tuan / 團團" shows the panda's one simplified alias 团团, when its Han part is not itself an alias
  *   and exactly one Han-only alias of the same length exists.
+ * - "爱乐父系依赖节点", a parent nobody named, shows 爱乐的爸爸.
  * - A zh-Hans primary with no Han characters ("Happy") is not a Chinese name: null, so the English name shows.
  */
 export function displayChineseName(panda: PandaSummary): string | null {
-  const raw = chineseName(panda);
-  if (!raw) return null;
+  const recorded = chineseName(panda);
+  if (!recorded) return null;
+  const raw = readableName(recorded);
   if (!HAN.test(raw)) return null;
   if (HAN_ONLY.test(raw)) return raw;
   const part = hanPart(raw);

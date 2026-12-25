@@ -1,6 +1,6 @@
 import { buildLifeList } from "../book/book";
 import { CUB_DAY_TEXT, MILESTONE_CONFIG, cubDayOn, visitNumbers } from "../milestones/milestones";
-import { type LifeEvent, type Residency, describeEvent } from "../timeline/timeline";
+import { type LifeEvent, type Residency, describeEvent } from "./life-event";
 
 // 那年今天: what happened on this calendar day in an earlier year, told only from records that already exist.
 // Public memories come from the published catalog (a living panda's birthday, the day it came to a place, the
@@ -193,10 +193,10 @@ export function memoriesOn(input: MemoryInput): Memory[] {
         sentence = to?.name && !to.countryLevel ? `回国，住进${to.name}` : "回国";
       } else if (event.eventType === "arrival" || event.eventType === "transfer") {
         kind = "arrival";
-        sentence = describeEvent(event, placeName, panda.birthDate)?.text ?? null;
+        sentence = describeEvent(event, placeName, panda.birthDate);
       } else if (event.eventType === "death" && panda.deceased) {
         kind = "death";
-        sentence = describeEvent(event, placeName, panda.birthDate)?.text ?? null;
+        sentence = describeEvent(event, placeName, panda.birthDate);
       } else {
         continue;
       }

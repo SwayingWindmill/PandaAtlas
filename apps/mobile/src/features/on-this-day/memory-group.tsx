@@ -6,7 +6,7 @@ import { MapPin } from "@/components/icons";
 import { PandaThumb } from "@/components/panda-thumb";
 import { Text } from "@/components/ui/text";
 import { openPanda } from "@/features/pandas/panda-row";
-import type { Evidence } from "@/features/timeline/timeline";
+import type { Evidence } from "./life-event";
 
 import { type Memory, ownRecord } from "./on-this-day";
 

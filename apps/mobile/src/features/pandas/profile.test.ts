@@ -161,146 +161,86 @@ afterEach(() => {
   queryClient.clear();
 });
 
+type Answers = Partial<Record<string, () => Promise<unknown>>>;
+
+/** The API with everything published, except what a test answers itself. */
+function answer(answers: Answers = {}) {
+  publicApi.GET.mockImplementation((path: string, init?: { params?: { path?: { slug?: string } } }) => {
+    const own = answers[path];
+    if (own) return own();
+    if (path === "/api/v2/pandas/{slug}")
+      return Promise.resolve(init?.params?.path?.slug === "he-hua" ? { data: sampleDetail() } : { response: { status: 404 } });
+    if (path === "/api/v2/places") return Promise.resolve({ data: { items: samplePlaces } });
+    if (path === "/api/v2/lineage") return Promise.resolve({ data: { items: sampleLineage } });
+    if (path === "/api/v2/institutions") return Promise.resolve({ data: { items: sampleInstitutions } });
+    if (path === "/api/v2/panda-covers")
+      return Promise.resolve({ data: { items: [{ pandaId: "p-mom", objectKey: "mom.jpg" }] } });
+    throw new Error(`Unexpected GET ${path}`);
+  });
+}
+
+const failed = (what: string) => () => Promise.reject(new Error(`${what} unavailable`));
+
 describe("loadProfile", () => {
-  it("starts detail, places, lineage, and institutions in wave 1 and finishes in 2 waves", async () => {
+  it("asks for the panda, places, lineage and institutions at once, then for covers without waiting for the rest", async () => {
     const detailReq = deferred<{ data: PandaDetail }>();
     const placesReq = deferred<{ data: { items: PlaceSummary[] } }>();
-    const lineageReq = deferred<{ data: { items: LineageSummary[] } }>();
-    const institutionsReq = deferred<{ data: { items: InstitutionSummary[] } }>();
-    const coversReq = deferred<{ data: { items: { pandaId: string; objectKey: string }[] } }>();
-
-    const waves: string[][] = [];
-    let currentWave: string[] = [];
-    const nextWave = () => {
-      if (currentWave.length > 0) waves.push(currentWave);
-      currentWave = [];
-    };
-
-    publicApi.GET.mockImplementation((path: string) => {
-      currentWave.push(path);
-      if (path === "/api/v2/pandas/{slug}") return detailReq.promise;
-      if (path === "/api/v2/places") return placesReq.promise;
-      if (path === "/api/v2/lineage") return lineageReq.promise;
-      if (path === "/api/v2/institutions") return institutionsReq.promise;
-      if (path === "/api/v2/panda-covers") return coversReq.promise;
-      throw new Error(`Unexpected GET ${path}`);
-    });
+    answer({ "/api/v2/pandas/{slug}": () => detailReq.promise, "/api/v2/places": () => placesReq.promise });
+    const asked = () => publicApi.GET.mock.calls.map((call) => call[0] as string);
 
     const pending = loadProfile("he-hua");
     await flushMicrotasks();
+    expect(asked().toSorted()).toEqual(["/api/v2/institutions", "/api/v2/lineage", "/api/v2/pandas/{slug}", "/api/v2/places"]);
 
-    // Wave 1: all 4 independent requests start before any promise resolves.
-    expect(new Set(currentWave)).toEqual(
-      new Set(["/api/v2/pandas/{slug}", "/api/v2/places", "/api/v2/lineage", "/api/v2/institutions"]),
-    );
-    nextWave();
-
-    // Resolving detail triggers panda-covers immediately without waiting for places, lineage, or institutions.
     detailReq.resolve({ data: sampleDetail() });
     await flushMicrotasks();
-
-    expect(currentWave).toEqual(["/api/v2/panda-covers"]);
-    nextWave();
+    expect(asked().slice(4)).toEqual(["/api/v2/panda-covers"]);
 
     placesReq.resolve({ data: { items: samplePlaces } });
-    lineageReq.resolve({ data: { items: sampleLineage } });
-    institutionsReq.resolve({ data: { items: sampleInstitutions } });
-    coversReq.resolve({ data: { items: [{ pandaId: "p-mom", objectKey: "mom.jpg" }] } });
-
     const profile = await pending;
-    nextWave();
-
-    expect(waves).toHaveLength(2);
-    expect(profile.id).toBe("p-focus");
-    expect(profile.family?.mother?.photoUrl).toBe("https://www.zhipanda.com/media/mom.jpg");
-    expect(profile.visit).toEqual({
-      place: "成都大熊猫繁育研究基地",
-      address: "四川省成都市成华区熊猫大道1375号",
-      institutionSlug: "chengdu-research-base",
+    expect(profile).toMatchObject({
+      id: "p-focus",
+      name: "和花",
+      home: { slug: "chengdu-panda-base", name: "成都大熊猫繁育研究基地" },
+      relatives: [{ id: "p-mom", relation: "mother", photo: "https://www.zhipanda.com/media/mom.jpg" }],
+      venues: { "chengdu-panda-base": "chengdu-research-base" },
     });
   });
 
-  it("skips /api/v2/panda-covers on warm cover cache and finishes in 1 wave", async () => {
-    queryClient.setQueryData(["public", "panda-cover", "p-focus"], "https://www.zhipanda.com/media/focus.jpg");
-    queryClient.setQueryData(["public", "panda-cover", "p-mom"], "https://www.zhipanda.com/media/mom.jpg");
-
-    publicApi.GET.mockImplementation(async (path: string) => {
-      if (path === "/api/v2/pandas/{slug}") return { data: sampleDetail() };
-      if (path === "/api/v2/places") return { data: { items: samplePlaces } };
-      if (path === "/api/v2/lineage") return { data: { items: sampleLineage } };
-      if (path === "/api/v2/institutions") return { data: { items: sampleInstitutions } };
-      throw new Error(`Unexpected GET ${path}`);
+  it("names a parent only the panda's own record knows, and leaves out one that is not published", async () => {
+    const detail = sampleDetail();
+    detail.relatives = [];
+    const own = (fieldKey: string, slug: string) =>
+      ({ fieldKey, value: { subject_id: slug }, status: "provisional", lastVerifiedOn: "2026-10-01", conclusionVersion: 1 }) as const;
+    detail.panda.facts.push(own("local.mother", "cheng-gong"), own("local.father", "nobody-knows"));
+    publicApi.GET.mockReset();
+    answer({ "/api/v2/lineage": () => Promise.resolve({ data: { items: [] } }) });
+    const everything = publicApi.GET.getMockImplementation()!;
+    publicApi.GET.mockImplementation((path: string, init?: { params?: { path?: { slug?: string } } }) => {
+      const slug = init?.params?.path?.slug;
+      if (slug === "he-hua") return Promise.resolve({ data: detail });
+      if (slug === "cheng-gong") return Promise.resolve({ data: { ...sampleDetail(), panda: sampleMother } });
+      return everything(path, init);
     });
 
     const profile = await loadProfile("he-hua");
-
-    expect(publicApi.GET.mock.calls.map((call) => call[0])).not.toContain("/api/v2/panda-covers");
-    expect(publicApi.GET).toHaveBeenCalledTimes(4);
-    expect(profile.family?.mother?.photoUrl).toBe("https://www.zhipanda.com/media/mom.jpg");
+    expect(profile.relatives).toMatchObject([{ slug: "cheng-gong", relation: "mother", doubt: "provisional" }]);
   });
 
-  it("returns family: null when lineage fails without rejecting the profile", async () => {
-    publicApi.GET.mockImplementation(async (path: string) => {
-      if (path === "/api/v2/pandas/{slug}") return { data: sampleDetail() };
-      if (path === "/api/v2/places") return { data: { items: samplePlaces } };
-      if (path === "/api/v2/lineage") throw new Error("lineage unavailable");
-      if (path === "/api/v2/institutions") return { data: { items: sampleInstitutions } };
-      if (path === "/api/v2/panda-covers") return { data: { items: [] } };
-      throw new Error(`Unexpected GET ${path}`);
-    });
-
+  it("still opens when lineage, institutions and covers fail", async () => {
+    await saveOfflineCovers(new Map([["p-mom", "https://www.zhipanda.com/media/offline-mom.jpg"]]));
+    answer({ "/api/v2/institutions": failed("institutions"), "/api/v2/panda-covers": failed("covers") });
     const profile = await loadProfile("he-hua");
-
-    expect(profile.family).toBeNull();
-    expect(profile.visit?.institutionSlug).toBe("chengdu-research-base");
-  });
-
-  it("returns visit: null when institutions fail or panda is deceased while keeping institutions warm", async () => {
-    publicApi.GET.mockImplementation(async (path: string) => {
-      if (path === "/api/v2/pandas/{slug}") return { data: sampleDetail() };
-      if (path === "/api/v2/places") return { data: { items: samplePlaces } };
-      if (path === "/api/v2/lineage") return { data: { items: sampleLineage } };
-      if (path === "/api/v2/institutions") throw new Error("institutions unavailable");
-      if (path === "/api/v2/panda-covers") return { data: { items: [] } };
-      throw new Error(`Unexpected GET ${path}`);
-    });
-
-    const failedInstProfile = await loadProfile("he-hua");
-    expect(failedInstProfile.visit).toBeNull();
-    expect(failedInstProfile.family?.mother?.id).toBe("p-mom");
+    expect(profile.venues).toEqual({});
+    expect(profile.relatives[0]?.photo).toBe("https://www.zhipanda.com/media/offline-mom.jpg");
 
     queryClient.clear();
-    publicApi.GET.mockReset();
-    publicApi.GET.mockImplementation(async (path: string) => {
-      if (path === "/api/v2/pandas/{slug}") return { data: sampleDetail(true) };
-      if (path === "/api/v2/places") return { data: { items: samplePlaces } };
-      if (path === "/api/v2/lineage") return { data: { items: sampleLineage } };
-      if (path === "/api/v2/institutions") return { data: { items: sampleInstitutions } };
-      if (path === "/api/v2/panda-covers") return { data: { items: [] } };
-      throw new Error(`Unexpected GET ${path}`);
-    });
-
-    const deceasedProfile = await loadProfile("he-hua");
-    expect(deceasedProfile.deceased).toBe(true);
-    expect(deceasedProfile.visit).toBeNull();
-    expect(queryClient.getQueryData(["public", "institutions"])).toEqual(sampleInstitutions);
+    answer({ "/api/v2/lineage": failed("lineage") });
+    expect((await loadProfile("he-hua")).relatives).toEqual([]);
   });
 
-  it("falls back to offline covers or null when /api/v2/panda-covers fails", async () => {
-    await saveOfflineCovers(new Map([["p-mom", "https://www.zhipanda.com/media/offline-mom.jpg"]]));
-
-    publicApi.GET.mockImplementation(async (path: string) => {
-      if (path === "/api/v2/pandas/{slug}") return { data: sampleDetail() };
-      if (path === "/api/v2/places") return { data: { items: samplePlaces } };
-      if (path === "/api/v2/lineage") return { data: { items: sampleLineage } };
-      if (path === "/api/v2/institutions") return { data: { items: sampleInstitutions } };
-      if (path === "/api/v2/panda-covers") throw new Error("covers unavailable");
-      throw new Error(`Unexpected GET ${path}`);
-    });
-
-    const profile = await loadProfile("he-hua");
-
-    expect(profile.family?.mother?.photoUrl).toBe("https://www.zhipanda.com/media/offline-mom.jpg");
-    expect(profile.family?.focus.photoUrl).toBeNull();
+  it("gives a panda that has died no home", async () => {
+    answer({ "/api/v2/pandas/{slug}": () => Promise.resolve({ data: sampleDetail(true) }) });
+    expect(await loadProfile("he-hua")).toMatchObject({ status: "deceased", home: null });
   });
 });

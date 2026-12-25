@@ -116,7 +116,7 @@ export default function InstitutionScreen() {
 
           <VenueMetricStrip institution={institution} />
 
-          <VenueLiveCard variant="venue" slug={institution.slug} apiLiveCamUrl={institution.liveCamUrl} />
+          <VenueLiveCard slug={institution.slug} apiLiveCamUrl={institution.liveCamUrl} />
 
           <VenueQuickTools institution={institution} liveCardShown={liveCardShown} />
 

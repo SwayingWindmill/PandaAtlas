@@ -3,7 +3,7 @@ import { useCallback, useMemo } from "react";
 
 import { localToday } from "@/features/engagement/seen";
 import { useSession } from "@/features/session/session";
-import type { Evidence } from "@/features/timeline/timeline";
+import type { Evidence } from "./life-event";
 import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
 
 import { type MemoryDay, loadFirstSources, loadMemoryDays } from "./load";

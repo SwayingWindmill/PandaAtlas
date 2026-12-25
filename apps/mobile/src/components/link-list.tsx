@@ -1,27 +1,33 @@
 import { type Href, router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { Pressable, View } from "react-native";
 
 import { Chevron } from "@/components/grouped-list";
+import { Icon } from "@/components/icon";
+import { ExternalLink } from "@/components/icons";
 import { Text } from "@/components/ui/text";
 import { HAIRLINE } from "@/lib/surface";
 
+export type LinkItem = { label: string; href: Href; url?: undefined } | { label: string; url: string; href?: undefined };
+
 /** Where else to go, in large type with a hairline between, at the foot of a page. */
-export function LinkList({ links }: { links: readonly { label: string; href: Href }[] }) {
+export function LinkList({ links }: { links: readonly LinkItem[] }) {
   return (
     <View>
-      {links.map(({ label, href }, index) => (
+      {links.map(({ label, href, url }, index) => (
         <Pressable
           key={label}
           role="link"
           accessibilityLabel={label}
-          onPress={() => router.push(href)}
-          className="flex-row items-center justify-between border-border py-inset active:opacity-60"
+          accessibilityHint={url ? "在浏览器中打开" : undefined}
+          onPress={() => (url === undefined ? router.push(href) : void WebBrowser.openBrowserAsync(url))}
+          className="flex-row items-center justify-between gap-row border-border py-inset active:opacity-60"
           style={{ borderTopWidth: index > 0 ? HAIRLINE : 0 }}
         >
-          <Text variant="title" role="none">
+          <Text variant="title" role="none" className="min-w-0 flex-1">
             {label}
           </Text>
-          <Chevron />
+          {url ? <Icon icon={ExternalLink} size="footnote" tone="tertiary" strokeWidth={2} /> : <Chevron />}
         </Pressable>
       ))}
     </View>

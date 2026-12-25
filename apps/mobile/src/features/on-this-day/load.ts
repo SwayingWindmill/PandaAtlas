@@ -1,5 +1,5 @@
 import { loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
-import type { Evidence } from "@/features/timeline/timeline";
+import type { Evidence } from "./life-event";
 import { loadVisits } from "@/features/visits/visits";
 import { api, authedApi } from "@/lib/api";
 import { loadLifeEvents, loadResidencies } from "@/lib/public-data";
