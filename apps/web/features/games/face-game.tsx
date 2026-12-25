@@ -41,7 +41,7 @@ const copy = {
     youSaid: (name: string) => `你选的是${name}。明天再认一次。`,
     correct: "正确",
     incorrect: "错误",
-    offline: "没连上，再选一次",
+    offline: "没成功，再选一次",
     unavailable: "现在拿不到照片",
     retry: "再试一次",
     next: "下一张",
@@ -50,7 +50,7 @@ const copy = {
     progress: "这一轮",
     mark: { open: "还没认", right: "认对了", wrong: "没认出来" },
     known: { one: "只熊猫，你认得出了", many: "只熊猫，你认得出了" },
-    noneKnown: "五张都是新面孔",
+    noneKnown: "还没有认得的脸",
     allRight: "五张全对。",
     tomorrow: (names: string) => `${names}明天会再来，看你记住没有。`,
     results: "这一轮的脸",
@@ -78,7 +78,7 @@ const copy = {
     youSaid: (name: string) => `You said ${name}. This face comes back tomorrow.`,
     correct: "Correct",
     incorrect: "Incorrect",
-    offline: "No connection. Choose again.",
+    offline: "That did not go through. Choose again.",
     unavailable: "No photos right now",
     retry: "Try again",
     next: "Next face",
@@ -87,7 +87,7 @@ const copy = {
     progress: "This round",
     mark: { open: "not yet", right: "right", wrong: "missed" },
     known: { one: "panda you know by face", many: "pandas you know by face" },
-    noneKnown: "Five new faces",
+    noneKnown: "No familiar faces yet",
     allRight: "All five right.",
     tomorrow: (names: string) => `Back tomorrow to see if you remember: ${names}.`,
     results: "The faces in this round",
@@ -303,7 +303,10 @@ function FaceResult({ locale, log, knownCount, headingRef, onAgain }: {
 }) {
   const t = copy[locale];
   const [saveState, save] = useSaveFaces(`/${locale}/games/guess`);
-  const missed = [...new Set(log.filter((item) => !item.result.correct).map((item) => item.result.answer.name))];
+  // Once few faces are left a question can come up twice; its last answer decides whether it comes back.
+  const last = new Map(log.map((item) => [item.question.questionId, item.result]));
+  const missed = [...new Set([...last.values()].filter((result) => !result.correct).map((result) => result.answer.name))];
+  const allRight = log.every((item) => item.result.correct);
   const names = locale === "zh" ? missed.join("、") : new Intl.ListFormat("en").format(missed);
   return (
     <section className={styles.result} aria-labelledby="faces-title">
@@ -311,8 +314,8 @@ function FaceResult({ locale, log, knownCount, headingRef, onAgain }: {
         {knownCount ? <><b>{knownCount}</b> {t.known[knownCount === 1 ? "one" : "many"]}</> : t.noneKnown}
       </h1>
       <ul className={styles.faces} aria-label={t.results}>
-        {log.map(({ question, result }) => (
-          <li key={question.questionId} data-missed={result.correct ? undefined : ""}>
+        {log.map(({ question, result }, index) => (
+          <li key={index} data-missed={result.correct ? undefined : ""}>
             <Link href={`/${locale}/pandas/${result.answer.slug}` as Route}>
               <PandaFace src={question.imageUrl} focus={null} className={styles.face} />
               <span><PandaIcon name={result.correct ? "check" : "cross"} />{result.answer.name}</span>
@@ -321,7 +324,7 @@ function FaceResult({ locale, log, knownCount, headingRef, onAgain }: {
           </li>
         ))}
       </ul>
-      <p className={styles.verdict}>{missed.length ? t.tomorrow(names) : t.allRight}</p>
+      <p className={styles.verdict}>{missed.length ? t.tomorrow(names) : allRight ? t.allRight : null}</p>
       <div className={styles.actions}>
         <button type="button" className={page.primary} onClick={onAgain}><PandaIcon name="again" />{t.again}</button>
         {!isEngagementUiEnabled() ? null : saveState === "saved" ? (

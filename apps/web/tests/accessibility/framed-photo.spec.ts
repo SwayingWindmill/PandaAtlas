@@ -53,7 +53,6 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
           questionId: "question-1",
           difficulty: "easy",
           imageUrl: "/mock-photos/valid.png",
-          imageAlt: "Giant panda sitting on grass holding bamboo",
           options: [
             { pandaId: XI_LUN_ID, name: "Xi Lun" },
             { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
@@ -142,7 +141,6 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
             questionId: "question-broken",
             difficulty: "easy",
             imageUrl: "/mock-photos/broken.png",
-            imageAlt: "",
             options: [
               { pandaId: XI_LUN_ID, name: "Xi Lun" },
               { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
@@ -157,7 +155,6 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
             questionId: "question-recovered",
             difficulty: "medium",
             imageUrl: "/mock-photos/recovered.png",
-            imageAlt: "Giant panda resting on a wooden platform",
             options: [
               { pandaId: XI_LUN_ID, name: "Xi Lun" },
               { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },

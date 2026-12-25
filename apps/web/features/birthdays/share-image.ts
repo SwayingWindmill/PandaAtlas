@@ -7,7 +7,7 @@ const WIDTH = 1080;
 const HEIGHT = 1440;
 const MARGIN = 80;
 const TEXT_SIZE = 68;
-const LINE_HEIGHT = 92;
+const TEXT_LINES = 3;
 const RING_SCALE = 1.32;
 const RING_CENTRE = 520;
 
@@ -20,13 +20,21 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** The lines of the text at the largest size that leaves room for the logo below. `measure` gives a width at size 1. */
+export function fitText(measure: (text: string) => number, text: string, locale: PublicLocale): { size: number; lines: string[] } {
+  for (let size = TEXT_SIZE; ; size -= 4) {
+    const lines = wrap((line) => measure(line) * size, text, locale);
+    if (lines.length <= TEXT_LINES || size <= 32) return { size, lines };
+  }
+}
+
 /** Breaks after any Chinese character, or between English words, and keeps closing punctuation off a line start. */
-function wrap(context: CanvasRenderingContext2D, text: string, locale: PublicLocale): string[] {
+function wrap(widthOf: (text: string) => number, text: string, locale: PublicLocale): string[] {
   const pieces = locale === "zh" ? text.match(/[A-Za-z0-9' -]+|.[、，。]?/gu) ?? [] : text.split(/(?<= )/);
   const lines = [""];
   for (const piece of pieces) {
     const line = lines[lines.length - 1]! + piece;
-    if (context.measureText(line.trimEnd()).width > WIDTH - 2 * MARGIN && lines[lines.length - 1]) lines.push(piece);
+    if (widthOf(line.trimEnd()) > WIDTH - 2 * MARGIN && lines[lines.length - 1]) lines.push(piece);
     else lines[lines.length - 1] = line;
   }
   return lines;
@@ -82,10 +90,14 @@ export async function drawBirthdayImage({ locale, birthdays, day, marked, text }
   context.textAlign = "left";
   context.textBaseline = "alphabetic";
   context.font = `900 ${TEXT_SIZE}px ${family}`;
-  const top = RING_CENTRE + RING_EDGE * RING_SCALE + 110;
-  wrap(context, text, locale).forEach((line, index) => context.fillText(line, MARGIN, top + index * LINE_HEIGHT));
-
   const foot = HEIGHT - MARGIN;
+  const { size, lines } = fitText((line) => context.measureText(line).width / TEXT_SIZE, text, locale);
+  context.font = `900 ${size}px ${family}`;
+  const lineHeight = size * 1.35;
+  // Below the ring, and higher where three lines would come close to the logo.
+  const top = Math.min(RING_CENTRE + RING_EDGE * RING_SCALE + 110, foot - 140 - (lines.length - 1) * lineHeight);
+  lines.forEach((line, index) => context.fillText(line, MARGIN, top + index * lineHeight));
+
   context.drawImage(mark, MARGIN - 6, foot - 76, 84, 84);
   context.font = `900 40px ${family}`;
   context.fillText(brand, MARGIN + 96, foot - 20);

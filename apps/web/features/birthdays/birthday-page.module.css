@@ -229,6 +229,7 @@
 .upcoming li li small {
   color: var(--pa-color-ink-muted);
   font-size: var(--pa-text-body);
+  white-space: nowrap;
 }
 
 .when small {
@@ -280,6 +281,13 @@
 }
 
 @media (min-width: 62.5rem) {
+  .top {
+    min-height: min(calc(100svh - 4.5rem), 58rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 80rem) {
   .upcoming ol {
     columns: 2;
     column-gap: 3rem;
@@ -288,10 +296,5 @@
 
   .upcoming ol > li {
     break-inside: avoid;
-  }
-
-  .top {
-    min-height: min(calc(100svh - 4.5rem), 58rem);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

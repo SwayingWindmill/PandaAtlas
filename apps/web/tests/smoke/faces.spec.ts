@@ -11,7 +11,6 @@ const options = names.map((name, index) => ({ pandaId: slugs[index]!, name }));
 const question = (id: number) => ({
   questionId: `q-${id}`,
   imageUrl: `/brand/zhipanda-mark.svg?${id}`,
-  imageAlt: "",
   difficulty: "easy",
   options,
 });
@@ -104,7 +103,7 @@ test("a withdrawn question is dropped and another face takes its place", async (
   await choose(page, "美香");
   await expect(page.getByText("第 1 张，一共 5 张")).toBeVisible();
   await expect(page.getByRole("group", { name: "选一个名字" })).toBeVisible();
-  await expect(page.getByText("没连上，再选一次")).toHaveCount(0);
+  await expect(page.getByText("没成功，再选一次")).toHaveCount(0);
   await choose(page, "美香");
   await expect(heading(page, "认对了，是美香")).toBeVisible();
 });
@@ -123,9 +122,13 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
   await serveFaces(page);
   let signedIn = false;
+  let refused = 0;
   const saved: string[] = [];
   await page.route("**/api/engagement/game-attempts", (route) => {
-    if (!signedIn) return route.fulfill({ status: 401, json: { code: "auth.required" } });
+    if (!signedIn) {
+      refused += 1;
+      return route.fulfill({ status: 401, json: { code: "auth.required" } });
+    }
     const attempt = route.request().postDataJSON() as { questionId: string };
     // One question has been withdrawn since; the others are still saved.
     if (attempt.questionId === "q-2") return route.fulfill({ status: 404, json: {} });
@@ -135,7 +138,24 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   await page.goto("/zh/games/guess");
   await playRound(page, ["美香", "喜伦", "力力", "泰山", "美香"]);
   await expect(page.getByText("五张全对。")).toBeVisible();
-  await page.getByRole("button", { name: "收进我的图鉴" }).click();
+  const save = page.getByRole("button", { name: "收进我的图鉴" });
+  // The sign-in page is slow to open, and the visitor presses the button again.
+  await page.route("**/auth/login?**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  // Playwright waits for the sign-in page before it acts again, so the page itself presses the button.
+  await save.evaluate((button) => {
+    let saving = false;
+    new MutationObserver((_, observer) => {
+      if (button.textContent === "正在收…") saving = true;
+      else if (saving) {
+        observer.disconnect();
+        (button as HTMLButtonElement).click();
+      }
+    }).observe(button, { childList: true, characterData: true, subtree: true });
+  });
+  await save.click();
   await expect(page).toHaveURL(/\/auth\/login\?next=%2Fzh%2Fgames%2Fguess$/);
   expect(saved).toEqual([]);
 
@@ -146,4 +166,29 @@ test("saving a round goes by way of the sign-in page and finishes on return", as
   await page.reload();
   await expect(page.getByRole("group", { name: "选一个名字" })).toBeVisible();
   expect(saved).toHaveLength(4);
+});
+
+test("trying a failed save again sends only what is missing", async ({ page }) => {
+  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+  // Without session storage the page still has to know what it has sent.
+  await page.addInitScript(() => Object.defineProperty(window, "sessionStorage", { get: () => { throw new Error("blocked"); } }));
+  await serveFaces(page);
+  const sent: string[] = [];
+  let broken = true;
+  await page.route("**/api/engagement/game-attempts", (route) => {
+    const { questionId } = route.request().postDataJSON() as { questionId: string };
+    if (questionId === "q-3" && broken) return route.fulfill({ status: 503, json: {} });
+    sent.push(questionId);
+    return route.fulfill({ status: 201, json: {} });
+  });
+  await page.goto("/zh/games/guess");
+  await playRound(page, ["喜伦", "美香", "美香", "美香", "喜伦"]);
+  await expect(heading(page, "还没有认得的脸")).toBeVisible();
+  const save = page.getByRole("button", { name: "收进我的图鉴" });
+  await save.click();
+  await expect(page.getByText("没存上，再试一次")).toBeVisible();
+  broken = false;
+  await save.click();
+  await expect(page.getByText("收好了")).toBeVisible();
+  expect(sent).toEqual(["q-1", "q-2", "q-3", "q-4", "q-5"]);
 });

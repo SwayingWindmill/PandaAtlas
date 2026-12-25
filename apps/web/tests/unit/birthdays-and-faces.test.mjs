@@ -25,6 +25,7 @@ module.registerHooks({
 const {
   birthdaysByDay, closestBirthday, daysApart, daysInMonth, followingBirthday, monthCount, parseDayKey, ringMarks, upcomingBirthdays,
 } = await import("../../features/birthdays/birthdays.ts");
+const { fitText } = await import("../../features/birthdays/share-image.ts");
 const { dueFaces, parseFaceMemory, rememberAnswer } = await import("../../features/games/face-memory.ts");
 const { buildHomeViewModel } = await import("../../features/home/home-view-model.ts");
 
@@ -77,8 +78,19 @@ test("a crowded day stays inside the ring", () => {
   }
 });
 
+test("a long text on the shared picture gets smaller instead of reaching the logo", () => {
+  const measure = (text) => text.length * 0.6;
+  const short = fitText(measure, "I share my birthday with Xi Lun", "en");
+  assert.deepEqual([short.size, short.lines.length], [68, 2]);
+  const text = "I share my birthday with Alexandria the First, Bartholomew, Constantinople, and 1 more panda";
+  const long = fitText(measure, text, "en");
+  assert.ok(long.size < 68 && long.lines.length <= 3, JSON.stringify(long));
+  assert.equal(long.lines.join(""), text);
+  for (const line of long.lines) assert.ok(measure(line.trimEnd()) * long.size <= 920, line);
+});
+
 const today = Date.UTC(2026, 11, 25);
-const question = (questionId) => ({ questionId, imageUrl: "/a.png", imageAlt: "", difficulty: "easy", options: [{ pandaId: "a", name: "甲" }, { pandaId: "b", name: "乙" }] });
+const question = (questionId) => ({ questionId, imageUrl: "/a.png", difficulty: "easy", options: [{ pandaId: "a", name: "甲" }, { pandaId: "b", name: "乙" }] });
 const answer = (memory, id, correct, day = today) => rememberAnswer(memory, { question: question(id), locale: "zh", pandaId: `panda-${id}`, correct, today: day });
 
 test("a missed face comes back the next day, until it is named right", () => {

@@ -20,7 +20,7 @@ function readDay(): string | null {
   return parseDayKey(key) ? key : null;
 }
 
-/** The chosen day, kept behind the # of the address: a link opens on the same day, and no server ever sees a birthday. */
+/** The chosen day, kept behind the # of the address: a link opens on the same day, and every visitor gets the same cached page. */
 export function useDayInAddress(): [string | null, (key: string) => void] {
   const day = useSyncExternalStore(subscribe, readDay, () => null);
   function pick(key: string) {

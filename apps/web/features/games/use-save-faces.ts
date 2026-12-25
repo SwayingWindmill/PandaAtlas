@@ -33,18 +33,23 @@ function writeWaiting(attempts: GameAttemptInput[]): void {
   }
 }
 
-/** Sends answers one by one. Each waits in this tab until the server has it. */
+/** Sends answers one by one. Each waits in this tab until the server has it, and none is sent again after that. */
 function useSendFaces() {
   const { mutateAsync } = useMutation(fanMutationOptions.saveGameAttempt());
-  return useCallback(async (attempts: GameAttemptInput[]) => {
-    for (let index = 0; index < attempts.length; index += 1) {
+  const done = useRef(new Set<string>());
+  return useCallback(async (answers: GameAttemptInput[]) => {
+    // The server counts every attempt it gets, so one question goes out once.
+    const attempts = [...new Map(answers.map((attempt) => [attempt.questionId, attempt])).values()]
+      .filter((attempt) => !done.current.has(attempt.questionId));
+    for (const [index, attempt] of attempts.entries()) {
       writeWaiting(attempts.slice(index));
       try {
-        await mutateAsync(attempts[index]!);
+        await mutateAsync(attempt);
       } catch (error) {
         // The question has been withdrawn since, so there is nothing left to save for it.
         if (!(error instanceof ApiRequestError && (error.status === 404 || error.status === 422))) throw error;
       }
+      done.current.add(attempt.questionId);
     }
     writeWaiting([]);
   }, [mutateAsync]);
@@ -56,11 +61,9 @@ export function useSaveFaces(returnPath: string): [SaveState, (attempts: GameAtt
   const send = useSendFaces();
   async function save(attempts: GameAttemptInput[]) {
     if (state === "saving" || state === "saved") return;
-    // After a failure the answers that got through are not sent twice.
-    const waiting = readWaiting();
     setState("saving");
     try {
-      await send(state === "failed" && waiting.length ? waiting : [...waiting, ...attempts]);
+      await send([...readWaiting(), ...attempts]);
       setState("saved");
     } catch (error) {
       setState(signInRequired(error) ? "idle" : "failed");

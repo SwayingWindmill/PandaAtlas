@@ -329,7 +329,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "只留在设备上的内容",
         paragraphs: [
           "这些内容留在你的浏览器或手机上，不因为你登录就上传。",
-          "网站的浏览器会记住最近打开过的熊猫资料（标识和时间），以及当天每日熊猫的猜测。它也记住你选的“我的熊猫”、认脸时认得的熊猫，还有要再考你的题目。一次还没保存到账号的游戏结果，会暂存在这次浏览的会话里。",
+          "网站的浏览器会记住最近打开过的熊猫资料（标识和时间），以及当天每日熊猫的猜测。它也记住你选的“我的熊猫”、认脸时认得的熊猫，还有要再考你的题目。你在生日页选的日期只留在网址里，不会保存；为了取那天熊猫的照片，日期会随请求发给我们。一次还没保存到账号的游戏结果，会暂存在这次浏览的会话里。",
           "App 会保存最近成功打开过的公开页面，以便没有网络时阅读。包括熊猫列表、地点、家谱、经历、机构和资料更新，以及最近打开的 30 个熊猫或机构页面。这是已经公开的页面，不是你的关注或见过。照片由图片组件缓存在设备上。每日熊猫当天的猜测也写在设备上，以便重新打开时接着玩。",
           "App 里选择的外观（跟随系统、浅色或深色）保存在设备上。",
         ],
@@ -481,7 +481,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "What stays on your device",
         paragraphs: [
           "This stays in your browser or on your phone. Signing in does not upload it.",
-          "The website remembers recently opened panda profiles (an identifier and a time) and the current day's Daily Panda guesses. It also remembers the panda you chose as yours, the pandas you recognised in the face game, and the questions to ask again. A game result that has not been saved to an account yet sits in that browsing session.",
+          "The website remembers recently opened panda profiles (an identifier and a time) and the current day's Daily Panda guesses. It also remembers the panda you chose as yours, the pandas you recognised in the face game, and the questions to ask again. The day you choose on the birthday page stays in the address and is not stored; to fetch the photos of the pandas born then, the day is sent to us with the request. A game result that has not been saved to an account yet sits in that browsing session.",
           "The app keeps public pages it has opened so they can be read without a connection: panda lists, places, families, life events, institutions, and updates, plus the 30 panda or institution pages opened most recently. Those are published pages, not your follows or seen marks. Photographs are cached on the device by the image component. The day's Daily Panda guesses are also stored on the device so the puzzle can resume.",
           "The appearance you choose in the app (match the system, light, or dark) is stored on the device.",
         ],

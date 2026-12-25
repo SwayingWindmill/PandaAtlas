@@ -185,7 +185,6 @@ test("the face quiz reveals the answer and falls back to the game page", async (
     json: {
       questionId: "00000000-0000-4000-8000-000000000901",
       imageUrl: "/brand/zhipanda-mark.svg",
-      imageAlt: "",
       difficulty: "easy",
       options: [{ pandaId: "a", name: "美香" }, { pandaId: "b", name: "喜伦" }],
     },

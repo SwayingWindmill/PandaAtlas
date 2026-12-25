@@ -58,6 +58,7 @@ test("the picture to share is a PNG of the chosen day and goes away with it", as
   await openBirthdays(page, "#09-03");
   await page.getByRole("button", { name: "做成分享图" }).click();
   await expect(page.getByRole("img", { name: "分享图: 我和喜伦同一天生日" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "保存图片" })).toBeFocused();
 
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "保存图片" }).click()]);
   expect(download.suggestedFilename()).toBe("zhipanda-09-03.png");
@@ -68,6 +69,39 @@ test("the picture to share is a PNG of the chosen day and goes away with it", as
   await day(page).selectOption("4");
   await expect(page.getByRole("img", { name: /^分享图/ })).toHaveCount(0);
   await expect(page.getByRole("img", { name: "一圈是一年，每一道是一只熊猫的生日" })).toBeVisible();
+});
+
+test("going back to the year returns the focus to the picture button", async ({ page }) => {
+  await openBirthdays(page, "#09-03");
+  const make = page.getByRole("button", { name: "做成分享图" });
+  await make.press("Enter");
+  await page.getByRole("button", { name: "看回全年" }).press("Enter");
+  await expect(make).toBeFocused();
+});
+
+test("someone born today can say so", async ({ page }) => {
+  await openBirthdays(page);
+  await page.getByRole("button", { name: "我就是今天生日" }).click();
+  await expect(page).toHaveURL(/#09-01$/);
+  await expect(page.getByText("有 1 只熊猫和你同一天生日")).toBeVisible();
+  await expect(page.getByRole("button", { name: "做成分享图" })).toBeVisible();
+});
+
+test("a photo that waits for permission only shows on the day the visitor chose", async ({ page }) => {
+  await page.route("**/api/birthdays/09-03", (route) =>
+    route.fulfill({ json: { "xi-lun": { src: "/brand/zhipanda-mark.svg?photo", focus: null, onChoiceOnly: true } } }));
+  const photo = page.getByRole("region", { name: "你的生日是" }).locator('img[src$="?photo"]');
+  const answered = page.waitForResponse("**/api/birthdays/09-03");
+  await openBirthdays(page);
+  await answered;
+  await expect(page.getByText("下一个过生日的在9月3日")).toBeVisible();
+  await expect(photo).toHaveCount(0);
+  await month(page).selectOption("9");
+  await day(page).selectOption("3");
+  await expect(photo).toHaveCount(1);
+  await day(page).selectOption("4");
+  await expect(page.getByText("最近的在9月3日，只差 1 天")).toBeVisible();
+  await expect(photo).toHaveCount(0);
 });
 
 test("the home page hands the chosen day over", async ({ page }) => {

@@ -449,7 +449,6 @@ test("The face game moves focus with each answer and each new face", async ({ pa
         questionId: `q-${questionCount}`,
         difficulty: "medium",
         imageUrl: "/media/pandas/photos/xi-lun.png",
-        imageAlt: "Published panda photo to identify",
         options: [
           { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
           { pandaId: XI_LUN_ID, name: "Xi Lun" },
