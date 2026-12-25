@@ -36,7 +36,7 @@ export type SaveDailyPandaResult =
 export interface PandaBookRepository {
   listEncounters(accountId: string): Promise<PandaBookEntry[]>;
   /**
-   * Saves the day's result and adds its panda to the book. Returns false when the fan already
+   * Saves the day's result and, when it was solved, adds its panda to the book. Returns false when the fan already
    * saved that day, in which case nothing changes.
    */
   saveDailyPandaResult(accountId: string, record: DailyPandaResultRecord): Promise<boolean>;

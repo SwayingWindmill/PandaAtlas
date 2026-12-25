@@ -1,304 +1,338 @@
 import { useQuery } from "@tanstack/react-query";
+import { FACE_ROUND } from "@zhipanda/my-panda";
+import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useState } from "react";
-import { View } from "react-native";
+import { type ReactNode, useState } from "react";
+import { Platform, Pressable, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ListCell, ListSection } from "@/components/grouped-list";
 import { Icon } from "@/components/icon";
-import { Check, X } from "@/components/icons";
-import { LoadFailed } from "@/components/load-failed";
-import { Page } from "@/components/page";
-import { PhotoOutline } from "@/components/photo-outline";
-import { PressScale } from "@/components/press-scale";
+import { Check, Circle, X } from "@/components/icons";
+import { LinkList } from "@/components/link-list";
+import { PandaFace } from "@/components/panda-face";
 import { RemoteImage } from "@/components/remote-image";
-import { ScreenState } from "@/components/screen-state";
-import { Segmented } from "@/components/segmented";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Scrim } from "@/components/scrim";
+import { StageButton } from "@/components/stage-button";
+import { StagePage, useStageTop } from "@/components/stage-page";
 import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
-import { component } from "@/design/tokens";
-import {
-  DIFFICULTIES,
-  type GuessDifficulty,
-  type GuessOutcome,
-  type GuessQuestion,
-  type LevelProbe,
-  NoQuestionError,
-  answerQuestion,
-  difficultyOf,
-  levelChecksQueryOptions,
-  offeredLevels,
-  questionQueryOptions,
-} from "@/features/guess/guess";
-import { nextRound, useRound } from "@/features/guess/round";
 import { recordGuestGame } from "@/features/engagement/guest-store";
 import { localToday } from "@/features/engagement/seen";
+import {
+  type AnsweredFace,
+  faceQueryOptions,
+  finishRound,
+  forgetFace,
+  goToUpcomingFace,
+  keepAnswer,
+  useFaceMemory,
+  useFaceRound,
+} from "@/features/guess/face-round";
+import { type GuessQuestion, NoQuestionError, answerQuestion } from "@/features/guess/guess";
 import { openPanda } from "@/features/pandas/panda-row";
 import { useSession } from "@/features/session/session";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
-import { RADIUS } from "@/lib/surface";
-import { useIOSColors } from "@/lib/theme";
+import { queryClient } from "@/lib/query-client";
+import { PAGE_COLUMN } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
-type Load =
-  { status: "loading" } | { status: "ready"; question: GuessQuestion } | { status: "empty" } | { status: "failed" };
-
-const TITLE = "这是谁？";
-
-/** The choice made and, once sent, what it came to. It belongs to one question: a refresh can bring another. */
-interface Answered {
-  questionId: string;
-  chosen: string;
-  outcome: GuessOutcome | null;
+function answerOf({ question, outcome }: AnsweredFace) {
+  return question.options.find((option) => option.pandaId === outcome.answerPandaId);
 }
 
-type Level = "any" | GuessDifficulty;
-
-type Probes = Partial<Record<GuessDifficulty, LevelProbe>>;
-
-/**
- * 随机 and the levels that have questions. While the levels are being checked the control is a placeholder of the
- * same height, so a level with no questions never appears and then vanishes. With only 随机 left there is no choice.
- */
-function LevelPicker({
-  value,
-  probes,
-  onChange,
-}: {
-  value: Level;
-  probes: Probes | null;
-  onChange: (level: Level) => void;
-}) {
-  if (probes === null) {
-    return (
-      <Skeleton
-        className="w-full rounded-control"
-        style={{ height: component.segmented.height }}
-        accessibilityLabel="正在查看难度"
-      />
-    );
-  }
-  const offered = offeredLevels(probes, value);
-  if (offered.length === 0) return null;
-  const options: { value: Level; label: string }[] = [
-    { value: "any", label: "随机" },
-    ...DIFFICULTIES.filter((item) => offered.includes(item.value)).map(({ value: level, label }) => ({ value: level, label })),
-  ];
-  return <Segmented value={value} options={options} onChange={onChange} accessibilityLabel="难度" />;
+function answerName(answer: AnsweredFace): string {
+  return answerOf(answer)?.name ?? "熊猫";
 }
 
-function pairs<T>(items: readonly T[]): T[][] {
-  const rows: T[][] = [];
-  for (let start = 0; start < items.length; start += 2) rows.push(items.slice(start, start + 2));
-  return rows;
-}
-
-function MoreGames() {
+/** The five faces of a round: not asked yet, known, or missed. */
+function RoundMarks({ answers }: { answers: readonly AnsweredFace[] }) {
+  const right = answers.filter(({ outcome }) => outcome.correct).length;
   return (
-    <ListSection>
-      <ListCell label="更多玩法" role="link" href="/play" last />
-    </ListSection>
+    <View className="flex-row gap-stack-tight" accessible accessibilityLabel={`这一轮一共 ${FACE_ROUND.length} 张，认了 ${answers.length} 张，认对 ${right} 张`}>
+      {FACE_ROUND.map((_, step) => {
+        const answer = answers[step];
+        return (
+          <View key={step} className={answer ? undefined : "opacity-50"}>
+            <Icon icon={!answer ? Circle : answer.outcome.correct ? Check : X} size={20} tone={answer?.outcome.correct ? "pink" : "onMedia"} strokeWidth={2.6} />
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
-export default function GuessScreen() {
-  const colors = useIOSColors();
+function Stage({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="gap-stack bg-black pb-section" style={{ paddingTop: insets.top + (Platform.OS === "ios" ? 12 : 24) }}>
+      {children}
+    </View>
+  );
+}
+
+function Column({ children }: { children: ReactNode }) {
+  return (
+    <View className="gap-stack px-gutter" style={PAGE_COLUMN}>
+      {children}
+    </View>
+  );
+}
+
+function Choices({ question, waitingId, onChoose }: { question: GuessQuestion; waitingId: string | null; onChoose: (pandaId: string) => void }) {
+  return (
+    <View role="group" accessibilityLabel="选一个名字" className="flex-row flex-wrap gap-row">
+      {question.options.map(({ pandaId, name }) => (
+        <Pressable
+          key={pandaId}
+          role="button"
+          accessibilityLabel={name}
+          disabled={waitingId !== null}
+          onPress={() => onChoose(pandaId)}
+          className={cn(
+            "min-h-14 grow items-center justify-center rounded-control px-row py-row active:opacity-70",
+            waitingId === pandaId ? "bg-on-media/40" : "bg-on-media/15",
+          )}
+          style={{ flexBasis: "45%", borderCurve: "continuous" }}
+        >
+          <Text variant="headline" role="none" className="text-center text-on-media">
+            {name}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function Question({ round, step, answers }: { round: number; step: number; answers: readonly AnsweredFace[] }) {
+  const toTop = useStageTop();
   const { state: session } = useSession();
-  const round = useRound();
-  const [answered, setAnswered] = useState<Answered | null>(null);
-  const [answerFailed, setAnswerFailed] = useState(false);
-  const [level, setLevel] = useState<Level>("any");
-  const [emptyLevels, setEmptyLevels] = useState<Probes>({});
+  const { width, height } = useWindowDimensions();
+  const { data, error, isError, isFetching, refetch } = useQuery(faceQueryOptions({ round, step }));
+  const [waitingId, setWaitingId] = useState<string | null>(null);
+  const [notSent, setNotSent] = useState(false);
+  const answered = answers[step];
+  const question = answered?.question ?? data?.question;
+  const insets = useSafeAreaInsets();
+  // The four names stay in sight under the photo; 360 is everything on the screen but the photo and the insets.
+  const photoSize = { width: Math.min(width, Math.max(200, height - insets.top - insets.bottom - 360)), aspectRatio: 1 };
+  const last = step + 1 === FACE_ROUND.length;
 
-  const checks = useQuery(levelChecksQueryOptions());
-  const drawn = useQuery(questionQueryOptions(level === "any" ? undefined : level, round));
-  const empty = drawn.error instanceof NoQuestionError;
-  const current = answered?.questionId === drawn.data?.questionId ? answered : null;
-  const chosen = current?.chosen ?? null;
-  const outcome = current?.outcome ?? null;
-  const load: Load = drawn.data
-    ? { status: "ready", question: drawn.data }
-    : drawn.isError
-      ? { status: empty ? "empty" : "failed" }
-      : { status: "loading" };
-  // A level found to have no question to draw stays out of the picker for the session, even if its first check said otherwise.
-  if (empty && level !== "any" && emptyLevels[level] !== "empty") setEmptyLevels({ ...emptyLevels, [level]: "empty" });
-  const probes: Probes | null = checks.data
-    ? {
-        ...Object.fromEntries(DIFFICULTIES.map(({ value }) => [value, checks.data[value].probe])),
-        ...emptyLevels,
+  async function choose(asked: GuessQuestion, chosenId: string) {
+    setWaitingId(chosenId);
+    setNotSent(false);
+    try {
+      const outcome = await answerQuestion(asked.questionId, chosenId, session.status === "signedIn");
+      if (outcome.correct) {
+        successHaptic();
+        if (session.status === "signedOut") void recordGuestGame(outcome.answerPandaId, "guess_panda", localToday()).catch(() => undefined);
+      } else {
+        selectionHaptic();
       }
-    : checks.isError
-      ? {}
-      : null;
-
-  function changeLevel(value: Level) {
-    if (value === level) return;
-    selectionHaptic();
-    setAnswered(null);
-    setAnswerFailed(false);
-    setLevel(value);
+      // The next photo loads while this answer is being read.
+      if (!last) {
+        void queryClient
+          .prefetchQuery(faceQueryOptions({ round, step: step + 1 }))
+          .then(() => queryClient.getQueryData(faceQueryOptions({ round, step: step + 1 }).queryKey))
+          .then((next) => (next ? Image.prefetch(next.question.photoUrl) : undefined))
+          .catch(() => undefined);
+      }
+      await keepAnswer({ round, step }, { question: asked, chosenId, outcome });
+    } catch (failure) {
+      if (failure instanceof NoQuestionError) {
+        await forgetFace(asked.questionId);
+        void refetch();
+      } else {
+        setNotSent(true);
+      }
+    } finally {
+      setWaitingId(null);
+    }
   }
 
-  function choose(question: GuessQuestion, pandaId: string) {
-    if (chosen || drawn.isPlaceholderData) return;
-    const { questionId } = question;
-    setAnswered({ questionId, chosen: pandaId, outcome: null });
-    setAnswerFailed(false);
-    answerQuestion(questionId, pandaId, session.status === "signedIn")
-      .then((result) => {
-        if (result.correct) successHaptic();
-        else selectionHaptic();
-        setAnswered((now) => (now?.questionId === questionId ? { ...now, outcome: result } : now));
-        if (session.status === "signedOut") {
-          void recordGuestGame(result.answerPandaId, "guess_panda", localToday()).catch(() => undefined);
-        }
-      })
-      .catch(() => {
-        setAnswered((now) => (now?.questionId === questionId ? null : now));
-        setAnswerFailed(true);
-      });
-  }
-
-  if (load.status !== "ready") {
+  if (!question) {
+    const failed = isError && !isFetching;
+    const none = error instanceof NoQuestionError;
     return (
-      <Page back={false} title={TITLE}>
-        <LevelPicker value={level} probes={probes} onChange={changeLevel} />
-        {load.status === "loading" ? (
-          <View className="gap-inset" accessibilityLabel="正在出题">
-            <Skeleton className="w-full rounded-card" style={{ aspectRatio: 4 / 3 }} />
-            <Skeleton className="h-28 w-full rounded-control" />
+      <Stage>
+        <Column>
+          <RoundMarks answers={answers} />
+          <View className="gap-1">
+            <Text variant="display" className="text-on-media">
+              {!failed ? "这是谁？" : none ? "现在没有可以认的脸" : "照片没读出来"}
+            </Text>
+            {failed ? null : (
+              <Text variant="body" className="text-on-media">
+                正在找下一张脸…
+              </Text>
+            )}
           </View>
-        ) : null}
-        {load.status === "empty" ? (
-          level === "any" ? (
-            <ScreenState message="现在还没有可以猜的题目。" />
-          ) : (
-            <ScreenState
-              message={`${difficultyOf(level).label}这一档暂时没有题目。`}
-              actionLabel="换成随机"
-              onAction={() => changeLevel("any")}
-            />
-          )
-        ) : null}
-        {load.status === "failed" ? <LoadFailed message="题目暂时打不开。" onRetry={() => void drawn.refetch()} /> : null}
-        <MoreGames />
-      </Page>
+          {failed ? (
+            <View className="flex-row">
+              <StageButton primary label="再试一次" onPress={() => void refetch()} />
+            </View>
+          ) : null}
+        </Column>
+        {failed ? null : <View className="self-center bg-media-placeholder" style={photoSize} />}
+      </Stage>
     );
   }
 
-  const { question } = load;
-  const answer = outcome ? question.options.find((option) => option.pandaId === outcome.answerPandaId) : undefined;
-  const picked = outcome && !outcome.correct ? question.options.find((option) => option.pandaId === chosen) : undefined;
-  const shown = difficultyOf(question.difficulty);
+  const answer = answered ? answerOf(answered) : undefined;
+  const chosen = answered ? question.options.find((option) => option.pandaId === answered.chosenId) : undefined;
   return (
-    <Page back={false} label={`第 ${round} 题`} title={TITLE}>
-      <LevelPicker value={level} probes={probes} onChange={changeLevel} />
-      <View className="overflow-hidden rounded-card bg-media-placeholder" style={{ borderCurve: "continuous" }}>
+    <Stage>
+      <Column>
+        <RoundMarks answers={answers} />
+        <View className="gap-1" accessibilityLiveRegion="polite">
+          <Text
+            variant="display"
+            className="text-on-media"
+            accessibilityLabel={answered?.outcome.correct ? `认对了，是${answerName(answered)}` : undefined}
+          >
+            {!answered ? "这是谁？" : answered.outcome.correct ? "认对了" : "没认出来"}
+          </Text>
+          <Text variant="body" className="text-on-media">
+            {answered && !answered.outcome.correct
+              ? `你选的是${chosen?.name ?? "别的熊猫"}，它是${answerName(answered)}。明天再认一次。`
+              : data?.again && !answered
+                ? "上次没认出来的脸，再认一次"
+                : `第 ${step + 1} 张，一共 ${FACE_ROUND.length} 张`}
+          </Text>
+        </View>
+      </Column>
+      <View className="self-center overflow-hidden bg-media-placeholder" style={photoSize}>
         <RemoteImage
           source={question.photoUrl}
-          style={{ width: "100%", aspectRatio: 4 / 3 }}
           contentFit="cover"
-          accessibilityLabel="待猜熊猫的照片"
+          transition={200}
+          style={{ flex: 1 }}
+          accessibilityLabel={answered ? answerName(answered) : "要认的熊猫"}
         />
-        <PhotoOutline radius={RADIUS.card} />
-      </View>
-
-      <Text variant="footnote" className="text-muted-foreground">
-        {`${shown.label}　${shown.meaning}`}
-      </Text>
-
-      <View role="group" accessibilityLabel="选项" className="gap-row">
-        {pairs(question.options).map((row) => (
-          <View key={row.map((option) => option.pandaId).join()} className="flex-row gap-row">
-            {row.map((option) => {
-              const isAnswer = outcome?.answerPandaId === option.pandaId;
-              const wrongPick = outcome !== null && chosen === option.pandaId && !isAnswer;
-              const waiting = outcome === null && chosen === option.pandaId;
-              return (
-                <PressScale
-                  key={option.pandaId}
-                  onPress={() => choose(question, option.pandaId)}
-                  disabled={chosen !== null || drawn.isPlaceholderData}
-                  role="button"
-                  accessibilityLabel={
-                    isAnswer ? `${option.name}，是它` : wrongPick ? `${option.name}，不是它` : option.name
-                  }
-                  containerStyle={{ flex: 1 }}
-                  className={cn(
-                    "min-h-14 flex-row items-center justify-center gap-stack-tight rounded-control border-2 bg-card px-row py-row",
-                    isAnswer
-                      ? "border-primary"
-                      : wrongPick
-                        ? "border-destructive"
-                        : waiting
-                          ? "border-border"
-                          : "border-transparent",
-                    outcome !== null && !isAnswer && !wrongPick && "opacity-50",
-                  )}
-                  style={{ borderCurve: "continuous" }}
-                >
-                  {isAnswer ? <Icon icon={Check} size="subhead" tone="tint" /> : null}
-                  {wrongPick ? <Icon icon={X} size="subhead" color={colors.destructive} /> : null}
-                  <Text
-                    variant="headline"
-                    numberOfLines={2}
-                    className={cn("text-center", isAnswer && "text-primary", wrongPick && "text-destructive")}
-                  >
-                    {option.name}
-                  </Text>
-                </PressScale>
-              );
-            })}
-            {row.length === 1 ? <View className="flex-1" /> : null}
-          </View>
-        ))}
-      </View>
-
-      {answerFailed ? (
-        <Text variant="footnote" className="text-destructive">
-          没能提交，请再选一次。
-        </Text>
-      ) : null}
-
-      {outcome ? (
-        <Animated.View entering={PAGE_ENTER} className="gap-row" accessibilityLiveRegion="polite">
-          <Text variant="title">{outcome.correct ? "猜对了" : "这次没猜对"}</Text>
-          {outcome.tips.map((tip) => (
-            <Text key={tip} variant="body" className="text-muted-foreground">
-              {tip}
+        {answered ? (
+          <Animated.View entering={PAGE_ENTER} className="absolute inset-0 justify-end" aria-hidden>
+            <Scrim id="face-name" />
+            <Text variant="hero" role="none" className="px-gutter pb-row text-on-media" numberOfLines={2}>
+              {answerName(answered)}
             </Text>
-          ))}
-          <View className="gap-stack-tight pt-stack-tight">
-            <Button
-              onPress={() => {
-                setAnswered(null);
-                nextRound();
-              }}
-            >
-              <Text>下一题</Text>
-            </Button>
-            {answer?.slug && picked?.slug ? (
-              <Button
-                variant="tinted"
-                onPress={() =>
-                  router.push({ pathname: "/compare", params: { a: answer.slug as string, b: picked.slug as string } })
-                }
+          </Animated.View>
+        ) : null}
+      </View>
+      <Column>
+        {answered ? (
+          <Animated.View key="answer" entering={PAGE_ENTER} className="gap-stack">
+            {answered.outcome.tips[0] ? (
+              <Text variant="body" className="text-on-media">
+                {answered.outcome.tips[0]}
+              </Text>
+            ) : null}
+            <View className="flex-row flex-wrap gap-row">
+              <StageButton
+                primary
+                label={last ? "看看结果" : "下一张"}
+                onPress={() => {
+                  if (last) finishRound();
+                  else goToUpcomingFace();
+                  toTop();
+                }}
+              />
+              {answer?.slug ? <StageButton label={`看看${answer.name}`} onPress={() => openPanda(answer.slug!)} /> : null}
+            </View>
+          </Animated.View>
+        ) : (
+          <Choices question={question} waitingId={waitingId} onChoose={(pandaId) => void choose(question, pandaId)} />
+        )}
+        {notSent && !answered ? (
+          <Text variant="body" role="alert" className="text-on-media">
+            没成功，再选一次。
+          </Text>
+        ) : null}
+      </Column>
+    </Stage>
+  );
+}
+
+function Result({ answers }: { answers: readonly AnsweredFace[] }) {
+  const toTop = useStageTop();
+  const known = useFaceMemory()?.known.length ?? 0;
+  const missed = [...new Set(answers.filter(({ outcome }) => !outcome.correct).map(answerName))];
+  return (
+    <Stage>
+      <Column>
+        <View>
+          {known > 0 ? (
+            <Text variant="hero" role="none" className="text-pink">
+              {known}
+            </Text>
+          ) : null}
+          <Text variant="display" className="text-on-media">
+            {known > 0 ? "只熊猫，你认得出了" : "还没有认得的脸"}
+          </Text>
+        </View>
+        <View className="flex-row flex-wrap gap-stack">
+          {answers.map((answer, index) => {
+            const { slug } = answerOf(answer) ?? {};
+            const { correct } = answer.outcome;
+            return (
+              <Pressable
+                key={index}
+                role="link"
+                accessibilityLabel={`${answerName(answer)}，${correct ? "认对了" : "没认出来"}`}
+                disabled={!slug}
+                onPress={() => slug && openPanda(slug)}
+                className="items-center gap-stack-tight active:opacity-70"
+                style={{ width: 96 }}
               >
-                <Text className="text-center">{`比一比${answer.name}和${picked.name}`}</Text>
-              </Button>
-            ) : null}
-            {answer?.slug ? (
-              <Button variant={picked?.slug ? "secondary" : "tinted"} onPress={() => openPanda(answer.slug as string)}>
-                <Text className="text-center">{`看${answer.name}的资料`}</Text>
-              </Button>
-            ) : null}
-          </View>
-        </Animated.View>
-      ) : null}
-      <MoreGames />
-    </Page>
+                <View className={cn("rounded-full", correct ? "border-pink" : "border-transparent")} style={{ borderWidth: 3, padding: 3 }}>
+                  <PandaFace url={answer.question.photoUrl} focus={null} size={84} />
+                </View>
+                <View className="max-w-full flex-row items-center gap-1">
+                  <Icon icon={correct ? Check : X} size={16} tone={correct ? "pink" : "onMedia"} strokeWidth={2.6} />
+                  <Text variant="subheadline" className="shrink font-semibold text-on-media" numberOfLines={1}>
+                    {answerName(answer)}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+        <Text variant="body" className="text-on-media">
+          {missed.length > 0 ? `${missed.join("、")}明天会再来，看你记住没有。` : "五张全对。"}
+        </Text>
+        <View className="flex-row flex-wrap gap-row">
+          <StageButton
+            primary
+            label="再来五张"
+            onPress={() => {
+              goToUpcomingFace();
+              toTop();
+            }}
+          />
+          <StageButton label="看看我认识的熊猫" onPress={() => router.push("/book")} />
+        </View>
+      </Column>
+    </Stage>
+  );
+}
+
+export default function FacesScreen() {
+  const { round, step, answers } = useFaceRound();
+  return (
+    <StagePage
+      stage={
+        step === FACE_ROUND.length ? (
+          <Result answers={answers} />
+        ) : (
+          <Question key={`${round}-${step}`} round={round} step={step} answers={answers} />
+        )
+      }
+    >
+      <LinkList
+        links={[
+          { label: "猜今天的熊猫", href: "/daily" },
+          { label: "更多玩法", href: "/play" },
+        ]}
+      />
+    </StagePage>
   );
 }

@@ -125,8 +125,8 @@ export class PostgresGameRepository implements GameRepository {
         })
         .returning(["attempt_id", "question_id", "selected_panda_id", "correct", "attempted_at"])
         .executeTakeFirstOrThrow();
-      // A saved attempt adds the question's panda to the fan's panda book, right or wrong.
-      await recordEncounter(transaction, accountId, question.target_panda_id, "guess_panda");
+      // The panda book holds the pandas a fan has named right.
+      if (answer.correct) await recordEncounter(transaction, accountId, question.target_panda_id, "guess_panda");
       return {
         kind: "saved" as const,
         answer,

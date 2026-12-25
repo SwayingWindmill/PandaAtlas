@@ -23,6 +23,7 @@ let jwksServer: Server;
 let token: string;
 let questionId: string;
 let answerPandaId: string;
+let otherPandaId: string;
 let placeId: string;
 
 function responseBody<T>(response: { body: string }): T {
@@ -115,6 +116,7 @@ beforeAll(async () => {
     );
   }
   answerPandaId = pandaRecords[0]!.pandaId;
+  otherPandaId = pandaRecords[1]!.pandaId;
 
   const place = await places.createPlace({
     slug: `fan-place-${suffix}`,
@@ -249,6 +251,21 @@ describe("V2 fan identity, engagement, and games", () => {
     expect(seen.statusCode).toBe(200);
     expect(seen.json()).toMatchObject({ pandaId: answerPandaId, placeId, seenOn: "2026-08-26" });
 
+    const encounter = () => app.get(DatabaseService).db
+      .selectFrom("game.encounters")
+      .select(["first_game", "times_met"])
+      .where("account_id", "=", ACCOUNT_ID)
+      .where("panda_id", "=", answerPandaId)
+      .executeTakeFirst();
+    const wrongAttempt = await injectHttp(app, {
+      method: "POST",
+      url: "/api/v2/me/game-attempts",
+      headers,
+      payload: { questionId, selectedPandaId: otherPandaId },
+    });
+    expect(wrongAttempt.json()).toMatchObject({ answer: { correct: false, answerPandaId } });
+    expect(await encounter()).toBeUndefined();
+
     const attempt = await injectHttp(app, {
       method: "POST",
       url: "/api/v2/me/game-attempts",
@@ -281,14 +298,8 @@ describe("V2 fan identity, engagement, and games", () => {
     expect(seenPandasBody.items.some((item) => item.pandaId === answerPandaId)).toBe(true);
     expect(attemptsBody.items.some((item) => item.questionId === questionId)).toBe(true);
 
-    // A saved attempt adds the question's panda to the panda book.
-    const encounter = await app.get(DatabaseService).db
-      .selectFrom("game.encounters")
-      .select(["first_game", "times_met"])
-      .where("account_id", "=", ACCOUNT_ID)
-      .where("panda_id", "=", answerPandaId)
-      .executeTakeFirst();
-    expect(encounter).toMatchObject({ first_game: "guess_panda", times_met: 1 });
+    // Only the right answer added the question's panda to the panda book.
+    expect(await encounter()).toMatchObject({ first_game: "guess_panda", times_met: 1 });
     const pandaBook = await injectHttp(app, { method: "GET", url: "/api/v2/me/panda-book", headers });
     expect(pandaBook.statusCode).toBe(200);
     const pandaBookBody = responseBody<{ publishedCount: number; knownCount: number }>(pandaBook);

@@ -1,5 +1,5 @@
 // The 图鉴 as a personal life list: every panda a fan has met, in the two ways the app knows —
-// 见过 (marked in person) and 认出 (picked out in 每日一猫 or 猜熊猫) — plus the places they have
+// 见过 (marked in person) and 认出 (picked out in 每日一猫 or 认脸) — plus the places they have
 // been (去过). One ring counts the pandas met against the published catalog (点亮); each base
 // counts the pandas living there now.
 // Pure functions over API data, so the screen stays a view and the rules are unit tested.
@@ -76,7 +76,7 @@ export function monthDay(value: string): string {
   return `${Number(month)}月${Number(date)}日`;
 }
 
-const GAME_LABEL: Record<Game, string> = { daily_panda: "每日一猫", guess_panda: "猜熊猫" };
+const GAME_LABEL: Record<Game, string> = { daily_panda: "每日一猫", guess_panda: "认脸时" };
 
 /**
  * The line under a panda's name: each way the fan met it, oldest first, with the day and, for a

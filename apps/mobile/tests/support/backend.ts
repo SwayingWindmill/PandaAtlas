@@ -23,7 +23,7 @@ async function postFixture<T>(
   return JSON.parse(text) as T;
 }
 
-/** Publishes this run's pandas, family, zoo, photos and 猜熊猫 question through the dev/test E2E fixture API. */
+/** Publishes this run's pandas, family, zoo, photos and 认脸 question through the dev/test E2E fixture API. */
 export function seedFixture(
   apiBaseUrl: string,
   fixtureToken: string,

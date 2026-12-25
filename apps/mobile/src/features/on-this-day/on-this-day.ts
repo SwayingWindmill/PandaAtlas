@@ -133,7 +133,7 @@ const abroad = (place: MemoryPlace | undefined) => Boolean(place?.countryCode &&
 
 const GAME: Record<PersonalRecords["recognized"][number]["firstGame"], string> = {
   daily_panda: "每日一猫",
-  guess_panda: "猜熊猫",
+  guess_panda: "认脸时",
 };
 
 /** Order on a day: the fan's own first, then coming home, coming to a place, birthdays; older first within. */

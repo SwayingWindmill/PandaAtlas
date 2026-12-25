@@ -352,7 +352,7 @@ function BentoDashboard({ signedIn, email }: { signedIn: boolean; email: string 
               seenCount={seenCount}
               recognizedCount={recognizedCount}
               visitedPlaces={placeCount}
-              emptyHint={lifeList ? "在现场见到熊猫、在猜熊猫里认出它，或去过一处场馆，护照就开始点亮。" : undefined}
+              emptyHint={lifeList ? "在现场见到熊猫、认脸时认出它，或去过一处场馆，护照就开始点亮。" : undefined}
             />
           </PressScale>
 

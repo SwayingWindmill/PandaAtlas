@@ -63,7 +63,7 @@ export class PostgresPandaBookRepository implements PandaBookRepository {
         .returning("puzzle_date")
         .executeTakeFirst();
       if (inserted === undefined) return false;
-      await recordEncounter(transaction, accountId, record.pandaId, "daily_panda");
+      if (record.solved) await recordEncounter(transaction, accountId, record.pandaId, "daily_panda");
       return true;
     });
   }

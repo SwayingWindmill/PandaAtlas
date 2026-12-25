@@ -20,7 +20,7 @@ export interface MonthlyTheme {
 
 export const TASK_ROUTES: Record<TaskKind, { label: string; href: string }> = {
   daily: { label: "看一次今日熊猫", href: "/daily" },
-  guess: { label: "玩一局猜熊猫", href: "/guess" },
+  guess: { label: "认一轮脸", href: "/guess" },
   learn: { label: "完成一次认脸练习", href: "/learn" },
   checkin: { label: "打开我的图鉴", href: "/book" },
   collections: { label: "整理一个收藏夹", href: "/collections" },
