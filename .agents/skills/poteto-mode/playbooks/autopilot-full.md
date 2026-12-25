@@ -1,6 +1,6 @@
 ### Autopilot-full
 
-Resolve the repo driver/verification surface first (`apps/mobile/.claude/skills/verify/SKILL.md` for mobile UI, `docs/agents/frontend-review.md` & `npm run smoke:web` for web UI, or `npm run verify:dev` for scoped checks).
+Resolve the repo driver/verification surface first (`apps/mobile/.claude/skills/verify/SKILL.md` for mobile UI, `docs/design/zhipanda-design-system.md` & `npm run smoke:web` for web UI, or `npm run verify:dev` for scoped checks).
 
 **You own the verdicts, never the PRs. One owner carries each PR from build to merge-ready, and nothing merges until independent verifiers prove the code that lands.**
 

@@ -5,7 +5,7 @@ description: TypeScript best practices. Use when reading or editing any .ts or .
 
 # TypeScript best practices
 
-In this repository, `services/api`, `packages/api-client`, `apps/web`, and `apps/mobile` enforce strict TypeScript across API boundaries, generated database/client types (`packages/api-client`), and UI components (`AGENTS.md` §4: avoid `any`, explicit types at public interfaces and trust boundaries).
+In this repository, `services/api`, `packages/api-client`, `apps/web`, and `apps/mobile` enforce strict TypeScript across API boundaries, generated database/client types (`packages/api-client`), and UI components (avoid `any`, explicit types at public interfaces and trust boundaries).
 
 | Rule | Summary |
 |------|---------|

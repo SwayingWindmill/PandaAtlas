@@ -235,7 +235,7 @@ export function TrustedProfilePage({
   const sexFact = factByField.get("sex");
   const placeFact = factByField.get("current_coarse_location");
   if (!lifeStatusFact || !birthFact || !sexFact || !placeFact) {
-    throw new Error("Trusted profile view model is missing an above-the-fold fact.");
+    throw new Error("The panda profile is missing an above-the-fold fact.");
   }
 
   const parents = profile.family.parents;

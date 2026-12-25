@@ -12,8 +12,8 @@ The UX library is fixed in [`template.sh`](template.sh): stage-by-stage progress
 ## PandaAtlas guardrails
 
 - **Default to `.audit/`**: Write ephemeral one-off wizards to `.audit/<slug>-wizard.sh` (git-ignored) so nothing temporary is tracked. Commit to `scripts/` only when the user explicitly asks for a repeatable repo setup script.
-- **Secret boundaries (`AGENTS.md` §5)**: Never read, print, copy, or commit `.env`, `.env.*`, or production tokens/passwords. If a wizard populates local `.env` files or GitHub secrets, prompt the human directly on their terminal (`ask_secret`) and never ask them to paste secret values back into chat.
-- **Irreversible gates (`AGENTS.md` §7)**: Confirm before any `Production` deploy, `production-batch` publish, data deletion/migration, GitHub environment/secret change, or external message trigger (`confirm` helper + explicit user approval).
+- **Secret boundaries (`AGENTS.md`)**: Never read, print, copy, or commit `.env`, `.env.*`, or production tokens/passwords. If a wizard populates local `.env` files or GitHub secrets, prompt the human directly on their terminal (`ask_secret`) and never ask them to paste secret values back into chat.
+- **Irreversible gates (`AGENTS.md`)**: Confirm before any `Production` deploy, `production-batch` publish, data deletion/migration, GitHub environment/secret change, or external message trigger (`confirm` helper + explicit user approval).
 
 ## Process
 

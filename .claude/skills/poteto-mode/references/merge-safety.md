@@ -2,7 +2,7 @@
 
 Use this reference with [`shipping.md`](../playbooks/shipping.md) and before topology changes in [`autopilot-stack.md`](../playbooks/autopilot-stack.md). These checks govern revision and destination safety using native `gh` and `git`; they do not grant merge authority by themselves.
 
-PandaAtlas ruleset & landing constraints (`AGENTS.md` §7):
+PandaAtlas ruleset & landing constraints (`AGENTS.md`):
 - Never run `gh pr merge --auto` or enable auto-merge in GitHub (GitHub ruleset enforces CI, not review; an armed auto-merge could land an unreviewed push).
 - Merging requires an independent reviewer `PASS` on the exact head SHA, `baseRefName === "main"` (stop and ask the user if not `main`), and `gh pr merge <n> --squash --match-head-commit <reviewed-head>` without `--delete-branch` (GitHub deletes the remote branch on merge; clean up local worktree/branch afterward).
 

@@ -100,7 +100,7 @@ The default entry point for non-trivial work is [`poteto-mode`](../poteto-mode/S
 ### Additional repo & external skills
 
 - **Mobile app driver (`verify`)**: [`apps/mobile/.claude/skills/verify/SKILL.md`](../../../apps/mobile/.claude/skills/verify/SKILL.md) drives the Expo app at 390×844 across local stack e2e, preview, or CI `mobile-e2e.yml`.
-- **UI & animation skills**: External UI/motion skills (`emilkowalski/skills`, `make-interfaces-feel-better`, etc.) are pinned in `skills-lock.json` and loaded via installed harness plugins (`AGENTS.md`, `DESIGN.md`, `docs/agents/frontend-review.md`).
+- **UI & animation skills**: External UI/motion skills (`emilkowalski/skills`, `make-interfaces-feel-better`, etc.) are pinned in `skills-lock.json` and loaded via installed harness plugins (`AGENTS.md`, `DESIGN.md`, `docs/design/zhipanda-design-system.md`).
 - **24 standalone `principle-*` directories**: Installed as 24 leaf reference sheets under [`poteto-mode/references/principles/`](../poteto-mode/references/principles/) and indexed inside [`poteto-mode`](../poteto-mode/SKILL.md).
 
 ## Close calls
