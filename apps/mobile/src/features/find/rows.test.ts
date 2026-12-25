@@ -118,4 +118,6 @@ it("finds the places a search names, the closest name first", () => {
   expect(matchPlaces(inEnglish, "he")).toEqual([]);
   expect(matchPlaces(inEnglish, "ch")).toHaveLength(1);
   expect(matchPlaces(inEnglish, "research")).toHaveLength(1);
+  const abroad = [{ ...venue("e", "柏林动物园"), countryCode: "DE" }, { ...venue("f", "德国馆"), countryCode: "CN" }];
+  expect(matchPlaces(abroad, "德国").map(({ slug }) => slug)).toEqual(["f", "e"]);
 });

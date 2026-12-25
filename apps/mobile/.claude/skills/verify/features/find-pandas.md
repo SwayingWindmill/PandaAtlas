@@ -7,7 +7,7 @@
 - `find-homes` lists the living pandas with a published home, grouped by the clock they share: `heading "北京 17:12"`, what they are probably doing, then each home with its faces. A home stands on black where the sun is down now. The strip on top (`button /^北京 \d\d:\d\d，/`) jumps to a clock. A panda whose birthday it is there has a pink ring and `今天生日`.
 - `find-years` groups the pandas by year of birth; the strip on top (`button "跳到 2020 年"`) jumps to a year.
 - `find-all` is a wall of every published face. The chips `在世`, `已离世`, `雄性`, `雌性` and `双胞胎` narrow it; tapping a chosen chip again takes it away.
-- `find-search` replaces the page while `textbox "搜索熊猫"` has focus or text. Empty, it shows 最近看过 and 最近搜索. With text it shows `叫这个的地方` (`link` to the venue) and `找到 N 只` (`button /^<panda.name>/`). `button "取消搜索"` goes back.
+- `find-search` replaces the page while `textbox "搜索熊猫"` has focus or text. Empty, it shows 最近看过 and 最近搜索. With text it shows `看熊猫的地方` (`link` to the venue) and `找到 N 只` (`button /^<panda.name>/`). `button "取消搜索"` goes back.
 - `find-initials` matches pinyin initials by prefix from the Latin names (`ml` finds 萌兰). Only a panda with no Latin name uses its slug. `#1237` or `1237` finds a studbook number.
 - `find-recent` keeps up to 10 faces, recorded when a panda's page opens, and up to 8 searches, recorded when a result is opened.
 - `find-random` (`button "随便看一只"`) opens any panda. `link "不知道它叫什么"` opens `/identify`.

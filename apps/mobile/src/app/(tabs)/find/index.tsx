@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Stack, router } from "expo-router";
-import { type ComponentProps, useDeferredValue, useMemo, useRef, useState } from "react";
-import { FlatList, Platform, Pressable, View } from "react-native";
+import { useHeaderHeight } from "expo-router/react-navigation";
+import { type ComponentProps, useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/components/icon";
@@ -43,6 +44,10 @@ import { PAGE_COLUMN } from "@/lib/surface";
 /** iOS searches from the system bar under the large title; Android and the web keep a field in the page. */
 const SYSTEM_SEARCH = Platform.OS === "ios";
 const PLACEHOLDER = "名字、拼音或动物园";
+/** How often a jump looks where it has landed, how many times at most, and how many times without a move are enough. */
+const LANDING_MS = 100;
+const LANDINGS = 20;
+const STILL = 2;
 type SearchBarRef = NonNullable<ComponentProps<typeof Stack.SearchBar>["ref"]>;
 
 const VIEWS = [
@@ -82,6 +87,8 @@ export default function FindScreen() {
   const refreshControl = usePullToRefresh();
   const insets = useSafeAreaInsets();
   // Off iOS a tab root has no bar, so the column clears the status bar itself.
+  // The list runs under the status bar, and on iOS under the bar with the search field too.
+  const covered = Math.max(useHeaderHeight(), insets.top);
   const top = ROOT_TITLE_IN_COLUMN ? insets.top + BARLESS_TOP : 0;
   const now = useNow();
   const columns = useWallColumns();
@@ -120,15 +127,35 @@ export default function FindScreen() {
   }, [institutions, places]);
 
   const openVenue = (slug: string) => router.push({ pathname: "/institutions/[slug]", params: { slug } });
-  const jumpTo = (key: string) => {
-    const index = rows.findIndex((row) => row.key === key);
-    if (index >= 0) list.current?.scrollToIndex({ index, viewOffset: insets.top, animated: true });
+  /**
+   * Rows far down are not measured yet and move as they are, so a jump goes near first and then to the row again
+   * until it stays put. Other rows, or a finger on the list, end it.
+   */
+  const landing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scrolledTo = useRef(0);
+  const unmeasured = useRef(false);
+  const stopLanding = () => clearTimeout(landing.current);
+  const land = (index: number, left: number, still: number) => {
+    const before = scrolledTo.current;
+    unmeasured.current = false;
+    list.current?.scrollToIndex({ index, viewOffset: covered, animated: false });
+    landing.current = setTimeout(() => {
+      const moved = unmeasured.current || Math.abs(scrolledTo.current - before) > 1;
+      if (left > 0 && still < STILL) land(index, left - 1, moved ? 0 : still + 1);
+    }, LANDING_MS);
   };
+  const jumpTo = (key: string) => {
+    stopLanding();
+    const index = rows.findIndex((row) => row.key === key);
+    if (index >= 0) land(index, LANDINGS, 0);
+  };
+  useLayoutEffect(() => () => clearTimeout(landing.current), [rows]);
   const search = (text: string) => {
     setQuery(text);
     searchBar.current?.setText(text);
   };
   const closeSearch = () => {
+    Keyboard.dismiss();
     setQuery("");
     setSearchOpen(false);
   };
@@ -205,7 +232,7 @@ export default function FindScreen() {
           <>
             {foundPlaces.length > 0 ? (
               <View>
-                <Text variant="title" className="pb-stack-tight">叫这个的地方</Text>
+                <Text variant="title" className="pb-stack-tight">看熊猫的地方</Text>
                 {foundPlaces.map(({ slug, name }) => (
                   <Pressable
                     key={slug}
@@ -225,7 +252,7 @@ export default function FindScreen() {
             ) : null}
             {found.length > 0 ? (
               <Text variant="title">{`找到 ${found.length} 只`}</Text>
-            ) : (
+            ) : foundPlaces.length > 0 ? null : (
               <View className="gap-stack-tight">
                 <Text variant="title">{`没有叫“${typed}”的熊猫`}</Text>
                 <Text variant="body" className="text-muted-foreground">可以只打拼音首字母，比如 fb。</Text>
@@ -277,13 +304,16 @@ export default function FindScreen() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
         refreshControl={refreshControl}
+        onScroll={({ nativeEvent }) => {
+          scrolledTo.current = nativeEvent.contentOffset.y;
+        }}
+        onScrollBeginDrag={stopLanding}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         initialNumToRender={8}
         onScrollToIndexFailed={({ index, averageItemLength }) => {
-          // Rows further down are not measured yet: go near first, then to the row itself.
+          unmeasured.current = true;
           list.current?.scrollToOffset({ offset: averageItemLength * index, animated: false });
-          setTimeout(() => list.current?.scrollToIndex({ index, viewOffset: insets.top, animated: true }), 120);
         }}
         ListHeaderComponent={header}
         ListFooterComponent={

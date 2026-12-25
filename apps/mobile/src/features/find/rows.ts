@@ -121,7 +121,24 @@ export function filterFaces(pandas: readonly PandaListItem[], { life, sex, twins
   );
 }
 
-/** The zoos and bases a search names: the name itself first, then its beginning, then a part of it. */
+/** The countries with pandas, as a fan types them. Hermes has no Intl.DisplayNames. */
+const COUNTRY: Record<string, string> = {
+  AT: "奥地利",
+  AU: "澳大利亚",
+  CN: "中国",
+  DE: "德国",
+  ES: "西班牙",
+  FR: "法国",
+  JP: "日本",
+  KR: "韩国",
+  MY: "马来西亚",
+  NL: "荷兰",
+  RU: "俄罗斯",
+  SG: "新加坡",
+  US: "美国",
+};
+
+/** The zoos and bases a search names: the name itself first, then its beginning, a part of it, and its country. */
 export function matchPlaces(institutions: readonly Schemas["PublicInstitutionSummaryDto"][], query: string): { slug: string; name: string }[] {
   const needle = normalizeTerm(query);
   if (!needle) return [];
@@ -130,8 +147,8 @@ export function matchPlaces(institutions: readonly Schemas["PublicInstitutionSum
   return institutions
     .flatMap((institution) => {
       const terms = [institution.nameZh, institution.nameEn].flatMap((name) => (name ? [normalizeTerm(name)] : []));
-      const at = Math.min(...terms.map((term) => (term === needle ? 0 : term.startsWith(needle) ? 1 : anywhere && term.includes(needle) ? 2 : 3)));
-      return at < 3 ? [{ at, slug: institution.slug, name: institution.nameZh ?? institution.nameEn ?? institution.slug }] : [];
+      const at = Math.min(...terms.map((term) => (term === needle ? 0 : term.startsWith(needle) ? 1 : anywhere && term.includes(needle) ? 2 : 4)), COUNTRY[institution.countryCode ?? ""] === needle ? 3 : 4);
+      return at < 4 ? [{ at, slug: institution.slug, name: institution.nameZh ?? institution.nameEn ?? institution.slug }] : [];
     })
     .sort((left, right) => left.at - right.at || left.name.localeCompare(right.name, "zh-CN"))
     .map(({ slug, name }) => ({ slug, name }));
