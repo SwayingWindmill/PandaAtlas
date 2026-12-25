@@ -2,7 +2,7 @@
 const { defineConfig } = require("eslint/config");
 const expoConfig = require("eslint-config-expo/flat");
 
-// Hardcoded values, deprecated variants and old motion imports (DESIGN.md › Governance, › Deprecated).
+// Hardcoded values, deprecated variants and old motion imports.
 const ARBITRARY = "Arbitrary Tailwind value. Use a token class (p-inset, rounded-tile, text-footnote) or add a token.";
 const TOKEN_RULES = [
   {
@@ -22,7 +22,7 @@ const TOKEN_RULES = [
   {
     selector:
       "JSXOpeningElement[name.name='Text'] > JSXAttribute[name.name='variant'] > Literal[value=/^(?:largeTitle|title1|title2|title3|callout|subhead|caption|h1|h2|h3|h4|p|muted|small|large|lead)$/]",
-    message: "Deprecated Text variant. Use display, title, headline, body, subheadline or footnote (DESIGN.md › Deprecated).",
+    message: "Deprecated Text variant. Use display, title, headline, body, subheadline or footnote.",
   },
   {
     selector: "ImportDeclaration[source.value='@/components/stretchy-hero'] > ImportSpecifier[imported.name=/^(?:CONTENT_ENTER|EASE_OUT)$/]",
@@ -51,7 +51,7 @@ module.exports = defineConfig([
     },
   },
   {
-    // Design-system governance (DESIGN.md › Governance). Errors since v2.8: every screen is on the
+    // Design-system governance. Errors since v2.8: every screen is on the
     // tokens, so a hardcoded value or a deprecated style fails `npm run lint` and CI.
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/design/**", "src/lib/theme.ts", "src/global.css", "**/*.test.ts"],
