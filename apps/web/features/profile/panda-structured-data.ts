@@ -6,9 +6,7 @@ interface PandaStructuredDataInput {
   stableId: string;
   canonicalSlug: string;
   displayName: string;
-  alternateName?: string | null;
-  pinyin?: string | null;
-  summary?: string | null;
+  alternateNames: readonly string[];
   coverImageUrl?: string | null;
 }
 
@@ -17,14 +15,10 @@ export function buildPandaStructuredData({
   stableId,
   canonicalSlug,
   displayName,
-  alternateName,
-  pinyin,
-  summary,
+  alternateNames,
   coverImageUrl,
 }: PandaStructuredDataInput): StructuredData {
   const url = publicPageUrl(locale, `/pandas/${canonicalSlug}`);
-  const alternateNames = [alternateName, pinyin]
-    .filter((value): value is string => Boolean(value));
 
   return {
     "@context": "https://schema.org",
@@ -39,7 +33,6 @@ export function buildPandaStructuredData({
     },
     name: displayName,
     ...(alternateNames.length ? { alternateName: alternateNames } : {}),
-    ...(summary ? { description: summary } : {}),
     ...(coverImageUrl ? { image: coverImageUrl } : {}),
     inLanguage: locale === "zh" ? "zh-CN" : "en",
   };

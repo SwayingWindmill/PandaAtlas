@@ -135,42 +135,6 @@
   line-height: 1.6;
 }
 
-.heroFacts {
-  display: grid;
-  gap: 0.625rem;
-  margin: 1.75rem 0 0;
-}
-
-.heroFacts > div {
-  display: grid;
-  grid-template-columns: minmax(8.5em, auto) 1fr;
-  align-items: baseline;
-  gap: 0.25rem 1.5rem;
-}
-
-.heroFacts dt,
-.heroDoing {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.heroFacts dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.75rem;
-  margin: 0;
-}
-
-.heroFacts b {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  line-height: 1.2;
-}
-
 .heroActions {
   display: flex;
   flex-wrap: wrap;

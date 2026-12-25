@@ -109,7 +109,7 @@ test("bilingual profile content declares its language", async ({ page }) => {
   ]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("lang", language);
-    await expect(page.getByTestId("trusted-panda-profile")).toHaveAttribute("lang", language);
+    await expect(page.getByTestId("panda-profile")).toHaveAttribute("lang", language);
   }
 });
 
@@ -296,7 +296,7 @@ test("bilingual profiles tolerate a simulated 200-percent text-only resize", asy
       })
       .filter((item) => item.left < -1 || item.right > innerWidth + 1));
     expect(overflowing).toEqual([]);
-    await expect(page.getByTestId("footprint-text-view")).toBeVisible();
+    await expect(page.getByTestId("panda-life")).toBeVisible();
   }
 });
 

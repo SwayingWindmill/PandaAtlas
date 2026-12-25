@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { buildPandaCard } from "@/features/my-panda/panda-card";
+import { loadPandaRecord } from "@/features/profile/load-panda-profile";
+import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
 import { loadV2PandaCovers, loadV2PublicAtlasDataset, pandaCoverMedia } from "@/features/public-content/public-v2";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +15,10 @@ export async function GET(request: NextRequest, { params }: MyPandaRouteContext)
   const { slug } = await params;
   const locale = request.nextUrl.searchParams.get("locale") === "en" ? "en" : "zh";
   try {
-    const { data } = await loadV2PublicAtlasDataset(locale);
-    const panda = data.pandas.find((item) => item.slug === slug)
-      ?? data.pandas.find((item) => item.identity?.legacy_slugs.some((legacy) => legacy.value === slug));
-    if (!panda) return NextResponse.json({ code: "panda.notFound" }, { status: 404 });
+    const [{ data }, record] = await Promise.all([loadV2PublicAtlasDataset(locale), loadPandaRecord(slug)]);
+    const listed = data.pandas.find((item) => item.id === record?.pandaId);
+    if (!record || !listed) return NextResponse.json({ code: "panda.notFound" }, { status: 404 });
+    const panda = { ...listed, status: pandaStatus(record), birth_date: textFact(record, BIRTH_DATE_FIELD_KEYS) };
     const cover = (await loadV2PandaCovers([panda.id])).get(panda.id);
     const card = buildPandaCard(panda, data, locale);
     return NextResponse.json(

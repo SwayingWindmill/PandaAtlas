@@ -69,12 +69,20 @@ export function textFact(panda: V2Panda, fieldKeys: ReadonlySet<string>): string
   return typeof value === "string" && value.trim() ? value : null;
 }
 
+const HAN = /[\u3400-\u9fff]/u;
+
+/** Some names and facts are written "Latin / 中文". Gives the half that reads in this language. */
+export function textInLocale(text: string, locale: "zh" | "en"): string | null {
+  const parts = text.split(/\s+\/\s+/u).map((part) => part.trim()).filter(Boolean);
+  return parts.find((part) => HAN.test(part) === (locale === "zh")) ?? null;
+}
+
 export function primaryName(panda: V2Panda, locale: "zh" | "en"): string | null {
   const languageMatches = locale === "zh" ? ZH_LANGUAGE_TAGS : EN_LANGUAGE_TAGS;
   let fallback: string | null = null;
   for (const name of panda.names) {
     if (!languageMatches.has(name.languageTag)) continue;
-    if (name.isPrimary) return name.value;
+    if (name.isPrimary) return textInLocale(name.value, locale) ?? name.value;
     if (fallback === null) fallback = name.value;
   }
   return fallback;
@@ -168,6 +176,12 @@ export function indexLineageParents(lineage: readonly V2Lineage[]): IndexedLinea
   return { fatherByChildId, motherByChildId };
 }
 
+/** Where the panda lives now. A home with a known first day goes before one without. */
+export function currentStay<T extends Pick<V2Residency, "startOn" | "endOn">>(stays: readonly T[]): T | null {
+  const open = stays.filter((stay) => !stay.endOn);
+  return open.find((stay) => stay.startOn) ?? open[0] ?? null;
+}
+
 export function buildPanda(
   panda: V2Panda,
   placesById: ReadonlyMap<string, V2Place>,
@@ -180,7 +194,7 @@ export function buildPanda(
   evidence: readonly V2Evidence[] = [],
   resolveMediaUrl: (objectKey: string) => string = identityMediaUrl,
 ): PandaDetail {
-  const currentResidency = pandaResidencies.find((item) => !item.endOn) ?? null;
+  const currentResidency = currentStay(pandaResidencies);
   const currentPlace = currentResidency ? placesById.get(currentResidency.placeId) ?? null : null;
   const names = panda.names.map((name) => ({
     value: name.value,
@@ -247,7 +261,8 @@ export function buildPanda(
           last_verified_at: null,
         }
       : null,
-    residencies: pandaResidencies.map((residency) => {
+    // A home can be known without the day the panda came. It is where the panda lives, but no step in its history.
+    residencies: pandaResidencies.filter((residency) => residency.startOn).map((residency) => {
       const place = placesById.get(residency.placeId);
       return {
         id: residency.residencyId,
@@ -316,7 +331,6 @@ export function buildCorePandas(core: V2CoreDataset, pandaIds?: ReadonlySet<stri
 
   const residenciesByPandaId = new Map<string, V2Residency[]>();
   for (const residency of core.residencies) {
-    if (!residency.startOn) continue;
     if (pandaIds && !pandaIds.has(residency.pandaId)) continue;
     const list = residenciesByPandaId.get(residency.pandaId);
     if (list) list.push(residency);

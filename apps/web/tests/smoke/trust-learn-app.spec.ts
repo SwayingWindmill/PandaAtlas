@@ -82,7 +82,7 @@ test("without store links the app page says it is coming and detail pages show n
   await expect(page.getByTestId("app-download-links")).toHaveCount(0);
 
   await page.goto("/zh/pandas/xi-lun");
-  await expect(page.getByTestId("trusted-panda-profile")).toBeVisible();
+  await expect(page.getByTestId("panda-profile")).toBeVisible();
   await expect(page.getByTestId("open-in-app-bar")).toHaveCount(0);
 });
 

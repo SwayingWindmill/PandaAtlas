@@ -5,7 +5,7 @@ import type { PandaListItem } from "@/lib/types";
 
 interface ActivityTimelineProps {
   locale: PublicLocale;
-  pandas: PandaListItem[];
+  pandas?: PandaListItem[];
   activities?: ActivityItem[];
   feedItems?: FeedItemData[];
   emptyTitle?: string;

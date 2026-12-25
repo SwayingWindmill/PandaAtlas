@@ -88,12 +88,20 @@ export function dayOfLife(birthDate: string, today: number): number {
   return Math.round((today - Date.parse(`${birthDate}T00:00:00Z`)) / DAY_MS) + 1;
 }
 
-export function daysUntilBirthday(birthDate: string, today: number): number {
+/** A panda born on 29 February has its day on the 28th in other years, as on the moments page. */
+function birthdayIn(birthDate: string, year: number): number {
   const month = Number(birthDate.slice(5, 7)) - 1;
-  const day = Number(birthDate.slice(8, 10));
-  // A panda born on 29 February has its day on the 28th in other years, as on the moments page.
-  const inYear = (year: number) => Date.UTC(year, month, Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));
+  return Date.UTC(year, month, Math.min(Number(birthDate.slice(8, 10)), new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));
+}
+
+export function daysUntilBirthday(birthDate: string, today: number): number {
   const year = new Date(today).getUTCFullYear();
-  const next = inYear(year) >= today ? inYear(year) : inYear(year + 1);
+  const next = birthdayIn(birthDate, year) >= today ? birthdayIn(birthDate, year) : birthdayIn(birthDate, year + 1);
   return Math.round((next - today) / DAY_MS);
+}
+
+/** Full years lived by that day. */
+export function yearsOld(birthDate: string, day: number): number {
+  const year = new Date(day).getUTCFullYear();
+  return year - Number(birthDate.slice(0, 4)) - (birthdayIn(birthDate, year) > day ? 1 : 0);
 }

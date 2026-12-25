@@ -11,15 +11,12 @@ import type {
   PublicCoverage,
   PublicLineageDataset,
   PublicPlaceRecord,
-  PublicProfileRecord,
 } from "@/features/public-content/public-release";
 import { findPlaceByReference } from "@/features/public-content/place-reference";
 import {
   BIRTH_DATE_FIELD_KEYS,
   EMPTY_EVIDENCE_MAP,
   buildCorePandas,
-  buildPanda,
-  indexLineageParents,
   mapMedia,
   mapSource,
   pandaIdsForPlace,
@@ -41,10 +38,8 @@ import { readPublicResource, requirePublicCollection, settlePublicRead } from "@
 import { createServerV2Client } from "@/lib/server/v2-api";
 import type {
   PandaDetail,
-  PandaLineageRelationship,
   PandaListItem,
   PublicFamilyStoryRecord,
-  PandaLineageResponse,
   PublicFacilitySummary,
   PublicInstitutionSummary,
   PublicParentageAssertionSummary,
@@ -108,40 +103,6 @@ function mapFacility(place: V2Place): PublicFacilitySummary {
     facility_type: place.placeType,
     longitude: place.longitude ?? null,
   };
-}
-
-function buildRelationships(
-  nodes: PandaLineageResponse["nodes"],
-  assertions: V2Lineage[],
-): PandaLineageRelationship[] {
-  const nodeIds = new Set(nodes.map((node) => node.id));
-  const parentsByChild = new Map<string, string[]>();
-  const childrenByParent = new Map<string, string[]>();
-  for (const assertion of assertions) {
-    if (!nodeIds.has(assertion.childId) || !nodeIds.has(assertion.parentId)) continue;
-    parentsByChild.set(assertion.childId, [...(parentsByChild.get(assertion.childId) ?? []), assertion.parentId]);
-    childrenByParent.set(assertion.parentId, [...(childrenByParent.get(assertion.parentId) ?? []), assertion.childId]);
-  }
-  const relationships = new Map<string, PandaLineageRelationship>();
-  const add = (relationship: PandaLineageRelationship) => {
-    const key = `${relationship.subject_id}:${relationship.kind}:${relationship.related_id}`;
-    if (!relationships.has(key)) relationships.set(key, relationship);
-  };
-  for (const subject of nodes) {
-    const parents = parentsByChild.get(subject.id) ?? [];
-    const children = childrenByParent.get(subject.id) ?? [];
-    for (const parentId of parents) {
-      add({ subject_id: subject.id, related_id: parentId, kind: "parent", path: [subject.id, parentId] });
-      for (const siblingId of childrenByParent.get(parentId) ?? []) {
-        if (siblingId !== subject.id) add({ subject_id: subject.id, related_id: siblingId, kind: "sibling", path: [subject.id, parentId, siblingId] });
-      }
-      for (const grandparentId of parentsByChild.get(parentId) ?? []) {
-        add({ subject_id: subject.id, related_id: grandparentId, kind: "grandparent", path: [subject.id, parentId, grandparentId] });
-      }
-    }
-    for (const childId of children) add({ subject_id: subject.id, related_id: childId, kind: "child", path: [subject.id, childId] });
-  }
-  return [...relationships.values()];
 }
 
 function parentageAssertions(lineage: V2Lineage[]): PublicParentageAssertionSummary[] {
@@ -384,74 +345,6 @@ export const loadV2PublicLineageDataset = cache(async (locale: PublicLocale): Pr
     core.pandas,
     { state: "complete", scope: "canonical V2 public lineage assertions and panda identities" },
     locale,
-  );
-});
-
-export const loadV2PublicPandaProfile = cache(async (
-  input: string,
-  locale: PublicLocale,
-): Promise<PublicContentEnvelope<PublicProfileRecord> | null> => {
-  // Panda-scoped reads only: the detail resolves canonical/legacy slugs and IDs, and carries the
-  // relatives the family sections need, so the full panda list is never loaded here (#531).
-  const client = createServerV2Client();
-  const [detailResult, placesResult, lineageResult] = await Promise.all([
-    settlePublicRead(client.GET("/api/v2/pandas/{slug}", { params: { path: { slug: input.trim() } } })),
-    settlePublicRead(client.GET("/api/v2/places")),
-    settlePublicRead(client.GET("/api/v2/lineage")),
-  ]);
-  const places = requirePublicCollection(placesResult);
-  const lineageItems = requirePublicCollection(lineageResult).items;
-  const detail = readPublicResource(detailResult);
-  if (!detail) return null;
-  const familyPandas = [detail.panda, ...detail.relatives];
-  const placesById = new Map(places.items.map((place) => [place.placeId, place]));
-  const { fatherByChildId, motherByChildId } = indexLineageParents(lineageItems);
-  const detailResidencies = detail.residencies.filter((item) => item.pandaId === detail.panda.pandaId && item.startOn);
-  const detailEvents = detail.events.filter((event) => event.participantIds.includes(detail.panda.pandaId) && event.occurredOn);
-  const panda = buildPanda(
-    detail.panda,
-    placesById,
-    detailResidencies,
-    detailEvents,
-    fatherByChildId.get(detail.panda.pandaId) ?? null,
-    motherByChildId.get(detail.panda.pandaId) ?? null,
-    detail.release,
-    detail.media,
-    detail.evidence,
-    publicMediaUrl,
-  );
-  const allNodes = familyPandas.map((item) => buildPanda(
-    item,
-    placesById,
-    [],
-    [],
-    fatherByChildId.get(item.pandaId) ?? null,
-    motherByChildId.get(item.pandaId) ?? null,
-    detail.release,
-  ));
-  const edges = lineageItems.map((item) => ({ parent_id: item.parentId, child_id: item.childId }));
-  const lineage: PandaLineageResponse = {
-    focus_id: panda.id,
-    nodes: allNodes,
-    edges,
-    relationships: buildRelationships(allNodes, lineageItems),
-    meta: { ancestor_depth: 8, descendant_depth: 8 },
-  };
-  const sources = detail.evidence.map(mapSource);
-  return v2Envelope(
-    {
-      panda,
-      institutions: [],
-      places: places.items.map(mapPlace),
-      facilities: places.items.map(mapFacility),
-      lineage,
-      parentageAssertions: parentageAssertions(lineageItems),
-    },
-    detail.release,
-    familyPandas,
-    { state: "complete", scope: "canonical V2 public panda profile, lineage, residencies, life events, media, and evidence" },
-    locale,
-    sources,
   );
 });
 

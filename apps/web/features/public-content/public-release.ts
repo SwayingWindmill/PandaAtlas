@@ -56,15 +56,6 @@ export interface PublicLineageDataset {
   parentageAssertions: PublicParentageAssertionSummary[];
 }
 
-export interface PublicProfileRecord {
-  panda: PandaDetail;
-  institutions: PublicInstitutionSummary[];
-  places: PublicPlaceSummary[];
-  facilities: PublicFacilitySummary[];
-  lineage: PandaLineageResponse;
-  parentageAssertions: PublicParentageAssertionSummary[];
-}
-
 export interface PublicPlaceRecord {
   place: PublicPlaceSummary;
   institutions: PublicInstitutionSummary[];
