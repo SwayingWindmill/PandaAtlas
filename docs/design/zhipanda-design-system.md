@@ -1,6 +1,6 @@
 # 吱熊猫网站设计
 
-数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。这里只写代码里看不出来的判断。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫。App 见根目录 `DESIGN.md`。
+数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。这里只写代码里看不出来的判断。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫、找熊猫。App 见根目录 `DESIGN.md`。
 
 ## 真实
 

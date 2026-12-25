@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test("searches the localized Atlas and opens the canonical trusted profile", async ({ page }) => {
   await page.goto("/zh/pandas?q=%E7%BE%8E%E9%A6%99");
 
-  await expect(page.getByTestId("localized-pandas-page")).toBeVisible();
-  const profileLink = page.getByRole("link", { name: /美香.*Mei Xiang/ });
+  await expect(page.getByTestId("panda-index")).toBeVisible();
+  const profileLink = page.getByRole("link", { name: /美香/ });
   await expect(profileLink).toHaveAttribute("href", "/zh/pandas/mei-xiang");
 
   await profileLink.click();
@@ -16,7 +16,7 @@ test("searches the localized Atlas and opens the canonical trusted profile", asy
 test("publishes the Ueno family in Atlas search and canonical profiles", async ({ page }) => {
   await page.goto("/en/pandas?q=Ri%20Ri");
 
-  await expect(page.getByTestId("atlas-result-summary")).toContainText("1 panda found");
+  await expect(page.getByTestId("index-found")).toContainText("1 panda found");
   const profileLink = page.getByRole("link", { name: /Ri Ri/ });
   await expect(profileLink).toHaveAttribute("href", "/en/pandas/ri-ri");
   await profileLink.click();
