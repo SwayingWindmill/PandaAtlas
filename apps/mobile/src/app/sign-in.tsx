@@ -147,7 +147,7 @@ export default function SignInScreen() {
       <View className="gap-stack">
         <Faces photos={photos} />
         <Text variant="subheadline" className="text-center text-muted-foreground">
-          {sentLabel ? `验证码已发到 ${sentLabel}` : "登录后，关注的、认识的熊猫，合集和去过的地点都存在你的账号里。"}
+          {sentLabel ? `验证码已发到 ${sentLabel}` : "登录后，关注和见过的熊猫、合集、去过的地方都会存进你的账号。"}
         </Text>
       </View>
       {!sentTo && appleAvailable ? (

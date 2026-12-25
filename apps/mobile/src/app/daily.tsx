@@ -103,7 +103,7 @@ export default function DailyPandaScreen() {
           ) : null}
           {savedToBook && signedOut ? (
             <Button variant="plain" onPress={() => router.push("/sign-in")}>
-              <Text>登录，换了手机也在</Text>
+              <Text>登录，以后认出的换了手机也在</Text>
             </Button>
           ) : null}
           <Text variant="footnote" className="text-center text-muted-foreground">

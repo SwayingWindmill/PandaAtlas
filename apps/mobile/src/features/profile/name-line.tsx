@@ -29,7 +29,7 @@ export function NameLine() {
     return (
       <View className="flex-row flex-wrap items-center justify-between gap-row">
         <Text variant="body" className="min-w-0 flex-1 text-on-media">
-          记录只在这台手机上。登录后，换了手机也在。
+          记录只在这台手机上。登录后，关注的、见过的和去过的，换了手机也在。
         </Text>
         <StageButton label="登录" onPress={() => router.push("/sign-in")} />
       </View>
@@ -53,7 +53,8 @@ export function NameLine() {
 
   async function save(nickname: string) {
     setStatus("saving");
-    const saved = await rename(nickname);
+    // Without a network the request throws instead of answering.
+    const saved = await rename(nickname).catch(() => false);
     setStatus(saved ? "idle" : "failed");
     if (!saved) return;
     successHaptic();

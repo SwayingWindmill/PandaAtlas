@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { baseGroups, buildLifeList, entryDetail, filterEntries, monthDay, nearlyKnown, wallNote } from "./book";
+import { baseGroups, buildLifeList, entryDetail, filterEntries, mergeGames, monthDay, nearlyKnown, wallNote } from "./book";
 
 describe("buildLifeList", () => {
   const list = buildLifeList(
@@ -40,6 +40,15 @@ describe("buildLifeList", () => {
     expect(entryDetail(fuBao!, names)).toBe("7月20日每日一猫认出，遇到 3 次");
     expect(entryDetail(mengLan!, names)).toBe("7月30日见过　9月9日认脸时认出");
     expect(monthDay("2026-01-05")).toBe("1月5日");
+  });
+});
+
+describe("mergeGames", () => {
+  const face = (pandaId: string, firstMetAt: string, timesMet = 1) => ({ pandaId, firstGame: "guess_panda" as const, firstMetAt, timesMet });
+
+  it("keeps the faces a guest named after signing in, each once and with its first day", () => {
+    const merged = mergeGames([face("a", "2026-09-09T08:00:00Z", 2), face("b", "2026-05-01T08:00:00Z")], [face("a", "2026-08-01"), face("c", "2026-10-01")]);
+    expect(merged).toEqual([face("a", "2026-08-01", 3), face("b", "2026-05-01T08:00:00Z"), face("c", "2026-10-01")]);
   });
 });
 
@@ -90,4 +99,19 @@ it("notes under a face how or when the fan met it", () => {
   expect(wallNote(entry!, "all", "2026")).toBe("见过");
   expect(wallNote(entry!, "seen", "2026")).toBe("8月14日");
   expect(wallNote(entry!, "recognized", "2026")).toBe("2025年6月1日");
+});
+
+describe("the day of a record", () => {
+  it("is the fan's own day, not the one in UTC", () => {
+    const zone = process.env.TZ;
+    process.env.TZ = "Asia/Shanghai";
+    try {
+      const [entry] = buildLifeList([{ pandaId: "a", firstGame: "guess_panda", firstMetAt: "2026-12-31T22:30:00Z", timesMet: 1 }], []).entries;
+      expect(entry!.firstOn).toBe("2027-01-01");
+      expect(wallNote(entry!, "recognized", "2027")).toBe("1月1日");
+    } finally {
+      process.env.TZ = zone;
+      if (zone === undefined) delete process.env.TZ;
+    }
+  });
 });

@@ -52,7 +52,7 @@ function KnownPandas({ book }: { book: Book }) {
   const due = memory ? facesDue(memory, visitorDay(now)).length : 0;
   const { entries, seenCount, recognizedCount } = book.list;
   const columns = Math.max(2, Math.floor(pageColumn(width) / (FACE_CELL * Math.min(fontScale, 1.6))));
-  const counts = [seenCount > 0 ? `亲眼见过 ${seenCount} 只` : null, recognizedCount > 0 ? `认对过 ${recognizedCount} 只的脸` : null];
+  const counts = [seenCount > 0 ? `亲眼见过 ${seenCount} 只` : null, recognizedCount > 0 ? `认出过 ${recognizedCount} 只` : null];
 
   return (
     <>
@@ -107,7 +107,7 @@ function NearlyKnown({ book }: { book: Book }) {
       <View className="gap-hair-gap">
         <Text variant="title">{`再认识 ${strangers.length} 只，就认全了`}</Text>
         <Text variant="subheadline" className="text-muted-foreground tabular-nums">
-          {`${base.title}住着 ${base.members.length} 只，你认识 ${base.known} 只。`}
+          {`资料里有 ${base.members.length} 只住在${base.title}，你认识 ${base.known} 只。`}
         </Text>
       </View>
       <SideStrip label={`${base.title}里你还不认识的熊猫`}>
@@ -190,7 +190,7 @@ function MyLinks() {
 
 export default function MeScreen() {
   const insets = useSafeAreaInsets();
-  const { book, failed, retry } = useBook();
+  const { book, problem, retry } = useBook();
   return (
     <StagePage
       stage={
@@ -205,7 +205,7 @@ export default function MeScreen() {
               </View>
               <NameLine />
             </View>
-            {book ? <KnownPandas book={book} /> : failed ? null : <View style={{ height: 260 }} accessibilityLabel="正在加载" />}
+            {book ? <KnownPandas book={book} /> : problem ? null : <View style={{ height: 260 }} accessibilityLabel="正在加载" />}
           </View>
         </View>
       }
@@ -215,8 +215,8 @@ export default function MeScreen() {
           <NearlyKnown book={book} />
           <VisitedPlaces book={book} />
         </>
-      ) : failed ? (
-        <LoadFailed message="你的记录暂时没读出来。" onRetry={retry} />
+      ) : problem && retry ? (
+        <LoadFailed message={problem} onRetry={retry} />
       ) : null}
       <MyLinks />
     </StagePage>

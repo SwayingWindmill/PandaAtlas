@@ -1,12 +1,13 @@
 import { useNavigation } from "expo-router";
 import { useCallback, useLayoutEffect, useMemo, useState } from "react";
-import { FlatList, Platform, Pressable, Share, View } from "react-native";
+import { FlatList, Pressable, Share, View } from "react-native";
 
 import { Icon } from "@/components/icon";
 import { Share as ShareIcon } from "@/components/icons";
-import { LoadFailed } from "@/components/load-failed";
-import { NO_WEB_BAR_TITLE } from "@/components/page";
+import { NO_WEB_BAR_TITLE, Page } from "@/components/page";
+import { ScreenState } from "@/components/screen-state";
 import { Segmented } from "@/components/segmented";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { track } from "@/features/analytics/analytics";
 import { type Filter, type Group, entryDetail, filterEntries, wallNote } from "@/features/book/book";
@@ -97,6 +98,11 @@ function Loaded({ book }: { book: Book }) {
   );
 
   useLayoutEffect(() => {
+    // The page draws its own title; an empty bar title on the web would be a second heading.
+    navigation.setOptions({ title: "", ...NO_WEB_BAR_TITLE });
+  }, [navigation]);
+
+  useLayoutEffect(() => {
     if (entries.length === 0) return;
     const facts = [`我认识 ${entries.length} 只大熊猫`, seenCount > 0 ? `亲眼见过 ${seenCount} 只` : null, places > 0 ? `去过 ${places} 个看熊猫的地方` : null];
     navigation.setOptions({
@@ -144,16 +150,11 @@ function Loaded({ book }: { book: Book }) {
 }
 
 export default function BookScreen() {
-  const navigation = useNavigation();
-  const { book, failed, retry } = useBook();
-  useLayoutEffect(() => {
-    // The page draws its own title; an empty bar title on the web would be a second heading.
-    navigation.setOptions({ title: "", ...(Platform.OS === "web" ? NO_WEB_BAR_TITLE : {}) });
-  }, [navigation]);
+  const { book, problem, retry } = useBook();
   if (book) return <Loaded book={book} />;
   return (
-    <View className="flex-1 bg-background px-gutter pt-section" style={PAGE_COLUMN} accessibilityLabel={failed ? undefined : "正在加载"}>
-      {failed ? <LoadFailed message="你的记录暂时没读出来。" onRetry={retry} /> : null}
-    </View>
+    <Page title={TITLE} prominent>
+      {problem ? <ScreenState message={problem} actionLabel={retry ? "重试" : undefined} onAction={retry ?? undefined} /> : <Skeleton className="h-40 w-full rounded-group" accessibilityLabel="正在加载" />}
+    </Page>
   );
 }

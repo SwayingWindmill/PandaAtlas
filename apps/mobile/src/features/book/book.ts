@@ -36,7 +36,23 @@ export interface LifeList {
   recognizedCount: number;
 }
 
-const day = (value: string) => value.slice(0, 10);
+/** The date where the fan is, of a date or a date-time. */
+function day(value: string): string {
+  if (value.length <= 10) return value;
+  const at = new Date(value);
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
+}
+
+/** The account's records with those still only on this phone: signing in does not upload a face named before it. */
+export function mergeGames(account: readonly GameEntry[], device: readonly GameEntry[]): GameEntry[] {
+  const merged = new Map(account.map((entry) => [entry.pandaId, entry]));
+  for (const entry of device) {
+    const same = merged.get(entry.pandaId);
+    const first = same && day(same.firstMetAt) <= day(entry.firstMetAt) ? same : entry;
+    merged.set(entry.pandaId, { ...first, timesMet: entry.timesMet + (same?.timesMet ?? 0) });
+  }
+  return [...merged.values()];
+}
 
 export function buildLifeList(games: GameEntry[], seen: SeenEntry[]): LifeList {
   const byPanda = new Map<string, Omit<LifeEntry, "number" | "firstOn">>();
@@ -179,6 +195,6 @@ export function nearlyKnown(groups: readonly Group[]): Group | null {
 export function wallNote(entry: LifeEntry, filter: Filter, thisYear: string): string {
   const met = filter === "recognized" ? entry.recognized : filter === "seen" ? entry.seen : null;
   if (!met) return entry.seen ? "见过" : "认出";
-  const [year] = met.on.split("-");
+  const [year] = day(met.on).split("-");
   return year === thisYear ? monthDay(met.on) : `${year}年${monthDay(met.on)}`;
 }
