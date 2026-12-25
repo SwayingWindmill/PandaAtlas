@@ -21,7 +21,6 @@ function samplePanda(overrides: Partial<PandaListItem>): PandaListItem {
     deceased: false,
     place: "成都基地",
     placeId: "place-cd",
-    area: "成都",
     hasFullBleedCover: true,
     terms: [slug, name, "成都基地"].map(normalizeTerm),
     initials: ["hh"],

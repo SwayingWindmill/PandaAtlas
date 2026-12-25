@@ -11,9 +11,10 @@ import { PandaIcon } from "@/components/ui/panda-icon";
 import type { IndexFaces } from "@/features/panda-index/load-index-faces";
 import {
   birthYear, countedBirthDate, FACES_SHOWN, indexName, PAGE_SIZE,
-  type IndexPanda, type listPandas, type birthYears, type SharedClock,
+  type IndexPanda, type listPandas, type birthYears,
 } from "@/features/panda-index/panda-index";
 import { EVERY_PANDA, pandaIndexHref, type PandaIndexQuery } from "@/features/panda-index/panda-index-query";
+import type { SharedClock } from "@zhipanda/my-panda";
 import { SharedClocks } from "@/features/panda-index/shared-clocks";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -112,7 +113,7 @@ interface NamedPlace {
 }
 
 export type PandaIndexContent =
-  | { view: "places"; clocks: SharedClock[] }
+  | { view: "places"; clocks: SharedClock<IndexPanda>[] }
   | { view: "years"; years: ReturnType<typeof birthYears>; undated: number }
   | { view: "list"; result: ReturnType<typeof listPandas>; place: NamedPlace | null; places: NamedPlace[]; nearYears: string[] };
 

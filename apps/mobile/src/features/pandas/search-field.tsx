@@ -13,6 +13,7 @@ export function SearchField({
   placeholder = "名字或基地",
   autoFocus,
   editable,
+  onFocus,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -21,6 +22,7 @@ export function SearchField({
   placeholder?: string;
   autoFocus?: boolean;
   editable?: boolean;
+  onFocus?: () => void;
 }) {
   const muted = String(useCSSVariable("--color-muted-foreground"));
   return (
@@ -39,6 +41,7 @@ export function SearchField({
         autoCorrect={false}
         autoFocus={autoFocus}
         editable={editable}
+        onFocus={onFocus}
         clearButtonMode="while-editing"
         returnKeyType="search"
         className="min-w-0 flex-1 self-stretch text-body text-foreground"

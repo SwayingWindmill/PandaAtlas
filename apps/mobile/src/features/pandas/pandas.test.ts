@@ -79,7 +79,6 @@ describe("loadPandaIndex", () => {
       deceased: false,
       place: "史密森国家动物园",
       placeId: "pl-dc",
-      area: "海外",
       hasFullBleedCover: true,
     });
     expect(items.find((item) => item.id === "p-1")?.terms).toContain("史密森国家动物园");

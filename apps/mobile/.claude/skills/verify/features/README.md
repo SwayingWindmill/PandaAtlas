@@ -40,5 +40,5 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 - [Account and data](./account-privacy.md) covers the `登录方式` phone bind/unlink section, data export, account deletion confirmation, Apple/email/phone-only SMS re-verification on recent-auth expiry, notification preferences, and the first-follow push prompt.
 - [Usage data and consent](./usage-consent.md) covers the first-launch usage-data sheet, the 设置 `帮助改进吱熊猫` switch, and the product events the app sends.
 - [Error pages](./error-pages.md) covers 找不到页面 for an unknown link and the root error page when a screen throws.
-- [Find pandas](./find-pandas.md) covers 找熊猫 search by name, pinyin initials and `#studbook`, multi-dimensional OR/AND chips, unified `匹配场馆` results, `画廊` / `列表` toggle, 最近看过, 最近搜索, match highlight, and the no-results suggestions.
+- [Find pandas](./find-pandas.md) covers 找熊猫: who lives where and what time it is there, who was born when, the wall of every face, search by name, pinyin initials, `#studbook` and place, 最近看过 and 最近搜索.
 - [Sharing a panda](./sharing.md) covers the share card and its QR code, copying and sharing the link, and the 生日卡.

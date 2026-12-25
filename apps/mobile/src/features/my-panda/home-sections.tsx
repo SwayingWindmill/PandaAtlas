@@ -2,29 +2,26 @@ import { useQuery } from "@tanstack/react-query";
 import { visitorDay } from "@zhipanda/my-panda";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { PandaFace } from "@/components/panda-face";
-import { PandaThumb } from "@/components/panda-thumb";
 import { PressScale } from "@/components/press-scale";
 import { RemoteImage } from "@/components/remote-image";
 import { Scrim } from "@/components/scrim";
 import { SectionHeader } from "@/components/section-header";
+import { SideStrip } from "@/components/side-strip";
 import { Text } from "@/components/ui/text";
 import { WEEK_DAYS, whenLabel } from "@/features/birthdays/birthday-week";
 import { useFollowed } from "@/features/engagement/favorites";
 import { faceQueryOptions, goToUpcomingFace, upcomingFace, useFaceRound } from "@/features/guess/face-round";
-import { openPanda } from "@/features/pandas/panda-row";
+import { FACE, Face } from "@/features/pandas/face";
 import type { PandaListItem } from "@/features/pandas/pandas";
 import { usePandaCover, usePandaCoverCredit } from "@/lib/covers";
-import { cn } from "@/lib/utils";
 
 import { nextBirthdays } from "./my-panda";
 import { useNow } from "./store";
 
 const MARK = require("../../../assets/images/splash-icon.png");
-const FACE = 72;
-const RING = 3;
 /** Faces in one row; more than this and the row stops being something to look through. */
 const BIRTHDAYS_SHOWN = 12;
 
@@ -67,38 +64,6 @@ function PickedFace({ id }: { id: string }) {
   return <Image source={MARK} style={{ width: FACE, height: FACE }} contentFit="contain" accessible={false} />;
 }
 
-function Face({ id, slug, name, note, spoken, picked = false, ringed = false }: { id: string; slug: string; name: string; note?: string; spoken: string; picked?: boolean; ringed?: boolean }) {
-  return (
-    <PressScale
-      role="link"
-      accessibilityLabel={spoken}
-      onPress={() => openPanda(slug)}
-      className="items-center gap-hair-gap"
-      style={{ width: FACE + RING * 4 }}
-    >
-      <View className={cn("rounded-full", ringed ? "border-pink" : "border-transparent")} style={{ borderWidth: RING, padding: RING }}>
-        {picked ? <PickedFace id={id} /> : <PandaThumb pandaId={id} name={name} size={FACE} />}
-      </View>
-      <Text variant="subheadline" className="text-center font-semibold" numberOfLines={1}>
-        {name}
-      </Text>
-      {note ? (
-        <Text variant="footnote" className="text-center text-muted-foreground tabular-nums" numberOfLines={1}>
-          {note}
-        </Text>
-      ) : null}
-    </PressScale>
-  );
-}
-
-function FaceRow({ children }: { children: React.ReactNode }) {
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="gap-stack-tight px-gutter">
-      {children}
-    </ScrollView>
-  );
-}
-
 /** Whose birthday comes next; a pink ring says it is today. */
 export function BirthdayFaces({ pandas }: { pandas: readonly PandaListItem[] }) {
   const upcoming = nextBirthdays(pandas, visitorDay(useNow()), BIRTHDAYS_SHOWN);
@@ -106,7 +71,7 @@ export function BirthdayFaces({ pandas }: { pandas: readonly PandaListItem[] }) 
   return (
     <View className="gap-row">
       <SectionHeader title="接下来谁过生日" action={upcoming[0]!.inDays < WEEK_DAYS ? { label: "这一周", href: "/birthdays", accessibilityLabel: "这一周的生日" } : undefined} />
-      <FaceRow>
+      <SideStrip>
         {upcoming.map(({ panda, inDays, age }) => {
           const when = whenLabel(inDays);
           return (
@@ -117,12 +82,12 @@ export function BirthdayFaces({ pandas }: { pandas: readonly PandaListItem[] }) 
               name={panda.name}
               note={when}
               spoken={`${panda.name}，${when} ${age} 岁`}
-              picked
+              photo={<PickedFace id={panda.id} />}
               ringed={inDays === 0}
             />
           );
         })}
-      </FaceRow>
+      </SideStrip>
     </View>
   );
 }
@@ -134,11 +99,11 @@ export function FollowedFaces({ pandas }: { pandas: readonly PandaListItem[] }) 
   return (
     <View className="gap-row">
       <SectionHeader title={`你关注的 ${shown.length} 只`} action={{ label: "管理", href: "/following", accessibilityLabel: "管理关注" }} />
-      <FaceRow>
+      <SideStrip>
         {shown.map((panda) => (
-          <Face key={panda.id} id={panda.id} slug={panda.slug} name={panda.name} spoken={panda.name} />
+          <Face key={panda.id} id={panda.id} slug={panda.slug} name={panda.name} />
         ))}
-      </FaceRow>
+      </SideStrip>
     </View>
   );
 }

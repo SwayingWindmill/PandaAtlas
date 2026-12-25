@@ -9,7 +9,8 @@ module.registerHooks({
   },
 });
 
-const { birthYears, listPandas, pandaHomes, sharedClocks } = await import("../../features/panda-index/panda-index.ts");
+const { birthYears, listPandas, pandaHomes } = await import("../../features/panda-index/panda-index.ts");
+const { sharedClocks } = await import("@zhipanda/my-panda");
 const { EVERY_PANDA, pandaIndexHref, parsePandaIndexQuery } = await import("../../features/panda-index/panda-index-query.ts");
 const { isDark, zoneOffset } = await import("@zhipanda/my-panda");
 

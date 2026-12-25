@@ -42,7 +42,14 @@ async function overflowing(browser: Browser): Promise<string[]> {
 test("找熊猫 lists worst-case names inside the screen", async ({ app, screen, browser }) => {
   await serveWorstCase(browser);
   await app.open("/find");
-  await expect(screen.getByRole("button", { name: new RegExp(`^${LONG_ZH.replace(/[()/]/g, "\\$&")}`) }).first()).toBeVisible();
+  const longest = new RegExp(`^${LONG_ZH.replace(/[()/]/g, "\\$&")}`);
+  for (const view of ["在哪里", "哪年生", "全部"]) {
+    await screen.getByRole("radio", view).tap();
+    expect(await overflowing(browser)).toEqual([]);
+  }
+  await expect(screen.getByRole("link", { name: longest }).first()).toBeVisible();
+  await screen.getByLabel("搜索熊猫").fill(LONG_ZH.slice(0, 4));
+  await expect(screen.getByRole("button", { name: longest }).first()).toBeVisible();
   expect(await overflowing(browser)).toEqual([]);
 });
 

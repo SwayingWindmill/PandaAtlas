@@ -134,7 +134,6 @@ const listPanda = (slug: string, extra: Partial<PandaListItem> = {}): PandaListI
   deceased: false,
   place: null,
   placeId: null,
-  area: null,
   hasFullBleedCover: true,
   studbookNumber: null,
   terms: [slug],

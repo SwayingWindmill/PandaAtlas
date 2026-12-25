@@ -19,10 +19,10 @@ export function openPanda(slug: string) {
 const SEX: Record<string, string> = { male: "雄性", female: "雌性" };
 
 /** The row's photo, and where the separator under it starts: under the name, past the photo. */
-const PHOTO = 44;
-const SEPARATOR_INSET = { marginLeft: 16 + PHOTO + 12 } as const;
+const PHOTO = 56;
+const SEPARATOR_INSET = { marginLeft: PHOTO + 12 } as const;
 
-function Marked({ parts, variant }: { parts: TextPart[]; variant: "body" | "subheadline" | "footnote" }) {
+function Marked({ parts, variant }: { parts: TextPart[]; variant: "headline" | "subheadline" | "footnote" }) {
   return (
     <>
       {parts.map((part, index) =>
@@ -40,20 +40,17 @@ function Marked({ parts, variant }: { parts: TextPart[]; variant: "body" | "subh
 
 /**
  * One panda in a list: its cover in a circular avatar, the name in
- * headline and where it lives and when it was born under it. Consecutive rows read as one inset
- * group: `first` and `last` round the group's corners, and the separator stops before the last row.
+ * headline and where it lives and when it was born under it, a hairline between rows.
  * With a `highlight` query, the characters it matched in the name, place or studbook are tinted; a row matched
  * through pinyin or a Latin name has nothing to point at, so its whole name is tinted.
  */
 export const PandaRow = memo(function PandaRow({
   item,
-  first = false,
   last,
   highlight,
   onOpen,
 }: {
   item: PandaListItem;
-  first?: boolean;
   last: boolean;
   highlight?: string;
   onOpen?: () => void;
@@ -68,10 +65,7 @@ export const PandaRow = memo(function PandaRow({
     (highlight && normalizeTerm(highlight) && !placeHit && !studbookHit ? [{ text: item.name, hit: true }] : null);
   const metaParts = placeHit && item.place ? [...placeHit, { text: meta.slice(item.place.length), hit: false }] : null;
   return (
-    <View
-      className={cn("overflow-hidden bg-card", first && "rounded-t-group", last && "rounded-b-group")}
-      style={{ borderCurve: "continuous" }}
-    >
+    <View>
       <Pressable
         onPress={() => {
           onOpen?.();
@@ -86,13 +80,13 @@ export const PandaRow = memo(function PandaRow({
         ]
           .filter(Boolean)
           .join("，")}
-        className="min-h-11 flex-row items-center gap-row px-inset py-stack-tight active:bg-accent"
+        className="min-h-11 flex-row items-center gap-row py-row active:opacity-60"
       >
         <PandaThumb pandaId={item.id} name={item.name} size={PHOTO} />
         <View className="min-w-0 flex-1 gap-hair-gap">
           <View className={cn("flex-row items-center gap-hair-gap", stacked && "flex-wrap")}>
-            <Text variant="body" className="shrink" numberOfLines={stacked ? undefined : 1}>
-              {nameParts ? <Marked parts={nameParts} variant="body" /> : item.name}
+            <Text variant="headline" role="none" className="shrink" numberOfLines={stacked ? undefined : 1}>
+              {nameParts ? <Marked parts={nameParts} variant="headline" /> : item.name}
             </Text>
             {item.sex ? <Icon icon={item.sex === "female" ? Venus : Mars} size="footnote" /> : null}
             {item.studbookNumber ? (

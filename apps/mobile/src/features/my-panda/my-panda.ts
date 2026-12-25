@@ -42,7 +42,7 @@ export interface HomePlace {
   longitude?: number;
 }
 
-const ACTIVITY: Record<PandaActivity, string> = { eating: "吃竹子", resting: "睡觉", playing: "闲逛" };
+export const ACTIVITY: Record<PandaActivity, string> = { eating: "吃竹子", resting: "睡觉", playing: "闲逛" };
 
 export interface PandaNow {
   /** Null when the day it was born is not known. */

@@ -7,7 +7,7 @@ test("from /find, opens 现场认熊, narrows candidates by venue and traits, an
   const { panda, notice, zoo } = fixture();
 
   await app.open("/find");
-  await screen.getByRole("button", "现场认熊").tap();
+  await screen.getByRole("link", "不知道它叫什么").tap();
   await expect(screen.getByRole("heading", "现场认熊")).toBeVisible();
 
   await screen.getByRole("button", zoo.name).tap();
@@ -18,7 +18,6 @@ test("from /find, opens 现场认熊, narrows candidates by venue and traits, an
   await screen.getByRole("button", "成年（6–15 岁）").tap();
   await expect(screen.getByRole("link", new RegExp(`^${panda.name}，命中 2/2`))).toBeVisible();
 
-  // Scope 全部 to /identify's venue strip so Expo Router's hidden /find filter strip cannot match.
   await screen.getByLabel("选择场馆").getByRole("button", "全部").tap();
   const pickPanda = screen.getByRole("button", `加入对比${panda.name}`);
   const pickNotice = screen.getByRole("button", `加入对比${notice.name}`);

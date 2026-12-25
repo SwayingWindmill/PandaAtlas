@@ -14,7 +14,6 @@ const panda = (id: string, deceased = false): PandaListItem => ({
   deceased,
   place: null,
   placeId: null,
-  area: null,
   hasFullBleedCover: true,
   terms: [id],
   initials: [],

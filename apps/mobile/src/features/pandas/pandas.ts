@@ -1,7 +1,6 @@
 import type { components } from "@zhipanda/api-client";
 import { queryOptions } from "@tanstack/react-query";
 
-import { areaOf } from "@/features/pandas/areas";
 import { api } from "@/lib/api";
 import { displayName, pandaBirthDate, pandaIsAlive, pandaIsDeceased, pandaSex } from "@/lib/panda";
 import { queryClient } from "@/lib/query-client";
@@ -25,8 +24,6 @@ export interface PandaListItem {
   place: string | null;
   /** Where it lives now, if anywhere is known. */
   placeId: string | null;
-  /** The 找熊猫 area chip it falls under: a base area in China, or 海外. */
-  area: string | null;
   hasFullBleedCover: boolean;
   /** International or local studbook number formatted as `#1237`, or null when unrecorded. */
   studbookNumber?: string | null;
@@ -143,7 +140,6 @@ export function toPandaListItem(panda: PandaSummary): PandaListItem {
     deceased: pandaIsDeceased(panda),
     place,
     placeId: placeRecord?.placeId ?? null,
-    area: areaOf(placeRecord),
     hasFullBleedCover: Boolean(panda.hasFullBleedCover),
     studbookNumber,
     terms: (place ? [...latin, place] : latin).map(normalizeTerm),
