@@ -8,8 +8,7 @@ import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { activityLabel } from "@/features/my-panda/panda-today";
 import type { IndexFace } from "@/features/panda-index/load-index-faces";
-import { cityOfZone } from "@/features/panda-index/zone-cities";
-import { daysUntilBirthday, isDark, likelyActivity, localDay, localTime } from "@zhipanda/my-panda";
+import { cityOfZone, daysUntilBirthday, isDark, likelyActivity, localDay, localTime } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -60,7 +59,7 @@ const copy = {
   },
 } as const;
 
-/** Where pandas live, by the time it is there now. Each home is black after its own sunset; a clock is black once all its homes are. */
+/** Where pandas live, by the time it is there now. Each home is black after its own sunset; a clock follows the home with the most pandas. */
 export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks: Clock[] }) {
   const t = copy[locale];
   const now = useNow();
@@ -73,8 +72,8 @@ export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks:
     today: now && localDay(now, clock.timeZone),
   })).map((clock) => ({
     ...clock,
-    dark: clock.homes.every((home) => home.dark),
-    partlyDark: clock.homes.some((home) => home.dark),
+    dark: clock.homes[0]?.dark === true,
+    mixed: clock.homes.some((home) => home.dark) && clock.homes.some((home) => home.dark === false),
   }));
 
   return (
@@ -84,7 +83,7 @@ export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks:
           <a key={clock.anchor} href={`#${clock.anchor}`} data-dark={clock.dark ? "" : undefined}>
             <span>{clock.city}</span>
             <b>{clock.time ?? "–"}</b>
-            {now ? <span className="sr-only">{clock.dark ? t.dark : clock.partlyDark ? t.partlyDark : t.light}</span> : null}
+            {now ? <span className="sr-only">{clock.mixed ? t.partlyDark : clock.dark ? t.dark : t.light}</span> : null}
           </a>
         ))}
       </nav>

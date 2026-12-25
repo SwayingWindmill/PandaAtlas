@@ -1,38 +1,33 @@
 # Find pandas
 
-找熊猫 lists every published panda (default 2-column 4:5 portrait `画廊` cards for covered pandas with coverless rows below, switchable to `列表` via `radio "画廊模式"` / `radio "列表模式"`). A fan searches by name, place, pinyin initials (`ml` finds 萌兰, `hh` finds 和花), or normalized studbook (`#1237` / `1237`), with unified `匹配场馆` cards above `匹配大熊猫` when searching. Multi-dimensional chips narrow results (`在世` / `有照片` / `双胞胎` / `归国` combine via AND; `在中国` / `在海外` / regional areas combine via OR; `button "全部"` or `重置` clears filters). Idle browsing shows 最近看过, 最近搜索, and visual `FindTools` (`现场认熊` -> `/identify`, `查关系` -> `/relationship`, `认脸图鉴` -> `/learn`). A search with no hit offers 大家常看.
+找熊猫 has three ways to look at the pandas (`radio "在哪里"`, `radio "哪年生"`, `radio "全部"`) and one search over all of them. Every panda is a round face with its name; one tap opens its page.
 
 ## Sub-features
 
-- `find-identify` (`/identify`, optional `?institution=<slug>`) runs Multi-access Key soft ranking offline on living pandas using venue scoping (`1 先选现在在哪`), sex/relationship/age/face-guide trait chips (`2 点选看到的特征`), instant `最像的 Top-3 候选`, 1-tap `对比前两名`, and sticky `双图比一比` handoff to `/compare?a=...&b=...`. Venues with >= 2 residents also link to `/identify?institution=<slug>` from `住在这里`.
-
-- `find-initials` matches pinyin initials by prefix from the Latin names ("He Hua" gives `hh`). Only a panda with no Latin name uses its slug; a one-word name such as "Qizai" gives none, so `qq` does not find 七仔. Name hits rank above initials hits.
-- `find-studbook` parses `studbook_number` / `international_studbook_number` as `#<id>` and matches `#<id>` or `<id>`.
-- `find-multi-filter` intersects attribute chips (`在世`, `有照片`, `双胞胎`, `归国`) with the union of selected location chips (`在中国`, `在海外`, domestic areas).
-- `find-aggregate-venues` shows `heading /^匹配场馆/` (`link` → `/institutions/[slug]` with live status dot) above `匹配大熊猫` while searching.
-- `find-gallery-toggle` switches `radio "画廊模式"` (default) and `radio "列表模式"` while preserving `button /^<panda.name>/`.
-- `find-highlight` tints the matched characters of a name, studbook or place, or the whole name when only the initials or a Latin name matched. The browsing list has none.
-- `find-recent-views` is a shelf of up to 10 covers, newest first, recorded when a panda's page opens.
-- `find-recent-searches` is up to 8 chips, newest first, recorded when a result is opened from a non-empty search. Tapping one fills the search.
-- `find-no-results` shows 没有找到「q」相关的大熊猫, a hint to try initials or reset filters, then 大家常看 (popular, else the well-known list).
+- `find-homes` lists the living pandas with a published home, grouped by the clock they share: `heading "北京 17:12"`, what they are probably doing, then each home with its faces. A home stands on black where the sun is down now. The strip on top (`button /^北京 \d\d:\d\d，/`) jumps to a clock. A panda whose birthday it is there has a pink ring and `今天生日`.
+- `find-years` groups the pandas by year of birth; the strip on top (`button "跳到 2020 年"`) jumps to a year.
+- `find-all` is a wall of every published face. The chips `在世`, `已离世`, `雄性`, `雌性` and `双胞胎` narrow it; tapping a chosen chip again takes it away.
+- `find-search` replaces the page while `textbox "搜索熊猫"` has focus or text. Empty, it shows 最近看过 and 最近搜索. With text it shows `叫这个的地方` (`link` to the venue) and `找到 N 只` (`button /^<panda.name>/`). `button "取消搜索"` goes back.
+- `find-initials` matches pinyin initials by prefix from the Latin names (`ml` finds 萌兰). Only a panda with no Latin name uses its slug. `#1237` or `1237` finds a studbook number.
+- `find-recent` keeps up to 10 faces, recorded when a panda's page opens, and up to 8 searches, recorded when a result is opened.
+- `find-random` (`button "随便看一只"`) opens any panda. `link "不知道它叫什么"` opens `/identify`.
+- `find-identify` (`/identify`, optional `?institution=<slug>`) ranks living pandas by venue and visible traits offline, and hands two candidates to `/compare?a=...&b=...`. Venues with 2 or more residents also link to it.
 
 ## How to get to it (user POV)
 
-- The 找熊猫 tab, or the route `/find`. Type into `textbox "搜索熊猫"` or select filter chips.
+- The 找熊猫 tab, or the route `/find`.
 
 ## Driving it with e2e
 
-Covered by `tests/profile.e2e.ts` (area chips, `匹配场馆` aggregate search, `画廊模式` / `列表模式` toggle), `tests/identify.e2e.ts` (`现场认熊` Multi-access Key flow + offline deep-link), and `tests/worst-case.e2e.ts`. Live look with the production preview (`node apps/mobile/scripts/preview-production.mjs`, then `http://localhost:8796`):
+Covered by `tests/profile.e2e.ts` (the three views, a chip, search), `tests/identify.e2e.ts`, `tests/relationship.e2e.ts` and `tests/worst-case.e2e.ts`. Live look with the production preview (`node apps/mobile/scripts/preview-production.mjs`, then `http://localhost:8796`), 390 wide:
 
-- Preconditions: the browser is at 390 wide.
-- **Initials & studbook.** Open `/find`, tap `textbox "搜索熊猫"`, type `ml` (萌兰) or `#1237`.
-- **View toggle & venue hits.** Search a venue/run term: `heading /^匹配场馆/` renders above `匹配大熊猫`; `radio "列表模式"` and `radio "画廊模式"` keep `button /^<panda.name>/` clickable.
-- **Recent blocks.** Open one result, then `/find` again. `最近看过` shows the cover and `最近搜索` shows the query. `button "清空最近看过"` and `button "清空最近搜索"` empty each block and hide it.
-- **No results.** Type `zzqx`. The page shows 没有找到「zzqx」相关的大熊猫 and the 大家常看 rows.
+- **Clocks.** Tap `button /^柏林/`: the list goes to the clock of Berlin. The time and the dark homes follow the clock of the computer.
+- **Search.** Type `ml` or `北京`. Type `zzqx`: `没有叫“zzqx”的熊猫` and the way to 现场认熊.
+- **Recent.** Open one result, then focus the search again. `button "清空最近看过"` and `button "清空最近搜索"` empty each block.
 - **Device storage.** The web build keeps the lists in `localStorage` under `recentPandaViews` and `recentPandaSearches`.
 
 ## Gotchas
 
 - Another session may hold ports 8796 and 8797. Run a temporary copy of the preview script on other ports; do not end the other process.
-- iOS uses the system search bar, so a chip fills it through its ref `setText`. The web build does not exercise that path.
-- Production's popular list is empty until a panda reaches the follow floor, so 大家常看 shows the well-known list.
+- iOS uses the system search bar, so a recent search fills it through its ref `setText`. The web build does not exercise that path.
+- The published list leaves out what is only in a panda's own record (many sexes, some life statuses), so the chips miss those pandas. The page says so.

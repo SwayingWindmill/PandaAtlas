@@ -1,7 +1,7 @@
 import type { PandaIndexQuery } from "@/features/panda-index/panda-index-query";
 import type { V2PublicPandaListItem } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
-import { fullDate, placeTimeZone, zoneOffset } from "@zhipanda/my-panda";
+import { fullDate, pandaHomes as groupByHome, placeTimeZone } from "@zhipanda/my-panda";
 import type { PublicPlaceSummary } from "@/lib/types";
 
 export const PAGE_SIZE = 48;
@@ -14,23 +14,6 @@ export type IndexPanda = Pick<V2PublicPandaListItem,
 /** What time it is there and what it is doing can only be told of a panda known to be alive. */
 function livesAt(panda: IndexPanda, place: string): boolean {
   return panda.status === "alive" && panda.current_place?.slug === place;
-}
-
-/** A place with the pandas published as living there. */
-export interface PandaHome {
-  slug: string;
-  name: string;
-  timeZone: string | null;
-  position: { latitude: number; longitude: number } | null;
-  pandas: IndexPanda[];
-}
-
-/** Homes whose clocks show the same time. */
-export interface SharedClock {
-  offset: number;
-  /** That of the home with the most pandas. */
-  timeZone: string;
-  homes: PandaHome[];
 }
 
 export function placeName(place: PublicPlaceSummary, locale: PublicLocale): string {
@@ -49,8 +32,8 @@ function byName(locale: PublicLocale) {
 
 const youngestFirst = (left: IndexPanda, right: IndexPanda) => (right.birth_date ?? "").localeCompare(left.birth_date ?? "");
 
-export function pandaHomes(pandas: readonly IndexPanda[], places: readonly PublicPlaceSummary[], locale: PublicLocale): PandaHome[] {
-  return places
+export function pandaHomes(pandas: readonly IndexPanda[], places: readonly PublicPlaceSummary[], locale: PublicLocale) {
+  const homes = places
     // A coarse location is only a country, so nobody can be said to live "there".
     .filter((place) => place.place_type !== "coarse_location")
     .map((place) => ({
@@ -58,26 +41,8 @@ export function pandaHomes(pandas: readonly IndexPanda[], places: readonly Publi
       name: placeName(place, locale),
       timeZone: placeTimeZone(place.country_code, place.position?.longitude),
       position: place.position ?? null,
-      pandas: pandas
-        .filter((panda) => livesAt(panda, place.canonical_slug))
-        .sort((left, right) => youngestFirst(left, right) || byName(locale)(left, right)),
-    }))
-    .filter((home) => home.pandas.length > 0)
-    .sort((left, right) => right.pandas.length - left.pandas.length || left.slug.localeCompare(right.slug));
-}
-
-/** The homes by the time on their clocks, the time with the most pandas first. */
-export function sharedClocks(homes: readonly PandaHome[], now: Date): SharedClock[] {
-  const clocks = new Map<number, SharedClock>();
-  for (const home of homes) {
-    if (!home.timeZone) continue;
-    const offset = zoneOffset(now, home.timeZone);
-    const clock = clocks.get(offset);
-    if (clock) clock.homes.push(home);
-    else clocks.set(offset, { offset, timeZone: home.timeZone, homes: [home] });
-  }
-  const count = (clock: SharedClock) => clock.homes.reduce((sum, home) => sum + home.pandas.length, 0);
-  return [...clocks.values()].sort((left, right) => count(right) - count(left) || left.offset - right.offset);
+    }));
+  return groupByHome(homes, pandas, livesAt, (left, right) => youngestFirst(left, right) || byName(locale)(left, right));
 }
 
 export function birthYear(panda: Pick<IndexPanda, "birth_date">): string | null {

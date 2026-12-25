@@ -37,25 +37,31 @@ test("a panda with little on record keeps what is known and asks for the rest", 
   await expect(screen.getByText("登录后才能纠错", { exact: false })).toBeVisible();
 });
 
-test("找熊猫's area chips narrow the list to pandas living there", async ({ app, screen }) => {
+test("找熊猫 shows who lives where, who was born when, and everyone", async ({ app, screen }) => {
   const { panda, notice, zoo } = fixture();
+  const face = (name: string) => screen.getByRole("link", new RegExp(`^${name}`));
   await app.open("/find");
-  // The fixture panda lives at the fixture zoo, which is in Chengdu.
-  await screen.getByRole("button", "成都").tap();
+  // The fixture pandas live in Beijing time, so its clock is on top and leads to their zoo.
+  await screen.getByRole("button", /^北京 \d\d:\d\d，/).tap();
+  await expect(face(panda.name)).toBeVisible();
+
+  await screen.getByRole("radio", "哪年生").tap();
+  await expect(screen.getByRole("heading", "2020")).toBeVisible();
+  await expect(face(panda.name)).toBeVisible();
+
+  await screen.getByRole("radio", "全部").tap();
+  await expect(face(notice.name)).toBeVisible();
+  await screen.getByRole("button", "已离世").tap();
+  await expect(face(notice.name)).toHaveCount(0);
+  await screen.getByRole("button", "已离世").tap();
+  await expect(face(notice.name)).toBeVisible();
+
   await screen.getByLabel("搜索熊猫").fill(runSuffix());
-  await expect(screen.getByRole("heading", /^匹配场馆/)).toBeVisible();
-  await expect(screen.getByRole("link", new RegExp(`^${zoo.name}`))).toBeVisible();
+  await expect(screen.getByRole("heading", /^找到 \d+ 只$/)).toBeVisible();
+  await expect(screen.getByRole("link", zoo.name)).toBeVisible();
   await expect(screen.getByRole("button", new RegExp(`^${panda.name}`))).toBeVisible();
-  await expect(screen.getByRole("button", new RegExp(`^${notice.name}`))).toHaveCount(0);
-
-  await screen.getByRole("radio", "列表模式").tap();
-  await expect(screen.getByRole("radio", { name: "列表模式", checked: true })).toBeVisible();
-  await expect(screen.getByRole("button", new RegExp(`^${panda.name}`))).toBeVisible();
-  await screen.getByRole("radio", "画廊模式").tap();
-  await expect(screen.getByRole("radio", { name: "画廊模式", checked: true })).toBeVisible();
-
-  await screen.getByRole("button", "全部").tap();
-  await expect(screen.getByRole("button", new RegExp(`^${notice.name}`))).toBeVisible();
+  await screen.getByRole("button", "取消搜索").tap();
+  await expect(face(notice.name)).toBeVisible();
 });
 
 test("a profile leads to the panda's zoo, its relations and a comparison", async ({ app, screen }) => {

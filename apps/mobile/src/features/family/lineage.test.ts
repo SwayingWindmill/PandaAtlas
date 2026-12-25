@@ -18,7 +18,6 @@ function panda(id: string, sex: "male" | "female" | null, extra: Partial<PandaLi
     deceased: false,
     place: null,
     placeId: null,
-    area: null,
     hasFullBleedCover: false,
     terms: [],
     initials: [],

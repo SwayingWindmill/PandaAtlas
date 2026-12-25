@@ -31,7 +31,6 @@ function makePanda(overrides: Partial<PandaListItem> & Pick<PandaListItem, "id" 
     deceased: false,
     place: null,
     placeId: null,
-    area: null,
     hasFullBleedCover: false,
     terms: [overrides.name],
     initials: [],

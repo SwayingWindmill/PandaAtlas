@@ -230,7 +230,7 @@ export default function FollowingScreen() {
           {pandaItems && pandaItems.length > 0 ? (
             <View>
               {pandaItems.map((panda, idx) => (
-                <PandaRow key={panda.id} item={panda} first={idx === 0} last={idx === pandaItems.length - 1} />
+                <PandaRow key={panda.id} item={panda} last={idx === pandaItems.length - 1} />
               ))}
             </View>
           ) : null}

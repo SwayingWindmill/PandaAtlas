@@ -15,7 +15,6 @@ function panda(id: string, over: Partial<PandaListItem> = {}): PandaListItem {
     deceased: false,
     place: null,
     placeId: null,
-    area: null,
     hasFullBleedCover: false,
     terms: [],
     initials: [],

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { sharedClocks } from "@zhipanda/my-panda";
 import { loadIndexFaces } from "@/features/panda-index/load-index-faces";
-import { birthYears, FACES_SHOWN, listPandas, pandaHomes, placeName, plainTerm, sharedClocks } from "@/features/panda-index/panda-index";
+import { birthYears, FACES_SHOWN, listPandas, pandaHomes, placeName, plainTerm } from "@/features/panda-index/panda-index";
 import { PandaIndexPage, type PandaIndexContent } from "@/features/panda-index/panda-index-page";
 import { parsePandaIndexQuery, type RawQuery } from "@/features/panda-index/panda-index-query";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
