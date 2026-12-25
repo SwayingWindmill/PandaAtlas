@@ -4,8 +4,13 @@ const retiredPublicBrand = ["Panda", "Atlas"].join("");
 
 const checks = [
   {
+    path: "features/home/my-panda-hero.tsx",
+    required: ["哪只是你的熊猫？", "就是它", "换一只", "Which panda is yours?", "This one", "Change panda"],
+    banned: [retiredPublicBrand],
+  },
+  {
     path: "features/home/home-page.tsx",
-    required: ["认识每一只熊猫", "最近更新的熊猫", "按地点找熊猫", "把喜欢的熊猫留在身边", "Meet every panda", "Recently updated pandas", "Find pandas by place", "Keep your favorite pandas close"],
+    required: ["你想找谁？", "搜索熊猫", "全部熊猫", "Who are you looking for?", "Search pandas", "All pandas"],
     banned: ["档案控制台", "结构化入口", "Archive console", "structured entry point", retiredPublicBrand],
   },
   {

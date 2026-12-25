@@ -1,0 +1,94 @@
+export type PandaActivity = "eating" | "resting" | "playing";
+
+const DAY_MS = 86_400_000;
+
+// Every country in the atlas that hosts pandas sits in one time zone, except the United States.
+const ZONE_BY_COUNTRY: Readonly<Record<string, string>> = {
+  AT: "Europe/Vienna",
+  AU: "Australia/Adelaide",
+  BE: "Europe/Brussels",
+  CN: "Asia/Shanghai",
+  DE: "Europe/Berlin",
+  DK: "Europe/Copenhagen",
+  ES: "Europe/Madrid",
+  FI: "Europe/Helsinki",
+  FR: "Europe/Paris",
+  GB: "Europe/London",
+  HK: "Asia/Hong_Kong",
+  ID: "Asia/Jakarta",
+  JP: "Asia/Tokyo",
+  KR: "Asia/Seoul",
+  MO: "Asia/Macau",
+  MX: "America/Mexico_City",
+  MY: "Asia/Kuala_Lumpur",
+  NL: "Europe/Amsterdam",
+  QA: "Asia/Qatar",
+  RU: "Europe/Moscow",
+  SG: "Asia/Singapore",
+  TH: "Asia/Bangkok",
+  TW: "Asia/Taipei",
+};
+
+export function placeTimeZone(countryCode: string | null | undefined, longitude: number | null | undefined): string | null {
+  if (!countryCode) return null;
+  if (countryCode !== "US") return ZONE_BY_COUNTRY[countryCode] ?? null;
+  if (typeof longitude !== "number") return null;
+  if (longitude < -114) return "America/Los_Angeles";
+  return longitude < -87 ? "America/Chicago" : "America/New_York";
+}
+
+function localParts(now: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const read = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "00";
+  return { year: Number(read("year")), month: Number(read("month")), day: Number(read("day")), hour: read("hour"), minute: read("minute") };
+}
+
+export function localTime(now: Date, timeZone: string): string {
+  const { hour, minute } = localParts(now, timeZone);
+  return `${hour}:${minute}`;
+}
+
+/** Today's date in the given zone, as UTC midnight, so two such days subtract to whole days. */
+export function localDay(now: Date, timeZone: string): number {
+  const { year, month, day } = localParts(now, timeZone);
+  return Date.UTC(year, month - 1, day);
+}
+
+/**
+ * What a giant panda is most likely doing at this local hour. The daily rhythm is WWF China's account of
+ * wild pandas (2008): two long feeding bouts, 02:00-07:00 and 14:30-21:00, with rest in between.
+ */
+export function likelyActivity(time: string): PandaActivity {
+  const hour = Number(time.slice(0, 2)) + Number(time.slice(3)) / 60;
+  if (hour >= 10.5 && hour < 11) return "playing";
+  const feeding = (hour >= 2 && hour < 7) || (hour >= 11 && hour < 12) || (hour >= 14.5 && hour < 21);
+  return feeding ? "eating" : "resting";
+}
+
+/** A birth date is only counted from when the day itself is known. */
+export function fullDate(value: string | null | undefined): string | null {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+
+/** The day of birth is day 1. */
+export function dayOfLife(birthDate: string, today: number): number {
+  return Math.round((today - Date.parse(`${birthDate}T00:00:00Z`)) / DAY_MS) + 1;
+}
+
+export function daysUntilBirthday(birthDate: string, today: number): number {
+  const month = Number(birthDate.slice(5, 7)) - 1;
+  const day = Number(birthDate.slice(8, 10));
+  // A panda born on 29 February has its day on the 28th in other years, as on the moments page.
+  const inYear = (year: number) => Date.UTC(year, month, Math.min(day, new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));
+  const year = new Date(today).getUTCFullYear();
+  const next = inYear(year) >= today ? inYear(year) : inYear(year + 1);
+  return Math.round((next - today) / DAY_MS);
+}

@@ -78,6 +78,15 @@ test("public experience pages remain readable at 320px", async ({ page }) => {
   }
 });
 
+test("a long event ID wraps inside its moment on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/zh/moments");
+  await page.locator("main article p, main li p").last().evaluate((element) => {
+    element.textContent = "event-with-a-very-long-identifier".repeat(4);
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+});
+
 test("public experience core content works without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

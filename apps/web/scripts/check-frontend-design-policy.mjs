@@ -30,7 +30,7 @@ const publicBrandFiles = [
   "components/command-menu-04.tsx",
   "components/blocks/marketing/footers/minimal.tsx",
   "features/home/home-page.tsx",
-  "features/home/home-v09-view-model.ts",
+  "features/home/my-panda-hero.tsx",
   "features/lineage/structured-lineage-page.tsx",
   "features/my-pandas/my-pandas-view-model.ts",
 ];

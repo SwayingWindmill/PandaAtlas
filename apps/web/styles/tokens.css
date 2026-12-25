@@ -1,26 +1,23 @@
 /*
  * The one design-token source for the Web app.
  *
- * 1. Brand primitives: Radix Colors olive (neutrals), amber (warning) and red (danger), plus fonts.
+ * 1. Brand primitives: fonts. Colours are black, white, mist and newborn pink; Radix amber and red stay for
+ *    warnings and errors.
  * 2. Public semantic tokens (--pa-*): what public pages and the navigation read.
  * 3. shadcn/ui semantic tokens: read through Tailwind's @theme mapping in app/globals.css.
  */
 
 :root {
   /*
-   * 1. Brand primitives. Every colour is a Radix Colors step (imported in app/globals.css), used by
-   * the Radix scale's roles: 1-2 page backgrounds, 3-5 component fills (rest, hover, pressed),
-   * 6-8 borders, 9-10 solid fills, 11-12 text.
-   */
-  /*
-   * Chinese uses the system's own font: a web CJK font is hundreds of KB per page on a slow network and
+   * Headings and panda names use the display font (styles/fonts.css), cut down to the characters the site shows.
+   * Chinese body text uses the system's own font: a web CJK font is hundreds of KB per page on a slow network and
    * reflows the text when it lands. Every target has one: PingFang SC (Apple), Microsoft YaHei (Windows),
    * Noto Sans CJK SC / Source Han Sans SC (Android, Linux), HarmonyOS Sans SC (Huawei).
    */
   --zp-font-cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
     "HarmonyOS Sans SC", system-ui, sans-serif;
-  --zp-font-display-latin: "Archivo Variable", "Arial Narrow", sans-serif;
-  --zp-font-display-cjk: var(--zp-font-cjk);
+  --zp-font-display-latin: "ZhiPanda Display", "Archivo Variable", sans-serif;
+  --zp-font-display-cjk: "ZhiPanda Display", var(--zp-font-cjk);
   --zp-font-body: var(--zp-font-cjk);
   --zp-font-ui-latin: "Archivo Variable", var(--zp-font-cjk);
 
@@ -28,28 +25,30 @@
   --font-body: var(--zp-font-body);
 
   /* 2. Public semantic tokens */
-  --pa-color-canvas: var(--olive-1);
-  --pa-color-surface: var(--olive-1);
-  --pa-color-surface-subtle: var(--olive-3);
-  --pa-color-surface-hover: var(--olive-4);
-  --pa-color-surface-strong: var(--olive-5);
-  --pa-color-ink: var(--olive-12);
-  --pa-color-ink-muted: var(--olive-11);
-  --pa-color-accent: var(--olive-12);
-  --pa-color-accent-strong: var(--olive-12);
-  --pa-color-accent-hover: var(--olive-11);
-  --pa-color-accent-soft: var(--olive-3);
-  --pa-color-on-accent: var(--olive-1);
-  --pa-color-line: var(--olive-6);
-  --pa-color-line-strong: var(--olive-8);
-  /* The one accent: used sparingly for the favorite heart, new-item marks, the current step and focus. */
-  --pa-color-highlight: var(--jade-9);
-  --pa-color-highlight-text: var(--jade-11);
-  --pa-color-highlight-soft: var(--jade-3);
+  --pa-color-canvas: #fff;
+  --pa-color-surface: #fff;
+  --pa-color-surface-subtle: #eceeef;
+  --pa-color-surface-hover: #e1e4e6;
+  --pa-color-surface-strong: #d5d9dc;
+  --pa-color-ink: #000;
+  --pa-color-ink-muted: #54595b;
+  --pa-color-on-ink-muted: #b8bec1;
+  --pa-color-accent: var(--pa-color-ink);
+  --pa-color-accent-strong: var(--pa-color-ink);
+  --pa-color-accent-hover: #35393b;
+  --pa-color-accent-soft: var(--pa-color-surface-subtle);
+  --pa-color-on-accent: var(--pa-color-canvas);
+  --pa-color-line: #d9dddf;
+  --pa-color-line-strong: #8a9093;
+  /* The one accent, the pink of a newborn panda. Text on it is black; pink text uses the darker step. */
+  --pa-color-highlight: #ff9c94;
+  --pa-color-highlight-hover: #ff877d;
+  --pa-color-highlight-text: #b0382e;
+  --pa-color-highlight-soft: #ffe7e4;
   --pa-color-warning: var(--amber-11);
   --pa-color-danger: var(--red-11);
 
-  /* Translucent olive steps, for hairlines and quiet fills over photos */
+  /* Translucent neutral steps, for hairlines and quiet fills over photos */
   --pa-color-accent-border-08: var(--olive-a5);
   --pa-color-accent-border-09: var(--olive-a5);
   --pa-color-accent-border-10: var(--olive-a6);
@@ -76,7 +75,7 @@
   --pa-shadow-float: 0 0.75rem 2rem -0.75rem var(--olive-a8);
   --pa-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
   --pa-duration: 250ms;
-  --pa-focus-ring: 0 0 0 0.125rem var(--pa-color-canvas), 0 0 0 0.25rem var(--pa-color-highlight-text);
+  --pa-focus-ring: 0 0 0 0.125rem var(--pa-color-canvas), 0 0 0 0.25rem var(--pa-color-ink);
   --pa-link-underline-thickness: 1px;
   --pa-link-underline-thickness-hover: 1.5px;
   --pa-link-underline-offset: 3px;

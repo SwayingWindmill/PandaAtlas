@@ -11,6 +11,8 @@ const release = {
 const ids = {
   xiLun: "00000000-0000-4000-8000-000000000101",
   meiXiang: "2939c16f-1938-5629-928c-b36b1d5cd6ed",
+  tuanTuan: "00000000-0000-4000-8000-000000000104",
+  taiShan: "00000000-0000-4000-8000-000000000105",
   riRi: "57c0a1bd-cc44-5a08-ba48-f224e9956064",
   atlanta: "00000000-0000-4000-8000-000000000201",
   washington: "afb0f227-dd5e-5076-88e3-74e9807a6049",
@@ -25,11 +27,12 @@ function names(zh, en) {
   ];
 }
 
+// A null status leaves the fact out, as the API does for a panda whose life status is not known.
 function facts(birthDate, sex, status = "alive") {
   return [
     { fieldKey: "birth_date", value: birthDate, status: "confirmed", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 },
     { fieldKey: "sex", value: sex, status: "confirmed", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 },
-    { fieldKey: "life_status", value: status, status: "confirmed", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 },
+    ...(status ? [{ fieldKey: "life_status", value: status, status: "confirmed", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 }] : []),
     { fieldKey: "data_quality", value: "reviewed", status: "confirmed", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 },
   ];
 }
@@ -125,6 +128,20 @@ const pandas = [
     legacySlugs: [],
     names: names("力力", "Ri Ri"),
     facts: facts("2005-08-16", "male"),
+  },
+  {
+    pandaId: ids.tuanTuan,
+    canonicalSlug: "tuan-tuan",
+    legacySlugs: [],
+    names: names("团团", "Tuan Tuan"),
+    facts: facts("2004-09-01", "male", "deceased"),
+  },
+  {
+    pandaId: ids.taiShan,
+    canonicalSlug: "tai-shan",
+    legacySlugs: [],
+    names: names("泰山", "Tai Shan"),
+    facts: facts("2005-07-09", "male", null),
   },
 ];
 

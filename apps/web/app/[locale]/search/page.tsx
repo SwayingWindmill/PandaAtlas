@@ -61,7 +61,7 @@ export default async function SearchPage({ params, searchParams }: SearchPagePro
       <main id="main-content" data-testid="search-page">
         <div className={`${styles.shell} pb-16 pt-8 sm:pt-12`}>
           <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1 className="mt-3 mb-6 font-serif text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t.title}</h1>
+          <h1 className="mt-3 mb-6 text-4xl font-black tracking-[-0.02em] sm:text-5xl">{t.title}</h1>
           <SearchWorkspace locale={locale} state={state} results={view.results} counts={view.counts} />
         </div>
       </main>

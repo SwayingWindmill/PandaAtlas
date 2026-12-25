@@ -17,7 +17,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PandaFace } from "@/components/ui/panda-face";
 import { brandHomeLabel } from "@/lib/locales";
+import { useMyPanda } from "@/lib/my-panda/my-panda-store";
 import { cn } from "@/lib/utils";
 
 type NavSection = {
@@ -50,6 +52,8 @@ export function Navbar1({
   const languageDestination = alternateLanguageHref(locale, pathname, searchParams.toString());
   const languageHrefLang = zh ? "en" : "zh-CN";
   const [open, setOpen] = useState(false);
+  const myPanda = useMyPanda();
+  const myPandaName = myPanda ? (zh ? myPanda.nameZh : myPanda.nameEn) : null;
 
   // Five flat destinations, no dropdowns. Personal pages live behind "My Pandas".
   const sections: NavSection[] = [
@@ -73,9 +77,9 @@ export function Navbar1({
   return (
     <header
       data-sticky-chrome="top"
-      className="sticky top-0 z-50 w-full border-b-[0.5px] border-[var(--pa-color-line)] bg-[var(--pa-color-canvas)]"
+      className="sticky top-0 z-50 w-full bg-[var(--pa-color-canvas)]"
     >
-      <div className="mx-auto flex min-h-[4.5rem] w-[min(var(--pa-content-max),calc(100%-2*var(--pa-space-page)))] items-center gap-4 lg:gap-8">
+      <div className="mx-auto flex min-h-[4.5rem] items-center gap-4 px-[max(clamp(1rem,4.4vw,4rem),env(safe-area-inset-left),env(safe-area-inset-right))] lg:gap-8">
         <Link
           href={`/${locale}` as Route}
           className="flex min-h-11 shrink-0 items-center text-[var(--pa-color-ink)]"
@@ -137,10 +141,18 @@ export function Navbar1({
           ) : null}
           <Link
             href={`/${locale}/me` as Route}
-            className="pa-header-cta inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[var(--pa-color-accent)] px-5 text-base font-semibold text-[var(--pa-color-on-accent)] hover:bg-[var(--pa-color-accent-hover)] max-sm:px-4 max-[25rem]:px-0"
+            aria-label={myPandaName ? (zh ? `我的熊猫：${myPandaName}` : `My Pandas: ${myPandaName}`) : undefined}
+            className={cn(
+              "pa-header-cta inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[var(--pa-color-accent)] text-base font-semibold text-[var(--pa-color-on-accent)] hover:bg-[var(--pa-color-accent-hover)] max-[25rem]:px-0",
+              myPanda?.photo ? "pr-4 pl-1" : "px-5 max-sm:px-4",
+            )}
           >
-            <Heart className="size-4 shrink-0 fill-[var(--pa-color-highlight)] text-[var(--pa-color-highlight)]" aria-hidden="true" />
-            <span className="max-[25rem]:sr-only">{zh ? "我的熊猫" : "My Pandas"}</span>
+            {myPanda?.photo ? (
+              <PandaFace src={myPanda.photo} focus={myPanda.focus} className="size-9 shrink-0 border-2 border-[var(--pa-color-highlight)]" />
+            ) : (
+              <Heart className="size-4 shrink-0 fill-[var(--pa-color-highlight)] text-[var(--pa-color-highlight)]" aria-hidden="true" />
+            )}
+            <span className="max-w-32 truncate max-[25rem]:sr-only">{myPandaName ?? (zh ? "我的熊猫" : "My Pandas")}</span>
           </Link>
 
           <Sheet open={open} onOpenChange={setOpen}>
