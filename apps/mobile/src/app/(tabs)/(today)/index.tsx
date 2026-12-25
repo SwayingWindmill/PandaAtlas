@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 import { useScrollToTop } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 import { type NativeScrollEvent, type NativeSyntheticEvent, Platform, ScrollView, type ScrollViewInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -25,7 +25,12 @@ export default function MyPandaScreen() {
   const top = Platform.OS === "ios" ? insets.top : 0;
   const refreshControl = usePullToRefresh();
   const scroll = useRef<ScrollViewInstance>(null);
-  useScrollToTop(scroll);
+  function toTop() {
+    scroll.current?.scrollTo({ y: -top, animated: true });
+  }
+  const tab = useRef<{ scrollToTop: () => void }>(null);
+  useImperativeHandle(tab, () => ({ scrollToTop: toTop }));
+  useScrollToTop(tab);
   const [heroHeight, setHeroHeight] = useState(Infinity);
   const [pastHero, setPastHero] = useState(false);
   const stored = useMyPanda();
@@ -41,13 +46,14 @@ export default function MyPandaScreen() {
   const failed = isError && !pandas;
   return (
     <>
-      {pastHero ? <StatusBarCover ios /> : null}
       {/* A tab that is out of sight must not keep the clock white. */}
       {focused && !pastHero && !failed ? <StatusBar style="light" /> : null}
       <ScrollView
         ref={scroll}
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
+        // iOS lets a page scroll above 0, where this one starts, only with this on.
+        scrollToOverflowEnabled
         refreshControl={refreshControl}
         onScroll={onScroll}
         scrollEventThrottle={64}
@@ -55,7 +61,7 @@ export default function MyPandaScreen() {
       >
         <View style={{ marginTop: -top }} onLayout={(event) => setHeroHeight(event.nativeEvent.layout.height)}>
           {stored && pandas ? (
-            <MyPandaHero mine={mine} pandas={pandas} onSwap={() => scroll.current?.scrollTo({ y: -top, animated: true })} />
+            <MyPandaHero mine={mine} pandas={pandas} onSwap={toTop} />
           ) : failed ? (
             <View className="px-gutter" style={[PAGE_COLUMN, { paddingTop: insets.top + 24 }]}>
               <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} />
@@ -72,6 +78,8 @@ export default function MyPandaScreen() {
           <MoreLinks />
         </View>
       </ScrollView>
+      {/* After the scroll view, which iOS looks for as the first child of the tab. */}
+      {pastHero ? <StatusBarCover ios /> : null}
     </>
   );
 }

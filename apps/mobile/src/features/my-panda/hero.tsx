@@ -239,6 +239,8 @@ export function MyPandaHero({ mine, pandas, onSwap }: {
   const suggestions = suggestedPandas(pandas);
   const selected = suggestions.find(({ panda }) => panda.id === selectedId) ?? suggestions[0];
 
+  if (mine && swappingId && swappingId !== mine.id) setSwappingId(null);
+
   if (mine && swappingId !== mine.id) {
     return (
       <PandaPortrait panda={mine} pick={pickOf(mine.slug)} pandas={pandas}>

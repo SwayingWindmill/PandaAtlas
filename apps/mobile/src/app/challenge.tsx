@@ -1,4 +1,4 @@
-import { type Href, router } from "expo-router";
+import type { Href } from "expo-router";
 import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
 
