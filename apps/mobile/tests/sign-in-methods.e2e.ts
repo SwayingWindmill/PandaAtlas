@@ -88,7 +88,7 @@ test("a guest's follow syncs to the account on a first phone sign-in", async ({ 
   await screen.getByRole("button", "登录").tap();
   await enterPhoneCode(screen, phone);
   await expect(screen.getByRole("button", "改名字")).toBeVisible();
-  await expect(screen.getByLabel("关注 1 只")).toBeVisible();
+  await expect(screen.getByRole("link", "我的关注，1 只")).toBeVisible();
 });
 
 test("deleting a phone account frees the number: signing in again starts a new account", async ({ app, screen, browser }) => {
