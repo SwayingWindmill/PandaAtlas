@@ -1,68 +1,38 @@
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { GuessPandaGame } from "@/features/games/guess-panda-game";
+import { FaceGame } from "@/features/games/face-game";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
-interface GuessPandaPageProps {
+interface FacesPageProps {
   params: Promise<{ locale: string }>;
 }
 
 const copy = {
   zh: {
-    title: "猜熊猫 | 吱熊猫",
-    description: "通过已发布的大熊猫公开照片玩四选一猜熊猫。",
-    eyebrow: "熊猫游戏 · Guess Panda",
-    heading: "你能认出照片里的熊猫吗？",
-    body: "每题都来自当前公开熊猫资料。答案揭晓后可以直接进入资料页继续认识 TA。",
-    back: "返回熊猫游戏",
+    title: "认脸：你认得几张熊猫脸？ | 吱熊猫",
+    description: "看照片认熊猫，五张一轮。没认出来的，第二天会再来考你。",
   },
   en: {
-    title: "Guess Panda | ZhiPanda",
-    description: "Play a four-choice panda identification game using published panda photos.",
-    eyebrow: "Panda games · Guess Panda",
-    heading: "Can you recognize the panda in the photo?",
-    body: "Every round comes from the current published panda set. After revealing the answer, continue into the profile.",
-    back: "Back to panda games",
+    title: "How many panda faces do you know? | ZhiPanda",
+    description: "Name the panda in the photo, five faces a round. The ones you miss come back the next day.",
   },
 } as const;
 
-export async function generateMetadata({ params }: GuessPandaPageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = parsePublicLocale(rawLocale);
+export async function generateMetadata({ params }: FacesPageProps): Promise<Metadata> {
+  const locale = parsePublicLocale((await params).locale);
   if (!locale) return {};
   const t = copy[locale];
-  return buildPublicMetadata({
-    locale,
-    title: t.title,
-    description: t.description,
-    path: "/games/guess",
-  });
+  return buildPublicMetadata({ locale, title: t.title, description: t.description, path: "/games/guess" });
 }
 
-export default async function GuessPandaPage({ params }: GuessPandaPageProps) {
-  const { locale: rawLocale } = await params;
-  const locale = parsePublicLocale(rawLocale);
+export default async function FacesPage({ params }: FacesPageProps) {
+  const locale = parsePublicLocale((await params).locale);
   if (!locale) notFound();
-  const t = copy[locale];
-
   return (
-    <>
-      <main id="main-content" className="bg-[var(--bg)] text-[var(--fg)]">
-        <div className="pa-shell grid gap-8 py-10 sm:py-14">
-          <header className="max-w-3xl">
-            <p className="text-sm font-semibold text-[var(--accent)]">{t.eyebrow}</p>
-            <h1 className="mt-3 text-4xl font-semibold sm:text-6xl" style={{ fontFamily: "var(--font-display)" }}>{t.heading}</h1>
-            <p className="mt-4 text-base leading-8 text-[var(--muted)]">{t.body}</p>
-            <Link href={`/${locale}/games` as Route} className="mt-5 inline-flex font-semibold text-[var(--accent)] underline underline-offset-4">
-              {t.back}
-            </Link>
-          </header>
-          <GuessPandaGame locale={locale} />
-        </div>
-      </main>
-    </>
+    <main id="main-content">
+      <FaceGame locale={locale} />
+    </main>
   );
 }

@@ -36,7 +36,7 @@ async function assertNativeImagesOnlyInMain(page: Page) {
 test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
   test.setTimeout(60_000);
 
-  test("Guess Panda renders a native img with non-empty alt under forcedColors: active", async ({ page }) => {
+  test("The face game renders a native img with non-empty alt under forcedColors: active", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.route("**/mock-photos/valid.png", async (route) => {
       await route.fulfill({
@@ -63,11 +63,10 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
     });
 
     await page.goto("/en/games/guess", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Start guessing" }).click();
 
     const img = page.locator("main img").first();
     await expect(img).toBeVisible();
-    await expect(img).toHaveAttribute("alt", "Giant panda sitting on grass holding bamboo");
+    await expect(img).toHaveAttribute("alt", "The panda to name");
     await assertNativeImagesOnlyInMain(page);
   });
 
@@ -120,7 +119,7 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
     await assertNativeImagesOnlyInMain(page);
   });
 
-  test("Guess Panda shows localized error fallback on broken image and clears it on next question", async ({ page }) => {
+  test("The face game shows localized error fallback on broken image and clears it on next question", async ({ page }) => {
     let questionCount = 0;
 
     await page.route("**/mock-photos/broken.png", async (route) => {
@@ -180,18 +179,17 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
     });
 
     await page.goto("/en/games/guess", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Start guessing" }).click();
 
-    const fallback = page.locator("main [role='status']", { hasText: "Image could not be loaded" });
+    const fallback = page.locator("main [role='status']", { hasText: "The photo did not load" });
     await expect(fallback).toBeVisible();
     await expect(page.locator("main img")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Xi Lun" }).click();
-    await page.getByRole("button", { name: "Next panda" }).click();
+    await page.getByRole("button", { name: "Next face" }).click();
 
     await expect(fallback).toHaveCount(0);
     const recoveredImg = page.locator("main img").first();
     await expect(recoveredImg).toBeVisible();
-    await expect(recoveredImg).toHaveAttribute("alt", "Giant panda resting on a wooden platform");
+    await expect(recoveredImg).toHaveAttribute("alt", "The panda to name");
   });
 });

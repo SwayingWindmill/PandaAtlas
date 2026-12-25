@@ -1,9 +1,10 @@
+import { birthdaysByDay, type Birthdays } from "@/features/birthdays/birthdays";
 import { buildPandaCard, pandaName, type PandaCard } from "@/features/my-panda/panda-card";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
 import { pandaCoverMedia } from "@/features/public-content/public-v2";
 import { fullDate, localDay } from "@/lib/my-panda/panda-day";
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail, PandaStatus } from "@/lib/types";
+import type { PandaDetail } from "@/lib/types";
 
 import { HOME_PICKS } from "./home-picks";
 
@@ -15,17 +16,12 @@ export interface NamedPanda {
   name: string;
 }
 
-export interface BirthdayPanda extends NamedPanda {
-  status: PandaStatus;
-}
-
 export interface HomeViewModel {
   picks: PandaCard[];
   /** The pick a new visitor sees first. It moves on by a day whenever the edge cache renders the page again. */
   pickOfTheDay: number;
   totalPublished: number;
-  /** Pandas by the day of the year they were born, keyed MM-DD. */
-  birthdays: Record<string, BirthdayPanda[]>;
+  birthdays: Birthdays;
   /** The names on the wall, which move on with the pick. */
   names: NamedPanda[];
 }
@@ -42,15 +38,6 @@ export function homePickCandidates(pandas: PandaDetail[]): PandaDetail[] {
   const curated = HOME_PICKS.flatMap(({ slug }) => alive.find((panda) => panda.slug === slug) ?? []);
   const others = alive.filter((panda) => !curated.includes(panda) && fullDate(panda.birth_date) && panda.current_place?.facility_id);
   return [...curated, ...others].slice(0, PICK_COUNT + 4);
-}
-
-function birthdaysByDay(pandas: PandaDetail[], locale: PublicLocale): Record<string, BirthdayPanda[]> {
-  const days: Record<string, BirthdayPanda[]> = {};
-  for (const panda of pandas) {
-    const birthDate = fullDate(panda.birth_date);
-    if (birthDate) (days[birthDate.slice(5)] ??= []).push({ ...named(panda, locale), status: panda.status });
-  }
-  return days;
 }
 
 /** Pandas with a known home, a page of them per day of rendering. */

@@ -62,6 +62,11 @@ export function localDay(now: Date, timeZone: string): number {
   return Date.UTC(year, month - 1, day);
 }
 
+/** Today's date where the visitor is. */
+export function visitorDay(now: Date): number {
+  return localDay(now, Intl.DateTimeFormat().resolvedOptions().timeZone);
+}
+
 /**
  * What a giant panda is most likely doing at this local hour. The daily rhythm is WWF China's account of
  * wild pandas (2008): two long feeding bouts, 02:00-07:00 and 14:30-21:00, with rest in between.

@@ -198,6 +198,8 @@ test("the face quiz reveals the answer and falls back to the game page", async (
   await page.getByRole("group", { name: "选一个名字" }).getByRole("button", { name: "喜伦" }).click();
   await expect(page.getByRole("heading", { name: "这是美香" })).toBeVisible();
   await expect(page.getByText("看眼斑的下角。")).toBeVisible();
+  // A face missed here is asked again in the face game.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("zhipanda:faces:v1")!).missed)).toHaveLength(1);
 
   await page.unrouteAll();
   await page.route("**/api/games/guess/question**", (route) => route.fulfill({ status: 503, json: {} }));

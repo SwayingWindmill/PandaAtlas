@@ -1,0 +1,65 @@
+/* The frame of a page whose sections run edge to edge, and the buttons used on it. */
+
+.page {
+  --gutter: max(clamp(1rem, 4.4vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The last section runs straight into the footer. */
+  margin-bottom: -4rem;
+  overflow-wrap: anywhere;
+}
+
+.page :is(a, button, input, select):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.primary,
+.solid,
+.quiet {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  font-family: inherit;
+  font-size: var(--pa-text-body);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--pa-duration) var(--pa-ease);
+}
+
+.primary {
+  padding: 0.5rem 2rem;
+  background: var(--pa-color-highlight);
+  color: var(--pa-color-ink);
+}
+
+.primary:hover {
+  background: var(--pa-color-highlight-hover);
+}
+
+.solid {
+  padding: 0.5rem 2rem;
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.solid:hover {
+  background: var(--pa-color-accent-hover);
+}
+
+.quiet {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+}
+
+.quiet:hover {
+  text-decoration-thickness: 2px;
+}

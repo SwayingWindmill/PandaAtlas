@@ -16,18 +16,18 @@ const copy = {
   zh: {
     title: "每日一猫 | 吱熊猫",
     description: "每天一只已发布的大熊猫，根据线索把 TA 猜出来。",
-    eyebrow: "熊猫游戏 · 每日一猫",
+    eyebrow: "每日一猫",
     heading: "今天是哪只熊猫？",
     body: "每天所有人猜同一只熊猫。最多 6 次机会，每猜错一次多揭开一条线索。线索都来自已发布的资料。",
-    back: "返回熊猫游戏",
+    back: "去认脸",
   },
   en: {
     title: "Daily Panda | ZhiPanda",
     description: "One published panda a day. Work out who it is from the clues.",
-    eyebrow: "Panda games · Daily Panda",
+    eyebrow: "Daily Panda",
     heading: "Which panda is it today?",
     body: "Everyone guesses the same panda each day. You have six guesses, and each wrong guess reveals another clue. Every clue comes from published information.",
-    back: "Back to panda games",
+    back: "Play the face game",
   },
 } as const;
 
@@ -59,7 +59,7 @@ export default async function DailyPandaPage({ params }: DailyPandaPageProps) {
           <p className="text-sm font-semibold text-[var(--accent)]">{t.eyebrow}</p>
           <h1 className="mt-3 text-4xl font-semibold sm:text-6xl" style={{ fontFamily: "var(--font-display)" }}>{t.heading}</h1>
           <p className="mt-4 text-base leading-8 text-[var(--muted)]">{t.body}</p>
-          <Link href={`/${locale}/games` as Route} className="mt-5 inline-flex font-semibold text-[var(--accent)] underline underline-offset-4">
+          <Link href={`/${locale}/games/guess` as Route} className="mt-5 inline-flex font-semibold text-[var(--accent)] underline underline-offset-4">
             {t.back}
           </Link>
         </header>

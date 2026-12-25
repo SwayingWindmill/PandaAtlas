@@ -1,0 +1,98 @@
+import type { PublicLocale } from "@/lib/locales";
+
+import { dateCopy } from "./birthday-copy";
+import { RING_DAYS, RING_EDGE, dayOfYear, parseDayKey, ringMarks, ringPath, type Birthdays } from "./birthdays";
+
+const WIDTH = 1080;
+const HEIGHT = 1440;
+const MARGIN = 80;
+const TEXT_SIZE = 68;
+const LINE_HEIGHT = 92;
+const RING_SCALE = 1.32;
+const RING_CENTRE = 520;
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image(144, 144);
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`Could not load ${src}`));
+    image.src = src;
+  });
+}
+
+/** Breaks after any Chinese character, or between English words, and keeps closing punctuation off a line start. */
+function wrap(context: CanvasRenderingContext2D, text: string, locale: PublicLocale): string[] {
+  const pieces = locale === "zh" ? text.match(/[A-Za-z0-9' -]+|.[、，。]?/gu) ?? [] : text.split(/(?<= )/);
+  const lines = [""];
+  for (const piece of pieces) {
+    const line = lines[lines.length - 1]! + piece;
+    if (context.measureText(line.trimEnd()).width > WIDTH - 2 * MARGIN && lines[lines.length - 1]) lines.push(piece);
+    else lines[lines.length - 1] = line;
+  }
+  return lines;
+}
+
+/** The visitor's day on the year ring, as a picture to keep or send. It holds no photo, so it needs no photo credit. */
+export async function drawBirthdayImage({ locale, birthdays, day, marked, text }: {
+  locale: PublicLocale;
+  birthdays: Birthdays;
+  day: string;
+  /** The day whose pandas the text names: the same day, or the closest one. */
+  marked: string;
+  text: string;
+}): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser cannot draw the picture.");
+  const rootStyle = getComputedStyle(document.documentElement);
+  const family = rootStyle.getPropertyValue("--font-display");
+  const pink = rootStyle.getPropertyValue("--pa-color-highlight");
+  const { month, day: dayOfMonth } = parseDayKey(day)!;
+  const date = dateCopy[locale].date(month, dayOfMonth);
+  const brand = locale === "zh" ? "吱熊猫" : "ZhiPanda";
+  const [mark] = await Promise.all([
+    loadImage("/brand/zhipanda-mark.svg"),
+    document.fonts.load(`900 ${TEXT_SIZE}px ${family}`, `${date}${text}${brand}`),
+  ]);
+
+  context.fillStyle = "#000";
+  context.fillRect(0, 0, WIDTH, HEIGHT);
+
+  context.save();
+  context.translate(WIDTH / 2, RING_CENTRE);
+  context.scale(RING_SCALE, RING_SCALE);
+  context.rotate((-2 * Math.PI * dayOfYear(day)) / RING_DAYS);
+  context.lineCap = "round";
+  context.lineWidth = 4;
+  context.strokeStyle = "#fff";
+  context.stroke(new Path2D(ringPath(birthdays)));
+  context.lineWidth = 10;
+  context.strokeStyle = pink;
+  context.stroke(new Path2D(ringMarks(marked, birthdays[marked]!.length)));
+  context.restore();
+
+  context.fillStyle = "#fff";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `900 ${locale === "zh" ? 108 : 124}px ${family}`;
+  context.fillText(date, WIDTH / 2, RING_CENTRE);
+
+  context.textAlign = "left";
+  context.textBaseline = "alphabetic";
+  context.font = `900 ${TEXT_SIZE}px ${family}`;
+  const top = RING_CENTRE + RING_EDGE * RING_SCALE + 110;
+  wrap(context, text, locale).forEach((line, index) => context.fillText(line, MARGIN, top + index * LINE_HEIGHT));
+
+  const foot = HEIGHT - MARGIN;
+  context.drawImage(mark, MARGIN - 6, foot - 76, 84, 84);
+  context.font = `900 40px ${family}`;
+  context.fillText(brand, MARGIN + 96, foot - 20);
+  context.textAlign = "right";
+  context.fillText("zhipanda.com", WIDTH - MARGIN, foot - 20);
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The picture came out empty."))), "image/png");
+  });
+}

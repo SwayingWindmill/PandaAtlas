@@ -42,6 +42,10 @@ function redirectToCanonicalRoute(request: NextRequest): NextResponse | null {
   const retiredDiscovery = pathname.match(/^\/(zh|en)\/pandas\/discover$/);
   if (retiredDiscovery) return redirect(`/${retiredDiscovery[1]}/pandas`);
 
+  // The games menu was retired; the face game leads on to the daily panda.
+  const retiredGames = pathname.match(/^\/(zh|en)\/games$/);
+  if (retiredGames) return redirect(`/${retiredGames[1]}/games/guess`);
+
   const localizedPassportAlias = pathname.match(/^\/(zh|en)\/(?:my-pandas|me\/passport)$/);
   if (localizedPassportAlias) return redirect(`/${localizedPassportAlias[1]}/me`);
 

@@ -7,9 +7,13 @@ import { useEffect, useRef, useState } from "react";
 
 import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { FramedPhoto } from "@/components/ui/framed-photo";
+import page from "@/components/ui/full-page.module.css";
+import { PandaIcon } from "@/components/ui/panda-icon";
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import type { GuessQuestion } from "@/features/fan/api/types";
+import { readFaceMemory, rememberAnswer, writeFaceMemory } from "@/features/games/face-memory";
 import type { PublicLocale } from "@/lib/locales";
+import { visitorDay } from "@/lib/my-panda/panda-day";
 
 import styles from "./home-page.module.css";
 
@@ -26,6 +30,7 @@ const copy = {
     next: "再认一只",
     open: (name: string) => `看看${name}`,
     play: "去认脸",
+    round: "一口气认五张",
   },
   en: {
     title: "Do you know this face?",
@@ -39,6 +44,7 @@ const copy = {
     next: "Another face",
     open: (name: string) => `Meet ${name}`,
     play: "Play the face game",
+    round: "Play a round of five",
   },
 } as const;
 
@@ -47,7 +53,15 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState<GuessQuestion | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const answer = useMutation(fanMutationOptions.answerGuess());
+  const answer = useMutation({
+    ...fanMutationOptions.answerGuess(),
+    // Faces named here count in the face game too, and the missed ones come back there.
+    onSuccess: ({ answer: panda, correct }) => {
+      if (!current) return;
+      const today = visitorDay(new Date());
+      writeFaceMemory(rememberAnswer(readFaceMemory(), { question: current, locale, pandaId: panda.pandaId, correct, today }));
+    },
+  });
   // The answered face stays on screen until the next one has arrived.
   const question = useMutation({
     ...fanMutationOptions.getGuessQuestion(),
@@ -66,7 +80,7 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting) return;
       observer.disconnect();
-      loadQuestion(locale);
+      loadQuestion({ locale });
     }, { rootMargin: "400px" });
     observer.observe(section);
     return () => observer.disconnect();
@@ -94,32 +108,38 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
         {current ? (
           <>
             <div className={styles.quizOptions} role="group" aria-label={t.options}>
-              {current.options.map((option) => (
-                <button
-                  key={option.pandaId}
-                  type="button"
-                  aria-disabled={Boolean(result) || answer.isPending}
-                  aria-pressed={selected === option.pandaId}
-                  data-right={result?.answer.pandaId === option.pandaId ? "" : undefined}
-                  onClick={() => choose(option.pandaId)}
-                >
-                  {option.name}
-                </button>
-              ))}
+              {current.options.map((option) => {
+                const right = result?.answer.pandaId === option.pandaId;
+                const chosen = selected === option.pandaId;
+                return (
+                  <button
+                    key={option.pandaId}
+                    type="button"
+                    aria-disabled={Boolean(result) || answer.isPending}
+                    aria-pressed={chosen}
+                    data-right={right ? "" : undefined}
+                    onClick={() => choose(option.pandaId)}
+                  >
+                    {right || (result && chosen) ? <PandaIcon name={right ? "check" : "cross"} /> : null}
+                    {option.name}
+                  </button>
+                );
+              })}
             </div>
             {answer.isError ? <p role="alert">{t.failed}</p> : null}
             {result ? (
               <>
                 {result.recognitionTips[0] ? <p className={styles.quizTip}>{result.recognitionTips[0]}</p> : null}
                 <div className={styles.quizNext}>
-                  <button type="button" className={styles.primary} onClick={() => loadQuestion(locale)} disabled={question.isPending}>{t.next}</button>
-                  <Link href={`/${locale}/pandas/${result.answer.slug}` as Route} className={styles.quiet}>{t.open(result.answer.name)}</Link>
+                  <button type="button" className={page.primary} onClick={() => loadQuestion({ locale })} disabled={question.isPending}><PandaIcon name="again" />{t.next}</button>
+                  <Link href={`/${locale}/pandas/${result.answer.slug}` as Route} className={page.quiet}>{t.open(result.answer.name)}</Link>
+                  <Link href={`/${locale}/games/guess` as Route} className={page.quiet}>{t.round}</Link>
                 </div>
               </>
             ) : null}
           </>
         ) : (
-          <Link href={`/${locale}/games/guess` as Route} className={styles.primary}>{t.play}</Link>
+          <Link href={`/${locale}/games/guess` as Route} className={page.primary}>{t.play}</Link>
         )}
       </div>
     </section>
