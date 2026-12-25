@@ -68,6 +68,7 @@ test("a search goes by names, the exact name first, and never by the address of 
   assert.deepEqual(find("chengdu"), ["chengdu-boy", "cheng-dui"]);
   assert.deepEqual(find("AI LI"), ["ai-li-chengdu-2013"]);
   assert.deepEqual(find("2013"), []);
+  assert.deepEqual(find("..."), []);
 });
 
 test("a page beyond the last shows the last", () => {

@@ -30,9 +30,13 @@ const copy = {
     places: "在哪里",
     years: "哪年生",
     list: "全部",
-    homeless: (count: number) => `还有 ${count} 只在世的熊猫，住处还没有核实到。`,
-    homelessLink: "看所有在世的熊猫",
-    undated: (count: number) => `还有 ${count} 只，不知道是哪一年生的。`,
+    listed: "这里只列了名单上写明住处的熊猫，其他的可以在“全部”里找。",
+    undated: (count: number) => `名单上还有 ${count} 只没写出生年份，有些在资料页里能看到。`,
+    statusNote: "有些熊猫只在资料页里写明是否在世，这里筛不出来。",
+    credit: (name: string) => `摄影 ${name}`,
+    aliveTitle: "在世的熊猫",
+    deceasedTitle: "已离世的熊猫",
+    comma: "，",
     jump: "跳到哪一年",
     count: (count: number) => `${count} 只`,
     all: (count: number) => `看全部 ${count} 只`,
@@ -67,9 +71,13 @@ const copy = {
     places: "Where they live",
     years: "Year of birth",
     list: "All",
-    homeless: (count: number) => `The homes of ${count} more living pandas have not been verified yet.`,
-    homelessLink: "See every living panda",
-    undated: (count: number) => `The year of birth of ${count} more is not known.`,
+    listed: "Only pandas whose home is given in the list are shown here. Look for the others under “All”.",
+    undated: (count: number) => `The list gives no year of birth for ${count} more. Some of their profiles do.`,
+    statusNote: "Some pandas are only marked as living or deceased on their own profile, so they are missing here.",
+    credit: (name: string) => `Photo: ${name}`,
+    aliveTitle: "Living pandas",
+    deceasedTitle: "Deceased pandas",
+    comma: ", ",
     jump: "Jump to a year",
     count: (count: number) => `${count} ${count === 1 ? "panda" : "pandas"}`,
     all: (count: number) => `See all ${count}`,
@@ -104,7 +112,7 @@ interface NamedPlace {
 }
 
 export type PandaIndexContent =
-  | { view: "places"; clocks: SharedClock[]; homeless: number }
+  | { view: "places"; clocks: SharedClock[] }
   | { view: "years"; years: ReturnType<typeof birthYears>; undated: number }
   | { view: "list"; result: ReturnType<typeof listPandas>; place: NamedPlace | null; places: NamedPlace[]; nearYears: string[] };
 
@@ -144,7 +152,7 @@ export function PandaIndexPage({ locale, total, query, content, faces }: {
 
 function faceOf(panda: IndexPanda, faces: IndexFaces, locale: PublicLocale) {
   const face = faces.get(panda.id);
-  return { id: panda.id, slug: panda.slug, name: indexName(panda, locale), photo: face?.photo ?? null, focus: face?.focus ?? null };
+  return { id: panda.id, slug: panda.slug, name: indexName(panda, locale), photo: face?.photo ?? null, focus: face?.focus ?? null, lang: locale === "en" && !panda.name_en ? "zh-CN" : undefined };
 }
 
 function Homes({ content, faces, locale, t }: { content: Extract<PandaIndexContent, { view: "places" }>; faces: IndexFaces; locale: PublicLocale; t: Copy }) {
@@ -158,16 +166,15 @@ function Homes({ content, faces, locale, t }: { content: Extract<PandaIndexConte
             slug: home.slug,
             name: home.name,
             count: home.pandas.length,
+            position: home.position,
             allHref: home.pandas.length > FACES_SHOWN ? pandaIndexHref(locale, { view: "list", place: home.slug }) : null,
             pandas: home.pandas.slice(0, FACES_SHOWN).map((panda) => ({ ...faceOf(panda, faces, locale), birthDate: countedBirthDate(panda) })),
           })),
         }))}
       />
-      {content.homeless ? (
-        <Rest text={t.homeless(content.homeless)}>
-          <Link href={pandaIndexHref(locale, { view: "list", status: "alive" }) as Route} className={page.solid}>{t.homelessLink}</Link>
-        </Rest>
-      ) : null}
+      <Rest text={t.listed}>
+        <Link href={pandaIndexHref(locale, EVERY_PANDA) as Route} className={page.solid}>{t.everyone}</Link>
+      </Rest>
     </>
   );
 }
@@ -217,7 +224,8 @@ function List({ content, query, everyone, faces, locale, t }: {
   t: Copy;
 }) {
   const { result, place, places, nearYears } = content;
-  const title = query.q ? t.searchTitle(query.q) : place ? place.name : query.born ? t.yearTitle(query.born) : null;
+  const title = query.q ? t.searchTitle(query.q) : place ? place.name : query.born ? t.yearTitle(query.born)
+    : query.status === "alive" ? t.aliveTitle : query.status === "deceased" ? t.deceasedTitle : null;
   // Choosing one again takes it away.
   const choice = (label: string, change: Partial<PandaIndexQuery>, chosen: boolean) => (
     <Link
@@ -234,6 +242,7 @@ function List({ content, query, everyone, faces, locale, t }: {
         <div className={everyone && !query.status && !query.sex ? "sr-only" : undefined}>
           <h2 id="index-list-title" className={title ? undefined : "sr-only"}>{title ?? t.list}</h2>
           <p data-testid="index-found">{t.found(result.total)}</p>
+          {query.status ? <p className={styles.small}>{t.statusNote}</p> : null}
           {place ? <Link href={`/${locale}/places/${place.slug}` as Route} className={page.quiet}><PandaIcon name="pin" />{t.placeLink}</Link> : null}
           {nearYears.map((year) => (
             <Link key={year} href={pandaIndexHref(locale, { view: "list", born: year }) as Route} className={page.quiet}>{t.earlier(year)}</Link>
@@ -257,6 +266,8 @@ function List({ content, query, everyone, faces, locale, t }: {
           {result.shown.map((panda) => {
             const face = faceOf(panda, faces, locale);
             const year = birthYear(panda);
+            const credit = faces.get(panda.id)?.credit;
+            const facts = [year && year !== query.born ? t.bornIn(year) : null, panda.status === "deceased" ? t.deceased : null].filter(Boolean);
             return (
               <li key={face.id}>
                 <Link href={`/${locale}/pandas/${face.slug}` as Route}>
@@ -265,10 +276,10 @@ function List({ content, query, everyone, faces, locale, t }: {
                       ? <img src={face.photo} alt="" loading="lazy" decoding="async" style={face.focus ? { objectPosition: `${face.focus.x}% ${face.focus.y}%` } : undefined} />
                       : <ZhiPandaMark />}
                   </span>
-                  <b>{face.name}</b>
-                  {year && year !== query.born ? <span>{t.bornIn(year)}</span> : null}
-                  {panda.status === "deceased" ? <span>{t.deceased}</span> : null}
+                  <b lang={face.lang}>{face.name}</b>
+                  {facts.length ? <span className={styles.facts}>{facts.join(t.comma)}</span> : null}
                 </Link>
+                {credit ? <small>{t.credit(credit)}</small> : null}
               </li>
             );
           })}

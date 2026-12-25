@@ -13,9 +13,11 @@ export function FaceGrid({ children, label, testId, ref }: { children: ReactNode
 }
 
 /** One panda in the grid: its face and name, and what the page has to say about it. */
-export function FaceItem({ href, name, photo, focus, note, ringed = false, children }: {
+export function FaceItem({ href, name, lang, photo, focus, note, ringed = false, children }: {
   href: string;
   name: string;
+  /** For a name in another language than the page. */
+  lang?: string;
   photo: string | null;
   focus: PhotoFocus | null;
   note?: ReactNode;
@@ -30,7 +32,7 @@ export function FaceItem({ href, name, photo, focus, note, ringed = false, child
         {photo
           ? <PandaFace src={photo} focus={focus} lazy className={styles.face} />
           : <span className={`${styles.face} ${styles.noFace}`}><ZhiPandaMark className="w-3/5" /></span>}
-        <b>{name}</b>
+        <b lang={lang}>{name}</b>
         {note ? <span>{note}</span> : null}
       </Link>
       {children}

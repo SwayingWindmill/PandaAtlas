@@ -7,7 +7,9 @@ test("opens on where pandas live, in black where it is night and white where it 
   await expect(page.getByRole("heading", { level: 1, name: "5 pandas" })).toBeVisible();
   const east = page.getByRole("region", { name: "Washington time 13:00" });
   await expect(east).toBeVisible();
-  await expect(east).not.toHaveAttribute("data-dark");
+  const home = page.getByRole("region", { name: "Zoo Atlanta" });
+  await expect(home).not.toHaveAttribute("data-dark");
+  await expect(home.getByText("Light there now")).toBeVisible();
   await expect(east.getByText("Probably asleep")).toBeVisible();
   const atlanta = page.getByRole("list", { name: "Zoo Atlanta" });
   await expect(atlanta.getByRole("link", { name: "Xi Lun" })).toHaveAttribute("href", "/en/pandas/xi-lun");
@@ -15,11 +17,13 @@ test("opens on where pandas live, in black where it is night and white where it 
 
   await page.clock.setFixedTime(new Date("2026-08-13T04:00:00Z"));
   await page.reload();
-  await expect(page.getByRole("region", { name: "Washington time 00:00" })).toHaveAttribute("data-dark");
+  await expect(page.getByRole("region", { name: "Washington time 00:00" })).toBeVisible();
+  await expect(home).toHaveAttribute("data-dark");
+  await expect(home.getByText("Dark there now")).toBeVisible();
 });
 
 test("a panda has a pink ring on its birthday, by the date where it lives", async ({ page }) => {
-  // Already 4 September in London, still the 3rd in Atlanta: the birthday of Xi Lun.
+  // Already 4 September by UTC, still the 3rd in Atlanta: the birthday of Xi Lun.
   await page.clock.setFixedTime(new Date("2026-09-04T02:00:00Z"));
   await page.goto("/zh/pandas");
   await expect(page.getByRole("link", { name: /喜伦\s*今天生日/ })).toBeVisible();
@@ -51,7 +55,7 @@ test("one choice is added to another and taken away again, without JavaScript", 
   await page.getByRole("link", { name: "Deceased", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/pandas\?status=deceased&sex=male$/);
   await expect(page.getByText("1 panda found")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Tuan Tuan/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Tuan Tuan Born 2004, Deceased" })).toBeVisible();
 
   await page.getByRole("link", { name: "Male", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/pandas\?status=deceased$/);

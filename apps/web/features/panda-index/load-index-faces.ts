@@ -9,6 +9,7 @@ export interface IndexFace {
   photo: string | null;
   /** Where the face is, for the photos somebody has looked at. */
   focus: PhotoFocus | null;
+  credit: string | null;
 }
 
 export type IndexFaces = ReadonlyMap<string, IndexFace>;
@@ -18,10 +19,13 @@ export async function loadIndexFaces(pandas: ReadonlyArray<{ id: string; slug: s
   const covers = await loadV2PandaCovers(pandas.map((panda) => panda.id));
   return new Map(await Promise.all(pandas.map(async (panda): Promise<[string, IndexFace]> => {
     const pick = HOME_PICKS.find((item) => item.slug === panda.slug);
-    const picked = await loadPickPhoto(panda.slug);
+    // The cover will do when the better photo cannot be read.
+    const picked = await loadPickPhoto(panda.slug).catch(() => null);
+    const asset = picked ?? covers.get(panda.id);
     return [panda.id, {
-      photo: (picked ?? covers.get(panda.id))?.url ?? null,
+      photo: asset?.url ?? null,
       focus: picked || !pick?.photoId ? pick?.focus ?? null : null,
+      credit: asset?.credit ?? asset?.photographer ?? null,
     }];
   })));
 }

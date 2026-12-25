@@ -28,9 +28,8 @@ export interface PandaHome {
 /** Homes whose clocks show the same time. */
 export interface SharedClock {
   offset: number;
-  /** That of its best-known home, the one with the most pandas. */
+  /** That of the home with the most pandas. */
   timeZone: string;
-  position: { latitude: number; longitude: number } | null;
   homes: PandaHome[];
 }
 
@@ -75,7 +74,7 @@ export function sharedClocks(homes: readonly PandaHome[], now: Date): SharedCloc
     const offset = zoneOffset(now, home.timeZone);
     const clock = clocks.get(offset);
     if (clock) clock.homes.push(home);
-    else clocks.set(offset, { offset, timeZone: home.timeZone, position: home.position, homes: [home] });
+    else clocks.set(offset, { offset, timeZone: home.timeZone, homes: [home] });
   }
   const count = (clock: SharedClock) => clock.homes.reduce((sum, home) => sum + home.pandas.length, 0);
   return [...clocks.values()].sort((left, right) => count(right) - count(left) || left.offset - right.offset);
@@ -114,6 +113,8 @@ function closeness(panda: IndexPanda, term: string): number | null {
 
 export function listPandas(pandas: readonly IndexPanda[], query: PandaIndexQuery, locale: PublicLocale) {
   const term = plainTerm(query.q);
+  // Punctuation alone is in no name.
+  if (query.q && !term) return { total: 0, page: 1, pages: 1, shown: [] };
   const found = pandas.flatMap((panda) => {
     if (query.place && !livesAt(panda, query.place)) return [];
     if (query.born && birthYear(panda) !== query.born) return [];

@@ -29,8 +29,9 @@
   font-size: clamp(1.25rem, 2vw, 1.75rem);
 }
 
-.top form:focus-within {
-  border-color: var(--pa-color-highlight);
+.top form:has(input:focus-visible) {
+  outline: 3px solid var(--pa-color-ink);
+  outline-offset: 6px;
 }
 
 .top input {
@@ -137,24 +138,33 @@
   text-underline-offset: 0.2em;
 }
 
+.clock {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
 .clock,
 .year {
-  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter);
   scroll-margin-top: 4rem;
 }
 
-.clock + .clock:not([data-dark]),
+.clock > header,
+.year {
+  padding: clamp(3rem, 6vw, 5.5rem) var(--gutter);
+}
+
+.clock > header {
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--pa-color-line);
+}
+
 .year + .year {
   border-top: 1px solid var(--pa-color-line);
 }
 
-.clock[data-dark] {
+.clock > header[data-dark],
+.home[data-dark] {
   background: var(--pa-color-ink);
   color: var(--pa-color-canvas);
-}
-
-.clock[data-dark] + .clock[data-dark] {
-  border-top: 1px solid var(--pa-color-ink-muted);
 }
 
 .clock > header h2 {
@@ -182,7 +192,7 @@
 }
 
 .home {
-  margin-top: clamp(3rem, 5vw, 4.5rem);
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter);
 }
 
 .home h3 {
@@ -228,8 +238,9 @@
 }
 
 .basis {
+  max-width: 60rem;
   margin: 0;
-  padding: 1.5rem var(--gutter);
+  padding: 1rem var(--gutter) 2rem;
   color: var(--pa-color-ink-muted);
 }
 
@@ -309,6 +320,11 @@
 .list > header p {
   margin: 0.5rem 0 0;
   font-size: var(--pa-text-title);
+}
+
+.list > header .small {
+  max-width: 32em;
+  font-size: var(--pa-text-body);
 }
 
 .list > header > div > a {
@@ -436,8 +452,13 @@
   text-underline-offset: 0.2em;
 }
 
-.wall b ~ span {
-  margin: 0.25rem 0 0 1rem;
+.facts,
+.wall small {
+  display: block;
+  margin: 0.25rem 1rem 0;
+}
+
+.wall small {
   color: var(--pa-color-ink-muted);
 }
 

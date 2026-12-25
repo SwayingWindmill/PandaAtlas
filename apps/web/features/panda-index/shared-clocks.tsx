@@ -19,15 +19,15 @@ export interface ClockHome {
   slug: string;
   name: string;
   count: number;
+  position: { latitude: number; longitude: number } | null;
   /** The whole list of this home, when it is longer than what is shown here. */
   allHref: string | null;
-  pandas: Array<IndexFace & { id: string; slug: string; name: string; birthDate: string | null }>;
+  pandas: Array<Pick<IndexFace, "photo" | "focus"> & { id: string; slug: string; name: string; lang?: string; birthDate: string | null }>;
 }
 
 export interface Clock {
   offset: number;
   timeZone: string;
-  position: { latitude: number; longitude: number } | null;
   homes: ClockHome[];
 }
 
@@ -41,8 +41,9 @@ const copy = {
     doing: (activity: string) => `大概在${activity}`,
     dark: "天黑了",
     light: "天亮着",
+    partlyDark: "有的地方天黑了",
     birthday: "今天生日",
-    basis: "在做什么是按野外大熊猫的作息推算的，作息来自 WWF 中国。",
+    basis: "住处是最后一次核实的记录，不是实时位置。有几只是否在世还待确认，资料页里有标明。在做什么是按野外大熊猫的作息推算的，作息来自 WWF 中国。",
   },
   en: {
     clocks: "What time it is there",
@@ -51,24 +52,29 @@ const copy = {
     all: (count: number) => `See all ${count}`,
     allOf: (name: string, count: number) => `See all ${count} at ${name}`,
     doing: (activity: string) => `Probably ${activity}`,
-    dark: "Dark",
-    light: "Light",
+    dark: "Dark there now",
+    light: "Light there now",
+    partlyDark: "Dark in some places",
     birthday: "Birthday today",
-    basis: "What they are doing is estimated from the daily rhythm of wild pandas, as described by WWF China.",
+    basis: "Homes are the last verified record, not a live location. Whether a few of these pandas are alive is still to be confirmed; their profiles say so. What they are doing is estimated from the daily rhythm of wild pandas, as described by WWF China.",
   },
 } as const;
 
-/** Where pandas live, by the time it is there now: black where it is night, white where it is day. */
+/** Where pandas live, by the time it is there now. Each home is black after its own sunset; a clock is black once all its homes are. */
 export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks: Clock[] }) {
   const t = copy[locale];
   const now = useNow();
   const shown = clocks.map((clock) => ({
     ...clock,
+    homes: clock.homes.map((home) => ({ ...home, dark: now && home.position ? isDark(now, home.position) : null })),
     anchor: `clock${clock.offset}`,
     city: cityOfZone(clock.timeZone, locale),
     time: now && localTime(now, clock.timeZone),
     today: now && localDay(now, clock.timeZone),
-    dark: Boolean(now && clock.position && isDark(now, clock.position)),
+  })).map((clock) => ({
+    ...clock,
+    dark: clock.homes.every((home) => home.dark),
+    partlyDark: clock.homes.some((home) => home.dark),
   }));
 
   return (
@@ -78,23 +84,25 @@ export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks:
           <a key={clock.anchor} href={`#${clock.anchor}`} data-dark={clock.dark ? "" : undefined}>
             <span>{clock.city}</span>
             <b>{clock.time ?? "–"}</b>
-            {now && clock.position ? <span className="sr-only">{clock.dark ? t.dark : t.light}</span> : null}
+            {now ? <span className="sr-only">{clock.dark ? t.dark : clock.partlyDark ? t.partlyDark : t.light}</span> : null}
           </a>
         ))}
       </nav>
+      <p className={styles.basis}>{t.basis}</p>
       {shown.map((clock) => {
         const activity = clock.time ? likelyActivity(clock.time) : null;
         return (
-          <section key={clock.anchor} id={clock.anchor} className={styles.clock} data-dark={clock.dark ? "" : undefined} aria-labelledby={`${clock.anchor}-title`}>
-            <header>
+          <section key={clock.anchor} id={clock.anchor} className={styles.clock} aria-labelledby={`${clock.anchor}-title`}>
+            <header data-dark={clock.dark ? "" : undefined}>
               <h2 id={`${clock.anchor}-title`}>{t.time(clock.city)}{clock.time ? <> <span>{clock.time}</span></> : null}</h2>
               <p>{activity ? <><PandaIcon name={activity} />{t.doing(activityLabel[locale][activity])}</> : null}</p>
             </header>
             {clock.homes.map((home) => (
-              <section key={home.slug} className={styles.home} aria-labelledby={`home-${home.slug}`}>
+              <section key={home.slug} className={styles.home} data-dark={home.dark ? "" : undefined} aria-labelledby={`home-${home.slug}`}>
                 <div>
                   <h3 id={`home-${home.slug}`}><Link href={`/${locale}/places/${home.slug}` as Route}>{home.name}</Link></h3>
                   <p>{t.count(home.count)}</p>
+                  <p>{home.dark === null ? null : home.dark ? t.dark : t.light}</p>
                 </div>
                 <div>
                   <FaceGrid label={home.name}>
@@ -105,6 +113,7 @@ export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks:
                           key={panda.id}
                           href={`/${locale}/pandas/${panda.slug}`}
                           name={panda.name}
+                          lang={panda.lang}
                           photo={panda.photo}
                           focus={panda.focus}
                           note={birthday ? t.birthday : null}
@@ -122,7 +131,6 @@ export function SharedClocks({ locale, clocks }: { locale: PublicLocale; clocks:
           </section>
         );
       })}
-      <p className={styles.basis}>{t.basis}</p>
     </>
   );
 }

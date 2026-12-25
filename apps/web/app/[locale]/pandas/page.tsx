@@ -44,12 +44,7 @@ export default async function PandasPage({ params, searchParams }: PandasPagePro
   if (query.view === "places") {
     const clocks = sharedClocks(pandaHomes(pandas, places, locale), new Date());
     const homes = clocks.flatMap((clock) => clock.homes);
-    const settled = new Set(homes.flatMap((home) => home.pandas.map((panda) => panda.id)));
-    content = {
-      view: "places",
-      clocks,
-      homeless: pandas.filter((panda) => panda.status === "alive" && !settled.has(panda.id)).length,
-    };
+    content = { view: "places", clocks };
     shown = homes.flatMap((home) => home.pandas.slice(0, FACES_SHOWN));
   } else if (query.view === "years") {
     const years = birthYears(pandas);

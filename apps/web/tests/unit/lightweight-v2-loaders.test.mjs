@@ -56,6 +56,7 @@ module.registerHooks({
 const { withPublicGetCache } = await import("../../lib/server/cached-public-get.ts");
 const { withPublicReadRequest } = await import("../../lib/server/public-read.ts");
 const {
+  loadV2PandaCovers,
   loadV2PublicAtlasDataset,
   loadV2PublicInstitution,
   loadV2PublicPandaList,
@@ -388,6 +389,26 @@ test("lightweight loaders fetch only their scoped V2 endpoints", async () => {
   ]);
   assert.equal(placeRun.calls.includes("/api/v2/lineage"), false);
   assert.deepEqual(placeRun.result?.data.pandas.map((panda) => panda.slug), ["ri-ri"]);
+});
+
+test("covers are read for at most 50 pandas at a time and come back together", async () => {
+  const ids = Array.from({ length: 120 }, (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`);
+  const originalFetch = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (input) => {
+    const wanted = new URL(typeof input === "string" ? input : input.url ?? input).searchParams.get("ids").split(",");
+    asked.push(wanted.length);
+    const items = wanted.map((pandaId) => ({ assetId: `cover-${pandaId}`, pandaId, usageRole: "cover", displayOrder: 0, objectKey: `/media/${pandaId}.webp`, mediaType: "image/webp" }));
+    return Response.json({ release: RELEASE, items });
+  };
+  try {
+    const covers = await withPublicReadRequest(() => withPublicGetCache(() => loadV2PandaCovers([...ids, ids[0]])));
+    assert.deepEqual(asked.sort((left, right) => right - left), [50, 50, 20]);
+    assert.deepEqual([...covers.keys()].sort(), ids);
+    assert.equal(covers.get(ids[70]).id, `cover-${ids[70]}`);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test("lightweight loaders produce identical view models and envelopes for zh and en", async () => {
