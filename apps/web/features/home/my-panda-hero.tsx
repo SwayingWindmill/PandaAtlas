@@ -11,11 +11,11 @@ import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PandaCard } from "@/features/my-panda/panda-card";
-import { dayOfLife, daysUntilBirthday, likelyActivity, localDay, localTime } from "@/lib/my-panda/panda-day";
-import { forgetMyPanda, saveMyPanda, useMyPanda, useNow, type MyPanda } from "@/lib/my-panda/my-panda-store";
+import { PandaToday } from "@/features/my-panda/panda-today";
+import { forgetMyPanda, saveMyPanda, useMyPanda, type MyPanda } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
-import { activityLabel, joinNames } from "./home-copy";
+import { joinNames } from "./home-copy";
 import styles from "./home-page.module.css";
 
 const copy = {
@@ -24,8 +24,6 @@ const copy = {
     mine: (name: string) => `今天的${name}`,
     kept: (name: string) => `你的${name}`,
     lost: (name: string) => `找不到${name}的资料了，再选一只吧`,
-    status: "生活状态",
-    deceased: "已离世",
     choose: "选一只熊猫",
     pick: "就是它",
     picked: (name: string) => `${name}是你的熊猫了`,
@@ -34,13 +32,6 @@ const copy = {
     all: "从全部熊猫里选",
     livesAt: (place: string) => `住在${place}。`,
     mates: (names: string) => `和${names}同一天生日。`,
-    born: "出生",
-    age: "来到世上",
-    days: (count: number) => `第 ${count.toLocaleString("en-US")} 天`,
-    birthday: "下个生日",
-    birthdayIn: (days: number) => (days ? `还有 ${days} 天` : "就是今天"),
-    clock: (city: string) => `${city}现在`,
-    doing: (activity: string) => `大概在${activity}`,
     credit: (name: string) => `摄影 ${name}`,
   },
   en: {
@@ -48,8 +39,6 @@ const copy = {
     mine: (name: string) => `${name} today`,
     kept: (name: string) => `Your ${name}`,
     lost: (name: string) => `We no longer have a page for ${name}. Choose another panda.`,
-    status: "Life status",
-    deceased: "Deceased",
     choose: "Choose a panda",
     pick: "This one",
     picked: (name: string) => `${name} is your panda now`,
@@ -58,13 +47,6 @@ const copy = {
     all: "Choose from all pandas",
     livesAt: (place: string) => `Lives at ${place}.`,
     mates: (names: string) => `Shares a birthday with ${names}.`,
-    born: "Born",
-    age: "In the world",
-    days: (count: number) => `Day ${count.toLocaleString("en-US")}`,
-    birthday: "Next birthday",
-    birthdayIn: (days: number) => (days ? `${days} ${days === 1 ? "day" : "days"} to go` : "Today"),
-    clock: (city: string) => `Now in ${city}`,
-    doing: (activity: string) => `Probably ${activity}`,
     credit: (name: string) => `Photo: ${name}`,
   },
 } as const;
@@ -104,14 +86,8 @@ function rememberedCard(mine: MyPanda, locale: PublicLocale): PandaCard {
   };
 }
 
-function birthDateLabel(birthDate: string, locale: PublicLocale): string {
-  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", { dateStyle: "long", timeZone: "UTC" })
-    .format(new Date(`${birthDate}T00:00:00Z`));
-}
-
 export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLocale; picks: PandaCard[]; pickOfTheDay: number }) {
   const t = copy[locale];
-  const now = useNow();
   const mine = useMyPanda();
   const [selected, setSelected] = useState(pickOfTheDay);
   const [changing, setChanging] = useState(false);
@@ -144,8 +120,6 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
   const showingMine = chosen !== null && !changing;
   const panda = showingMine ? chosen : picks[selected]!;
   const alive = panda.status === "alive";
-  const today = now && alive ? localDay(now, panda.timeZone ?? "Asia/Shanghai") : null;
-  const time = now && alive && panda.timeZone ? localTime(now, panda.timeZone) : null;
   const line = [
     alive && panda.placeName ? t.livesAt(panda.placeName) : null,
     alive && panda.birthdayMates.length ? t.mates(joinNames(panda.birthdayMates.map((mate) => mate.name), locale)) : null,
@@ -208,26 +182,14 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
         <div className={styles.heroPanda}>
           <p className={styles.heroName} data-long={panda.name.length > 4 ? "" : undefined}>{panda.name}</p>
           {line ? <p className={styles.heroLine}>{line}</p> : null}
-          <dl className={styles.heroFacts}>
-            {panda.birthDate && today === null ? (
-              <div><dt><PandaIcon name="cake" />{t.born}</dt><dd><b>{birthDateLabel(panda.birthDate, locale)}</b></dd></div>
-            ) : null}
-            {panda.birthDate && today !== null ? (
-              <>
-                <div><dt><PandaIcon name="days" />{t.age}</dt><dd><b>{t.days(dayOfLife(panda.birthDate, today))}</b></dd></div>
-                <div><dt><PandaIcon name="cake" />{t.birthday}</dt><dd><b>{t.birthdayIn(daysUntilBirthday(panda.birthDate, today))}</b></dd></div>
-              </>
-            ) : null}
-            {panda.status === "deceased" ? (
-              <div><dt>{t.status}</dt><dd><b>{t.deceased}</b></dd></div>
-            ) : null}
-            {time && panda.city ? (
-              <div>
-                <dt><PandaIcon name="pin" />{t.clock(panda.city)}</dt>
-                <dd><b>{time}</b><span className={styles.heroDoing}><PandaIcon name={likelyActivity(time)} />{t.doing(activityLabel[locale][likelyActivity(time)])}</span></dd>
-              </div>
-            ) : null}
-          </dl>
+          <PandaToday
+            locale={locale}
+            status={panda.status}
+            statusDoubt={panda.statusDoubt}
+            birthDate={panda.birthDate}
+            city={panda.city}
+            timeZone={panda.timeZone}
+          />
           <div className={styles.heroActions}>
             {showingMine ? (
               <>

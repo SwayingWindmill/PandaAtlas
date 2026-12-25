@@ -141,7 +141,10 @@ const pandas = [
     canonicalSlug: "tai-shan",
     legacySlugs: [],
     names: names("泰山", "Tai Shan"),
-    facts: facts("2005-07-09", "male", null),
+    facts: [
+      ...facts("2005-07-09", "male", null),
+      { fieldKey: "local.mother", value: { name: "Mei Xiang / 美香", subject_id: "mei-xiang" }, status: "provisional", lastVerifiedOn: "2026-08-12", conclusionVersion: 1 },
+    ],
   },
 ];
 
@@ -364,8 +367,10 @@ function pandaDetail(reference) {
     lineage: lineage.filter((item) => item.childId === panda.pandaId || item.parentId === panda.pandaId),
     residencies: residencies.filter((item) => item.pandaId === panda.pandaId),
     events: lifeEvents.filter((item) => item.participantIds.includes(panda.pandaId)),
-    media: [],
-    evidence: [],
+    media: panda.pandaId === ids.meiXiang
+      ? [covers[1], { ...covers[1], assetId: "00000000-0000-4000-8000-000000000399", displayOrder: 1, contentSha256: "b".repeat(64), title: "Mei Xiang eating" }]
+      : [],
+    evidence: panda.pandaId === ids.meiXiang ? evidence : [],
   };
 }
 

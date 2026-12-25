@@ -1,9 +1,10 @@
 "use client";
 
-import { Eye } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import page from "@/components/ui/full-page.module.css";
+import { PandaIcon } from "@/components/ui/panda-icon";
 import { StatusRegion } from "@/components/ui/status-region";
 import { ToggleButton } from "@/components/ui/toggle-button";
 import { fanMutationOptions, seenPandaQueryOptions } from "@/features/fan/api/queries";
@@ -77,7 +78,7 @@ export function PandaSeenControl({ stableId, slug, name, locale }: PandaSeenCont
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col">
       <ToggleButton
         pressed={seen}
         label={visibleLabel}
@@ -86,12 +87,12 @@ export function PandaSeenControl({ stableId, slug, name, locale }: PandaSeenCont
         disabled={busy || loading}
         aria-busy={busy || loading}
         onClick={toggleSeen}
-        icon={<Eye className="h-4 w-4" aria-hidden="true" />}
-        className="inline-flex h-12 items-center justify-center gap-2 self-start rounded-full bg-[var(--pa-color-surface-subtle)] px-6 text-base font-semibold text-[var(--pa-color-ink)] transition-colors duration-250 ease-out hover:bg-[var(--pa-color-surface-hover)] disabled:cursor-wait disabled:opacity-65"
+        icon={<PandaIcon name={seen ? "check" : "eye"} />}
+        className={`${page.quiet} disabled:cursor-wait disabled:opacity-65`}
       />
       <StatusRegion
         message={message}
-        className="text-xs leading-5 text-[var(--pa-color-ink-muted)]"
+        className="text-xs leading-5"
       />
     </div>
   );

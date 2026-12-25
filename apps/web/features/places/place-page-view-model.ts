@@ -52,7 +52,7 @@ export function buildPlacePageViewModel(
       id: panda.id,
       name: pandaName(panda, locale),
       href: `/${locale}/pandas/${panda.slug}`,
-      detail: `${current ? (locale === "zh" ? "当前" : "Current") : (locale === "zh" ? "历史" : "Historical")} · ${detail}`,
+      detail: [current ? (locale === "zh" ? "当前" : "Current") : (locale === "zh" ? "历史" : "Historical"), detail].filter(Boolean).join(" · "),
     };
   };
 

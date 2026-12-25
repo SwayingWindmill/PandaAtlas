@@ -9,7 +9,8 @@ import type { PandaListItem } from "@/lib/types";
 interface ActivityCardProps {
   locale: PublicLocale;
   activity: ActivityItem;
-  pandas: PandaListItem[];
+  /** Left out where the page is about the panda itself, so the card does not link back to it. */
+  pandas?: PandaListItem[];
   attribution?: FeedAttribution;
   isPinned?: boolean;
   isNew?: boolean;
@@ -67,7 +68,7 @@ export function ActivityCard({
   const snapshot = localizedSnapshot(activity, locale);
   const retracted = activity.retraction_state === "retracted";
   const correction = activity.activity_type === "archive.profile_corrected";
-  const pandaById = new Map(pandas.map((panda) => [panda.id, panda]));
+  const pandaById = new Map(pandas?.map((panda) => [panda.id, panda]));
 
   return (
     <article
@@ -116,7 +117,7 @@ export function ActivityCard({
         <time dateTime={activity.occurred_at} className="mr-2 text-xs text-[var(--pa-color-ink-muted)]">
           {dateLabel(activity.occurred_at, locale)}
         </time>
-        {activity.targets.map((target) => {
+        {pandas && activity.targets.map((target) => {
           if (target.target_type !== "panda") {
             return (
               <span key={`${target.target_type}:${target.target_id}`} className="rounded-full border-[0.5px] border-[var(--pa-color-line-strong)] px-3 py-1 text-xs">

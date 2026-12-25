@@ -1,0 +1,35 @@
+.facts {
+  display: grid;
+  gap: 0.625rem;
+  margin: 1.75rem 0 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(8.5em, auto) 1fr;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+
+.facts dt,
+.facts dd span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin: 0;
+}
+
+.facts b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.2;
+}
