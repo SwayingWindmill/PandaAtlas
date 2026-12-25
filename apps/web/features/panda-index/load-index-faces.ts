@@ -1,9 +1,9 @@
 import "server-only";
 
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { loadPickPhoto } from "@/features/profile/load-panda-profile";
 import { loadV2PandaCovers } from "@/features/public-content/public-v2";
-import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
+import type { PhotoFocus } from "@zhipanda/my-panda";
 
 export interface IndexFace {
   photo: string | null;

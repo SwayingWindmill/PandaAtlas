@@ -8,7 +8,6 @@ import { fetchLifeEvents, fetchLineage, fetchResidencies } from "@/lib/public-da
 import { queryClient } from "@/lib/query-client";
 
 import { followedChangesQueryOptions } from "./followed-changes-data";
-import { weekQueryOptions } from "./week-data";
 
 const { asyncStorageMock, stored } = vi.hoisted(() => {
   const map = new Map<string, string>();
@@ -144,19 +143,6 @@ describe("Today screen cached public loaders", () => {
 
     expect(getSpy).toHaveBeenCalledTimes(5);
     expect(asyncStorageMock.setItem).toHaveBeenCalledTimes(5);
-
-    // loadWeek reuses cached residencies, life-events, and panda index, fetching only /api/v2/updates.
-    await queryClient.fetchQuery(weekQueryOptions());
-    await flushOfflineCacheWrites();
-
-    expect(getSpy).toHaveBeenCalledTimes(6);
-    expect(asyncStorageMock.setItem).toHaveBeenCalledTimes(6);
-
-    await queryClient.fetchQuery(weekQueryOptions());
-    await flushOfflineCacheWrites();
-
-    expect(getSpy).toHaveBeenCalledTimes(6);
-    expect(asyncStorageMock.setItem).toHaveBeenCalledTimes(6);
   });
 
   it("reduces request and AsyncStorage write counts across mount plus three focus returns", async () => {

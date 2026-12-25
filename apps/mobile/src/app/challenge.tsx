@@ -47,7 +47,7 @@ function ProgressCard({ done, total, left }: { done: number; total: number; left
       <ProgressRing value={total > 0 ? done / total : 0} size="large" accessibilityLabel={`完成 ${done} / ${total}`}>
         <Text role="none">
           <Text variant="figure">{done}</Text>
-          <Text variant="subheadline" className="font-rounded font-semibold text-muted-foreground tabular-nums">
+          <Text variant="subheadline" className="font-display text-muted-foreground tabular-nums">
             {`/${total}`}
           </Text>
         </Text>
@@ -112,7 +112,7 @@ function TaskRow({
           {on ? (
             <Icon icon={Check} size="footnote" tone="onButton" strokeWidth={3} />
           ) : (
-            <Text variant="footnote" className="font-rounded font-semibold text-muted-foreground tabular-nums">
+            <Text variant="footnote" className="font-display text-muted-foreground tabular-nums">
               {number}
             </Text>
           )}

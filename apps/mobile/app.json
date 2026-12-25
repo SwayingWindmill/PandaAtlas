@@ -34,7 +34,7 @@
         "android.permission.READ_EXTERNAL_STORAGE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#FF9C94",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -68,7 +68,7 @@
           "imageWidth": 160,
           "dark": {
             "backgroundColor": "#000000",
-            "image": "./assets/images/splash-icon-dark.png"
+            "image": "./assets/images/splash-icon.png"
           }
         }
       ],

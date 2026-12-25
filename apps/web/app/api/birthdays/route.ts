@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import type { BirthdayPhotos } from "@/features/birthdays/birthday-page";
 import { birthdaysByDay, parseDayKey } from "@/features/birthdays/birthdays";
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { loadV2PandaCovers, loadV2PublicPandaList } from "@/features/public-content/public-v2";
 
 export const dynamic = "force-dynamic";

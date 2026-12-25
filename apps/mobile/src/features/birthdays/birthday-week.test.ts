@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { birthdayWeek, followedInWeek, nextBirthday, whenLabel } from "./birthday-week";
+import { birthdayWeek, nextBirthday, whenLabel } from "./birthday-week";
 
 import { eventsFor } from "./events";
 
@@ -38,11 +38,6 @@ describe("birthdayWeek", () => {
 describe("labels and reminder", () => {
   it("says when", () => {
     expect([0, 1, 2, 5].map(whenLabel)).toEqual(["今天", "明天", "后天", "5 天后"]);
-  });
-
-  it("keeps only followed pandas", () => {
-    const week = birthdayWeek([panda("a", "2020-11-05"), panda("b", "2020-11-06")], "2026-11-04");
-    expect(followedInWeek(week, new Set(["b"])).map((entry) => entry.pandaId)).toEqual(["b"]);
   });
 });
 describe("eventsFor", () => {

@@ -73,7 +73,7 @@ export function LitCard({
     >
       <View className={stacked ? "gap-row" : "flex-row items-center gap-stack"}>
         <ProgressRing value={percent / 100} trackColor={IOS.dark.fill} accessibilityLabel={`点亮 ${percent}%`}>
-          <Text variant="subheadline" className="font-rounded font-semibold text-on-media tabular-nums" role="none">
+          <Text variant="subheadline" className="font-display text-on-media tabular-nums" role="none">
             {`${percent}%`}
           </Text>
         </ProgressRing>
@@ -110,7 +110,7 @@ export function LitCard({
                   <Text variant="footnote" style={{ color: IOS.dark.secondaryLabel }} role="none">
                     {item.label}
                   </Text>
-                  <Text variant="headline" className="font-rounded font-bold text-on-media tabular-nums" role="none">
+                  <Text variant="headline" className="font-display text-on-media tabular-nums" role="none">
                     {`${item.value.toLocaleString("zh-CN")} ${item.unit}`}
                   </Text>
                 </View>

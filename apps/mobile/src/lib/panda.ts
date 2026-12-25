@@ -94,6 +94,11 @@ export function pandaDeathDate(panda: PandaSummary): string | null {
   return typeof value === "string" && /^\d{4}/.test(value) ? value : null;
 }
 
+/** Recorded as alive. A panda with no life status is neither alive nor deceased. */
+export function pandaIsAlive(panda: PandaSummary): boolean {
+  return factEntry(panda, "life_status", "local.life_status")?.value === "alive";
+}
+
 export function pandaIsDeceased(panda: PandaSummary): boolean {
   return factEntry(panda, "life_status", "local.life_status")?.value === "deceased";
 }

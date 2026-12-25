@@ -12,7 +12,7 @@ import { FaceGrid, FaceItem } from "@/components/ui/face-grid";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { PublicPandaActivity } from "@/features/feed/public-panda-activity";
 import type { ActivityPageData } from "@/features/feed/types";
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { MyPandaButton } from "@/features/my-panda/my-panda-button";
 import { PandaToday } from "@/features/my-panda/panda-today";
 import { ProfileVisitRecorder } from "@/features/preferences/profile-visit-recorder";

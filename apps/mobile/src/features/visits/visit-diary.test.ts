@@ -11,6 +11,7 @@ function makePanda(overrides: Partial<PandaListItem> & Pick<PandaListItem, "id" 
     slug: overrides.id,
     sex: "female",
     birthDate: "2020-07-04",
+    alive: true,
     deceased: false,
     place: "成都基地",
     placeId: "place-cd",

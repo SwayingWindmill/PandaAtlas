@@ -35,7 +35,7 @@ export interface Profile {
   deceased: boolean;
   /**
    * How sure the record is of the birth date and of 在世/离世. The page draws these as a check and a
-   * hollow dot (DESIGN.md, The Structure Rule); the words go to VoiceOver only.
+   * hollow dot; the words go to VoiceOver only.
    */
   certainty: { birth: "confirmed" | "pending" | null; life: "confirmed" | "pending" | null };
   /** Cover first; empty when no photo is published. */

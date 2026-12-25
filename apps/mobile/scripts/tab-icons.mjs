@@ -17,10 +17,9 @@ const sets = [
     size: 25,
     stroke: 1.9,
     icons: {
-      today: "calendar",
-      discover: "compass",
+      mine: "heart",
+      face: "scan-face",
       search: "search",
-      atlas: "book",
       map: "map",
       me: "user-round",
     },

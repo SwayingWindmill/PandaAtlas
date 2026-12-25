@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
       "font-size": [
         {
           text: [
-            "display",
+            "hero", "display",
             "title",
             "subheadline",
             "stat",

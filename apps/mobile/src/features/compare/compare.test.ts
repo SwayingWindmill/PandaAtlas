@@ -130,6 +130,7 @@ const listPanda = (slug: string, extra: Partial<PandaListItem> = {}): PandaListI
   name: slug,
   sex: null,
   birthDate: null,
+  alive: true,
   deceased: false,
   place: null,
   placeId: null,

@@ -11,7 +11,7 @@ This directory is the maintained source for verifying what a user can see and do
 
 ## Driving conventions
 
-- Start each recipe on its own route with `app.open("<route>")`, not by tapping through from 探索.
+- Start each recipe on its own route with `app.open("<route>")`, not by tapping through from the home page.
 - Find elements by role and accessible name (`screen.getByRole("radio", "攻略")`) or by `getByLabel`, never by position.
 - Names are Chinese and exact. Copy them from the recipe.
 - The local database is reused across runs. Names repeat with a run suffix (`runSuffix()`), and a marker on the map can hold earlier runs' zoos.
@@ -30,7 +30,7 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 ## Features
 
 - [Photo viewer](./photo-viewer.md) covers a panda's full-screen photos: paging, zoom, share and save.
-- [Explore, live clock & sounds](./explore.md) covers the unified 探索 home tab, Option B star/followed strip, 此刻谁醒着 live clock, 听熊猫 & `/sounds`, `/play` mini-games, and the v4.3 地图 Tab (`我去过 N` passport, `?filter=visited`, `时间轴` button, and vertical timeline rail).
+- [Home, live hall, map and me](./explore.md) covers the 我的熊猫 home tab, choosing a panda, 认脸, `/live`, the 地图 tab (`我去过 N` passport, `?filter=visited`, `时间轴` button, and vertical timeline rail) and the 我 tab.
 - [Compare, play, book & editorial](./compare-play-book.md) covers v4.5 比一比 (`/compare` + `/comparisons` redirect), pre-filled `/relationship?a=...&b=...`, `/play`, `/book`, `/learn`, `/returning`, `/pandas/[slug]/family`, and `/week` → `/on-this-day` redirect.
 - [Venue page](./venue-page.md) covers a zoo's single-scroll detail page (`/institutions/[slug]`), `/institutions/[slug]/checkin` bundle check-in + `SouvenirTicket`, and 关注.
 - [Wild habitat](./wild-habitat.md) covers the map's wild layer, the habitat sheet and a habitat's own page.

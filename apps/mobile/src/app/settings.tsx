@@ -14,14 +14,11 @@ import { Text } from "@/components/ui/text";
 import { ANALYTICS_FOOTNOTE, AnalyticsSwitch } from "@/features/analytics/settings-section";
 import { type AppBuild, FEEDBACK_EMAIL, feedbackMailto, versionLabel } from "@/features/app-info/app-info";
 import { APPEARANCES, useAppearance } from "@/features/appearance/appearance";
-import { BirthdaySwitch } from "@/features/birthdays/settings-section";
 import { LegalRow } from "@/features/legal/legal-links";
 import { MilestoneSwitch } from "@/features/milestones/settings-section";
-import { OnThisDaySwitch } from "@/features/on-this-day/settings-section";
 import { ProfileAvatar } from "@/features/profile/avatar";
 import { displayName, useProfile } from "@/features/profile/profile";
 import { useSession } from "@/features/session/session";
-import { VenueNewsSwitch } from "@/features/venue-news/settings-section";
 import { api } from "@/lib/api";
 import { clearOfflineCache } from "@/lib/offline-cache";
 
@@ -144,11 +141,8 @@ export default function SettingsScreen() {
           last
         />
       </ListSection>
-      <ListSection title="提醒">
-        <BirthdaySwitch separator />
-        <OnThisDaySwitch separator />
-        <MilestoneSwitch separator />
-        <VenueNewsSwitch />
+      <ListSection>
+        <MilestoneSwitch />
       </ListSection>
       <ListSection footer={ANALYTICS_FOOTNOTE}>
         <ListCell label="数据来源" glyph={Database} href="/about" />

@@ -1,6 +1,6 @@
 import type { components } from "@zhipanda/api-client";
 
-import { fullDate, placeTimeZone } from "@/lib/my-panda/panda-day";
+import { fullDate, placeTimeZone } from "@zhipanda/my-panda";
 import type { PublicLocale } from "@/lib/locales";
 import {
   BIRTH_DATE_FIELD_KEYS,

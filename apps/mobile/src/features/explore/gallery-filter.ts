@@ -1,8 +1,6 @@
 import type { PandaListItem } from "@/features/pandas/pandas";
-import type { SpecialChips } from "@/features/pandas/special-chips";
-import { storyCandidates } from "@/features/today/story-order";
 
-/** Top verified star pandas prioritized in the horizontal strip & daily featured rotation. */
+/** Top verified star pandas that stand for the rest in a short row. */
 export const STAR_STRIP_SLUGS = [
   "he-hua-chengdu",
   "meng-lan",
@@ -32,10 +30,7 @@ export const STAR_STRIP_SLUGS = [
   "yu-ke-chongqing-2022",
 ] as const;
 
-export const GALLERY_TABS = ["精选", "双胞胎", "在海外", "已归国"] as const;
-export type GalleryTab = (typeof GALLERY_TABS)[number];
-
-/** Star pandas for the circular quick-jump strip when the user has not followed any panda yet. */
+/** Well-known living pandas first, then popular ones, then any with a photo. */
 export function pickStarStrip(
   pandas: readonly PandaListItem[],
   popular: readonly PandaListItem[] = [],
@@ -61,56 +56,4 @@ export function pickStarStrip(
     add(panda);
   }
   return picked.slice(0, limit);
-}
-
-/** One living featured panda with a reviewed full-bleed cover for the top hero card. */
-export function pickFeaturedPanda(pandas: readonly PandaListItem[], day: string): PandaListItem | null {
-  const pool = pandas.filter((panda) => !panda.deceased && panda.hasFullBleedCover);
-  if (pool.length === 0) return null;
-  const starSet = new Set<string>(STAR_STRIP_SLUGS);
-  const ordered = storyCandidates(pool, day);
-  const curated = ordered.filter((panda) => starSet.has(panda.slug));
-  return curated[0] ?? ordered[0] ?? null;
-}
-
-function matchesGalleryTab(panda: PandaListItem, tab: GalleryTab, special: SpecialChips): boolean {
-  if (panda.deceased || !panda.hasFullBleedCover) return false;
-  switch (tab) {
-    case "精选":
-      return true;
-    case "双胞胎":
-      return special["双胞胎"].has(panda.slug);
-    case "在海外":
-      return panda.area === "海外";
-    case "已归国":
-      return special["归国"].has(panda.slug);
-  }
-}
-
-/** Which gallery filter pills have reviewed full-bleed photos to display. */
-export function availableGalleryTabs(pandas: readonly PandaListItem[], special: SpecialChips): GalleryTab[] {
-  const hasFullBleed = pandas.some((panda) => !panda.deceased && panda.hasFullBleedCover);
-  if (!hasFullBleed) return [];
-  return GALLERY_TABS.filter((tab) => {
-    if (tab === "精选") return true;
-    return pandas.some((panda) => matchesGalleryTab(panda, tab, special));
-  });
-}
-
-/** Picks up to `count` living full-bleed-ready pandas for the gallery grid. */
-export function pickGalleryPandas(
-  pandas: readonly PandaListItem[],
-  tab: GalleryTab,
-  special: SpecialChips,
-  day: string,
-  count = 4,
-): PandaListItem[] {
-  const ordered = storyCandidates(
-    pandas.filter((panda) => matchesGalleryTab(panda, tab, special)),
-    `${day}:${tab}`,
-  );
-  const starSet = new Set<string>(STAR_STRIP_SLUGS);
-  const stars = ordered.filter((panda) => starSet.has(panda.slug));
-  const others = ordered.filter((panda) => !starSet.has(panda.slug));
-  return [...stars, ...others].slice(0, count);
 }

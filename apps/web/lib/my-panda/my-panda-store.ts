@@ -1,5 +1,6 @@
 "use client";
 
+import type { PhotoFocus } from "@zhipanda/my-panda";
 import { useSyncExternalStore } from "react";
 
 /** The one panda a visitor chose. It stays in this browser; no account is needed. */
@@ -9,13 +10,6 @@ export interface MyPanda {
   nameEn: string;
   photo: string | null;
   focus: PhotoFocus | null;
-}
-
-/** Where the face is in a photo, in percent, and how far a round crop zooms in on it. */
-export interface PhotoFocus {
-  x: number;
-  y: number;
-  zoom: number;
 }
 
 export const MY_PANDA_STORAGE_KEY = "zhipanda:my-panda:v1";

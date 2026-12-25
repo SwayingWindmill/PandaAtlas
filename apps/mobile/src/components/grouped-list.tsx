@@ -45,7 +45,7 @@ const META_MAX = { maxWidth: "60%" } as const;
 
 /**
  * A 设置 row's glyph: the bare glyph, centred in a 30pt slot so labels line up. No tile behind it
- * (v2.15: icons never sit in a square, a rounded tile or a circle; DESIGN.md, "Icons").
+ * (icons never sit in a square, a rounded tile or a circle).
  */
 export function GlyphSquare({ icon, tone = "tint" }: { icon: LucideIcon; tone?: "tint" | "destructive" }) {
   const size = component.settingsGlyph.size;

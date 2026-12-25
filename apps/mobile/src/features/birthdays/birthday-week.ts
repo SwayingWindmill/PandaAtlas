@@ -1,5 +1,5 @@
 // 生日周: the living pandas whose birthday falls in the seven days from today, and the age each turns.
-// Pure over the published index, so the screen, the 今天 reminder and the birthday card share one rule.
+// Pure over the published index, so the screens and the birthday card share one rule.
 
 import { type CalendarPanda, daysInMonth } from "@/features/calendar/calendar";
 
@@ -54,11 +54,6 @@ export function birthdayWeek(pandas: CalendarPanda[], today: string): WeekBirthd
 /** "今天" "明天" "后天" or "3 天后". */
 export function whenLabel(inDays: number): string {
   return ["今天", "明天", "后天"][inDays] ?? `${inDays} 天后`;
-}
-
-/** The followed pandas in the week, for the opt-in reminder on 今天. */
-export function followedInWeek(week: WeekBirthday[], followed: ReadonlySet<string>): WeekBirthday[] {
-  return week.filter((entry) => followed.has(entry.pandaId));
 }
 
 /** The next birthday from `today` (today included), how far off it is and the age it turns; null without a full date. */

@@ -2,20 +2,15 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { applyCssBlock, applyFrontMatter } from "./generate";
+import { applyCssBlock } from "./generate";
 import { type ColorRole, colorRoleNotes, concentric, contrastRatio, primitive, semantic } from "./tokens";
 
 const app = resolve(__dirname, "../..");
 
-describe("generated files", () => {
+describe("generated file", () => {
   it("global.css matches tokens.ts (run `npm run design:tokens -w @zhipanda/mobile`)", () => {
     const css = readFileSync(resolve(app, "src/global.css"), "utf8");
     expect(applyCssBlock(css)).toBe(css);
-  });
-
-  it("DESIGN.md front matter matches tokens.ts (run `npm run design:tokens -w @zhipanda/mobile`)", () => {
-    const md = readFileSync(resolve(app, "../../DESIGN.md"), "utf8");
-    expect(applyFrontMatter(md)).toBe(md);
   });
 });
 
@@ -37,6 +32,7 @@ describe("tokens", () => {
       expect(contrast(c.tint, ground)).toBeGreaterThanOrEqual(4.5);
     }
     expect(contrast(c.buttonLabel, c.button)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(semantic.color.light.label, c.pink)).toBeGreaterThanOrEqual(7);
     expect(contrast(c.tint, c.highlightSoft)).toBeGreaterThanOrEqual(4.5);
     // Graphic fills and graphics themselves need the 3:1 non-text bar.
     expect(contrast(c.buttonLabel, c.graphic)).toBeGreaterThanOrEqual(3);

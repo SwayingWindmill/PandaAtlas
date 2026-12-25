@@ -7,7 +7,7 @@ const EVENTS = { method: "POST", url: /\/api\/v2\/(me\/)?events$/ };
 /** Longer than the app's 2 s send delay, so an event that was going to go has gone. */
 const SEND_WINDOW_MS = 4_000;
 
-test("first launch asks about usage data over 探索; 不同意 keeps the app usable and sends nothing", async ({
+test("first launch asks about usage data over the home page; 不同意 keeps the app usable and sends nothing", async ({
   app,
   screen,
   browser,
@@ -27,8 +27,7 @@ test("first launch asks about usage data over 探索; 不同意 keeps the app us
 
   await screen.getByRole("button", "不同意").tap();
   await expect(screen.getByRole("heading", "欢迎来到吱熊猫")).not.toBeVisible();
-  await expect(screen.getByRole("heading", "探索")).toBeVisible();
-  await expect(screen.getByText("明星熊猫")).toBeVisible();
+  await expect(screen.getByRole("heading", "哪只是你的熊猫？")).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByRole("button", `关注${panda.name}`)).toBeVisible();
@@ -77,8 +76,8 @@ test("同意并继续 sends a panda page view, and 设置 can turn it off", asyn
   await expect(screen.getByRole("switch", "帮助改进吱熊猫")).not.toBeChecked();
 });
 
-test("legacy /welcome deep link redirects cleanly to 探索", async ({ app, screen }) => {
+test("legacy /welcome deep link redirects cleanly to the home page", async ({ app, screen }) => {
   await app.open("/welcome");
   await screen.getByRole("button", "不同意").tap();
-  await expect(screen.getByRole("heading", "探索")).toBeVisible();
+  await expect(screen.getByRole("heading", "哪只是你的熊猫？")).toBeVisible();
 });

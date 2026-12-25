@@ -14,7 +14,7 @@ A zoo or base has a single-scroll detail page (`/institutions/[slug]`, no middle
 ## How to get to it (user POV)
 
 - 地图 Tab (`/map`), then a zoo in the list or on the map, then `进入场馆与攻略`.
-- 探索 (`/`) → 此刻谁醒着 or `/live` (`此刻直播与作息`), then open a zoo.
+- 我的熊猫 (`/`) → 看直播, or `/live` (`此刻直播与作息`), then open a zoo.
 - A panda's profile, then its 现居 metric or `PandaVenueLive` card.
 - Direct route `/institutions/<slug>` (optional `?tab=guide`) and `/institutions/<slug>/checkin`.
 

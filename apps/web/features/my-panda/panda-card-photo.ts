@@ -1,4 +1,4 @@
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import type { PandaCard } from "@/features/my-panda/panda-card";
 import { pandaCoverMedia } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";

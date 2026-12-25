@@ -8,7 +8,7 @@ import { PandaFace } from "@/components/ui/panda-face";
 import { activityLabel } from "@/features/my-panda/panda-today";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PandaCard } from "@/features/my-panda/panda-card";
-import { likelyActivity, localTime } from "@/lib/my-panda/panda-day";
+import { likelyActivity, localTime } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 

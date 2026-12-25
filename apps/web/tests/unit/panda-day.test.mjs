@@ -9,7 +9,7 @@ import {
   localDay,
   localTime,
   placeTimeZone,
-} from "../../lib/my-panda/panda-day.ts";
+} from "@zhipanda/my-panda";
 
 test("a place's zone comes from its country, and from its longitude in the United States", () => {
   assert.equal(placeTimeZone("CN", 104.1), "Asia/Shanghai");

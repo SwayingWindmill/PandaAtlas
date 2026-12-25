@@ -64,16 +64,16 @@ export default function MapTabScreen() {
   const showOverviewSummary = Boolean(map.view && !map.place && !map.wildArea && !timelineActive);
   const overviewTitle =
     map.filter === "wild"
-      ? `野生栖息地 · ${WILD_AREAS.length} 片`
+      ? `野生栖息地　${WILD_AREAS.length} 片`
       : map.filter === "visited"
-        ? `已打卡足迹 · ${map.filteredItems.length} 处`
+        ? `已打卡足迹　${map.filteredItems.length} 处`
         : map.filter === "china"
-          ? `国内场馆 · ${map.filteredItems.length} 处`
+          ? `国内场馆　${map.filteredItems.length} 处`
           : map.filter === "overseas"
-            ? `海外场馆 · ${map.filteredItems.length} 处`
+            ? `海外场馆　${map.filteredItems.length} 处`
             : map.filter === "live"
-              ? `有直播场馆 · ${map.filteredItems.length} 处`
-              : `全部场馆 · ${map.filteredItems.length} 处`;
+              ? `有直播场馆　${map.filteredItems.length} 处`
+              : `全部场馆　${map.filteredItems.length} 处`;
 
   const timelineBlock = map.timeline ? (
     <TimelineBlock

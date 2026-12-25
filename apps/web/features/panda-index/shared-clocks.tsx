@@ -9,7 +9,7 @@ import { PandaIcon } from "@/components/ui/panda-icon";
 import { activityLabel } from "@/features/my-panda/panda-today";
 import type { IndexFace } from "@/features/panda-index/load-index-faces";
 import { cityOfZone } from "@/features/panda-index/zone-cities";
-import { daysUntilBirthday, isDark, likelyActivity, localDay, localTime } from "@/lib/my-panda/panda-day";
+import { daysUntilBirthday, isDark, likelyActivity, localDay, localTime } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 

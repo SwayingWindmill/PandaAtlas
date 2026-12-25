@@ -261,9 +261,6 @@ export default function FollowingScreen() {
                   now={now}
                 />
               ))}
-              <Text variant="footnote" className="px-1 text-muted-foreground">
-                已关注场馆的新发布动态会在探索页「场馆动态」中优先展示。
-              </Text>
             </View>
           ) : null}
         </>

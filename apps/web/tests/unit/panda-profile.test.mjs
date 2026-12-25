@@ -13,7 +13,7 @@ module.registerHooks({
 });
 
 const { buildPandaProfile, namedRelatives, withOwnRecord } = await import("../../features/profile/panda-profile.ts");
-const { yearsOld } = await import("../../lib/my-panda/panda-day.ts");
+const { yearsOld } = await import("@zhipanda/my-panda");
 
 const fact = (fieldKey, value, status = "confirmed") => ({ fieldKey, value, status, lastVerifiedOn: "2026-08-01", conclusionVersion: 1 });
 const panda = (slug, zh, en, facts = []) => ({

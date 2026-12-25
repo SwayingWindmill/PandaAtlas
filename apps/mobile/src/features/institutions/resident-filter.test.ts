@@ -17,6 +17,7 @@ function samplePanda(overrides: Partial<PandaListItem>): PandaListItem {
     name,
     sex: "female",
     birthDate: "2020-07-04",
+    alive: true,
     deceased: false,
     place: "成都基地",
     placeId: "place-cd",

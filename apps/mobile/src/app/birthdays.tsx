@@ -12,7 +12,6 @@ import { Text } from "@/components/ui/text";
 import { PAGE_ENTER } from "@/design/motion";
 import { WEEK_DAYS, type WeekBirthday, whenLabel } from "@/features/birthdays/birthday-week";
 import { eventsFor } from "@/features/birthdays/events";
-import { BirthdayReminderSettings } from "@/features/birthdays/settings-section";
 import { useBirthdayWeek } from "@/features/birthdays/use-week";
 import { dayHeading } from "@/features/calendar/calendar";
 import { localToday } from "@/features/engagement/seen";
@@ -61,7 +60,7 @@ function WeekStrip({ today, week }: { today: string; week: WeekBirthday[] }) {
             <Text variant="footnote" className={cn("font-semibold", isToday ? "text-background" : "text-muted-foreground")}>
               {WEEKDAY[new Date(`${date}T00:00:00Z`).getUTCDay()]}
             </Text>
-            <Text variant="headline" className={cn("font-rounded tabular-nums", isToday && "text-background")}>
+            <Text variant="headline" className={cn("font-display tabular-nums", isToday && "text-background")}>
               {Number(date.slice(8, 10))}
             </Text>
             <View
@@ -77,7 +76,7 @@ function WeekStrip({ today, week }: { today: string; week: WeekBirthday[] }) {
 
 /**
  * 生日周: every living panda with a birthday in the next seven days, from the published birth dates. Each
- * row opens its 生日卡, which links back to the profile. The opt-in reminder sits at the foot.
+ * row opens its 生日卡, which links back to the profile.
  */
 export default function BirthdayWeekScreen() {
   const birthdays = useBirthdayWeek();
@@ -141,7 +140,6 @@ export default function BirthdayWeekScreen() {
               </ListSection>
             ) : null;
           })()}
-          <BirthdayReminderSettings />
         </Animated.View>
       )}
     </Page>

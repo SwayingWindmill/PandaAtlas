@@ -1,5 +1,5 @@
 import { pandaName } from "@/features/my-panda/panda-card";
-import { daysUntilBirthday, fullDate } from "@/lib/my-panda/panda-day";
+import { daysUntilBirthday, fullDate } from "@zhipanda/my-panda";
 import type { PublicLocale } from "@/lib/locales";
 import type { PandaDetail, PandaStatus } from "@/lib/types";
 

@@ -4,7 +4,7 @@ import type { ReactNode, Ref } from "react";
 
 import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { PandaFace } from "@/components/ui/panda-face";
-import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
+import type { PhotoFocus } from "@zhipanda/my-panda";
 
 import styles from "./face-grid.module.css";
 

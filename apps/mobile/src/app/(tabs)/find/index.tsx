@@ -296,7 +296,7 @@ export default function FindScreen() {
   const stacked = useStacked();
   const singleColumn = useSingleColumn();
   // Android has no bar on a tab root, so the column clears the status bar itself.
-  const top = Platform.OS === "android" ? insets.top + BARLESS_TOP : 0;
+  const top = Platform.OS === "ios" ? 0 : insets.top + BARLESS_TOP;
 
   const { data: pandas, isError: failed, refetch } = useQuery(pandaIndexQueryOptions());
   const { data: institutions } = useQuery(institutionListQueryOptions());

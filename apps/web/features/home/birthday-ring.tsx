@@ -19,7 +19,7 @@ import {
 import { DateFields } from "@/features/birthdays/date-fields";
 import { YearRing } from "@/features/birthdays/year-ring";
 import { useNow } from "@/lib/my-panda/my-panda-store";
-import { visitorDay } from "@/lib/my-panda/panda-day";
+import { visitorDay } from "@zhipanda/my-panda";
 import type { PublicLocale } from "@/lib/locales";
 
 import styles from "./home-page.module.css";

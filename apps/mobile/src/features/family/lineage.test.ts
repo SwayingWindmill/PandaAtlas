@@ -14,6 +14,7 @@ function panda(id: string, sex: "male" | "female" | null, extra: Partial<PandaLi
     name: id,
     sex,
     birthDate: null,
+    alive: true,
     deceased: false,
     place: null,
     placeId: null,

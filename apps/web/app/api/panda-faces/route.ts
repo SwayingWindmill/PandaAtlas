@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { HOME_PICKS } from "@/features/home/home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 import { MAX_FACES, type PandaFaceCard } from "@/features/my-pandas/panda-face-card";
 import { loadPandaRecord, loadPickPhoto } from "@/features/profile/load-panda-profile";
 import { loadV2PandaCovers, loadV2PublicPandaList } from "@/features/public-content/public-v2";
 import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
-import { fullDate } from "@/lib/my-panda/panda-day";
+import { fullDate } from "@zhipanda/my-panda";
 
 export const dynamic = "force-dynamic";
 

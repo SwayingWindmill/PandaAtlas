@@ -11,7 +11,7 @@ module.registerHooks({
 
 const { birthYears, listPandas, pandaHomes, sharedClocks } = await import("../../features/panda-index/panda-index.ts");
 const { EVERY_PANDA, pandaIndexHref, parsePandaIndexQuery } = await import("../../features/panda-index/panda-index-query.ts");
-const { isDark, zoneOffset } = await import("../../lib/my-panda/panda-day.ts");
+const { isDark, zoneOffset } = await import("@zhipanda/my-panda");
 
 const panda = (slug, more = {}) => ({
   id: slug, slug, legacy_slugs: [], name_zh: slug, name_en: null, gender: "unknown", status: "alive", birth_date: null, current_place: null,

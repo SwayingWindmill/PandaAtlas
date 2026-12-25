@@ -1,6 +1,6 @@
 # Usage data and consent
 
-On first launch a sheet over 探索 asks whether 吱熊猫 may record usage. It links 《用户协议》 and 《隐私政策》, says what is and is not recorded, and offers `同意并继续` and `不同意`. Either answer closes it and the app works the same. Until the fan agrees, no event is queued or sent. After agreeing, the app queues product events (`app_open`, `panda_view`, `institution_view`, `panda_follow`, `checkin`, `share`, `sign_in_success`, `notification_open`, `guess_answer`, `onboarding_complete`) and sends them in batches to `POST /api/v2/events`, or `/api/v2/me/events` when signed in. 设置 has a `帮助改进吱熊猫` switch; turning it off stops recording and drops events not yet sent.
+On first launch a sheet over the home page asks whether 吱熊猫 may record usage. It links 《用户协议》 and 《隐私政策》, says what is and is not recorded, and offers `同意并继续` and `不同意`. Either answer closes it and the app works the same. Until the fan agrees, no event is queued or sent. After agreeing, the app queues product events (`app_open`, `panda_view`, `institution_view`, `panda_follow`, `checkin`, `share`, `sign_in_success`, `notification_open`, `guess_answer`, `onboarding_complete`) and sends them in batches to `POST /api/v2/events`, or `/api/v2/me/events` when signed in. 设置 has a `帮助改进吱熊猫` switch; turning it off stops recording and drops events not yet sent.
 
 ## Sub-features
 
@@ -13,7 +13,7 @@ On first launch a sheet over 探索 asks whether 吱熊猫 may record usage. It 
 ## How to get to it (user POV)
 
 - A fresh install: open the app on any route.
-- 我的, then 设置, then `帮助改进吱熊猫`.
+- 我, then 设置, then `帮助改进吱熊猫`.
 
 ## Driving it with e2e
 

@@ -10,6 +10,7 @@ const panda = (id: string, deceased = false): PandaListItem => ({
   name: id,
   sex: null,
   birthDate: null,
+  alive: !deceased,
   deceased,
   place: null,
   placeId: null,

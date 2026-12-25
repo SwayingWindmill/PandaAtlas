@@ -21,7 +21,7 @@ import { clearRecentPandas, useRecentPandas } from "@/features/preferences/recen
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
 import { focusHeading } from "@/lib/focus-heading";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@/lib/my-panda/panda-day";
+import { visitorDay } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 
 import styles from "./me-page.module.css";

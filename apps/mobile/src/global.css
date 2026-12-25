@@ -3,10 +3,8 @@
 @import "tw-animate-css";
 
 /*
- * App tokens: panda black and white with one sky-blue tint, neutral grey cards, purpose-named
- * text styles, the 4pt spacing roles, radii and motion. The block between the @generated markers
- * is written from src/design/tokens.ts; edit that file and run `npm run design:tokens`.
- * The website keeps its own Radix tokens.
+ * The block between the @generated markers is written from src/design/tokens.ts; edit that file and
+ * run `npm run design:tokens`.
  */
 
 /* Separators are a hairline. Text does not use them as structure. */
@@ -55,6 +53,8 @@
   --spacing-page: 40px;
 
   /* Text styles. Weight comes from the <Text> variant, not the size class. */
+  --text-hero: 56px;
+  --text-hero--line-height: 64px;
   --text-display: 34px;
   --text-display--line-height: 41px;
   --text-title: 22px;
@@ -84,8 +84,8 @@
   --text-reading-caption: 13px;
   --text-reading-caption--line-height: 20px;
 
-  /* Rounded figures (`font-rounded`). This is the web stack; iOS and Android override it below. */
-  --font-rounded: ui-rounded, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  /* The heading font (`font-display`), loaded in app/_layout.tsx. */
+  --font-display: ZhipandaDisplay;
 
   /* Motion. */
   --duration-instant: 100ms;
@@ -100,38 +100,31 @@
 
 @layer theme {
   :root {
-    /* Native Text takes one family name, no fallback list. */
-    @variant ios {
-      --font-rounded: ui-rounded;
-    }
-    @variant android {
-      --font-rounded: sans-serif;
-    }
-
     @variant light {
       --color-background: #ffffff; /* systemGroupedBackground */
-      --color-foreground: #0a0a0a; /* label */
-      --color-card: #f3f3f5; /* secondarySystemGroupedBackground */
-      --color-card-foreground: #0a0a0a;
-      --color-popover: #f3f3f5;
-      --color-popover-foreground: #0a0a0a;
-      --color-primary: #0a6cdb; /* tint */
+      --color-foreground: #000000; /* label */
+      --color-card: #eceeef; /* secondarySystemGroupedBackground */
+      --color-card-foreground: #000000;
+      --color-popover: #eceeef;
+      --color-popover-foreground: #000000;
+      --color-primary: #000000; /* tint */
       --color-primary-foreground: #ffffff; /* label on a filled button or a tint fill */
-      --color-button: #0a0a0a; /* the filled button */
-      --color-graphic: #1a8cff; /* strokes and fills: rings, rails, bars. Not text */
-      --color-secondary: #e5e5ea; /* system fill */
-      --color-secondary-foreground: #0a0a0a;
-      --color-muted: #e5e5ea;
-      --color-muted-foreground: #6b6b70; /* secondary label */
+      --color-button: #000000; /* the filled button */
+      --color-graphic: #000000; /* strokes and fills: rings, rails, bars. Not text */
+      --color-pink: #ff9c94; /* the brand pink. Not text */
+      --color-secondary: #e0e3e5; /* fill */
+      --color-secondary-foreground: #000000;
+      --color-muted: #e0e3e5;
+      --color-muted-foreground: #5f6468; /* secondary label */
       --color-accent: #d1d1d6; /* pressed (shadcn name, not a brand color) */
-      --color-accent-foreground: #0a0a0a;
+      --color-accent-foreground: #000000;
       --color-destructive: #ce2c31;
       --color-border: #d1d1d6; /* opaqueSeparator */
-      --color-input: #e5e5ea;
-      --color-ring: #0a6cdb;
-      --color-highlight: #0a6cdb;
-      --color-highlight-foreground: #0a6cdb;
-      --color-highlight-soft: #ebf4ff; /* tinted-button fill */
+      --color-input: #e0e3e5;
+      --color-ring: #000000;
+      --color-highlight: #000000;
+      --color-highlight-foreground: #000000;
+      --color-highlight-soft: #e0e3e5; /* tinted-button fill */
       --color-warning: #b25000;
       --color-paper: #ffffff; /* systemBackground, the reading column */
       --color-tertiary-foreground: #aeaeb2; /* tertiary label: chevrons, not text */
@@ -141,8 +134,8 @@
       --color-photo-stroke: rgba(0,0,0,0.1);
       --color-glass-fallback: rgba(0,0,0,0.38);
       --color-bar-material: rgba(255,255,255,0.86);
-      --color-map-water: #d4e4f0;
-      --color-map-land: #f4f2ec;
+      --color-map-water: #fafbfb;
+      --color-map-land: #dde2e5;
       --color-map-wild: #d3e8c9;
       --color-map-wild-ink: #2f6f35;
     }
@@ -154,11 +147,12 @@
       --color-card-foreground: #ffffff;
       --color-popover: #151517;
       --color-popover-foreground: #ffffff;
-      --color-primary: #5ab4ff; /* tint */
+      --color-primary: #ffffff; /* tint */
       --color-primary-foreground: #000000; /* label on a filled button or a tint fill */
       --color-button: #ffffff; /* the filled button */
-      --color-graphic: #4da8ff; /* strokes and fills: rings, rails, bars. Not text */
-      --color-secondary: #2c2c2e; /* system fill */
+      --color-graphic: #ffffff; /* strokes and fills: rings, rails, bars. Not text */
+      --color-pink: #ff9c94; /* the brand pink. Not text */
+      --color-secondary: #2c2c2e; /* fill */
       --color-secondary-foreground: #ffffff;
       --color-muted: #2c2c2e;
       --color-muted-foreground: #a1a1a6; /* secondary label */
@@ -167,10 +161,10 @@
       --color-destructive: #ff6961;
       --color-border: #38383a; /* opaqueSeparator */
       --color-input: #2c2c2e;
-      --color-ring: #5ab4ff;
-      --color-highlight: #5ab4ff;
-      --color-highlight-foreground: #5ab4ff;
-      --color-highlight-soft: #0c2033; /* tinted-button fill */
+      --color-ring: #ffffff;
+      --color-highlight: #ffffff;
+      --color-highlight-foreground: #ffffff;
+      --color-highlight-soft: #2c2c2e; /* tinted-button fill */
       --color-warning: #ff9f0a;
       --color-paper: #000000; /* systemBackground, the reading column */
       --color-tertiary-foreground: #5b5b60; /* tertiary label: chevrons, not text */
@@ -180,7 +174,7 @@
       --color-photo-stroke: rgba(255,255,255,0.1);
       --color-glass-fallback: rgba(0,0,0,0.38);
       --color-bar-material: rgba(21,21,23,0.86);
-      --color-map-water: #0b1620;
+      --color-map-water: #000000;
       --color-map-land: #1f1f22;
       --color-map-wild: #1e3a26;
       --color-map-wild-ink: #8fd18a;

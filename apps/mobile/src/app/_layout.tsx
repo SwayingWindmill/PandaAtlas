@@ -1,7 +1,8 @@
 import "@/global.css";
 
 import { PortalHost } from "@rn-primitives/portal";
-import { router, Stack, type ErrorBoundaryProps } from "expo-router";
+import { useFonts } from "expo-font";
+import { router, SplashScreen, Stack, type ErrorBoundaryProps } from "expo-router";
 import { ThemeProvider } from "expo-router/react-navigation";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -17,12 +18,15 @@ import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
 import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting";
+import { primitive } from "@/design/tokens";
 import { QueryProvider } from "@/lib/query-provider";
 import { stackScreenOptions } from "@/lib/screen-options";
 import { useSilentUpdates } from "@/lib/ota";
 import { NAV_THEME, useIOSColors } from "@/lib/theme";
 
 installGlobalErrorReporting();
+// Until the heading font is in, titles would show in the system face and then jump.
+void SplashScreen.preventAutoHideAsync();
 
 // Expo Router renders this in place of the whole app when a screen throws while rendering. It sits
 // outside the providers above, so it uses nothing from them.
@@ -77,6 +81,12 @@ export default function RootLayout() {
   useEffect(() => {
     void applyStoredAppearance();
   }, []);
+  const [fontLoaded, fontError] = useFonts({ [primitive.fontFamily.display]: require("../../assets/fonts/zhipanda-display.ttf") });
+  const ready = fontLoaded || fontError !== null;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+  if (!ready) return null;
 
   return (
     <QueryProvider>

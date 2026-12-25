@@ -114,8 +114,8 @@ export function classifyDevelopmentScopes(paths) {
     if (changedPath.startsWith("apps/mobile/")) addScope(scopes, "mobile");
     if (changedPath.startsWith("services/api/")) addScope(scopes, "api");
     if (changedPath.startsWith("packages/api-client/")) addScope(scopes, "api");
-    // The website and the app both draw this outline.
-    if (changedPath.startsWith("packages/world-map/")) {
+    // The website and the app both use these.
+    if (changedPath.startsWith("packages/world-map/") || changedPath.startsWith("packages/my-panda/")) {
       addScope(scopes, "web");
       addScope(scopes, "mobile");
     }

@@ -6,20 +6,9 @@ import { test } from "./support/test.ts";
 // The fixture publishes no 场馆动态, no 海外状态 and no 比一比, the state a fresh production release can be in.
 // No entry may then lead to a page with nothing on it.
 
-test("with nothing published, 探索 shows no 归国与专题, 场馆动态 or 比一比", async ({ app, screen, browser }) => {
-  const overseas = browser.waitForResponse(/\/api\/v2\/overseas-status/);
-  await app.open("/");
-  await overseas;
-  await expect(screen.getByRole("link", "趣味挑战")).toBeVisible();
-  await expect(screen.getByText("听熊猫")).toBeVisible();
-  await expect(screen.getByText("归国与专题", { exact: false })).toHaveCount(0);
-  await expect(screen.getByText("场馆动态", { exact: false })).toHaveCount(0);
-  await expect(screen.getByText("比一比", { exact: false })).toHaveCount(0);
-});
-
-test("legacy /discover deep link redirects cleanly to 探索", async ({ app, screen }) => {
+test("legacy /discover deep link redirects cleanly to the home page", async ({ app, screen }) => {
   await app.open("/discover");
-  await expect(screen.getByRole("heading", "探索")).toBeVisible();
+  await expect(screen.getByRole("heading", "哪只是你的熊猫？")).toBeVisible();
 });
 
 test("with nothing published, 基地和动物园 lists no 场馆动态 or 归国熊猫", async ({ app, screen, browser }) => {
@@ -32,7 +21,7 @@ test("with nothing published, 基地和动物园 lists no 场馆动态 or 归国
   await expect(screen.getByRole("link", "归国熊猫")).toHaveCount(0);
 });
 
-test("once a return is published, 探索 offers 归国与专题 and it opens 归国熊猫", async ({ app, screen, browser }) => {
+test("once a return is published, 基地和动物园 offers 归国熊猫", async ({ app, screen, browser }) => {
   const { panda, zoo } = fixture();
   await browser.route(/\/api\/v2\/overseas-status/, (route) =>
     route.fulfill({
@@ -52,7 +41,7 @@ test("once a return is published, 探索 offers 归国与专题 and it opens 归
       },
     }),
   );
-  await app.open("/");
-  await screen.getByRole("link", "归国与专题").tap();
+  await app.open("/institutions");
+  await screen.getByRole("link", "归国熊猫").tap();
   await expect(screen.getByRole("heading", "归国熊猫")).toBeVisible();
 });

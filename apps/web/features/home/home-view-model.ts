@@ -2,11 +2,11 @@ import { birthdaysByDay, type Birthdays } from "@/features/birthdays/birthdays";
 import { buildPandaCard, pandaName, type PandaCard } from "@/features/my-panda/panda-card";
 import { withPhoto } from "@/features/my-panda/panda-card-photo";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
-import { fullDate, localDay } from "@/lib/my-panda/panda-day";
+import { fullDate, localDay } from "@zhipanda/my-panda";
 import type { PublicLocale } from "@/lib/locales";
 import type { PandaDetail } from "@/lib/types";
 
-import { HOME_PICKS } from "./home-picks";
+import { HOME_PICKS } from "@zhipanda/my-panda";
 
 const PICK_COUNT = 8;
 const NAME_COUNT = 48;

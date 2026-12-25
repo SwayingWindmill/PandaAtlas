@@ -321,7 +321,7 @@ function BaseRow({
             {group.title}
           </Text>
           {progress ? (
-            <Text variant="subheadline" className="font-rounded font-semibold text-primary tabular-nums">
+            <Text variant="subheadline" className="font-display text-primary tabular-nums">
               {progress}
             </Text>
           ) : null}

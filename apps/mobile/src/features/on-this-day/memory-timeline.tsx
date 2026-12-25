@@ -32,8 +32,8 @@ const KIND_ICON: Partial<Record<MemoryKind, LucideIcon>> = {
 /**
  * The memories of 本周 or 本月 as one timeline card (v4 `14-on-this-day`): a rail with a dot per memory, the
  * nearest one tinted, the day and year with the kind's glyph and N 周年 over a bold line that says who it is
- * about, and the photo at the end. The sources follow under the card. 少显示 and 关闭 are a long press away
- * (the system action sheet on iOS, two choices under the row elsewhere) and an accessibility action.
+ * about, and the photo at the end. The sources follow under the card. 少显示 is a long press away
+ * (the system action sheet on iOS, under the row elsewhere) and an accessibility action.
  */
 export function MemoryTimeline({
   memories,
@@ -41,14 +41,12 @@ export function MemoryTimeline({
   today,
   sources,
   onLess,
-  onOff,
 }: {
   memories: Memory[];
   dayOf: Map<string, string>;
   today: string;
   sources: Map<string, Evidence>;
   onLess: (memory: Memory) => void;
-  onOff: () => void;
 }) {
   const [menu, setMenu] = useState<string | null>(null);
   useBackToClose(menu !== null, () => setMenu(null));
@@ -58,17 +56,16 @@ export function MemoryTimeline({
     selectionHaptic();
     if (Platform.OS === "ios") {
       ActionSheetIOS.showActionSheetWithOptions(
-        { title: memory.subject.name, options: [lessLabel(memory), "关闭那年今天", "取消"], cancelButtonIndex: 2 },
+        { title: memory.subject.name, options: [lessLabel(memory), "取消"], cancelButtonIndex: 1 },
         (index) => {
           if (index === 0) onLess(memory);
-          if (index === 1) onOff();
         },
       );
       return;
     }
     const next = menu === memory.key ? null : memory.key;
     setMenu(next);
-    if (next) AccessibilityInfo.announceForAccessibility(`${lessLabel(memory)}，关闭那年今天`);
+    if (next) AccessibilityInfo.announceForAccessibility(lessLabel(memory));
   }
 
   const publishers = [...new Set(memories.flatMap((memory) => (sources.get(memory.key) ? [sources.get(memory.key)!.publisher] : [])))];
@@ -92,9 +89,9 @@ export function MemoryTimeline({
                 onLongPress={() => more(memory)}
                 role="link"
                 accessibilityLabel={[datePart(memory, day), years, title, from].filter(Boolean).join("，")}
-                accessibilityHint="长按可以少显示或关闭那年今天"
-                accessibilityActions={[{ name: "less", label: lessLabel(memory) }, { name: "off", label: "关闭那年今天" }]}
-                onAccessibilityAction={(event) => (event.nativeEvent.actionName === "less" ? onLess(memory) : onOff())}
+                accessibilityHint="长按可以少显示"
+                accessibilityActions={[{ name: "less", label: lessLabel(memory) }]}
+                onAccessibilityAction={() => onLess(memory)}
                 className="flex-row gap-row active:opacity-70"
               >
                 <View className="items-center" style={{ width: DOT * 2 }}>
@@ -128,7 +125,6 @@ export function MemoryTimeline({
               {opened ? (
                 <View className="flex-row flex-wrap gap-stack-tight pb-stack" style={{ marginLeft: DOT * 2 + 12 }}>
                   <Choice label={lessLabel(memory)} onPress={() => onLess(memory)} />
-                  <Choice label="关闭那年今天" onPress={onOff} />
                 </View>
               ) : null}
             </Fragment>

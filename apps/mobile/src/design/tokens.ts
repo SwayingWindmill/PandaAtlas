@@ -9,9 +9,9 @@
  *                   primitives, never raw literals.
  *   3. `component`  sizes and parts owned by one component (button height, chip avatar).
  *
- * `npm run design:tokens -w @zhipanda/mobile` writes the generated blocks in `src/global.css` and
- * the front matter of `DESIGN.md` from this file; `src/lib/theme.ts` and the motion helpers import
- * it directly. `src/design/tokens.test.ts` fails when a generated file is out of date.
+ * `npm run design:tokens -w @zhipanda/mobile` writes the generated block in `src/global.css` from
+ * this file; `src/lib/theme.ts` and the motion helpers import it directly. `src/design/tokens.test.ts`
+ * fails when the block is out of date. The judgment behind it is in docs/design/zhipanda-design-system.md.
  *
  * This file has no imports so Node can run the generator on it with type stripping alone.
  */
@@ -29,16 +29,16 @@ const palette = {
   /** iOS system neutrals (light and dark grouped backgrounds, labels, fills, separators). */
   gray: {
     white: "#FFFFFF",
-    25: "#F3F3F5", // card (light): the neutral grey group on a white page
+    25: "#ECEEEF", // card (light): the mist grey the website uses
     50: "#F2F2F7", // systemGroupedBackground
-    100: "#E5E5EA", // systemFill (light), systemGray5
+    100: "#E0E3E5", // fill (light)
     150: "#D1D1D6", // systemGray4, pressed
     200: "#C6C6C8", // opaqueSeparator
     250: "#C4C4C7", // tertiaryLabel, opaque
     300: "#AEAEB2", // tertiaryLabel (light, v2.15)
     350: "#A1A1A6", // secondaryLabel (dark, v2.15)
     500: "#636366", // secondaryLabel (light), AA on white and grouped
-    550: "#6B6B70", // secondaryLabel (light, v2.15): AA on white and on the grey card
+    550: "#5F6468", // secondaryLabel (light): AA on white and on mist
     600: "#5B5B60", // tertiaryLabel (dark), opaque
     700: "#3A3A3C", // systemGray4 dark, pressed (dark), photo placeholder
     750: "#38383A", // opaqueSeparator (dark)
@@ -47,29 +47,17 @@ const palette = {
     925: "#151517", // card (dark, v2.15)
     black: "#000000",
   },
-  /** 熊猫 ink: the near-black of a panda's fur. Filled buttons and body text in light mode. */
-  ink: { 950: "#0A0A0A" },
-  /**
-   * Sky blue (v2.15, direction C 熊猫): the one color beside black and white. `600` is text-safe on
-   * white and the grey card; `500` is the brighter stroke for rings, rails and dots.
-   */
-  sky: {
-    50: "#EBF4FF", // selected ground (light): gen.py has #E7F2FF, lifted a touch so the tint on it reaches 4.5:1
-    200: "#8CCBFF", // text on the selected ground (dark)
-    300: "#5AB4FF", // tint (dark)
-    400: "#4DA8FF", // graphic (dark)
-    500: "#1A8CFF", // graphic (light)
-    600: "#0A6CDB", // tint (light)
-    700: "#0A5CC2", // text on the selected ground (light)
-    950: "#0C2033", // selected ground (dark)
-  },
+  /** Black, as on the website: text, filled buttons, everything a fan can press. */
+  ink: { 950: "#000000" },
+  /** The pink a cub is born with, and the one color of the brand. Never text on white (2.1:1). */
+  pink: { 50: "#FFF1EF", 100: "#FFDDD9", 400: "#FF9C94", 950: "#3A1F1C" },
   red: { light: "#CE2C31", dark: "#FF6961" },
   orange: { light: "#B25000", dark: "#FF9F0A" },
-  /** The map's base, after Protomaps' light and dark basemaps: pale water, warm land, low contrast under the pins. */
+  /** The map's base: pale water and grey land, so the white pins stand out. */
   map: {
-    waterLight: "#D4E4F0",
-    landLight: "#F4F2EC",
-    waterDark: "#0B1620",
+    waterLight: "#FAFBFB",
+    landLight: "#DDE2E5",
+    waterDark: "#000000",
     landDark: "#1F1F22",
     wildLight: "#D3E8C9", // a wild panda area: a soft green under the labels
     wildDark: "#1E3A26",
@@ -105,24 +93,17 @@ const spring = {
 } as const;
 
 /**
- * System faces only; nothing is bundled. `system` is the platform default (SF Pro + PingFang SC on
- * Apple, Roboto + Noto Sans CJK on Android) and is never set on native Text. `rounded` is SF Pro
- * Rounded for figures: iOS resolves `ui-rounded` (React Native 0.78+), Safari takes the CSS keyword,
- * and everything else falls back to the text face. Chinese inside a rounded run (岁, 天, 只) falls
- * back to PingFang, so one figure style can carry its unit.
- * No style sets letter spacing: SF applies its own optical tracking per size, and CJK is never tracked.
+ * `display` is Chiron GoRound at its heaviest, the website's heading font, bundled in assets/fonts with
+ * the common Chinese characters. It sets titles, names and figures; everything else is in the system
+ * face, which is never set on native Text. No style sets letter spacing: CJK is never tracked.
  */
 const fontFamily = {
   system: '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif',
-  rounded: {
-    ios: "ui-rounded",
-    android: "sans-serif",
-    web: 'ui-rounded, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif',
-  },
+  display: "ZhipandaDisplay",
 } as const;
 
-/** PingFang SC stops at Semibold, so on iOS 700 and 800 draw Chinese at 600; SF Rounded has them all. */
-const fontWeight = { regular: "400", semibold: "600", bold: "700", heavy: "800" } as const;
+/** The display font has one weight, so a style in it stays at regular: Android would thicken it again. */
+const fontWeight = { regular: "400", semibold: "600", bold: "700" } as const;
 
 export const primitive = { palette, space, radius, duration, easing, spring, fontFamily, fontWeight } as const;
 
@@ -142,11 +123,12 @@ const colorLight = {
   secondaryLabel: palette.gray[550],
   tertiaryLabel: palette.gray[300],
   separator: palette.gray[150],
-  tint: palette.sky[600],
-  graphic: palette.sky[500],
+  tint: palette.ink[950],
+  graphic: palette.ink[950],
+  pink: palette.pink[400],
   button: palette.ink[950],
   buttonLabel: palette.gray.white,
-  highlightSoft: palette.sky[50],
+  highlightSoft: palette.gray[100],
   destructive: palette.red.light,
   warning: palette.orange.light,
   fill: palette.gray[100],
@@ -173,11 +155,12 @@ const colorDark: Record<ColorRole, string> = {
   secondaryLabel: palette.gray[350],
   tertiaryLabel: palette.gray[600],
   separator: palette.gray[750],
-  tint: palette.sky[300],
-  graphic: palette.sky[400],
+  tint: palette.gray.white,
+  graphic: palette.gray.white,
+  pink: palette.pink[400],
   button: palette.gray.white,
   buttonLabel: palette.gray.black,
-  highlightSoft: palette.sky[950],
+  highlightSoft: palette.gray[800],
   destructive: palette.red.dark,
   warning: palette.orange.dark,
   fill: palette.gray[800],
@@ -195,7 +178,7 @@ const colorDark: Record<ColorRole, string> = {
   mapWildInk: palette.map.wildInkDark,
 };
 
-/** What each color role is for. Read by the generator (DESIGN.md) and the showcase. */
+/** What each color role is for. Shown on /dev/design-system. */
 export const colorRoleNotes: Record<ColorRole, string> = {
   groupedBackground: "The page: systemGroupedBackground.",
   background: "An article column: systemBackground.",
@@ -204,11 +187,12 @@ export const colorRoleNotes: Record<ColorRole, string> = {
   secondaryLabel: "Footnotes, the line under a row, icons, the date.",
   tertiaryLabel: "The disclosure chevron and placeholder glyphs. Not body text.",
   separator: "Inset hairline row dividers.",
-  tint: "Sky blue, text-safe: what a fan can do or has chosen (selected state, link, action row, focus ring, a confirmed mark, today).",
-  graphic: "Brighter sky blue for strokes and fills only (rings, timeline nodes, bars, dots): 3:1, never text.",
-  button: "The ground of the one filled button: panda ink in light mode, white in dark.",
+  tint: "What a fan can press or has chosen: a link, an action row, the selected tab, the focus ring.",
+  graphic: "Strokes and fills that carry a value: rings, timeline nodes, bars, dots.",
+  pink: "The brand pink: the logo, 我的熊猫, 认脸, birthdays, and what is new or happening now. A ground or a ring, never text.",
+  button: "The ground of the one filled button: black in light mode, white in dark.",
   buttonLabel: "The label on a filled button or on a graphic fill.",
-  highlightSoft: "The ground of a selected chip or a tinted capsule button (见过), with `tint` text on it.",
+  highlightSoft: "The ground of a chosen chip or a quiet capsule button, with `tint` text on it.",
   destructive: "Delete and remove.",
   warning: "A caution line (closed today, unconfirmed).",
   fill: "Secondary buttons, search field, toggles.",
@@ -240,8 +224,8 @@ export interface TextStyle {
   size: number;
   lineHeight: number;
   weight: (typeof fontWeight)[keyof typeof fontWeight];
-  /** `rounded` for figures (SF Pro Rounded, tabular). Default: the system text face. */
-  family?: "rounded";
+  /** `display` for titles, names and figures. Default: the system text face. */
+  family?: "display";
   /** Letter spacing in px. 0 everywhere: SF tracks itself by size, and CJK text is never tracked. */
   tracking: number;
   /** What the style is for, and where it must not go. */
@@ -253,21 +237,25 @@ export interface TextStyle {
  * tracking; a screen picks a style, never a size. Line heights are opened up so Chinese doesn't clip.
  */
 const text = {
+  hero: {
+    size: 56, lineHeight: 64, weight: fontWeight.regular, tracking: 0, family: "display",
+    use: "The fan's own panda on 我的熊猫: its name, and nothing else.",
+  },
   display: {
-    size: 34, lineHeight: 41, weight: fontWeight.bold, tracking: 0,
+    size: 34, lineHeight: 41, weight: fontWeight.regular, tracking: 0, family: "display",
     use: "The one title on a screen: a tab root, a panda's or an institution's name, the featured story.",
   },
   title: {
-    size: 22, lineHeight: 28, weight: fontWeight.bold, tracking: 0,
+    size: 22, lineHeight: 28, weight: fontWeight.regular, tracking: 0, family: "display",
     use: "A section, a card title, a resident's name on a tile, a stat value (with tabular figures).",
   },
   stat: {
-    size: 22, lineHeight: 28, weight: fontWeight.bold, tracking: 0, family: "rounded",
-    use: "A value in a stat tile or a week card: a count, an age, a day number. Rounded tabular figures.",
+    size: 22, lineHeight: 28, weight: fontWeight.regular, tracking: 0, family: "display",
+    use: "A value in a stat tile or a week card: a count, an age, a day number.",
   },
   figure: {
-    size: 34, lineHeight: 41, weight: fontWeight.bold, tracking: 0, family: "rounded",
-    use: "The one number a card is about: a countdown, an age, a total. Rounded tabular figures, never a sentence.",
+    size: 34, lineHeight: 41, weight: fontWeight.regular, tracking: 0, family: "display",
+    use: "The one number a card is about: a countdown, an age, a total. Never a sentence.",
   },
   headline: {
     size: 17, lineHeight: 24, weight: fontWeight.semibold, tracking: 0,
@@ -292,11 +280,11 @@ export type TextStyleName = keyof typeof text;
 /** The 科普 reading column: articles, terms, face guides. A formal set, used only there. */
 const reading = {
   "reading-title": {
-    size: 28, lineHeight: 36, weight: fontWeight.bold, tracking: 0,
+    size: 28, lineHeight: 36, weight: fontWeight.regular, tracking: 0, family: "display",
     use: "An article's title at the top of the column.",
   },
   "reading-heading": {
-    size: 22, lineHeight: 30, weight: fontWeight.bold, tracking: 0,
+    size: 22, lineHeight: 30, weight: fontWeight.regular, tracking: 0, family: "display",
     use: "A section inside an article.",
   },
   "reading-lead": {
@@ -426,7 +414,7 @@ export const component = {
   },
   /**
    * 生日卡: a saved image, so it keeps one look in light and dark. Drawn on a 360×480 artboard and scaled
-   * to its width; ink, white and sky come from the palette, these are the few extra stops it needs.
+   * to its width; ink, white and pink come from the palette, these are the few extra stops it needs.
    */
   birthdayCard: {
     artboard: { width: 360, height: 480 },
@@ -439,8 +427,6 @@ export const component = {
     medalDeep: "#000000",
     /** The shaded side of the silver age medal. */
     badgeShade: "#8E8E93",
-    /** C 园区海报's second stripe, between sky 50 and sky 200. */
-    stripe: "#D3E8FF",
   },
   /** Floating map pills, stacked button rail and bottom sheet elevation. */
   mapFloat: {

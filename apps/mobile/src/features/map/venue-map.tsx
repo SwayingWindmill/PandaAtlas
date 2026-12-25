@@ -267,7 +267,9 @@ function Marker({
         <View style={{ position: "absolute" }}>
           <Icon icon={House} size={GLYPH} color={land} strokeWidth={6} />
         </View>
-        <Icon icon={House} size={GLYPH} tone="tint" strokeWidth={2.5} />
+        <View style={{ position: "absolute" }}>
+          <Icon icon={House} size={GLYPH} tone="tint" strokeWidth={2.5} />
+        </View>
       </View>
     );
     const label = compact ? null : (

@@ -633,7 +633,7 @@ export default function VenueCheckinScreen() {
   const ctaButtonText = saving
     ? "正在保存打卡…"
     : selectedIds.size > 0 && draftPhotos.length > 0
-      ? `保存打卡（${selectedIds.size} 只 · ${draftPhotos.length} 张）`
+      ? `保存打卡（${selectedIds.size} 只，${draftPhotos.length} 张）`
       : selectedIds.size > 0
         ? `保存打卡（已选 ${selectedIds.size} 只）`
         : draftPhotos.length > 0
