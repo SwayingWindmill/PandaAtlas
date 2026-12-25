@@ -98,8 +98,12 @@
   gap: 0 1.75rem;
 }
 
+/* Visitors write these names, and the display font only has the characters of the site. */
 .heading h2 {
   margin-right: auto;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0;
 }
 
 .small {
