@@ -18,13 +18,13 @@ const copy = {
   zh: {
     title: "搜索",
     metaTitle: "搜索 | 吱熊猫",
-    description: "在已公开的熊猫档案、家族故事和地点里查找你想认识的熊猫。",
+    description: "按名字、家族或地点，找到你想认识的熊猫。",
     eyebrow: "Search · 搜索",
   },
   en: {
     title: "Search",
     metaTitle: "Search | ZhiPanda",
-    description: "Find pandas, family stories, and places across ZhiPanda's published records.",
+    description: "Find a panda, a family or a place by name.",
     eyebrow: "Search",
   },
 } as const;

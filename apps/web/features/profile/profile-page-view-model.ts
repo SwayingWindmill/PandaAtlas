@@ -443,7 +443,7 @@ export function buildTrustedProfilePageViewModel(
 ): TrustedProfilePageViewModel {
   const { panda, facilities, places } = record;
   if (!panda.identity) {
-    throw new Error("A trusted profile view model requires a reviewed identity.");
+    throw new Error("A panda profile requires a reviewed identity.");
   }
 
   const requestedContentLocale = publicLanguageTag(locale);
