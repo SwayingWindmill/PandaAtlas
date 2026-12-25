@@ -183,8 +183,10 @@
   letter-spacing: -0.03em;
 }
 
+/* Records name places whose characters the display font does not have. */
 .life h3 {
   margin: 0;
+  font-family: var(--font-body);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   font-weight: 700;
   line-height: 1.4;
