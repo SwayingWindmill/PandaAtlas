@@ -15,6 +15,7 @@ import type { FanCollection } from "@/features/fan/api/types";
 import { FanPageShell } from "@/features/my-pandas/fan-page-shell";
 import type { PandaFaceCard } from "@/features/my-pandas/panda-face-card";
 import { useFaces } from "@/features/my-pandas/use-faces";
+import { focusHeading } from "@/lib/focus-heading";
 import { ApiRequestError } from "@/lib/api/request";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -141,7 +142,7 @@ export function CollectionsPage({ locale }: { locale: PublicLocale }) {
           {failed ? (
             <p role="alert" className={styles.failure}>
               {t.facesFailed}
-              <button type="button" className={page.quiet} onClick={retry}><PandaIcon name="again" />{t.retry}</button>
+              <button type="button" className={page.quiet} onClick={(event) => { focusHeading(event.currentTarget); retry(); }}><PandaIcon name="again" />{t.retry}</button>
             </p>
           ) : null}
           {collections.data?.map((collection) => (
@@ -187,12 +188,13 @@ function Collection({ collection, locale, t, members, others, complete, loading,
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const adding = useRef<HTMLElement>(null);
   const gone = complete ? collection.pandaIds.length - members.length : 0;
   const titleId = `collection-${collection.collectionId}`;
 
-  // The pressed button goes away with its panda; the heading takes the keyboard focus over.
+  // The pressed button goes away with its panda, so the keyboard goes back to the start of what it was in.
   function move(pandaId: string, member: boolean) {
-    heading.current?.focus();
+    (member && others.length > 1 ? adding : heading).current?.focus();
     onMembership(pandaId, member);
   }
 
@@ -241,7 +243,7 @@ function Collection({ collection, locale, t, members, others, complete, loading,
       {gone ? <p>{t.gone(gone)}</p> : null}
       {others.length ? (
         <details className={styles.add}>
-          <summary>{t.add}</summary>
+          <summary ref={adding}>{t.add}</summary>
           <ul>
             {others.map((face) => (
               <li key={face.id}>

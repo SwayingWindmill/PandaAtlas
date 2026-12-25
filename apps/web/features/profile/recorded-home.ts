@@ -31,7 +31,7 @@ const PLACE_ALIASES: Readonly<Record<string, string>> = {
   "qinling four treasures science park": "qinling-four-treasures-park",
 };
 
-/** Zoos that are not published places yet and that records only name in English. */
+/** Zoos that are not published places yet and that records often name in one language only. */
 const ZOO_ZH: Readonly<Record<string, string>> = {
   "chapultepec zoo": "查普尔特佩克动物园",
   "chengdu zoo": "成都动物园",
@@ -45,6 +45,10 @@ const ZOO_ZH: Readonly<Record<string, string>> = {
   "wenzhou zoo": "温州动物园",
   "wuhan zoo": "武汉动物园",
 };
+
+const ZOO_EN: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(ZOO_ZH).map(([en, zh]) => [zh, en.replace(/\b[a-z]/gu, (letter) => letter.toUpperCase())]),
+);
 
 function plain(name: string): string {
   return name.replace(/’/gu, "'").replace(/\s*[(（].*$/u, "").trim().toLowerCase();
@@ -104,8 +108,11 @@ export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale:
   const newest = moved ?? seen;
   const left = panda.facts.some((fact) => fact.status === "confirmed"
     && /^local\.(?:returned_|departed_|relocation)/u.test(fact.fieldKey)
-    && placeRecord(fact, ["from", "origin"]).some((record) => plain(record.written) === plain(newest.written)
-      && (record.seenOn === null || record.seenOn.length === 4 || record.seenOn >= recordDay(newest))));
+    && placeRecord(fact, ["from", "origin"]).some((record) => record.seenOn !== null
+      // "Suzhou Taihu National Wetland Park Giant Panda Science Museum" is a part of the park that was left.
+      && (`${plain(newest.written)} `).startsWith(`${plain(record.written)} `)
+      // A day known only by its year is compared by the year.
+      && record.seenOn >= recordDay(newest).slice(0, record.seenOn.length)));
   if (left) return null;
 
   const place = findPlace(newest.written, places);
@@ -113,7 +120,7 @@ export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale:
   const name = (place && (locale === "zh" ? place.nameZh ?? place.nameEn : place.nameEn ?? place.nameZh))
     // Some Chinese names have an English remark behind them.
     ?? textInLocale(newest.written, locale)?.replace(/（[\w\s]+）$/u, "")
-    ?? (locale === "zh" ? ZOO_ZH[plain(newest.written)] : null)
+    ?? (locale === "zh" ? ZOO_ZH : ZOO_EN)[plain(newest.written)]
     ?? newest.written.split(/\s+\/\s+/u)[0]!;
   return {
     slug: place?.slug ?? null,

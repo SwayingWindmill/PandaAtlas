@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 /** The birthday of a living panda. Many are only in the panda's own record, which the list does not have. */
 async function birthdayOf(panda: { id: string; status: string; birth_date: string | null }): Promise<string | null> {
   const listed = fullDate(panda.birth_date);
-  if (panda.status === "deceased" || (panda.status === "alive" && listed)) return panda.status === "alive" ? listed : null;
+  if (panda.status === "alive" && listed) return listed;
   const record = await loadPandaRecord(panda.id);
   return record && pandaStatus(record) === "alive" ? fullDate(textFact(record, BIRTH_DATE_FIELD_KEYS)) : null;
 }
@@ -31,6 +31,8 @@ export async function GET(request: NextRequest) {
       return panda ? [[panda.id, panda]] : [];
     }));
     const covers = await loadV2PandaCovers([...found.keys()]);
+    // One record that cannot be read costs its birthday, not the whole page; the answer is then not kept.
+    let complete = true;
     const faces = await Promise.all([...found.values()].map(async (panda): Promise<PandaFaceCard> => {
       const pick = HOME_PICKS.find((item) => item.slug === panda.slug);
       const picked = await loadPickPhoto(panda.slug);
@@ -40,10 +42,13 @@ export async function GET(request: NextRequest) {
         name: locale === "zh" ? panda.name_zh : panda.name_en ?? panda.name_zh,
         photo: (picked ?? covers.get(panda.id))?.url ?? null,
         focus: picked || !pick?.photoId ? pick?.focus ?? null : null,
-        birthDate: withBirthdays ? await birthdayOf(panda) : null,
+        birthDate: withBirthdays ? await birthdayOf(panda).catch(() => {
+          complete = false;
+          return null;
+        }) : null,
       };
     }));
-    return NextResponse.json({ faces }, { headers: { "Cache-Control": "private, max-age=300" } });
+    return NextResponse.json({ faces }, { headers: { "Cache-Control": complete ? "private, max-age=300" : "private, no-store" } });
   } catch {
     return NextResponse.json({ code: "faces.unavailable" }, { status: 503, headers: { "Cache-Control": "private, no-store" } });
   }

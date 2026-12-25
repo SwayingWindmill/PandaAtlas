@@ -57,6 +57,9 @@ test("a panda that has left or moved since is not shown at the old place", () =>
   const seen = fact("local.observed_location_2025_08_01", { facility: "Beijing Zoo" });
   assert.equal(recordedHome(panda(seen, fact("local.returned_to_sichuan_2025", { from: "Beijing Zoo" })), PLACES, "en"), null);
   assert.equal(recordedHome(panda(seen, fact("local.returned_2024", { from: "Beijing Zoo", date: "2024-05-01" })), PLACES, "en").slug, "beijing-zoo");
+  const park = fact("local.current_location_2025_08_17", { facility: "Suzhou Taihu National Wetland Park Giant Panda Science Museum" });
+  assert.equal(recordedHome(panda(park, fact("local.returned_to_sichuan_2025", { from: "Suzhou Taihu National Wetland Park", to_region: "Sichuan" })), PLACES, "zh"), null);
+  assert.equal(recordedHome(panda(seen, fact("local.departed_beijing_zoo_2015", { from: "Beijing Zoo" })), PLACES, "en").slug, "beijing-zoo");
   const moved = recordedHome(panda(seen, fact("local.moved_to_chengdu", { to: "Chengdu Research Base", date: "2025-11-06" }, "provisional")), PLACES, "en");
   assert.deepEqual([moved.slug, moved.seenOn, moved.doubt], ["chengdu-research-base", "2025-11-06", "provisional"]);
   assert.equal(recordedHome(panda(seen, fact("local.moved_to_chengdu", { to: "Chengdu Research Base", date: "2020-11-06" })), PLACES, "en").slug, "beijing-zoo");

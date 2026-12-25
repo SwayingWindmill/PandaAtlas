@@ -12,6 +12,7 @@ import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PandaCard } from "@/features/my-panda/panda-card";
 import { PandaToday } from "@/features/my-panda/panda-today";
 import { toMyPanda, useMyPandaCard } from "@/features/my-panda/use-my-panda-card";
+import { focusHeading } from "@/lib/focus-heading";
 import { saveMyPanda } from "@/lib/my-panda/my-panda-store";
 import type { PublicLocale } from "@/lib/locales";
 
@@ -129,7 +130,7 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
         <div className={styles.heroPanda}>
           <p className={styles.heroName} data-long={panda.name.length > 4 ? "" : undefined}>{panda.name}</p>
           {line ? <p className={styles.heroLine}>{line}</p> : null}
-          {showingMine && failed ? <p role="alert" className={styles.heroLine}>{t.failed} <button type="button" className={page.quiet} onClick={retry}>{t.retry}</button></p> : null}
+          {showingMine && failed ? <p role="alert" className={styles.heroLine}>{t.failed} <button type="button" className={page.quiet} onClick={(event) => { focusHeading(event.currentTarget); retry(); }}>{t.retry}</button></p> : null}
           <PandaToday
             locale={locale}
             status={panda.status}

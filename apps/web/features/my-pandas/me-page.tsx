@@ -19,6 +19,7 @@ import { byNextBirthday, MAX_FACES } from "@/features/my-pandas/panda-face-card"
 import { useFaces } from "@/features/my-pandas/use-faces";
 import { clearRecentPandas, useRecentPandas } from "@/features/preferences/recent-pandas";
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
+import { focusHeading } from "@/lib/focus-heading";
 import type { PublicLocale } from "@/lib/locales";
 import { visitorDay } from "@/lib/my-panda/panda-day";
 import { useNow } from "@/lib/my-panda/my-panda-store";
@@ -194,7 +195,9 @@ function Faces({ ids, locale, t, label, byBirthday = false, note }: {
   // The keyboard goes on from the first of the new faces, also when the button has gone.
   useEffect(() => {
     if (firstNew.current === null || loading) return;
-    grid.current?.querySelectorAll<HTMLElement>("li > a")[firstNew.current]?.focus();
+    const face = grid.current?.querySelectorAll<HTMLElement>("li > a")[firstNew.current];
+    if (face) face.focus();
+    else focusHeading(grid.current);
     firstNew.current = null;
   }, [loading, shown]);
   const sorted = byBirthday && now
@@ -240,7 +243,16 @@ function Failure({ message, t, onRetry }: { message: string; t: Copy; onRetry: (
   return (
     <p role="alert" className={styles.failure}>
       {message}
-      <button type="button" className={page.quiet} onClick={onRetry}><PandaIcon name="again" />{t.retry}</button>
+      <button
+        type="button"
+        className={page.quiet}
+        onClick={(event) => {
+          focusHeading(event.currentTarget);
+          onRetry();
+        }}
+      >
+        <PandaIcon name="again" />{t.retry}
+      </button>
     </p>
   );
 }
@@ -279,7 +291,7 @@ function Known({ status, named, onRetry, locale, t }: {
     <Section
       id="known"
       title={t.known}
-      lead={due ? t.due(due) : ids.length ? t.knownCount(ids.length) : unread ? null : t.knownNone}
+      lead={due ? t.due(due) : ids.length ? t.knownCount(ids.length) : status === "loading" ? t.reading : unread ? null : t.knownNone}
       action={(
         <Link href={`/${locale}/games/guess` as Route} className={due ? page.primary : page.solid}>
           {due ? <><PandaIcon name="again" />{t.again}</> : t.play}

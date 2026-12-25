@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { signInHref, type PrivateReadStatus } from "@/features/fan/api/session";
+import { focusHeading } from "@/lib/focus-heading";
 import type { PublicLocale } from "@/lib/locales";
 
 import styles from "./fan-page.module.css";
@@ -47,7 +48,7 @@ export function FanPageShell({ locale, path, title, description, signedOut, stat
         : status !== "ready" ? (
           <p role="alert" className={styles.failure}>
             {t.failed}
-            <button type="button" className={page.quiet} onClick={onRetry}><PandaIcon name="again" />{t.retry}</button>
+            <button type="button" className={page.quiet} onClick={(event) => { focusHeading(event.currentTarget); onRetry(); }}><PandaIcon name="again" />{t.retry}</button>
           </p>
         )
         : children}
