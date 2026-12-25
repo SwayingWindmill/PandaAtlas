@@ -4,6 +4,7 @@ import { isDeployedFeatureEnabled } from "../fixtures/deployment-features";
 
 const engagementEnabled = isDeployedFeatureEnabled("engagement");
 const XI_LUN_ID = "00000000-0000-4000-8000-000000000101";
+const MEI_XIANG_ID = "2939c16f-1938-5629-928c-b36b1d5cd6ed";
 
 async function signIn(page: Page) {
   await page.route("**/api/identity/session", async (route) => {
@@ -82,4 +83,17 @@ test("saves a finished Daily Panda to the account", async ({ page }) => {
 
   await expect(page.locator("p", { hasText: "存好了。App 的“我的图鉴”里也能看到。" })).toBeVisible();
   expect(saved).toEqual([{ guessPandaIds: [XI_LUN_ID] }]);
+});
+
+test("offers no saving for a Daily Panda nobody guessed", async ({ page }) => {
+  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+  await signIn(page);
+  await page.addInitScript(([key, guesses]) => localStorage.setItem(key, guesses), [
+    "zhipanda:daily-panda:2026-10-22",
+    JSON.stringify(Array(6).fill(MEI_XIANG_ID)),
+  ] as const);
+
+  await page.goto("/zh/games/daily");
+  await expect(page.getByRole("heading", { level: 3, name: "这次没猜出来。" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "存到账号" })).toHaveCount(0);
 });

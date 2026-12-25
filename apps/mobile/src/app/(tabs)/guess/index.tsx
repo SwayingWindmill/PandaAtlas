@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FACE_ROUND } from "@zhipanda/my-panda";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Platform, Pressable, View, useWindowDimensions } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +36,8 @@ import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { queryClient } from "@/lib/query-client";
 import { PAGE_COLUMN } from "@/lib/surface";
 import { cn } from "@/lib/utils";
+
+const DOUBLE_TAP_MS = 350;
 
 function answerOf({ question, outcome }: AnsweredFace) {
   return question.options.find((option) => option.pandaId === outcome.answerPandaId);
@@ -79,7 +81,7 @@ function Column({ children }: { children: ReactNode }) {
   );
 }
 
-function Choices({ question, waitingId, onChoose }: { question: GuessQuestion; waitingId: string | null; onChoose: (pandaId: string) => void }) {
+function Choices({ question, waitingId, disabled, onChoose }: { question: GuessQuestion; waitingId: string | null; disabled: boolean; onChoose: (pandaId: string) => void }) {
   return (
     <View role="group" accessibilityLabel="选一个名字" className="flex-row flex-wrap gap-row">
       {question.options.map(({ pandaId, name }) => (
@@ -87,7 +89,7 @@ function Choices({ question, waitingId, onChoose }: { question: GuessQuestion; w
           key={pandaId}
           role="button"
           accessibilityLabel={name}
-          disabled={waitingId !== null}
+          disabled={disabled}
           onPress={() => onChoose(pandaId)}
           className={cn(
             "min-h-14 grow items-center justify-center rounded-control px-row py-row active:opacity-70",
@@ -110,6 +112,7 @@ function Question({ round, step, answers }: { round: number; step: number; answe
   const { width, height } = useWindowDimensions();
   const { data, error, isError, isFetching, refetch } = useQuery(faceQueryOptions({ round, step }));
   const [waitingId, setWaitingId] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   const [notSent, setNotSent] = useState(false);
   const answered = answers[step];
   const question = answered?.question ?? data?.question;
@@ -117,6 +120,12 @@ function Question({ round, step, answers }: { round: number; step: number; answe
   // The four names stay in sight under the photo; 360 is everything on the screen but the photo and the insets.
   const photoSize = { width: Math.min(width, Math.max(200, height - insets.top - insets.bottom - 360)), aspectRatio: 1 };
   const last = step + 1 === FACE_ROUND.length;
+
+  // The names appear where 下一张 was, so the second tap of a double tap would pick one.
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   async function choose(asked: GuessQuestion, chosenId: string) {
     setWaitingId(chosenId);
@@ -129,7 +138,8 @@ function Question({ round, step, answers }: { round: number; step: number; answe
       } else {
         selectionHaptic();
       }
-      // The next photo loads while this answer is being read.
+      await keepAnswer({ round, step }, { question: asked, chosenId, outcome });
+      // The next photo loads while this answer is being read. It is picked after this one is kept, or it could be the same.
       if (!last) {
         void queryClient
           .prefetchQuery(faceQueryOptions({ round, step: step + 1 }))
@@ -137,7 +147,6 @@ function Question({ round, step, answers }: { round: number; step: number; answe
           .then((next) => (next ? Image.prefetch(next.question.photoUrl) : undefined))
           .catch(() => undefined);
       }
-      await keepAnswer({ round, step }, { question: asked, chosenId, outcome });
     } catch (failure) {
       if (failure instanceof NoQuestionError) {
         await forgetFace(asked.questionId);
@@ -240,7 +249,7 @@ function Question({ round, step, answers }: { round: number; step: number; answe
             </View>
           </Animated.View>
         ) : (
-          <Choices question={question} waitingId={waitingId} onChoose={(pandaId) => void choose(question, pandaId)} />
+          <Choices question={question} waitingId={waitingId} disabled={!ready || waitingId !== null} onChoose={(pandaId) => void choose(question, pandaId)} />
         )}
         {notSent && !answered ? (
           <Text variant="body" role="alert" className="text-on-media">

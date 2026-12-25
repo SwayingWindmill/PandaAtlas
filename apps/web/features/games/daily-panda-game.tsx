@@ -244,7 +244,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
   const { mutate: submitGuesses } = guess;
 
   // Saving needs the session. A visitor who chose to save is sent to sign in and finds the panda
-  // saved on return; the server re-checks the guesses, so only a finished puzzle is saved.
+  // saved on return; the server re-checks the guesses, and only a solved puzzle adds its panda to the book.
   const { mutate: saveMutation } = useMutation(fanMutationOptions.saveDailyPandaResult());
   const persistSave = useCallback((pending: PendingSave, signInWhenRefused: boolean) => {
     setSaveState("saving");
@@ -413,7 +413,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
               >
                 <Copy className="h-4 w-4" aria-hidden="true" />{copied ? t.copied : t.share}
               </button>
-              {engagementEnabled && saveState !== "saved" ? (
+              {engagementEnabled && result?.solved && saveState !== "saved" ? (
                 <button
                   type="button"
                   disabled={saveState === "saving"}

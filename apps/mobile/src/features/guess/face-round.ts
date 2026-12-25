@@ -83,25 +83,34 @@ async function draw(difficulty: GuessDifficulty): Promise<GuessQuestion> {
   }
 }
 
-/** The faces missed on an earlier day come first, then a fresh draw. */
-async function nextFace(step: number): Promise<{ question: GuessQuestion; again: boolean }> {
+interface UpcomingFace {
+  question: GuessQuestion;
+  again: boolean;
+  /** The fan's day it was picked. */
+  day: number;
+}
+
+/** The faces missed on an earlier day come first, then a fresh draw. An answer takes a face off the due list. */
+async function nextFace(step: number): Promise<UpcomingFace> {
+  const day = visitorDay(new Date());
+  const [due] = facesDue(await memory.read(), day);
+  if (due) return { question: due.question, again: true, day };
   const difficulty = FACE_ROUND[step] ?? "easy";
-  const due = facesDue(await memory.read(), visitorDay(new Date())).find(({ question }) => !asked.has(question.questionId));
-  let question = due?.question ?? (await draw(difficulty));
+  let question = await draw(difficulty);
   // Draws are random, so a face already asked can come up again.
-  for (let draws = 1; !due && asked.has(question.questionId) && draws < DRAWS; draws += 1) question = await draw(difficulty);
+  for (let draws = 1; asked.has(question.questionId) && draws < DRAWS; draws += 1) question = await draw(difficulty);
   asked.add(question.questionId);
-  return { question, again: due !== undefined };
+  return { question, again: false, day };
 }
 
 export function faceQueryOptions({ round, step }: { round: number; step: number }) {
   return queryOptions({
     queryKey: ["public", "face", round, step],
     queryFn: () => nextFace(step),
-    staleTime: Infinity,
+    // Pull to refresh keeps the photo. The next day it is picked again, so that a missed face can come first.
+    staleTime: ({ state }) => (state.data?.day === visitorDay(new Date()) ? "static" : 0),
     gcTime: Infinity,
     retry: false,
     networkMode: "always",
-    refetchOnWindowFocus: false,
   });
 }
