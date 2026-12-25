@@ -199,8 +199,11 @@ function birthDetails(panda: V2Panda): BirthDetails | null {
   };
 }
 
+/** The one published place that is a whole country has neither a Chinese name nor a country code. */
+const COUNTRY_ZH: Readonly<Record<string, string>> = { China: "中国" };
+
 function placeView(place: V2Place, locale: PublicLocale): ProfilePlace | null {
-  const name = locale === "zh" ? place.nameZh ?? place.nameEn : place.nameEn ?? place.nameZh;
+  const name = locale === "zh" ? place.nameZh ?? COUNTRY_ZH[place.nameEn ?? ""] ?? place.nameEn : place.nameEn ?? place.nameZh;
   return name ? { slug: place.placeType === "coarse_location" ? null : place.slug, name } : null;
 }
 

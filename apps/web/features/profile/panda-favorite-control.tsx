@@ -94,7 +94,7 @@ export function PandaFavoriteControl({
       />
       {favorited ? (
         <Link
-          className="self-start text-xs font-semibold underline underline-offset-4"
+          className="inline-flex min-h-6 items-center self-start text-xs font-semibold underline underline-offset-4"
           href={collectionsPath}
         >
           {t.collections}

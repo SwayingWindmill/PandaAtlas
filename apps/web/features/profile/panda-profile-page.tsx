@@ -15,6 +15,7 @@ import { HOME_PICKS } from "@/features/home/home-picks";
 import { MyPandaButton } from "@/features/my-panda/my-panda-button";
 import { PandaToday } from "@/features/my-panda/panda-today";
 import { ProfileVisitRecorder } from "@/features/preferences/profile-visit-recorder";
+import { familyStoriesForPanda, localizedEditorial } from "@/features/public-experiences/stories";
 import type { PublicLocale } from "@/lib/locales";
 
 import { PandaFavoriteControl } from "./panda-favorite-control";
@@ -87,7 +88,7 @@ const copy = {
       "elder-brother": "Older brother", "elder-sister": "Older sister", "younger-brother": "Younger brother", "younger-sister": "Younger sister",
       brother: "Brother", sister: "Sister", sibling: "Sibling",
       son: "Son", daughter: "Daughter", child: "Cub",
-      "fathers-father": "Father’s father", "fathers-mother": "Father’s mother", "mothers-father": "Mother’s father", "mothers-mother": "Mother’s mother",
+      "fathers-father": "Father's father", "fathers-mother": "Father's mother", "mothers-father": "Mother's father", "mothers-mother": "Mother's mother",
     },
     life: (name: string) => `${name}’s life`,
     lifeSoFar: (name: string) => `${name}’s life so far`,
@@ -208,6 +209,7 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
   const morePhotos = profile.photos.filter((photo) => photo !== cover);
   const focus = pick && cover && (!pick.photoId || cover.id === pick.photoId) ? pick.focus : null;
   const home = profile.home;
+  const stories = familyStoriesForPanda(profile.id);
   const stop = locale === "zh" ? "。" : ". ";
   const homeLine = profile.status !== "alive" ? null : !home ? t.noHome : home.countryOnly ? t.livesIn(home.name) : t.livesAt(home.name);
   // Each sentence keeps its own mark: a settled home says nothing about the sex.
@@ -281,15 +283,20 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
           </div>
         </section>
 
-        {profile.relatives.length ? (
+        {profile.relatives.length || stories.length ? (
           <section className={`${styles.section} ${styles.split}`} aria-labelledby="panda-family-title">
             <div>
               <h2 id="panda-family-title">{t.family(name)}</h2>
               {profile.inFamilyTree ? (
                 <Link href={`/${locale}/families?view=lineage&focus=${profile.slug}` as Route} className={page.solid}>{t.tree}</Link>
               ) : null}
+              {stories.map((story) => (
+                <Link key={story.id} href={`/${locale}/families/${story.slug}` as Route} className={styles.story}>
+                  {localizedEditorial(story.localized_content, locale).title}
+                </Link>
+              ))}
             </div>
-            <Family relatives={profile.relatives} locale={locale} t={t} />
+            {profile.relatives.length ? <Family relatives={profile.relatives} locale={locale} t={t} /> : null}
           </section>
         ) : null}
 

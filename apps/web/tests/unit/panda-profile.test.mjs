@@ -31,7 +31,7 @@ const PLACES = [
   place("chengdu", "成都大熊猫繁育研究基地", "Chengdu Research Base of Giant Panda Breeding"),
   place("valley", "熊猫谷", "Chengdu Research Base Dujiangyan Field Research Center (Panda Valley)"),
   place("atlanta", "亚特兰大动物园", "Zoo Atlanta", { countryCode: "US", longitude: -84.4 }),
-  place("china", "中国", "China", { placeType: "coarse_location" }),
+  place("china", undefined, "China", { placeType: "coarse_location" }),
 ];
 const stay = (placeId, startOn, endOn, extra = {}) => ({
   residencyId: `${placeId}-${startOn}`, pandaId: "id-me", placeId, residencyType: "primary",
@@ -56,6 +56,13 @@ test("a home whose first day is not known is still where the panda lives", () =>
   assert.equal(profile.home.name, "成都大熊猫繁育研究基地");
   assert.equal(profile.home.timeZone, "Asia/Shanghai");
   assert.deepEqual(steps(profile), [["birth", "2022-06-16", null, false], ["lives", null, "成都大熊猫繁育研究基地", true]]);
+});
+
+test("a home known only by its country is named in both languages", () => {
+  const input = { facts: [fact("life_status", "alive")], residencies: [stay("china", "2023-11-08")] };
+  const { name, countryOnly, timeZone, slug } = build(input).home;
+  assert.deepEqual({ name, countryOnly, timeZone, slug }, { name: "中国", countryOnly: true, timeZone: null, slug: null });
+  assert.equal(build({ ...input, locale: "en" }).home.name, "China");
 });
 
 test("a move is told once, by the home it leads to", () => {
