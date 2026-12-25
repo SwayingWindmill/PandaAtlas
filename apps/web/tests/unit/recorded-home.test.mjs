@@ -46,10 +46,20 @@ test("a place is found under the other names that records use for it", () => {
   assert.equal(recordedHome(panda(fact("local.current_location", { facility: "China Conservation Center" })), PLACES, "en").slug, null);
 });
 
-test("a name nobody wrote in this language is left out", () => {
+test("a name nobody wrote in this language is shown as it was written", () => {
   const unknown = panda(fact("local.current_location", { facility: "Xiangshi Zoo" }));
-  assert.equal(recordedHome(unknown, PLACES, "zh"), null);
+  assert.equal(recordedHome(unknown, PLACES, "zh").name, "Xiangshi Zoo");
   assert.equal(recordedHome(unknown, PLACES, "en").name, "Xiangshi Zoo");
+  assert.equal(recordedHome(panda(fact("local.current_location", { facility: "Panda House" })), PLACES, "en"), null);
+});
+
+test("a panda that has left or moved since is not shown at the old place", () => {
+  const seen = fact("local.observed_location_2025_08_01", { facility: "Beijing Zoo" });
+  assert.equal(recordedHome(panda(seen, fact("local.returned_to_sichuan_2025", { from: "Beijing Zoo" })), PLACES, "en"), null);
+  assert.equal(recordedHome(panda(seen, fact("local.returned_2024", { from: "Beijing Zoo", date: "2024-05-01" })), PLACES, "en").slug, "beijing-zoo");
+  const moved = recordedHome(panda(seen, fact("local.moved_to_chengdu", { to: "Chengdu Research Base", date: "2025-11-06" }, "provisional")), PLACES, "en");
+  assert.deepEqual([moved.slug, moved.seenOn, moved.doubt], ["chengdu-research-base", "2025-11-06", "provisional"]);
+  assert.equal(recordedHome(panda(seen, fact("local.moved_to_chengdu", { to: "Chengdu Research Base", date: "2020-11-06" })), PLACES, "en").slug, "beijing-zoo");
 });
 
 test("an unchecked hint is no record, and a dispute marks the rest", () => {

@@ -33,6 +33,8 @@ const copy = {
     livesAt: (place: string) => `住在${place}。`,
     mates: (names: string) => `和${names}同一天生日。`,
     credit: (name: string) => `摄影 ${name}`,
+    failed: "它今天的情况没读出来。",
+    retry: "再试一次",
   },
   en: {
     ask: "Which panda is yours?",
@@ -48,6 +50,8 @@ const copy = {
     livesAt: (place: string) => `Lives at ${place}.`,
     mates: (names: string) => `Shares a birthday with ${names}.`,
     credit: (name: string) => `Photo: ${name}`,
+    failed: "How it is today did not load.",
+    retry: "Try again",
   },
 } as const;
 
@@ -58,7 +62,7 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
   const [notice, setNotice] = useState<{ text: string; visible: boolean } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const chosen = useMyPandaCard({ locale, picks, onLost: (name) => setNotice({ text: t.lost(name), visible: true }) });
+  const { panda: chosen, failed, retry } = useMyPandaCard({ locale, picks, onLost: (name) => setNotice({ text: t.lost(name), visible: true }) });
   const showingMine = chosen !== null && !changing;
   const panda = showingMine ? chosen : picks[selected]!;
   const alive = panda.status === "alive";
@@ -125,6 +129,7 @@ export function MyPandaHero({ locale, picks, pickOfTheDay }: { locale: PublicLoc
         <div className={styles.heroPanda}>
           <p className={styles.heroName} data-long={panda.name.length > 4 ? "" : undefined}>{panda.name}</p>
           {line ? <p className={styles.heroLine}>{line}</p> : null}
+          {showingMine && failed ? <p role="alert" className={styles.heroLine}>{t.failed} <button type="button" className={page.quiet} onClick={retry}>{t.retry}</button></p> : null}
           <PandaToday
             locale={locale}
             status={panda.status}

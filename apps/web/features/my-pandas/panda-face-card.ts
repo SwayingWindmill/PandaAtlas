@@ -10,7 +10,7 @@ export interface PandaFaceCard {
   name: string;
   photo: string | null;
   focus: PhotoFocus | null;
-  /** Null for a panda that is not known to be alive. */
+  /** Only given when asked for, and only for a panda known to be alive. */
   birthDate: string | null;
 }
 

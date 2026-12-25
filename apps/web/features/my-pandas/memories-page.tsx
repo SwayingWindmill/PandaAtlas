@@ -3,7 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 import { StatusRegion } from "@/components/ui/status-region";
@@ -74,6 +74,8 @@ export function MemoriesPage({ locale, pandas, places }: { locale: PublicLocale;
   const pandaById = useMemo(() => new Map(pandas.map((item) => [item.id, item])), [pandas]);
   const placeById = useMemo(() => new Map(places.map((item) => [item.id, item])), [places]);
   const removeCheckin = useMutation(fanMutationOptions.removeCheckin());
+  const visitsHeading = useRef<HTMLHeadingElement>(null);
+  const seenHeading = useRef<HTMLHeadingElement>(null);
   const removeSeenPanda = useMutation(fanMutationOptions.removeSeenPanda());
 
   return (
@@ -91,7 +93,7 @@ export function MemoriesPage({ locale, pandas, places }: { locale: PublicLocale;
     >
       <StatusRegion message={removeCheckin.isError || removeSeenPanda.isError ? t.failed : null} />
       <section aria-labelledby="visits-title">
-        <h2 id="visits-title">{t.visits}</h2>
+        <h2 id="visits-title" ref={visitsHeading} tabIndex={-1}>{t.visits}</h2>
         {checkins.data?.length ? (
           <ul className={styles.records}>
             {[...checkins.data].sort((left, right) => latestFirst(left.visitedOn, right.visitedOn)).map((visit) => (
@@ -102,7 +104,7 @@ export function MemoriesPage({ locale, pandas, places }: { locale: PublicLocale;
                 missing={t.noPlace}
                 t={t}
                 busy={removeCheckin.isPending && removeCheckin.variables === visit.checkinId}
-                onRemove={() => removeCheckin.mutate(visit.checkinId)}
+                onRemove={() => removeCheckin.mutate(visit.checkinId, { onSuccess: () => visitsHeading.current?.focus() })}
               >
                 {visit.note ? <p>{visit.note}</p> : null}
               </Entry>
@@ -111,7 +113,7 @@ export function MemoriesPage({ locale, pandas, places }: { locale: PublicLocale;
         ) : <Empty text={t.noVisits} href={`/${locale}/map`} action={t.places} />}
       </section>
       <section aria-labelledby="seen-title">
-        <h2 id="seen-title">{t.seen}</h2>
+        <h2 id="seen-title" ref={seenHeading} tabIndex={-1}>{t.seen}</h2>
         {seenPandas.data?.length ? (
           <ul className={styles.records}>
             {[...seenPandas.data].sort((left, right) => latestFirst(left.seenOn, right.seenOn)).map((record) => {
@@ -124,7 +126,7 @@ export function MemoriesPage({ locale, pandas, places }: { locale: PublicLocale;
                   missing={t.noPanda}
                   t={t}
                   busy={removeSeenPanda.isPending && removeSeenPanda.variables === record.pandaId}
-                  onRemove={() => removeSeenPanda.mutate(record.pandaId)}
+                  onRemove={() => removeSeenPanda.mutate(record.pandaId, { onSuccess: () => seenHeading.current?.focus() })}
                 >
                   {place ? <p>{t.seenAt(place.name)}</p> : null}
                   {record.note ? <p>{record.note}</p> : null}

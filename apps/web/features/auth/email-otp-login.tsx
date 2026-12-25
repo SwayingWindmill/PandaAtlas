@@ -14,7 +14,7 @@ import { StatusRegion } from "@/components/ui/status-region";
 import { ApiRequestError, requestJson } from "@/lib/api/request";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-const SAFE_APP_PATH = /^\/(zh|en)\/(?:(?:pandas|places|institutions)\/[a-z0-9-]+|contribute|games\/(?:guess|daily)|me(?:\/(?:feed|inbox|collections|memories|submissions(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})?))?)$/;
+const SAFE_APP_PATH = /^\/(zh|en)\/(?:(?:pandas|places|institutions)\/[a-z0-9-]+|contribute|games\/(?:guess|daily)|me(?:\/(?:passport|feed|inbox|collections|memories|game-history|panda-book|submissions(?:\/[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})?))?)$/;
 
 function safeNextPath(value: string | null): string {
   const fallback = "/zh/me";

@@ -9,7 +9,7 @@ import type { PublicLocale } from "@/lib/locales";
 
 /** The card, or null when the panda is no longer published. */
 async function fetchPandaCard(slug: string, locale: PublicLocale): Promise<PandaCard | null> {
-  const response = await fetch(`/api/my-panda/${encodeURIComponent(slug)}?locale=${locale}`);
+  const response = await fetch(`/api/my-panda/${encodeURIComponent(slug)}?locale=${locale}`, { credentials: "omit" });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`Panda card ${slug}: ${response.status}`);
   return response.json() as Promise<PandaCard>;
@@ -42,14 +42,14 @@ function rememberedCard(mine: MyPanda, locale: PublicLocale): PandaCard {
   };
 }
 
-/** The visitor's panda as it is published now, or null when none is chosen. */
+/** The visitor's panda as it is published now, or null when none is chosen. `failed` means that only its name is known. */
 export function useMyPandaCard({ locale, picks = [], onLost }: {
   locale: PublicLocale;
   /** Cards the page already has. */
   picks?: PandaCard[];
   /** The chosen panda is no longer published, and the choice is cleared. */
   onLost: (name: string) => void;
-}): PandaCard | null {
+}): { panda: PandaCard | null; failed: boolean; retry: () => void } {
   const mine = useMyPanda();
   const pick = mine ? picks.find((item) => item.slug === mine.slug) : undefined;
   const query = useQuery({
@@ -71,5 +71,9 @@ export function useMyPandaCard({ locale, picks = [], onLost }: {
     if (JSON.stringify(fresh) !== JSON.stringify(mine)) saveMyPanda(fresh);
   }, [mine, published]);
 
-  return mine ? published ?? rememberedCard(mine, locale) : null;
+  return {
+    panda: mine ? published ?? rememberedCard(mine, locale) : null,
+    failed: Boolean(mine) && !published && query.isError && !query.isFetching,
+    retry: () => void query.refetch(),
+  };
 }

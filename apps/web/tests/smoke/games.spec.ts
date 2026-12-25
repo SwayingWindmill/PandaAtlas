@@ -66,7 +66,7 @@ test("plays Daily Panda: a wrong guess reveals a clue, the right one gives the a
   await expect(page.getByRole("heading", { level: 3, name: "猜对了！用了 2 次。" })).toBeVisible();
 });
 
-test("saves a finished Daily Panda to the pandas I know", async ({ page }) => {
+test("saves a finished Daily Panda to the account", async ({ page }) => {
   test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
   await signIn(page);
   const saved: unknown[] = [];
@@ -78,9 +78,8 @@ test("saves a finished Daily Panda to the pandas I know", async ({ page }) => {
   await page.goto("/zh/games/daily");
   await page.getByPlaceholder("输入熊猫名字").fill("喜伦");
   await page.getByRole("option", { name: /喜伦/ }).click();
-  await page.getByRole("button", { name: "存到我的熊猫" }).click();
+  await page.getByRole("button", { name: "存到账号" }).click();
 
-  await expect(page.locator("p", { hasText: "已经存到你认识的熊猫里。" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "看看我认识的熊猫" })).toHaveAttribute("href", "/zh/me#known");
+  await expect(page.locator("p", { hasText: "存好了。App 的“我的图鉴”里也能看到。" })).toBeVisible();
   expect(saved).toEqual([{ guessPandaIds: [XI_LUN_ID] }]);
 });

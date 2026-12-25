@@ -2,15 +2,25 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { HOME_PICKS } from "@/features/home/home-picks";
 import { MAX_FACES, type PandaFaceCard } from "@/features/my-pandas/panda-face-card";
-import { loadPickPhoto } from "@/features/profile/load-panda-profile";
+import { loadPandaRecord, loadPickPhoto } from "@/features/profile/load-panda-profile";
 import { loadV2PandaCovers, loadV2PublicPandaList } from "@/features/public-content/public-v2";
+import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
 import { fullDate } from "@/lib/my-panda/panda-day";
 
 export const dynamic = "force-dynamic";
 
+/** The birthday of a living panda. Many are only in the panda's own record, which the list does not have. */
+async function birthdayOf(panda: { id: string; status: string; birth_date: string | null }): Promise<string | null> {
+  const listed = fullDate(panda.birth_date);
+  if (panda.status === "deceased" || (panda.status === "alive" && listed)) return panda.status === "alive" ? listed : null;
+  const record = await loadPandaRecord(panda.id);
+  return record && pandaStatus(record) === "alive" ? fullDate(textFact(record, BIRTH_DATE_FIELD_KEYS)) : null;
+}
+
 /** Name, face and birthday of the pandas a visitor keeps, in the order asked. Those no longer published are left out. */
 export async function GET(request: NextRequest) {
   const ids = [...new Set((request.nextUrl.searchParams.get("ids") ?? "").split(","))].filter((id) => /^[a-z0-9-]{1,120}$/u.test(id));
+  const withBirthdays = request.nextUrl.searchParams.get("birthdays") === "1";
   const locale = request.nextUrl.searchParams.get("locale") === "en" ? "en" : "zh";
   if (!ids.length || ids.length > MAX_FACES) return NextResponse.json({ code: "faces.invalid" }, { status: 400 });
   try {
@@ -30,8 +40,7 @@ export async function GET(request: NextRequest) {
         name: locale === "zh" ? panda.name_zh : panda.name_en ?? panda.name_zh,
         photo: (picked ?? covers.get(panda.id))?.url ?? null,
         focus: picked || !pick?.photoId ? pick?.focus ?? null : null,
-        // Only a panda published as alive has a next birthday.
-        birthDate: panda.status === "alive" ? fullDate(panda.birth_date) : null,
+        birthDate: withBirthdays ? await birthdayOf(panda) : null,
       };
     }));
     return NextResponse.json({ faces }, { headers: { "Cache-Control": "private, max-age=300" } });

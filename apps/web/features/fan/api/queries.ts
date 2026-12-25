@@ -9,13 +9,13 @@ import {
   getDailyPanda,
   getGuessQuestion,
   getInbox,
-  getPandaBook,
   getSeenPanda,
   getSubmission,
   guessDailyPanda,
   listCheckins,
   listCollections,
   listFavorites,
+  listGameAttempts,
   listNotificationPreferences,
   listSeenPandas,
   listSubmissions,
@@ -42,7 +42,7 @@ export const fanKeys = {
   seenPanda: (pandaId: string) => ["fan", "seen-pandas", pandaId] as const,
   checkins: ["fan", "checkins"] as const,
   collections: ["fan", "collections"] as const,
-  pandaBook: ["fan", "panda-book"] as const,
+  gameAttempts: ["fan", "game-attempts"] as const,
   inbox: ["fan", "inbox"] as const,
   preferences: ["fan", "preferences"] as const,
   submissions: ["fan", "submissions"] as const,
@@ -56,7 +56,7 @@ export const seenPandaQueryOptions = (pandaId: string) =>
   queryOptions({ queryKey: fanKeys.seenPanda(pandaId), queryFn: () => getSeenPanda(pandaId) });
 export const checkinsQueryOptions = queryOptions({ queryKey: fanKeys.checkins, queryFn: listCheckins });
 export const collectionsQueryOptions = queryOptions({ queryKey: fanKeys.collections, queryFn: listCollections });
-export const pandaBookQueryOptions = queryOptions({ queryKey: fanKeys.pandaBook, queryFn: getPandaBook });
+export const gameAttemptsQueryOptions = queryOptions({ queryKey: fanKeys.gameAttempts, queryFn: listGameAttempts });
 export const inboxQueryOptions = queryOptions({ queryKey: fanKeys.inbox, queryFn: getInbox });
 export const preferencesQueryOptions = queryOptions({ queryKey: fanKeys.preferences, queryFn: listNotificationPreferences });
 export const submissionsQueryOptions = queryOptions({ queryKey: fanKeys.submissions, queryFn: listSubmissions });
@@ -114,11 +114,10 @@ export const fanMutationOptions = {
   }),
   saveGameAttempt: () => mutationOptions({
     mutationFn: saveGameAttempt,
-    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.pandaBook),
+    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.gameAttempts),
   }),
   saveDailyPandaResult: () => mutationOptions({
     mutationFn: saveDailyPandaResult,
-    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.pandaBook),
   }),
   submitContribution: () => mutationOptions({
     mutationFn: submitContribution,

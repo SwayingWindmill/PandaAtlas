@@ -111,11 +111,10 @@ const copy = {
     correctStatus: "正确",
     incorrectStatus: "错误",
     newClue: (text: string) => `已解锁新线索：${text}`,
-    save: "存到我的熊猫",
+    save: "存到账号",
     saving: "正在存…",
-    saved: "已经存到你认识的熊猫里。",
+    saved: "存好了。App 的“我的图鉴”里也能看到。",
     saveError: "没存上，再试一次。",
-    pandaBook: "看看我认识的熊猫",
   },
   en: {
     loading: "Getting today's panda ready…",
@@ -154,11 +153,10 @@ const copy = {
     correctStatus: "Correct",
     incorrectStatus: "Incorrect",
     newClue: (text: string) => `New clue unlocked: ${text}`,
-    save: "Save to my pandas",
+    save: "Save to my account",
     saving: "Saving…",
-    saved: "Saved to the pandas you know.",
+    saved: "Saved. You can also see it in the app, in your panda book.",
     saveError: "Not saved. Try again.",
-    pandaBook: "See the pandas I know",
   },
 } as const;
 
@@ -428,8 +426,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
             </div>
             {saveState === "saved" ? (
               <p className="mt-4 text-sm font-semibold text-[var(--accent)]">
-                {t.saved}{" "}
-                <Link href={`/${locale}/me#known` as Route} className="underline underline-offset-4">{t.pandaBook}</Link>
+                {t.saved}
               </p>
             ) : null}
             {saveState === "error" ? <p className="mt-3 text-sm">{t.saveError}</p> : null}

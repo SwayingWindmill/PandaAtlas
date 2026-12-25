@@ -48,6 +48,10 @@
   place-items: center;
 }
 
+.mine .failure {
+  margin-top: 0.875rem;
+}
+
 .mine h1 {
   margin-left: -0.03em;
   font-size: clamp(3.25rem, 8vw, 7.5rem);

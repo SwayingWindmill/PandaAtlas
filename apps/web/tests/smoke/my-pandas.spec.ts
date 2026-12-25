@@ -77,6 +77,7 @@ test("faces named right and pandas looked at come from this browser", async ({ p
   await expect(recent.getByRole("link", { name: "Mei Xiang" })).toHaveAttribute("href", "/en/pandas/mei-xiang");
   await page.getByRole("button", { name: "Clear" }).click();
   await expect(recent).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Looked at lately" })).toBeFocused();
 
   await page.goto("/en/pandas/xi-lun");
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), RECENT_KEY)).toContain(XI_LUN);
@@ -92,6 +93,35 @@ test("favorites and pandas seen in person come from the account", async ({ page 
   await page.goto("/zh/me");
   await expect(page.getByRole("list", { name: "收藏的熊猫" }).getByRole("link", { name: /喜伦.*生日/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "见过的熊猫" }).getByRole("link", { name: /美香.*2025年10月2日/ })).toBeVisible();
+});
+
+test("only faces named right count as known, and a failed read says so", async ({ page }) => {
+  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+  const attempt = (selectedPandaId: string, correct: boolean) => ({ attemptId: selectedPandaId, questionId: "q", selectedPandaId, correct, attemptedAt: "2026-07-18T00:00:00.000Z" });
+  await mockAccount(page, { "game-attempts": [attempt(XI_LUN, true), attempt(await pandaId(page, "mei-xiang"), false)] });
+  await page.goto("/zh/me");
+  const known = page.getByRole("list", { name: "认识的熊猫" });
+  await expect(known.getByRole("link", { name: "喜伦" })).toBeVisible();
+  await expect(known.getByRole("link")).toHaveCount(1);
+  await expect(page.getByText("已经认识 1 只了。")).toBeVisible();
+
+  await page.route("**/api/engagement/game-attempts", (route) => route.fulfill({ status: 503, json: {} }));
+  await page.reload();
+  await expect(page.getByText("账号里存的脸暂时读不出来。")).toBeVisible();
+  await expect(page.getByText("认对一张脸，那只熊猫就会到这里来。")).toHaveCount(0);
+});
+
+test("the panda stays on top when its card cannot be read", async ({ page }) => {
+  await mockAccount(page, null);
+  await page.addInitScript(() => localStorage.setItem("zhipanda:my-panda:v1", JSON.stringify({ slug: "xi-lun", nameZh: "喜伦", nameEn: "Xi Lun", photo: null, focus: null })));
+  let broken = true;
+  await page.route("**/api/my-panda/**", (route) => broken ? route.fulfill({ status: 503, json: {} }) : route.continue());
+  await page.goto("/zh/me");
+  await expect(page.getByRole("heading", { level: 1, name: "我的喜伦" })).toBeVisible();
+  await expect(page.getByText("它今天的情况没读出来。")).toBeVisible({ timeout: 15_000 });
+  broken = false;
+  await page.getByRole("button", { name: "再试一次" }).click();
+  await expect(page.getByRole("main").getByText(/^第 [\d,]+ 天$/)).toBeVisible();
 });
 
 test("a collection takes pandas in and gives them back", async ({ page }) => {

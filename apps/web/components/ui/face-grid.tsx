@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { PandaFace } from "@/components/ui/panda-face";
@@ -8,8 +8,8 @@ import type { PhotoFocus } from "@/lib/my-panda/my-panda-store";
 
 import styles from "./face-grid.module.css";
 
-export function FaceGrid({ children, label, testId }: { children: ReactNode; label?: string; testId?: string }) {
-  return <ul className={styles.grid} aria-label={label} data-testid={testId}>{children}</ul>;
+export function FaceGrid({ children, label, testId, ref }: { children: ReactNode; label?: string; testId?: string; ref?: Ref<HTMLUListElement> }) {
+  return <ul ref={ref} className={styles.grid} aria-label={label} data-testid={testId}>{children}</ul>;
 }
 
 /** One panda in the grid: its face and name, and what the page has to say about it. */

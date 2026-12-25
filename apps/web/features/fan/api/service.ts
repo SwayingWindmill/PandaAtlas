@@ -18,7 +18,9 @@ import type {
   FanSession,
   Favorite,
   FavoriteList,
+  GameAttempt,
   GameAttemptInput,
+  GameAttemptList,
   GuessAnswer,
   GuessQuestion,
   NotificationBulkRead,
@@ -26,7 +28,6 @@ import type {
   NotificationMessage,
   NotificationPreference,
   NotificationPreferenceInput,
-  PandaBook,
   SavedGameAttempt,
   SeenPanda,
   SeenPandaInput,
@@ -107,8 +108,8 @@ export function saveGameAttempt(attempt: GameAttemptInput): Promise<SavedGameAtt
   return requestJson("/api/engagement/game-attempts", { method: "POST", body: JSON.stringify(attempt) });
 }
 
-export function getPandaBook(): Promise<PandaBook> {
-  return requestJson("/api/engagement/panda-book");
+export async function listGameAttempts(): Promise<GameAttempt[]> {
+  return (await requestJson<GameAttemptList>("/api/engagement/game-attempts")).items;
 }
 
 // The response also carries the evaluated result; the caller already has it from playing.

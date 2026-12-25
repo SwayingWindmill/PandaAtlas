@@ -3,16 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Route } from "next";
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 
 import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { FaceGrid, FaceItem } from "@/components/ui/face-grid";
 import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
 import { PandaIcon } from "@/components/ui/panda-icon";
-import { favoritesQueryOptions, pandaBookQueryOptions, seenPandasQueryOptions } from "@/features/fan/api/queries";
+import { favoritesQueryOptions, gameAttemptsQueryOptions, seenPandasQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession, type PrivateReadStatus } from "@/features/fan/api/session";
-import { dueFaces, FACE_MEMORY_KEY, parseFaceMemory } from "@/features/games/face-memory";
+import { dueFaces, FACE_MEMORY_KEY, parseFaceMemory, readFaceMemory } from "@/features/games/face-memory";
 import { PandaToday } from "@/features/my-panda/panda-today";
 import { useMyPandaCard } from "@/features/my-panda/use-my-panda-card";
 import { byNextBirthday, MAX_FACES } from "@/features/my-pandas/panda-face-card";
@@ -62,6 +62,10 @@ const copy = {
     unavailable: "收藏和见过的熊猫暂时读不出来。",
     retry: "再试一次",
     links: "我的其他页面",
+    todayFailed: "它今天的情况没读出来。",
+    knownFailed: "账号里存的脸暂时读不出来。",
+    reading: "正在读取……",
+    cleared: "清空了。",
   },
   en: {
     title: "My Pandas",
@@ -99,6 +103,10 @@ const copy = {
     unavailable: "Your favorites and the pandas you have seen cannot be read right now.",
     retry: "Try again",
     links: "My other pages",
+    todayFailed: "How it is today did not load.",
+    knownFailed: "The faces kept in your account cannot be read right now.",
+    reading: "Loading…",
+    cleared: "Cleared.",
   },
 } as const;
 
@@ -113,13 +121,14 @@ function readFaces(): string | null {
   try {
     return window.localStorage.getItem(FACE_MEMORY_KEY);
   } catch {
-    return null;
+    // Storage is blocked: what was learnt on this visit is still known.
+    return JSON.stringify(readFaceMemory());
   }
 }
 
 function Mine({ locale, t }: { locale: PublicLocale; t: Copy }) {
   const [lost, setLost] = useState<string | null>(null);
-  const panda = useMyPandaCard({ locale, onLost: setLost });
+  const { panda, failed, retry } = useMyPandaCard({ locale, onLost: setLost });
   // The page comes from a server that cannot know the choice, so it says nothing about it until the browser does.
   const ready = useNow() !== null;
   const home = panda?.status !== "alive" ? null : panda.placeName ? t.livesAt(panda.placeName) : panda.lastRecordLine;
@@ -139,6 +148,7 @@ function Mine({ locale, t }: { locale: PublicLocale; t: Copy }) {
         {panda ? (
           <>
             {home ? <p className={styles.lead}>{home}</p> : null}
+            {failed ? <Failure message={t.todayFailed} t={t} onRetry={retry} /> : null}
             <PandaToday
               locale={locale}
               status={panda.status}
@@ -178,14 +188,22 @@ function Faces({ ids, locale, t, label, byBirthday = false, note }: {
   const [shown, setShown] = useState(MAX_FACES);
   const now = useNow();
   // Sorting needs every panda; otherwise only those on the page are asked for.
-  const { faces, loading, failed, retry } = useFaces(byBirthday ? ids : ids.slice(0, shown), locale);
+  const { faces, loading, failed, retry } = useFaces(byBirthday ? ids : ids.slice(0, shown), locale, { birthdays: byBirthday });
+  const grid = useRef<HTMLUListElement>(null);
+  const firstNew = useRef<number | null>(null);
+  // The keyboard goes on from the first of the new faces, also when the button has gone.
+  useEffect(() => {
+    if (firstNew.current === null || loading) return;
+    grid.current?.querySelectorAll<HTMLElement>("li > a")[firstNew.current]?.focus();
+    firstNew.current = null;
+  }, [loading, shown]);
   const sorted = byBirthday && now
     ? byNextBirthday(faces, visitorDay(now))
     : faces.map((face) => ({ ...face, days: null }));
 
   return (
     <>
-      <FaceGrid label={label}>
+      <FaceGrid label={label} ref={grid}>
         {sorted.slice(0, shown).map((face) => (
           <FaceItem
             key={face.id}
@@ -200,8 +218,19 @@ function Faces({ ids, locale, t, label, byBirthday = false, note }: {
       </FaceGrid>
       {loading ? <p role="status">{t.loading}</p> : null}
       {failed ? <Failure message={t.failed} t={t} onRetry={retry} /> : null}
-      {ids.length > shown && !loading ? (
-        <button type="button" className={page.quiet} onClick={() => setShown(shown + MAX_FACES)}>{t.more}</button>
+      {ids.length > shown ? (
+        <button
+          type="button"
+          className={page.quiet}
+          aria-disabled={loading}
+          onClick={() => {
+            if (loading) return;
+            firstNew.current = Math.min(shown, faces.length);
+            setShown(shown + MAX_FACES);
+          }}
+        >
+          {t.more}
+        </button>
       ) : null}
     </>
   );
@@ -216,12 +245,12 @@ function Failure({ message, t, onRetry }: { message: string; t: Copy; onRetry: (
   );
 }
 
-function Section({ id, title, lead, action, children }: { id: string; title: string; lead?: string | null; action?: ReactNode; children?: ReactNode }) {
+function Section({ id, title, lead, action, headingRef, children }: { id: string; title: string; lead?: string | null; action?: ReactNode; headingRef?: Ref<HTMLHeadingElement>; children?: ReactNode }) {
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
       <header>
         <div>
-          <h2 id={`${id}-title`}>{title}</h2>
+          <h2 id={`${id}-title`} ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{title}</h2>
           {lead ? <p className={styles.lead}>{lead}</p> : null}
         </div>
         {action}
@@ -231,24 +260,33 @@ function Section({ id, title, lead, action, children }: { id: string; title: str
   );
 }
 
-function Known({ bookIds, locale, t }: { bookIds: string[]; locale: PublicLocale; t: Copy }) {
+/** The faces a visitor can put a name to: those of this browser, and those named right in the rounds the account keeps. */
+function Known({ status, named, onRetry, locale, t }: {
+  status: PrivateReadStatus;
+  named: string[];
+  onRetry: () => void;
+  locale: PublicLocale;
+  t: Copy;
+}) {
   const raw = useSyncExternalStore(subscribeToStorage, readFaces, () => null);
   const memory = useMemo(() => parseFaceMemory(raw), [raw]);
   const now = useNow();
-  const ids = [...new Set([...[...memory.known].reverse(), ...bookIds])];
+  const ids = [...new Set([...[...memory.known].reverse(), ...named])];
   const due = now ? dueFaces(memory, locale, visitorDay(now)).length : 0;
+  const unread = status === "loading" || status === "blocked" || status === "unavailable";
 
   return (
     <Section
       id="known"
       title={t.known}
-      lead={due ? t.due(due) : ids.length ? t.knownCount(ids.length) : t.knownNone}
+      lead={due ? t.due(due) : ids.length ? t.knownCount(ids.length) : unread ? null : t.knownNone}
       action={(
         <Link href={`/${locale}/games/guess` as Route} className={due ? page.primary : page.solid}>
           {due ? <><PandaIcon name="again" />{t.again}</> : t.play}
         </Link>
       )}
     >
+      {status === "blocked" || status === "unavailable" ? <Failure message={t.knownFailed} t={t} onRetry={onRetry} /> : null}
       {ids.length ? <Faces ids={ids} locale={locale} t={t} label={t.known} /> : null}
     </Section>
   );
@@ -267,7 +305,7 @@ function Kept({ status, favoriteIds, seen, onRetry, locale, t }: {
   locale: PublicLocale;
   t: Copy;
 }) {
-  if (status === "loading") return null;
+  if (status === "loading") return <Section id="favorites" title={t.favorites}><p role="status">{t.reading}</p></Section>;
   if (status === "signed-out") {
     return (
       <Section
@@ -313,14 +351,29 @@ function Kept({ status, favoriteIds, seen, onRetry, locale, t }: {
 
 function Recent({ locale, t }: { locale: PublicLocale; t: Copy }) {
   const ids = useRecentPandas();
-  if (!ids.length) return null;
+  const [cleared, setCleared] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  if (!ids.length && !cleared) return null;
   return (
     <Section
       id="recent"
       title={t.recent}
-      action={<button type="button" className={page.quiet} onClick={clearRecentPandas}>{t.clear}</button>}
+      headingRef={heading}
+      action={ids.length ? (
+        <button
+          type="button"
+          className={page.quiet}
+          onClick={() => {
+            clearRecentPandas();
+            setCleared(true);
+            heading.current?.focus();
+          }}
+        >
+          {t.clear}
+        </button>
+      ) : null}
     >
-      <Faces ids={ids} locale={locale} t={t} label={t.recent} />
+      {ids.length ? <Faces ids={ids} locale={locale} t={t} label={t.recent} /> : <p role="status">{t.cleared}</p>}
     </Section>
   );
 }
@@ -332,21 +385,28 @@ export function MePage({ locale, links }: { locale: PublicLocale; links: Array<{
   const enabled = engagement && session.status === "ready";
   const favorites = useQuery({ ...favoritesQueryOptions, enabled });
   const seen = useQuery({ ...seenPandasQueryOptions, enabled });
-  const book = useQuery({ ...pandaBookQueryOptions, enabled });
+  const attempts = useQuery({ ...gameAttemptsQueryOptions, enabled });
+  const retry = (...reads: Array<{ isError: boolean; refetch: () => unknown }>) => () => {
+    if (session.status !== "ready") return session.refetch();
+    for (const read of reads) if (read.isError) void read.refetch();
+  };
 
   return (
     <div className={`${page.page} ${styles.page}`}>
       <Mine locale={locale} t={t} />
-      <Known bookIds={book.data?.items.map((item) => item.pandaId) ?? []} locale={locale} t={t} />
+      <Known
+        status={engagement ? privateReadStatus(session.status, attempts) : "signed-out"}
+        named={attempts.data?.filter((attempt) => attempt.correct).map((attempt) => attempt.selectedPandaId) ?? []}
+        onRetry={retry(attempts)}
+        locale={locale}
+        t={t}
+      />
       {engagement ? (
         <Kept
           status={privateReadStatus(session.status, favorites, seen)}
           favoriteIds={favorites.data?.map((item) => item.pandaId) ?? []}
           seen={seen.data ?? []}
-          onRetry={() => {
-            if (session.status !== "ready") return session.refetch();
-            for (const read of [favorites, seen]) if (read.isError) void read.refetch();
-          }}
+          onRetry={retry(favorites, seen)}
           locale={locale}
           t={t}
         />

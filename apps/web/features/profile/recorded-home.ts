@@ -24,6 +24,7 @@ const PLACE_ALIASES: Readonly<Record<string, string>> = {
   "ccrcgp wolong geng da base": "ccrcgp-wolong-shenshuping-base",
   "ccrcgp gengda shenshuping base": "ccrcgp-wolong-shenshuping-base",
   "chengdu research base": "chengdu-research-base",
+  "china conservation and research center for the giant panda, dujiangyan base": "ccrcgp-dujiangyan-base",
   "zoo negara": "zoo-negara",
   "crbgpb panda valley": "chengdu-panda-valley",
   "sun island giant panda hall": "sun-island-panda-pavilion",
@@ -70,32 +71,56 @@ function findPlace(written: string, places: readonly V2Place[]): V2Place | undef
   return undefined;
 }
 
-/** The newest record of where a panda lives, among those that have a name in this language. */
+interface PlaceRecord {
+  written: string;
+  seenOn: string | null;
+  fact: V2Panda["facts"][number];
+}
+
+function placeRecord(fact: V2Panda["facts"][number], nameKeys: readonly string[]): PlaceRecord[] {
+  if (typeof fact.value !== "object" || fact.value === null || Array.isArray(fact.value)) return [];
+  const value = fact.value as Record<string, unknown>;
+  const written = nameKeys.map((key) => value[key]).find((item) => typeof item === "string" && item.trim());
+  // "Panda House" could be anywhere.
+  if (typeof written !== "string" || plain(written) === "panda house") return [];
+  return [{ written, seenOn: recordedDay(fact.fieldKey, value), fact }];
+}
+
+const recordDay = (record: PlaceRecord) => record.seenOn ?? record.fact.lastVerifiedOn;
+const latestFirst = (left: PlaceRecord, right: PlaceRecord) => recordDay(right).localeCompare(recordDay(left));
+
+/** The newest record of where a panda lives, or null when there is none or the panda has left there since. */
 export function recordedHome(panda: V2Panda, places: readonly V2Place[], locale: PublicLocale): RecordedHome | null {
   const facts = panda.facts.filter((fact) => LOCATION_KEY.test(fact.fieldKey) && !UNCHECKED_KEY.test(fact.fieldKey));
-  // A disputed record comes without its value, so it can only cast doubt on the others.
-  const disputed = facts.some((fact) => fact.status === "disputed");
-  const records = facts.flatMap((fact) => {
-    if (typeof fact.value !== "object" || fact.value === null || Array.isArray(fact.value)) return [];
-    const value = fact.value as Record<string, unknown>;
-    const written = NAME_KEYS.map((key) => value[key]).find((item) => typeof item === "string" && item.trim());
-    return typeof written === "string" ? [{ written, seenOn: recordedDay(fact.fieldKey, value), status: fact.status, checkedOn: fact.lastVerifiedOn }] : [];
-  }).sort((left, right) => (right.seenOn ?? right.checkedOn).localeCompare(left.seenOn ?? left.checkedOn));
-  const newest = records[0];
-  if (!newest) return null;
+  const seen = facts.flatMap((fact) => placeRecord(fact, NAME_KEYS)).sort(latestFirst)[0];
+  if (!seen) return null;
+
+  // A move after that day says more than the record does.
+  const moved = panda.facts
+    .filter((fact) => fact.fieldKey.startsWith("local.moved_to_"))
+    .flatMap((fact) => placeRecord(fact, ["facility", "to", "destination"]))
+    .filter((record) => record.seenOn && record.seenOn > recordDay(seen))
+    .sort(latestFirst)[0];
+  const newest = moved ?? seen;
+  const left = panda.facts.some((fact) => fact.status === "confirmed"
+    && /^local\.(?:returned_|departed_|relocation)/u.test(fact.fieldKey)
+    && placeRecord(fact, ["from", "origin"]).some((record) => plain(record.written) === plain(newest.written)
+      && (record.seenOn === null || record.seenOn.length === 4 || record.seenOn >= recordDay(newest))));
+  if (left) return null;
 
   const place = findPlace(newest.written, places);
-  const placeName = place && (locale === "zh" ? place.nameZh ?? place.nameEn : place.nameEn ?? place.nameZh);
-  // Some Chinese names have an English remark behind them.
-  const name = placeName
+  // Without a name in this language the one that was written down has to do, as with the names of pandas.
+  const name = (place && (locale === "zh" ? place.nameZh ?? place.nameEn : place.nameEn ?? place.nameZh))
+    // Some Chinese names have an English remark behind them.
     ?? textInLocale(newest.written, locale)?.replace(/（[\w\s]+）$/u, "")
-    ?? (locale === "zh" ? ZOO_ZH[plain(newest.written)] : null);
-  if (!name || name === "Panda House") return null;
+    ?? (locale === "zh" ? ZOO_ZH[plain(newest.written)] : null)
+    ?? newest.written.split(/\s+\/\s+/u)[0]!;
   return {
     slug: place?.slug ?? null,
     name,
     seenOn: newest.seenOn,
-    doubt: disputed ? "disputed" : newest.status === "provisional" ? "provisional" : null,
+    // A disputed record comes without its value, so it can only cast doubt on the others.
+    doubt: facts.some((fact) => fact.status === "disputed") ? "disputed" : newest.fact.status === "provisional" ? "provisional" : null,
   };
 }
 

@@ -11,12 +11,12 @@ interface CollectionsPageProps {
 
 const metadataCopy = {
   zh: {
-    title: "收藏与合集 | 吱熊猫",
-    description: "整理你喜欢的熊猫，建立自己的私人熊猫合集。",
+    title: "我的合集 | 吱熊猫",
+    description: "把收藏的熊猫分成几组。只有你自己看得到。",
   },
   en: {
-    title: "Favorites & collections | ZhiPanda",
-    description: "Organize the pandas you love into private personal collections.",
+    title: "My collections | ZhiPanda",
+    description: "Sort your favorites into groups. Only you can see them.",
   },
 } as const;
 

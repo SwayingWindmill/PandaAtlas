@@ -12,12 +12,12 @@ interface MemoriesPageProps {
 
 const metadataCopy = {
   zh: {
-    title: "足迹与见过 | 吱熊猫",
-    description: "查看你去过的熊猫地点和亲眼见过的熊猫。",
+    title: "去过和见过 | 吱熊猫",
+    description: "你去过的熊猫的家，还有亲眼见过的熊猫。",
   },
   en: {
-    title: "Visits & pandas I've seen | ZhiPanda",
-    description: "Review panda places you've visited and pandas you've seen in person.",
+    title: "Visited and seen | ZhiPanda",
+    description: "The panda homes you have visited and the pandas you have seen in person.",
   },
 } as const;
 
