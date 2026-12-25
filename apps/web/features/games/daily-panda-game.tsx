@@ -111,11 +111,11 @@ const copy = {
     correctStatus: "正确",
     incorrectStatus: "错误",
     newClue: (text: string) => `已解锁新线索：${text}`,
-    save: "收进熊猫图鉴",
-    saving: "正在收进图鉴…",
-    saved: "TA 已经在你的熊猫图鉴里了。",
-    saveError: "暂时没能收进图鉴，请稍后再试。",
-    pandaBook: "打开熊猫图鉴",
+    save: "存到我的熊猫",
+    saving: "正在存…",
+    saved: "已经存到你认识的熊猫里。",
+    saveError: "没存上，再试一次。",
+    pandaBook: "看看我认识的熊猫",
   },
   en: {
     loading: "Getting today's panda ready…",
@@ -154,11 +154,11 @@ const copy = {
     correctStatus: "Correct",
     incorrectStatus: "Incorrect",
     newClue: (text: string) => `New clue unlocked: ${text}`,
-    save: "Add to my panda book",
-    saving: "Adding…",
-    saved: "This panda is in your panda book.",
-    saveError: "This panda could not be added right now. Please try again later.",
-    pandaBook: "Open panda book",
+    save: "Save to my pandas",
+    saving: "Saving…",
+    saved: "Saved to the pandas you know.",
+    saveError: "Not saved. Try again.",
+    pandaBook: "See the pandas I know",
   },
 } as const;
 
@@ -429,7 +429,7 @@ export function DailyPandaGame({ locale, pandas }: { locale: PublicLocale; panda
             {saveState === "saved" ? (
               <p className="mt-4 text-sm font-semibold text-[var(--accent)]">
                 {t.saved}{" "}
-                <Link href={`/${locale}/me/panda-book` as Route} className="underline underline-offset-4">{t.pandaBook}</Link>
+                <Link href={`/${locale}/me#known` as Route} className="underline underline-offset-4">{t.pandaBook}</Link>
               </p>
             ) : null}
             {saveState === "error" ? <p className="mt-3 text-sm">{t.saveError}</p> : null}

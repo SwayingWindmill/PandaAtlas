@@ -8,7 +8,7 @@ import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { StructuredDataScript } from "@/components/structured-data-script";
 import { DoubtMark, type Doubt } from "@/components/ui/doubt-mark";
 import page from "@/components/ui/full-page.module.css";
-import { PandaFace } from "@/components/ui/panda-face";
+import { FaceGrid, FaceItem } from "@/components/ui/face-grid";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { PublicPandaActivity } from "@/features/feed/public-panda-activity";
 import type { ActivityPageData } from "@/features/feed/types";
@@ -23,13 +23,13 @@ import { PandaFavoriteControl } from "./panda-favorite-control";
 import type { BirthDetails, DatePrecision, LifeMoment, PandaProfile, ProfilePhoto, ProfilePlace, Relative } from "./panda-profile";
 import styles from "./panda-profile-page.module.css";
 import { PandaSeenControl } from "./panda-seen-control";
+import { recordedHomeLine } from "./recorded-home";
 import { buildPandaStructuredData } from "./panda-structured-data";
 
 const copy = {
   zh: {
     sex: { female: "雌性", male: "雄性", unknown: null },
     livesAt: (place: string) => `住在${place}`,
-    lastSeenAt: (place: string) => `最近的记录里住在${place}`,
     livesIn: (country: string) => `在${country}，具体住处暂无记录`,
     noHome: "住在哪里暂无记录",
     meaning: (text: string) => `名字的意思是“${text}”`,
@@ -57,6 +57,7 @@ const copy = {
       debut: (place: string | null) => (place ? `在${place}第一次和大家见面` : "第一次和大家见面"),
       death: () => "离世",
       lives: (place: string | null) => `住在${place}`,
+      recorded: (place: string | null) => `记录里住在${place}`,
     },
     now: "现在",
     stillHere: "现在还住在这里",
@@ -73,7 +74,6 @@ const copy = {
   en: {
     sex: { female: "Female", male: "Male", unknown: null },
     livesAt: (place: string) => `Lives at ${place}`,
-    lastSeenAt: (place: string) => `Last recorded at ${place}`,
     livesIn: (country: string) => `In ${country}; the exact home is not on record`,
     noHome: "Its home is not on record",
     meaning: (text: string) => `The name means "${text}"`,
@@ -101,6 +101,7 @@ const copy = {
       debut: (place: string | null) => (place ? `Met the public for the first time at ${place}` : "Met the public for the first time"),
       death: () => "Died",
       lives: (place: string | null) => `Lives at ${place}`,
+      recorded: (place: string | null) => `Recorded at ${place}`,
     },
     now: "Now",
     stillHere: "Still lives here",
@@ -143,20 +144,20 @@ function Credit({ photo, t }: { photo: ProfilePhoto; t: Copy }) {
 
 function Family({ relatives, locale, t }: { relatives: Relative[]; locale: PublicLocale; t: Copy }) {
   return (
-    <ul className={styles.family} data-testid="panda-family">
+    <FaceGrid testId="panda-family">
       {relatives.map((relative) => (
-        <li key={relative.slug}>
-          <Link href={`/${locale}/pandas/${relative.slug}` as Route}>
-            {relative.photo
-              ? <PandaFace src={relative.photo} focus={HOME_PICKS.find((pick) => pick.slug === relative.slug && !pick.photoId)?.focus ?? null} className={styles.face} />
-              : <span className={`${styles.face} ${styles.noFace}`}><ZhiPandaMark className="w-3/5" /></span>}
-            <b>{relative.name}</b>
-            <span>{t.relation[relative.relation]}</span>
-          </Link>
+        <FaceItem
+          key={relative.slug}
+          href={`/${locale}/pandas/${relative.slug}`}
+          name={relative.name}
+          photo={relative.photo}
+          focus={HOME_PICKS.find((pick) => pick.slug === relative.slug && !pick.photoId)?.focus ?? null}
+          note={t.relation[relative.relation]}
+        >
           <DoubtMark doubt={relative.doubt} locale={locale} />
-        </li>
+        </FaceItem>
       ))}
-    </ul>
+    </FaceGrid>
   );
 }
 
@@ -208,13 +209,15 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
   const home = profile.home;
   const stories = familyStoriesForPanda(profile.id);
   const stop = locale === "zh" ? "。" : ". ";
-  const homeLine = profile.status === "unknown" ? home && t.lastSeenAt(home.name)
+  const { lastRecord } = profile;
+  const homeLine = lastRecord ? recordedHomeLine(lastRecord, locale)
+    : profile.status === "unknown" ? home && recordedHomeLine({ name: home.name, seenOn: null }, locale)
     : profile.status === "deceased" ? null
     : !home ? t.noHome : home.countryOnly ? t.livesIn(home.name) : t.livesAt(home.name);
   // Each sentence keeps its own mark: a settled home says nothing about the sex.
   const lines: Array<[string | null, Doubt]> = [
     [t.sex[profile.sex], profile.sexDoubt],
-    [homeLine, home?.doubt ?? null],
+    [homeLine, (home ?? lastRecord)?.doubt ?? null],
     [profile.nicknames.length ? t.nicknames(profile.nicknames) : null, null],
     [profile.nameMeaning && t.meaning(profile.nameMeaning.text), profile.nameMeaning?.doubt ?? null],
   ];
@@ -233,7 +236,7 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
           coverImageUrl: cover?.src ?? null,
         })}
       />
-      <ProfileVisitRecorder stableId={profile.id} slug={profile.slug} />
+      <ProfileVisitRecorder pandaId={profile.id} />
       <main id="main-content" lang={locale === "zh" ? "zh-CN" : "en"} className={page.page} data-testid="panda-profile">
         <section
           className={styles.hero}

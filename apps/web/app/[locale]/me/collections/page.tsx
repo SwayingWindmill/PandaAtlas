@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { FanLibraryPage } from "@/features/my-pandas/fan-library-page";
-import { buildMyPandasViewModel } from "@/features/my-pandas/my-pandas-view-model";
-import { loadV2PublicPandaList } from "@/features/public-content/public-v2";
+import { CollectionsPage } from "@/features/my-pandas/collections-page";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -36,21 +34,14 @@ export async function generateMetadata({ params }: CollectionsPageProps): Promis
   });
 }
 
-export default async function CollectionsPage({ params }: CollectionsPageProps) {
+export default async function CollectionsRoute({ params }: CollectionsPageProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
 
-  const list = await loadV2PublicPandaList();
-  const view = buildMyPandasViewModel(list, locale);
-
   return (
-    <>
-      <main id="main-content" className="bg-[var(--bg)] text-[var(--fg)]">
-        <div className="pa-shell">
-          <FanLibraryPage locale={locale} profiles={view.profiles} />
-        </div>
-      </main>
-    </>
+    <main id="main-content">
+      <CollectionsPage locale={locale} />
+    </main>
   );
 }

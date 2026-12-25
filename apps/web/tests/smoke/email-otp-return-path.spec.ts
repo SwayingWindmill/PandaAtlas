@@ -27,8 +27,6 @@ for (const next of [
   "/en/me",
   "/zh/me/collections",
   "/en/me/memories",
-  "/zh/me/game-history",
-  "/zh/me/panda-book",
   "/en/places/zoo-atlanta",
   "/en/institutions/zoo-atlanta",
   "/zh/pandas/mei-xiang",

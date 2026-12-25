@@ -63,7 +63,6 @@ const {
   loadV2PublicPlaceList,
   v2PandaListEnvelope,
 } = await import("../../features/public-content/public-v2.ts");
-const { buildMyPandasViewModel } = await import("../../features/my-pandas/my-pandas-view-model.ts");
 const { buildInstitutionPageViewModel } = await import("../../features/institutions/institution-page-view-model.ts");
 const { buildPlacePageViewModel } = await import("../../features/places/place-page-view-model.ts");
 const { buildGamePandas } = await import("../../features/games/game-panda.ts");
@@ -398,11 +397,6 @@ test("lightweight loaders produce identical view models and envelopes for zh and
     const { result: institution } = await withMockedV2Fetch(() => loadV2PublicInstitution("smithsonian-national-zoo", locale));
     const { result: place } = await withMockedV2Fetch(() => loadV2PublicPlace("wolong-reserve", locale));
 
-    assert.deepEqual(
-      buildMyPandasViewModel(pandaList, locale),
-      buildMyPandasViewModel(atlas.data, locale),
-    );
-
     const envelope = v2PandaListEnvelope(pandaList, locale);
     assert.deepEqual(envelope.release, atlas.release);
     assert.deepEqual(envelope.delivery, atlas.delivery);
@@ -447,12 +441,11 @@ test("regression guard: lightweight routes do not import loadV2PublicAtlasDatase
   const lightweightRoutes = [
     "app/[locale]/games/random/page.tsx",
     "app/[locale]/me/feed/page.tsx",
-    "app/[locale]/me/game-history/page.tsx",
-    "app/[locale]/me/panda-book/page.tsx",
     "app/[locale]/games/daily/page.tsx",
     "app/[locale]/learn/articles/[slug]/page.tsx",
     "app/[locale]/me/memories/page.tsx",
     "app/[locale]/me/page.tsx",
+    "app/api/panda-faces/route.ts",
     "app/[locale]/me/collections/page.tsx",
     "app/sitemap.ts",
   ];

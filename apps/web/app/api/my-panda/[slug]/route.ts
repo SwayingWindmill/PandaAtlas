@@ -1,10 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { buildPandaCard } from "@/features/my-panda/panda-card";
+import { withPhoto } from "@/features/my-panda/panda-card-photo";
 import { lifeStatusDoubt } from "@/features/profile/panda-profile";
-import { loadPandaRecord } from "@/features/profile/load-panda-profile";
+import { recordedHomeLine } from "@/features/profile/recorded-home";
+import { loadPandaRecord, loadPickPhoto, loadRecordedHome } from "@/features/profile/load-panda-profile";
 import { BIRTH_DATE_FIELD_KEYS, pandaStatus, textFact } from "@/features/public-content/public-v2-hydration";
-import { loadV2PandaCovers, loadV2PublicAtlasDataset, pandaCoverMedia } from "@/features/public-content/public-v2";
+import { loadV2PandaCovers, loadV2PublicAtlasDataset } from "@/features/public-content/public-v2";
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +22,13 @@ export async function GET(request: NextRequest, { params }: MyPandaRouteContext)
     const listed = data.pandas.find((item) => item.id === record?.pandaId);
     if (!record || !listed) return NextResponse.json({ code: "panda.notFound" }, { status: 404 });
     const panda = { ...listed, status: pandaStatus(record), birth_date: textFact(record, BIRTH_DATE_FIELD_KEYS) };
-    const cover = (await loadV2PandaCovers([panda.id])).get(panda.id);
     const card = buildPandaCard(panda, data, locale);
+    const [photo, recorded] = await Promise.all([
+      loadPickPhoto(panda.slug).then(async (photo) => photo ?? (await loadV2PandaCovers([panda.id])).get(panda.id)),
+      card.status === "alive" && !card.placeName ? loadRecordedHome(slug, locale) : null,
+    ]);
     return NextResponse.json(
-      { ...card, statusDoubt: lifeStatusDoubt(record), photo: cover ? pandaCoverMedia(cover, card.name, locale) : null },
+      { ...withPhoto(card, photo, locale), statusDoubt: lifeStatusDoubt(record), lastRecordLine: recorded && !recorded.doubt ? recordedHomeLine(recorded, locale) : null },
       { headers: { "Cache-Control": "public, max-age=300, stale-while-revalidate=3600" } },
     );
   } catch {

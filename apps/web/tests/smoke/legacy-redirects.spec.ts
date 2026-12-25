@@ -18,6 +18,8 @@ const LEGACY_REDIRECTS: Array<[legacy: string, acceptLanguage: string, destinati
   ["/zh/my-pandas", ENGLISH, "/zh/me"],
   ["/en/my-pandas", CHINESE, "/en/me"],
   ["/zh/me/passport", ENGLISH, "/zh/me"],
+  ["/zh/me/panda-book", ENGLISH, "/zh/me"],
+  ["/en/me/game-history", CHINESE, "/en/me"],
   ["/en/me/passport", CHINESE, "/en/me"],
   ["/map?mode=individual&focus=mei-xiang", ENGLISH, "/en/map?mode=individual&focus=mei-xiang"],
   ["/global-distribution?mode=individual&focus=mei-xiang", ENGLISH, "/en/map?mode=individual&focus=mei-xiang"],

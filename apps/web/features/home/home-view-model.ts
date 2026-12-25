@@ -1,7 +1,7 @@
 import { birthdaysByDay, type Birthdays } from "@/features/birthdays/birthdays";
 import { buildPandaCard, pandaName, type PandaCard } from "@/features/my-panda/panda-card";
+import { withPhoto } from "@/features/my-panda/panda-card-photo";
 import type { PublicAtlasDataset } from "@/features/public-content/public-release";
-import { pandaCoverMedia } from "@/features/public-content/public-v2";
 import { fullDate, localDay } from "@/lib/my-panda/panda-day";
 import type { PublicLocale } from "@/lib/locales";
 import type { PandaDetail } from "@/lib/types";
@@ -60,19 +60,11 @@ export function buildHomeViewModel(
   const day = localDay(now, "Asia/Shanghai") / 86_400_000;
   const picks = homePickCandidates(dataset.pandas).flatMap((panda) => {
     const asset = photos.get(panda.id);
-    const card = buildPandaCard(panda, dataset, locale);
-    const photo = asset ? pandaCoverMedia(asset, card.name, locale) : null;
-    if (!photo) return [];
-    const pick = HOME_PICKS.find((item) => item.slug === panda.slug);
+    const card = withPhoto(buildPandaCard(panda, dataset, locale), asset, locale);
+    if (!card.photo) return [];
     // Commercial use of Pandapia photos is not confirmed yet (issue #961), so none stands in for a pick.
-    if (!pick && /pandapia/i.test(photo.credit ?? "")) return [];
-    return [{
-      ...card,
-      photo,
-      focus: pick?.focus ?? null,
-      ground: pick?.ground ?? null,
-      city: pick && pick.placeSlug === card.placeSlug ? pick.city[locale] : card.city,
-    }];
+    const curated = HOME_PICKS.some((pick) => pick.slug === panda.slug);
+    return curated || !/pandapia/i.test(card.photo.credit ?? "") ? [card] : [];
   }).slice(0, PICK_COUNT);
   if (!picks.length) throw new Error("The home page needs at least one living panda with a photo.");
 

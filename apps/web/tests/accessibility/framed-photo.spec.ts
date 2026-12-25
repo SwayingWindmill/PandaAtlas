@@ -82,42 +82,6 @@ test.describe("FramedPhoto forced-colors and fallback accessibility", () => {
     await assertNativeImagesOnlyInMain(page);
   });
 
-  test("Panda Book renders native img elements with non-empty alt under forcedColors: active", async ({ page }) => {
-    test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
-    await page.emulateMedia({ forcedColors: "active" });
-    await page.route("**/api/identity/session", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ accountId: "11111111-1111-1111-1111-111111111111", aal: "aal1", capabilities: [] }),
-      });
-    });
-    await page.route("**/api/engagement/panda-book", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          publishedCount: 3,
-          knownCount: 1,
-          items: [
-            {
-              pandaId: XI_LUN_ID,
-              firstGame: "daily_panda",
-              firstMetAt: "2026-10-22T02:00:00.000Z",
-              lastMetAt: "2026-10-22T02:00:00.000Z",
-              timesMet: 1,
-            },
-          ],
-        }),
-      });
-    });
-
-    await page.goto("/en/me/panda-book");
-    const img = page.locator("main img").first();
-    await expect(img).toBeVisible();
-    await assertNativeImagesOnlyInMain(page);
-  });
-
   test("The face game shows localized error fallback on broken image and clears it on next question", async ({ page }) => {
     let questionCount = 0;
 

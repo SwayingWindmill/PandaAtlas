@@ -16,9 +16,7 @@ import {
   listCheckins,
   listCollections,
   listFavorites,
-  listGameAttempts,
   listNotificationPreferences,
-  listPassportEntries,
   listSeenPandas,
   listSubmissions,
   markAllNotificationsRead,
@@ -44,9 +42,7 @@ export const fanKeys = {
   seenPanda: (pandaId: string) => ["fan", "seen-pandas", pandaId] as const,
   checkins: ["fan", "checkins"] as const,
   collections: ["fan", "collections"] as const,
-  gameAttempts: ["fan", "game-attempts"] as const,
   pandaBook: ["fan", "panda-book"] as const,
-  passport: ["fan", "passport"] as const,
   inbox: ["fan", "inbox"] as const,
   preferences: ["fan", "preferences"] as const,
   submissions: ["fan", "submissions"] as const,
@@ -60,9 +56,7 @@ export const seenPandaQueryOptions = (pandaId: string) =>
   queryOptions({ queryKey: fanKeys.seenPanda(pandaId), queryFn: () => getSeenPanda(pandaId) });
 export const checkinsQueryOptions = queryOptions({ queryKey: fanKeys.checkins, queryFn: listCheckins });
 export const collectionsQueryOptions = queryOptions({ queryKey: fanKeys.collections, queryFn: listCollections });
-export const gameAttemptsQueryOptions = queryOptions({ queryKey: fanKeys.gameAttempts, queryFn: listGameAttempts });
 export const pandaBookQueryOptions = queryOptions({ queryKey: fanKeys.pandaBook, queryFn: getPandaBook });
-export const passportQueryOptions = queryOptions({ queryKey: fanKeys.passport, queryFn: listPassportEntries });
 export const inboxQueryOptions = queryOptions({ queryKey: fanKeys.inbox, queryFn: getInbox });
 export const preferencesQueryOptions = queryOptions({ queryKey: fanKeys.preferences, queryFn: listNotificationPreferences });
 export const submissionsQueryOptions = queryOptions({ queryKey: fanKeys.submissions, queryFn: listSubmissions });
@@ -76,13 +70,12 @@ function invalidate(client: QueryClient, ...queryKeys: ReadonlyArray<readonly un
 export const fanMutationOptions = {
   setFavorite: () => mutationOptions({
     mutationFn: ({ pandaId, favorite }: { pandaId: string; favorite: boolean }) => setFavorite(pandaId, favorite),
-    // The control shows the new state at once; the passport, which also counts contributions, refetches.
+    // The control shows the new state at once.
     onSuccess: (saved, { pandaId, favorite }, _result, { client }) => {
       client.setQueryData<Favorite[]>(fanKeys.favorites, (current = []) => {
         const others = current.filter((entry) => entry.pandaId !== pandaId);
         return favorite && saved.favoritedAt ? [...others, { pandaId, favoritedAt: saved.favoritedAt }] : others;
       });
-      return invalidate(client, fanKeys.passport);
     },
   }),
   saveSeenPanda: () => mutationOptions({
@@ -121,7 +114,7 @@ export const fanMutationOptions = {
   }),
   saveGameAttempt: () => mutationOptions({
     mutationFn: saveGameAttempt,
-    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.gameAttempts, fanKeys.pandaBook),
+    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.pandaBook),
   }),
   saveDailyPandaResult: () => mutationOptions({
     mutationFn: saveDailyPandaResult,
@@ -129,7 +122,7 @@ export const fanMutationOptions = {
   }),
   submitContribution: () => mutationOptions({
     mutationFn: submitContribution,
-    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.submissions, fanKeys.passport),
+    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.submissions),
   }),
   // The API returns the changed message or preference; the cache takes that representation.
   markNotificationRead: () => mutationOptions({

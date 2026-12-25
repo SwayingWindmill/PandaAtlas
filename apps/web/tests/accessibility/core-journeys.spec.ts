@@ -931,10 +931,8 @@ test("/auth/login exposes one main#main-content landmark and matching language a
 });
 
 for (const fanRoute of [
-  { path: "/zh/me/memories", heading: "足迹与见过" },
-  { path: "/zh/me/panda-book", heading: "熊猫图鉴" },
-  { path: "/zh/me/game-history", heading: "认脸记录" },
-  { path: "/zh/me/collections", heading: "收藏与合集" },
+  { path: "/zh/me/memories", heading: "去过和见过" },
+  { path: "/zh/me/collections", heading: "我的合集" },
 ]) {
   test(`${fanRoute.path} renders a persistent h1 in loading, signed-out, error, and ready states`, async ({ page }, testInfo) => {
     test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
@@ -981,11 +979,7 @@ for (const fanRoute of [
       });
     });
     await page.route("**/api/engagement/**", async (route) => {
-      const url = route.request().url();
-      const body = url.includes("panda-book")
-        ? JSON.stringify({ knownCount: 0, publishedCount: 10, items: [] })
-        : JSON.stringify({ items: [] });
-      await route.fulfill({ status: 200, contentType: "application/json", body });
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [] }) });
     });
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: fanRoute.heading })).toBeVisible();

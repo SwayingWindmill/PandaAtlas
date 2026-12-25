@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { FanMemoriesPage } from "@/features/my-pandas/fan-memories-page";
+import { MemoriesPage } from "@/features/my-pandas/memories-page";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: MemoriesPageProps): Promise<M
   });
 }
 
-export default async function MemoriesPage({ params }: MemoriesPageProps) {
+export default async function MemoriesRoute({ params }: MemoriesPageProps) {
   const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
@@ -58,12 +58,8 @@ export default async function MemoriesPage({ params }: MemoriesPageProps) {
   }));
 
   return (
-    <>
-      <main id="main-content" className="bg-[var(--bg)] text-[var(--fg)]">
-        <div className="pa-shell">
-          <FanMemoriesPage locale={locale} pandas={pandas} places={places} />
-        </div>
-      </main>
-    </>
+    <main id="main-content">
+      <MemoriesPage locale={locale} pandas={pandas} places={places} />
+    </main>
   );
 }

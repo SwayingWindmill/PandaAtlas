@@ -1,141 +1,142 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { isDeployedFeatureEnabled } from "../fixtures/deployment-features";
 
 const engagementEnabled = isDeployedFeatureEnabled("engagement");
+const XI_LUN = "00000000-0000-4000-8000-000000000101";
+const RECENT_KEY = "panda-atlas:profile-preferences";
 
-const PREFERENCES_KEY = "panda-atlas:profile-preferences";
-const LEGACY_KEY = "panda-atlas:saved-profiles";
-
-async function mockSignedOutPassport(page: import("@playwright/test").Page) {
-  await page.route("**/api/engagement/passport", async (route) => {
-    await route.fulfill({ status: 401, contentType: "application/json", body: '{"detail":"Authentication required"}' });
+async function mockAccount(page: Page, reads: Record<string, unknown[]> | null) {
+  await page.route("**/api/identity/session", (route) => reads
+    ? route.fulfill({ json: { accountId: "11111111-1111-1111-1111-111111111111", aal: "aal1", capabilities: [] } })
+    : route.fulfill({ status: 401, json: { detail: "Authentication required" } }));
+  await page.route("**/api/engagement/**", (route) => {
+    const read = new URL(route.request().url()).pathname.split("/").at(-1)!;
+    return route.fulfill({ json: { items: reads?.[read] ?? [] } });
   });
 }
 
-test("serves My Pandas as the personal hub", async ({ page }) => {
-  await mockSignedOutPassport(page);
+async function pandaId(page: Page, slug: string): Promise<string> {
+  const response = await page.request.get(`/api/panda-faces?ids=${slug}&locale=en`);
+  return ((await response.json()) as { faces: Array<{ id: string }> }).faces[0]!.id;
+}
+
+test("without a panda or an account the page says how to begin", async ({ page }) => {
+  await mockAccount(page, null);
   await page.goto("/zh/me");
-  await expect(page.getByRole("heading", { level: 1, name: "我的熊猫" })).toBeVisible();
-  const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: "我的熊猫", exact: true })).toHaveAttribute("href", "/zh/me");
-  await expect(header.getByText("收藏动态", { exact: true })).toHaveCount(0);
-  await expect(header.getByText("通知", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "打开我的通知" })).toHaveAttribute("href", "/zh/me/inbox");
-  await expect(page.getByRole("link", { name: "收藏动态", exact: true })).toHaveAttribute("href", "/zh/me/feed");
-  await expect(page.getByRole("link", { name: "通知", exact: true })).toHaveAttribute("href", "/zh/me/inbox");
-  await expect(page.getByRole("heading", { level: 2, name: "护照与最近浏览使用不同存储边界" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "熊猫护照" })).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "我的熊猫" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "选一只熊猫" })).toHaveAttribute("href", "/zh");
+  await expect(main.getByRole("link", { name: "去认脸" })).toHaveAttribute("href", "/zh/games/guess");
   if (engagementEnabled) {
-    await expect(page.getByRole("link", { name: "使用邮箱验证码登录" })).toHaveAttribute("href", "/auth/login?next=%2Fzh%2Fme");
-  } else {
-    await expect(page.getByText("熊猫护照尚未在此环境启用。最近浏览仍只保存在当前浏览器。")).toBeVisible();
+    await expect(main.getByRole("link", { name: "登录" })).toHaveAttribute("href", "/auth/login?next=%2Fzh%2Fme");
   }
+  await expect(main.getByRole("heading", { name: "最近看过" })).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.zhipanda.com/zh/me");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await expect(page.locator('meta[property="og:title"]')).toHaveCount(0);
-  await expect(page.locator('meta[name="application-name"]')).toHaveAttribute("content", "吱熊猫 ZhiPanda");
 });
 
-test("deletes legacy anonymous saves without converting them", async ({ page }) => {
-  await mockSignedOutPassport(page);
-  await page.addInitScript(({ legacyKey, preferencesKey }) => {
-    localStorage.setItem(legacyKey, JSON.stringify(["mei-xiang", "bao-li"]));
-    localStorage.setItem(preferencesKey, JSON.stringify({
-      version: 1,
-      saved: [{ id: "legacy-saved-id", at: "2026-07-18T00:00:00.000Z" }],
-      recent: [],
-    }));
-  }, { legacyKey: LEGACY_KEY, preferencesKey: PREFERENCES_KEY });
-
-  await page.goto("/zh/me");
-  if (engagementEnabled) {
-    await expect(page.getByRole("link", { name: "使用邮箱验证码登录" })).toBeVisible();
-  } else {
-    await expect(page.getByText("熊猫护照尚未在此环境启用。最近浏览仍只保存在当前浏览器。")).toBeVisible();
-  }
-  const stored = await page.evaluate(({ preferencesKey, legacyKey }) => ({
-    preferences: JSON.parse(localStorage.getItem(preferencesKey) ?? "null"),
-    legacy: localStorage.getItem(legacyKey),
-  }), { preferencesKey: PREFERENCES_KEY, legacyKey: LEGACY_KEY });
-  expect(stored.legacy).toBeNull();
-  expect(stored.preferences).toEqual({ version: 2, recent: [] });
-  expect("saved" in stored.preferences).toBe(false);
-  await expect(page.getByTestId("passport-section")).not.toContainText("美香");
-  await expect(page.getByText("旧的匿名浏览器收藏不会自动并入账号收藏、护照或邮件许可。")).toBeVisible();
-});
-
-test("renders private Passport and local recent history", async ({ page }) => {
-  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
-  await page.route("**/api/identity/session", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ accountId: "11111111-1111-1111-1111-111111111111", aal: "aal1", capabilities: [] }),
-    });
-  });
-  await page.route("**/api/engagement/passport", async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        entries: [{
-          pandaId: "stable-panda-mei-xiang",
-          relationshipState: "active",
-          firstFollowedAt: "2026-07-18T00:00:00.000Z",
-          contributionCount: 2,
-        }],
-      }),
-    });
-  });
-  await page.addInitScript((preferencesKey) => {
-    localStorage.setItem(preferencesKey, JSON.stringify({
-      version: 1,
-      saved: [],
-      recent: [{ id: "stable-panda-mei-xiang", at: "2026-07-20T00:00:00.000Z" }],
-    }));
-  }, PREFERENCES_KEY);
-
+test("the chosen panda stands on top with its day", async ({ page }) => {
+  await mockAccount(page, null);
+  await page.goto("/en/pandas/xi-lun");
+  // The button answers once the page's script has loaded.
+  await expect(async () => {
+    const choose = page.getByRole("button", { name: "Make this my panda" });
+    if (await choose.isVisible()) await choose.click();
+    await expect(page.getByRole("button", { name: "My panda", exact: true })).toBeVisible({ timeout: 500 });
+  }).toPass();
   await page.goto("/en/me");
-  await expect(page.getByTestId("passport-section")).toContainText("Favorited");
-  await expect(page.getByTestId("passport-section")).toContainText("First favorited");
-  await expect(page.getByTestId("passport-section")).toContainText("Contributions: 2");
-  await expect(page.getByTestId("recent-pandas-section")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "My Xi Lun" })).toBeVisible();
+  await expect(page.getByRole("main").getByText(/^Day [\d,]+$/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Meet Xi Lun" })).toHaveAttribute("href", "/en/pandas/xi-lun");
 });
 
-test("signed-out Favorite goes directly to OTP without creating a legacy follow intent", async ({ page }) => {
+test("a chosen panda that is no longer published makes room for another", async ({ page }) => {
+  await mockAccount(page, null);
+  await page.addInitScript(() => localStorage.setItem("zhipanda:my-panda:v1", JSON.stringify({ slug: "gone", nameZh: "不在了", nameEn: "Gone", photo: null, focus: null })));
+  await page.goto("/en/me");
+  await expect(page.getByText("We no longer have a page for Gone. Choose another panda.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "My Pandas" })).toBeVisible();
+});
+
+test("faces named right and pandas looked at come from this browser", async ({ page }) => {
+  await mockAccount(page, null);
+  await page.goto("/en/me");
+  await page.evaluate(({ id, key }) => {
+    localStorage.setItem("zhipanda:faces:v1", JSON.stringify({
+      known: [id],
+      missed: [{ locale: "en", due: 0, question: { questionId: "q", imageUrl: "/x.png", options: [] } }],
+    }));
+    localStorage.setItem(key, JSON.stringify({ version: 1, saved: [], recent: [{ id: "mei-xiang", at: "2026-07-20T00:00:00.000Z" }] }));
+  }, { id: XI_LUN, key: RECENT_KEY });
+  await page.reload();
+  await expect(page.getByRole("list", { name: "Pandas I know" }).getByRole("link", { name: "Xi Lun" })).toHaveAttribute("href", "/en/pandas/xi-lun");
+  await expect(page.getByText("One face you missed is waiting for another try.")).toBeVisible();
+
+  const recent = page.getByRole("list", { name: "Looked at lately" });
+  await expect(recent.getByRole("link", { name: "Mei Xiang" })).toHaveAttribute("href", "/en/pandas/mei-xiang");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(recent).toHaveCount(0);
+
+  await page.goto("/en/pandas/xi-lun");
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), RECENT_KEY)).toContain(XI_LUN);
+});
+
+test("favorites and pandas seen in person come from the account", async ({ page }) => {
   test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
-  let legacyIntentRequests = 0;
-  await page.route("**/api/identity/session", async (route) => {
-    await route.fulfill({ status: 401, contentType: "application/json", body: '{"detail":"Authentication required"}' });
+  const meiXiang = await pandaId(page, "mei-xiang");
+  await mockAccount(page, {
+    favorites: [{ pandaId: XI_LUN, favoritedAt: "2026-07-18T00:00:00.000Z" }],
+    "seen-pandas": [{ seenId: "s", pandaId: meiXiang, seenOn: "2025-10-02" }],
   });
-  await page.route("**/api/engagement/follow-intents", async (route) => {
-    legacyIntentRequests += 1;
-    await route.abort();
-  });
-
-  await page.goto("/en/pandas/mei-xiang");
-  const follow = page.getByRole("button", { name: "Favorite Mei Xiang" });
-  await expect(follow).toBeVisible();
-  await follow.click();
-  await expect(page).toHaveURL(/\/auth\/login\?next=%2Fen%2Fpandas%2Fmei-xiang$/);
-  expect(legacyIntentRequests).toBe(0);
+  await page.goto("/zh/me");
+  await expect(page.getByRole("list", { name: "收藏的熊猫" }).getByRole("link", { name: /喜伦.*生日/ })).toBeVisible();
+  await expect(page.getByRole("list", { name: "见过的熊猫" }).getByRole("link", { name: /美香.*2025年10月2日/ })).toBeVisible();
 });
 
-test("reflows at 320 CSS pixels with private Passport", async ({ page }) => {
-  await mockSignedOutPassport(page);
+test("a collection takes pandas in and gives them back", async ({ page }) => {
+  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+  const collection = { collectionId: "c1", name: "成都想见的", pandaIds: [] as string[], createdAt: "", updatedAt: "" };
+  await mockAccount(page, { favorites: [{ pandaId: XI_LUN, favoritedAt: "2026-07-18T00:00:00.000Z" }], collections: [collection] });
+  await page.route(`**/api/engagement/collections/c1/**`, (route) => {
+    collection.pandaIds = route.request().method() === "DELETE" ? [] : [XI_LUN];
+    return route.fulfill({ json: collection });
+  });
+  await page.goto("/zh/me/collections");
+  await expect(page.getByText("这个合集还是空的。")).toBeVisible();
+  await page.getByText("放进熊猫").click();
+  await page.getByRole("button", { name: "把喜伦放进成都想见的" }).click();
+  await expect(page.getByRole("list", { name: "成都想见的" }).getByRole("link", { name: "喜伦" })).toBeVisible();
+  await page.getByRole("button", { name: "把喜伦从成都想见的里拿出来" }).click();
+  await expect(page.getByText("这个合集还是空的。")).toBeVisible();
+});
+
+test("the faces endpoint refuses a request without usable IDs", async ({ request }) => {
+  expect((await request.get("/api/panda-faces?ids=")).status()).toBe(400);
+  expect((await request.get(`/api/panda-faces?ids=${Array.from({ length: 25 }, (_, index) => `p${index}`).join(",")}`)).status()).toBe(400);
+  expect(await (await request.get("/api/panda-faces?ids=nobody")).json()).toEqual({ faces: [] });
+});
+
+test("signed-out Favorite goes directly to OTP", async ({ page }) => {
+  test.skip(!engagementEnabled, "The deployed Web build intentionally disables Engagement UI.");
+  await mockAccount(page, null);
+  await page.goto("/en/pandas/mei-xiang");
+  await page.getByRole("button", { name: "Favorite Mei Xiang" }).click();
+  await expect(page).toHaveURL(/\/auth\/login\?next=%2Fen%2Fpandas%2Fmei-xiang$/);
+});
+
+test("reflows at 320 CSS pixels", async ({ page }) => {
+  await mockAccount(page, null);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/zh/me");
-  const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-  expect(hasOverflow).toBe(false);
-  await expect(page.getByTestId("passport-section")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("keeps privacy disclosure and archive navigation", async ({ page }) => {
+  test("says why nothing is there", async ({ page }) => {
     await page.goto("/en/me");
-    await expect(page.getByRole("heading", { level: 2, name: "JavaScript is required to read local records" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Browse all panda profiles" }).last()).toHaveAttribute("href", "/en/pandas");
+    await expect(page.locator("main noscript p")).toHaveText("This page needs JavaScript.");
   });
 });

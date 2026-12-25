@@ -55,12 +55,12 @@ const copy = {
     tomorrow: (names: string) => `${names}明天会再来，看你记住没有。`,
     results: "这一轮的脸",
     again: "再来五张",
-    save: "收进我的图鉴",
-    saving: "正在收…",
-    saved: "收好了",
+    save: "存到我的熊猫",
+    saving: "正在存…",
+    saved: "存好了",
     saveFailed: "没存上，再试一次",
-    book: "打开图鉴",
-    savedBefore: "刚才认的脸已经收进你的图鉴。",
+    book: "看看我认识的熊猫",
+    savedBefore: "刚才认的脸已经存到“我的熊猫”。",
     dailyTitle: "不看照片，也能猜",
     dailyBody: "每天一只神秘熊猫。猜错一次，多给一条线索，一共六次机会。",
     daily: "猜今天的熊猫",
@@ -92,12 +92,12 @@ const copy = {
     tomorrow: (names: string) => `Back tomorrow to see if you remember: ${names}.`,
     results: "The faces in this round",
     again: "Five more",
-    save: "Add to my panda book",
-    saving: "Adding…",
-    saved: "Added",
+    save: "Save to my pandas",
+    saving: "Saving…",
+    saved: "Saved",
     saveFailed: "Not saved. Try again",
-    book: "Open my panda book",
-    savedBefore: "The faces you just named are in your panda book.",
+    book: "See the pandas I know",
+    savedBefore: "The faces you just named are saved to your pandas.",
     dailyTitle: "Guess without a photo",
     dailyBody: "One mystery panda a day. Each wrong guess gives you another clue, and you have six guesses.",
     daily: "Guess today's panda",
@@ -328,7 +328,7 @@ function FaceResult({ locale, log, knownCount, headingRef, onAgain }: {
       <div className={styles.actions}>
         <button type="button" className={page.primary} onClick={onAgain}><PandaIcon name="again" />{t.again}</button>
         {!isEngagementUiEnabled() ? null : saveState === "saved" ? (
-          <Link href={`/${locale}/me/panda-book` as Route} className={page.quiet}>{t.book}</Link>
+          <Link href={`/${locale}/me#known` as Route} className={page.quiet}>{t.book}</Link>
         ) : (
           <button
             type="button"

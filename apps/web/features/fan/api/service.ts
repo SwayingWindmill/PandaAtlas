@@ -18,9 +18,7 @@ import type {
   FanSession,
   Favorite,
   FavoriteList,
-  GameAttempt,
   GameAttemptInput,
-  GameAttemptList,
   GuessAnswer,
   GuessQuestion,
   NotificationBulkRead,
@@ -29,7 +27,6 @@ import type {
   NotificationPreference,
   NotificationPreferenceInput,
   PandaBook,
-  PassportEntry,
   SavedGameAttempt,
   SeenPanda,
   SeenPandaInput,
@@ -106,10 +103,6 @@ export function setCollectionMembership(collectionId: string, pandaId: string, m
   });
 }
 
-export async function listGameAttempts(): Promise<GameAttempt[]> {
-  return (await requestJson<GameAttemptList>("/api/engagement/game-attempts")).items;
-}
-
 export function saveGameAttempt(attempt: GameAttemptInput): Promise<SavedGameAttempt> {
   return requestJson("/api/engagement/game-attempts", { method: "POST", body: JSON.stringify(attempt) });
 }
@@ -121,10 +114,6 @@ export function getPandaBook(): Promise<PandaBook> {
 // The response also carries the evaluated result; the caller already has it from playing.
 export function saveDailyPandaResult(guessPandaIds: string[]): Promise<{ saved: boolean }> {
   return requestJson("/api/engagement/daily-panda-results", { method: "POST", body: JSON.stringify({ guessPandaIds }) });
-}
-
-export async function listPassportEntries(): Promise<PassportEntry[]> {
-  return (await requestJson<{ entries: PassportEntry[] }>("/api/engagement/passport")).entries;
 }
 
 export function getInbox(): Promise<NotificationInbox> {
