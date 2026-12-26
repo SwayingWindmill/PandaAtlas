@@ -1,11 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import { queryOptions } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
 import { queryClient } from "@/lib/query-client";
 
-// Queries started in the same frame share one API request, up to the endpoint's limit.
+// The endpoint's limit for one request.
 const BATCH = 50;
 const COVER_STALE_TIME = 300_000;
 const MAX_CACHED_COVERS = 800;
@@ -133,4 +133,30 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
 
   if (toPersist.size > 0) await saveOfflineCovers(toPersist);
   return covers;
+}
+
+let asking: { ids: Set<string>; answer: Promise<Map<string, string | null>> } | null = null;
+
+/** Covers asked for in the same frame go in one request. */
+function coverOf(pandaId: string): Promise<string | null> {
+  if (!asking) {
+    const ids = new Set<string>();
+    const answer = new Promise((resolve) => setTimeout(resolve, 16)).then(() => {
+      asking = null;
+      return loadPandaCovers([...ids]);
+    });
+    asking = { ids, answer };
+  }
+  asking.ids.add(pandaId);
+  return asking.answer.then((covers) => covers.get(pandaId) ?? null);
+}
+
+export function pandaCoverQueryOptions(pandaId: string) {
+  return queryOptions({
+    queryKey: ["public", "panda-cover", pandaId],
+    queryFn: () => coverOf(pandaId),
+    staleTime: COVER_STALE_TIME,
+    networkMode: "always",
+    retry: false,
+  });
 }

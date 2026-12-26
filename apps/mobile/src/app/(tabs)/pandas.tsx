@@ -11,10 +11,9 @@ import { Note, Title } from "@/components/words";
 import { useFollowed } from "@/features/engagement/favorites";
 import { useKnownFaces } from "@/features/faces/known";
 import { useNow } from "@/features/my-panda/store";
-import { Names } from "@/features/pandas/names";
 import { aboutOf, pandaIndexQueryOptions } from "@/features/pandas/pandas";
-import { Shelf } from "@/features/portraits/shelf";
-import { type Panda, ageOf, byAge, byHome, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
+import { PhotoWall } from "@/features/portraits/photo-wall";
+import { type Panda, ageOf, byAge, byHome, rosterQueryOptions } from "@/features/roster/roster";
 
 const WAYS = [
   { value: "age", label: "按年纪" },
@@ -24,41 +23,33 @@ const WAYS = [
 ] as const;
 type Way = (typeof WAYS)[number]["value"];
 
-const open = ({ slug }: { slug: string }) => router.push({ pathname: "/pandas/[slug]", params: { slug } });
+/** So many more each time the end of the wall comes near. */
+const MORE = 24;
+const NEAR = 1200;
 
-function Group({ pandas, now, home = false }: { pandas: readonly Panda[]; now: Date; home?: boolean }) {
-  const sitting = pandas.filter(hasPicture);
-  const named = pandas.filter((panda) => !hasPicture(panda));
-  return (
-    <>
-      <View className="-mx-gutter">
-        <Shelf pandas={sitting.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, detail: ageOf(panda, now) ?? "生年不详" }))} onPress={open} />
-      </View>
-      {named.length > 0 ? (
-        <View className="pb-4">
-          {home ? null : <Title className="pt-6 pb-3">{`还有 ${named.length} 只`}</Title>}
-          <Names pandas={home ? named.map((panda) => ({ ...panda, home: null })) : named} />
-        </View>
-      ) : null}
-    </>
-  );
-}
+const onWall = (panda: Panda, now: Date, homes: boolean) => ({
+  id: panda.id,
+  slug: panda.slug,
+  name: panda.name,
+  detail: [ageOf(panda, now), homes ? panda.home?.name : null].filter(Boolean).join("，") || null,
+});
 
 export default function PandasScreen() {
   const now = useNow();
   const [way, setWay] = useState<Way>("age");
+  const [shown, setShown] = useState(MORE);
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const known = useKnownFaces();
   const followed = useFollowed();
   const { data: index } = useQuery(pandaIndexQueryOptions());
 
   function list(pandas: readonly Panda[]) {
-    if (way === "age") return <Group pandas={byAge(pandas)} now={now} />;
+    if (way === "age") return <PhotoWall whole pandas={byAge(pandas).slice(0, shown).map((panda) => onWall(panda, now, true))} />;
     if (way === "home") {
       return byHome(pandas).map((group) => (
         <View key={group.home.slug} className="pb-4">
           <Title icon="pin" className="pb-3">{group.home.name}</Title>
-          <Group pandas={byAge(group.pandas)} now={now} home />
+          <PhotoWall across={3} pandas={byAge(group.pandas).map((panda) => onWall(panda, now, false))} />
         </View>
       ));
     }
@@ -69,12 +60,7 @@ export default function PandasScreen() {
     // Those that died, or of whom no more is heard, are still this fan's.
     const others = index.filter((panda) => ids.has(panda.id) && !living.some(({ id }) => id === panda.id));
     if (living.length + others.length > 0) {
-      return (
-        <>
-          {living.length > 0 ? <Group pandas={living} now={now} /> : null}
-          {others.length > 0 ? <Names pandas={others.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, about: aboutOf(panda) }))} /> : null}
-        </>
-      );
+      return <PhotoWall whole pandas={[...living.map((panda) => onWall(panda, now, true)), ...others.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, detail: aboutOf(panda) }))]} />;
     }
     return way === "known" ? (
       <Note action="去认脸" onAction={() => router.navigate("/faces")}>还没有。认出一只，它就坐到这里来。</Note>
@@ -84,7 +70,14 @@ export default function PandasScreen() {
   }
 
   return (
-    <Page tab title="熊猫" signs={<IconButton icon="find" label="找熊猫" href="/search" />}>
+    <Page
+      tab
+      title="熊猫"
+      signs={<IconButton icon="find" label="找熊猫" href="/search" />}
+      onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+        if (way === "age" && contentOffset.y + layoutMeasurement.height > contentSize.height - NEAR) setShown((count) => Math.min(count + MORE, roster?.length ?? count));
+      }}
+    >
       <TabsRow label="怎么排" value={way} options={WAYS} onChange={setWay} />
       <View className="pt-5">
         {roster ? list(roster) : isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">熊猫正在过来</Text>}

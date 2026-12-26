@@ -108,6 +108,20 @@ export function byHome(pandas: readonly Panda[]): HomeGroup[] {
 export const byAge = (pandas: readonly Panda[]): Panda[] =>
   [...pandas].sort((a, b) => (b.birthDate ?? "").localeCompare(a.birthDate ?? "") || a.slug.localeCompare(b.slug));
 
+/** Every panda with a known day of birth, the next birthday first. */
+export function comingBirthdays(pandas: readonly Panda[], now: Date): { panda: Panda; age: number; left: number }[] {
+  return pandas
+    .flatMap((panda) => {
+      const born = fullDate(panda.birthDate);
+      if (!born) return [];
+      const today = todayAt(panda, now);
+      const left = daysUntilBirthday(born, today);
+      const age = yearsOld(born, today + left * 86_400_000);
+      return age > 0 ? [{ panda, age, left }] : [];
+    })
+    .sort((a, b) => a.left - b.left || a.panda.slug.localeCompare(b.panda.slug));
+}
+
 /** Whose birthday it is today where they live, and how old they are. */
 export function birthdaysOn(pandas: readonly Panda[], now: Date): { panda: Panda; age: number }[] {
   return pandas.flatMap((panda) => {

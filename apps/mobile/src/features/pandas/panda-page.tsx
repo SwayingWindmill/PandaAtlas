@@ -13,6 +13,7 @@ import { useFollowPanda } from "@/features/engagement/favorites";
 import { chooseMyPanda, useMyPanda, useNow, useToday } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { HERO_FLOOR, Hero } from "@/features/portraits/hero";
+import { PandaPhoto } from "@/features/portraits/panda-photo";
 import { Photo } from "@/features/portraits/photo";
 import { clockLine, shortPlace } from "@/features/roster/places";
 import { hasPicture, rosterQueryOptions } from "@/features/roster/roster";
@@ -21,6 +22,7 @@ import { successHaptic } from "@/lib/haptics";
 import { type Action, Actions } from "./actions";
 import { Family } from "./family";
 import { Figures } from "./figures";
+import { PhotoGreeting } from "./photo-greeting";
 import { type Profile, profileQueryOptions } from "./profile";
 import { storyOf } from "./story";
 
@@ -48,7 +50,12 @@ function Story({ profile }: { profile: Profile }) {
   const correct: Href = { pathname: "/pandas/[slug]/correct", params: { slug } };
   return (
     <>
-      <View className="gap-4 pt-2 pb-9">
+      {photos.length > gone ? (
+        <View className="-mx-gutter">
+          {photos.map((photo) => <Photo key={photo.id} url={photo.url} label={`${name}的照片`} credit={photo.credit} onGone={() => setGone((count) => count + 1)} />)}
+        </View>
+      ) : null}
+      <View className="gap-4 pt-6 pb-9">
         {storyOf(profile).map((paragraph) => <Text key={paragraph} selectable variant="readingBody">{paragraph}</Text>)}
         {(profile.memoriesDay === today ? profile.memories : []).map((memory) => <Text key={memory.key} variant="readingBody">{memory.text}</Text>)}
       </View>
@@ -58,18 +65,16 @@ function Story({ profile }: { profile: Profile }) {
           <Family relatives={profile.relatives} />
         </View>
       ) : null}
-      {photos.length > gone ? (
-        <View className="-mx-gutter">
-          <Title icon="photo" className="px-gutter pb-4">照片</Title>
-          {photos.map((photo) => <Photo key={photo.id} url={photo.url} label={`${name}的照片`} credit={photo.credit} onGone={() => setGone((count) => count + 1)} />)}
-        </View>
-      ) : null}
       {profile.sources.length > 0 ? (
         <View className="pt-4">
           <Sources sources={[...new Map(profile.sources.map((source) => [source.publisher || source.title, source.url]))].map(([name, url]) => ({ name, url }))} />
         </View>
       ) : null}
-      {hasPicture(profile) ? <Text variant="footnote" className="pt-3 text-soft">{`最上面的${name}是电脑照着它的照片画的。`}</Text> : null}
+      {hasPicture(profile) ? (
+        <Text variant="footnote" className="pt-3 text-soft">{`最上面的${name}是电脑照着它的照片画的。`}</Text>
+      ) : profile.photos[0]?.credit ? (
+        <Text variant="footnote" className="pt-3 text-soft">{`最上面的${profile.photos[0].credit}`}</Text>
+      ) : null}
       <Text role="link" variant="footnote" className="self-start pt-3 pb-14 underline" onPress={() => router.push(correct)}>哪里写错了</Text>
     </>
   );
@@ -92,26 +97,30 @@ export function PandaPage({ slug }: { slug: string }) {
       </Page>
     );
   }
-  const cover = profile && !hasPicture({ slug }) ? profile.photos[0] : undefined;
+  const painted = hasPicture({ slug });
+  const id = profile?.id ?? listed?.id;
+  const figured = living && (profile?.birthDoubt ? { ...living, birthDate: null } : living);
+  const clock = living?.home?.timeZone ? `${living.home.name} ${clockLine(now.getTime(), living.home.timeZone)}` : null;
   const isMine = mine?.panda?.slug === slug;
   return (
     <Page
       alone
       signs={<IconButton icon="find" label="找熊猫" href="/search" />}
-      cover={name ? {
-        floor: (hasPicture({ slug }) ? HERO_FLOOR : 0) + (living ? 116 : 20),
+      photo={name && id && !painted ? <PandaPhoto id={id} name={name} letter={200} /> : undefined}
+      cover={name && !painted ? { floor: 0, content: <PhotoGreeting name={name} line={clock} panda={figured} now={now} /> } : name ? {
+        floor: HERO_FLOOR + (living ? 116 : 20),
         content: (
           <>
             <Hero slug={slug} name={name} />
             {living ? (
               <View className="gap-4 pt-4 pb-5">
-                {living.home?.timeZone ? (
+                {clock ? (
                   <View className="flex-row items-center gap-2 px-gutter">
                     <Icon name="pin" size={22} />
-                    <Text variant="footnote" className="tabular-nums">{`${living.home.name} ${clockLine(now.getTime(), living.home.timeZone)}`}</Text>
+                    <Text variant="footnote" className="tabular-nums">{clock}</Text>
                   </View>
                 ) : null}
-                <Figures panda={profile?.birthDoubt ? { ...living, birthDate: null } : living} now={now} />
+                <Figures panda={figured ?? living} now={now} />
               </View>
             ) : <View className="h-5" />}
           </>
@@ -119,7 +128,6 @@ export function PandaPage({ slug }: { slug: string }) {
       } : undefined}
     >
       <View className="-mx-gutter">
-        {cover ? <View className="pt-6"><Photo url={cover.url} label={`${name}的照片`} credit={cover.credit} /></View> : null}
         {profile ? <Doing profile={profile} stream={living?.home?.stream ?? null} /> : <View className="h-6" />}
       </View>
       {living && mine && !isMine ? (

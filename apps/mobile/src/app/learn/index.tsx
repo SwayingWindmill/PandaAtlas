@@ -4,34 +4,36 @@ import { Pressable, View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
-import { Nook } from "@/components/scene";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
 import { askStatusQueryOptions } from "@/features/ask/ask";
 import { shuffled } from "@/features/faces/round";
 import { type CatalogArticle, learningText } from "@/features/learning/catalog";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
-import { PandaBust } from "@/features/portraits/panda-picture";
-import { PICTURES } from "@/features/portraits/pictures";
+import { type PandaListItem, pandaIndexQueryOptions } from "@/features/pandas/pandas";
+import { PhotoFrame } from "@/features/portraits/panda-photo";
 import { useAccount } from "@/features/session/account";
 import { cn } from "@/lib/utils";
+
+type Beside = Pick<PandaListItem, "id" | "name">;
 
 /**
  * A panda beside each article, no two the same: one the article shows, or any other. The photos of the articles
  * themselves stand on Wikimedia, which many fans in China cannot reach.
  */
-function besides(articles: readonly CatalogArticle[]): (string | undefined)[] {
-  const free = new Set(shuffled(Object.keys(PICTURES), "articles"));
+function besides(articles: readonly CatalogArticle[], pandas: readonly PandaListItem[]): (Beside | undefined)[] {
+  const free = new Map(shuffled(pandas.filter(({ alive }) => alive), "articles").map((panda) => [panda.slug, panda]));
   return articles.map((article) => {
-    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => free.has(panda)) ?? [...free][0];
+    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => free.has(panda)) ?? [...free.keys()][0];
+    const panda = slug === undefined ? undefined : free.get(slug);
     if (slug) free.delete(slug);
-    return slug;
+    return panda;
   });
 }
 
-const PICTURE = 92;
+const PICTURE = 104;
 
-function Lead({ article, slug, first }: { article: CatalogArticle; slug: string | undefined; first: boolean }) {
+function Lead({ article, panda, first }: { article: CatalogArticle; panda: Beside | undefined; first: boolean }) {
   const title = learningText(article.title);
   return (
     <Pressable
@@ -44,7 +46,7 @@ function Lead({ article, slug, first }: { article: CatalogArticle; slug: string 
         <Text variant="headline">{title}</Text>
         <Text variant="footnote" numberOfLines={2} className="text-soft">{learningText(article.dek)}</Text>
       </View>
-      {slug ? <Nook className="self-start" style={{ width: PICTURE, height: PICTURE }}><PandaBust slug={slug} width={PICTURE} tall={PICTURE} /></Nook> : null}
+      {panda ? <PhotoFrame id={panda.id} name={panda.name} width={PICTURE} ratio={1} /> : null}
     </Pressable>
   );
 }
@@ -58,13 +60,14 @@ function AskWords() {
 
 export default function LearnScreen() {
   const { data: catalog, isError, refetch } = useQuery(learningQueryOptions());
-  const pandas = besides(catalog?.articles ?? []);
+  const { data: index } = useQuery(pandaIndexQueryOptions());
+  const pandas = besides(catalog?.articles ?? [], index ?? []);
   return (
     <Page title="认识大熊猫">
       {!catalog && isError ? <LoadFailed message="文章暂时没读出来。" onRetry={() => void refetch()} /> : null}
       {!catalog && !isError ? <Text variant="headline">正在翻书</Text> : null}
       <AskWords />
-      {catalog?.articles.map((article, index) => <Lead key={article.slug} article={article} slug={pandas[index]} first={index === 0} />)}
+      {catalog?.articles.map((article, at) => <Lead key={article.slug} article={article} panda={pandas[at]} first={at === 0} />)}
       {catalog && catalog.terms.length > 0 ? (
         <Part title="这些词是什么意思">
           <View className="flex-row flex-wrap gap-x-6">

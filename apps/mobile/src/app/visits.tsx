@@ -11,17 +11,14 @@ import { Note, Words } from "@/components/words";
 import { shortDay } from "@/features/engagement/seen";
 import { institutionListQueryOptions } from "@/features/institutions/institutions";
 import { type PandaListItem, pandaIndexQueryOptions, placeName, placesQueryOptions } from "@/features/pandas/pandas";
-import { Shelf } from "@/features/portraits/shelf";
+import { PhotoWall } from "@/features/portraits/photo-wall";
 import { shortPlace } from "@/features/roster/places";
-import { hasPicture } from "@/features/roster/roster";
 import { useMyRecords } from "@/features/visits/my-records";
 import { useVisitKeeper } from "@/features/visits/keep-visit";
 import { groupVisitsByYear, matchSeenPandasForVisit } from "@/features/visits/visit-diary";
 import { type LocalVisitPhoto, clearVisitPhotos, photoScopeFor, useAllVisitPhotos } from "@/features/visits/visit-photos";
 import { getVisitPhotos } from "@/features/visits/visit-photos-model";
 import { type Visit } from "@/features/visits/visits";
-
-const ROW = 3;
 
 function Entry({ visit, place, venue, pandas, photos, onRemove }: {
   visit: Visit;
@@ -32,20 +29,13 @@ function Entry({ visit, place, venue, pandas, photos, onRemove }: {
   onRemove: () => Promise<void>;
 }) {
   const [asking, setAsking] = useState<"no" | "yes" | "failed">("no");
-  const standing = pandas.filter(hasPicture).slice(0, ROW);
-  const others = pandas.filter((panda) => !standing.includes(panda));
   return (
     <View className="pb-10">
       <Text className="tabular-nums">{shortDay(visit.visitedOn)}</Text>
       <Text variant="title" onPress={venue ? () => router.push(venue) : undefined} role={venue ? "link" : undefined}>
         {place}
       </Text>
-      {standing.length > 0 ? (
-        <View className="-mx-gutter">
-          <Shelf pandas={standing.map(({ id, slug, name }) => ({ id, slug, name }))} onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })} />
-        </View>
-      ) : null}
-      {others.length > 0 ? <Text>{`${standing.length > 0 ? "还" : ""}见到了${others.map(({ name }) => name).join("、")}。`}</Text> : null}
+      {pandas.length > 0 ? <View className="pt-3"><PhotoWall across={3} pandas={pandas.map(({ id, slug, name }) => ({ id, slug, name }))} /></View> : null}
       {visit.note ? <Text variant="headline">{visit.note}</Text> : null}
       {photos.length > 0 ? (
         <View className="flex-row flex-wrap gap-2 pt-3">

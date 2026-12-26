@@ -40,6 +40,13 @@ export const LIFT = {
   cut: "0px 2px 3px rgba(9,18,13,0.12), 0px 10px 18px -6px rgba(9,18,13,0.35)",
 } as const;
 
+/** Words on a photo are white, by day and by night, over a photo darkened where they stand. */
+export const ON_PHOTO = {
+  ink: "#ffffff",
+  foot: "linear-gradient(to bottom, rgba(8,14,10,0) 42%, rgba(8,14,10,0.74) 100%)",
+  head: "linear-gradient(to bottom, rgba(8,14,10,0.46) 0%, rgba(8,14,10,0) 100%)",
+} as const;
+
 /** A panda's face without the panda: white fur, black ears and patches, by day and by night. */
 export const FACE = { fur: "#fbfdf7", furLow: "#e3e9de", patch: "#1b241d", patchLow: "#0a100b", cast: "#16251c" } as const;
 

@@ -1,5 +1,7 @@
 import { Image } from "expo-image";
+import { useState } from "react";
 import { View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 
 import { PALETTE } from "@/design/colors";
 import { useColors } from "@/lib/theme";
@@ -8,16 +10,29 @@ import { PICTURES } from "./pictures";
 
 const SHADOW = require("../../../assets/scene/shadow.webp") as number;
 
-/** One panda sitting, with its shadow on the ground. `height` is that of a usual one; a big one comes a little bigger. */
-export function PandaPicture({ slug, height, large = false }: { slug: string; height: number; large?: boolean }) {
+/** One panda sitting, with its shadow on the ground. `height` is that of a usual one; a big one comes a little bigger. An `alive` one moves, where there is a clip of it. */
+export function PandaPicture({ slug, height, large = false, alive = false }: { slug: string; height: number; large?: boolean; alive?: boolean }) {
+  const still = useReducedMotion();
+  const [moves, setMoves] = useState(false);
   const picture = PICTURES[slug];
   if (!picture) return null;
   const tall = height * picture.tall;
   const width = tall * picture.shape;
+  const clip = alive && !still ? picture.moving : undefined;
   return (
     <View aria-hidden style={{ height: tall, width }}>
       <Image source={SHADOW} tintColor={PALETTE.dark.shade} style={{ position: "absolute", left: -width * 0.14, width: width * 1.28, height: tall * 0.24, bottom: -tall * 0.07, opacity: 0.7 }} contentFit="fill" accessible={false} />
-      <Image source={large ? picture.large : picture.small} style={{ height: tall, width }} contentFit="contain" allowDownscaling={!large} accessible={false} />
+      <Image source={large ? picture.large : picture.small} style={{ height: tall, width, opacity: moves ? 0 : 1 }} contentFit="contain" allowDownscaling={!large} accessible={false} />
+      {clip ? (
+        <Image
+          source={clip.source}
+          onLoad={() => setMoves(true)}
+          style={{ position: "absolute", left: -clip.left * tall, top: -clip.top * tall, width: clip.width * tall, height: clip.height * tall }}
+          contentFit="contain"
+          allowDownscaling={false}
+          accessible={false}
+        />
+      ) : null}
     </View>
   );
 }

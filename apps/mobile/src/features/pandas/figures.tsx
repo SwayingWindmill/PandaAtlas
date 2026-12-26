@@ -5,7 +5,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { Text } from "@/components/ui/text";
 import type { Panda } from "@/features/roster/roster";
 
-function figuresOf({ birthDate, home }: Pick<Panda, "birthDate" | "home">, now: Date): { icon: IconName; value: string; words: string }[] {
+export function figuresOf({ birthDate, home }: Pick<Panda, "birthDate" | "home">, now: Date): { icon: IconName; value: string; words: string }[] {
   const born = fullDate(birthDate);
   if (!born) return [];
   const today = localDay(now, home?.timeZone ?? "Asia/Shanghai");

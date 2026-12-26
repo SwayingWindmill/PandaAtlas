@@ -7,21 +7,25 @@ import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Note, Title } from "@/components/words";
+import { ON_PHOTO } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
-import { facesOf } from "@/features/faces/round";
+import { facesOf, shuffled } from "@/features/faces/round";
 import type { MyPanda } from "@/features/my-panda/my-panda";
 import { useMyPanda, useNow } from "@/features/my-panda/store";
 import { Choose } from "@/features/my-panda/choose";
 import { Actions, type Action } from "@/features/pandas/actions";
 import { Family } from "@/features/pandas/family";
 import { Figures } from "@/features/pandas/figures";
+import { PhotoGreeting } from "@/features/pandas/photo-greeting";
 import { profileQueryOptions } from "@/features/pandas/profile";
 import { AfterReveal, HERO_FLOOR, Hero } from "@/features/portraits/hero";
-import { Photo } from "@/features/portraits/photo";
+import { PandaPhoto } from "@/features/portraits/panda-photo";
 import { clockLine } from "@/features/roster/places";
 import { type Panda, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 
+import { Birthdays } from "./birthdays";
+import { Meet } from "./meet";
 import { Today } from "./today-list";
 
 /** The panda comes out of its drawn face when the app opens and when it is chosen, not each time the page comes back. */
@@ -56,16 +60,14 @@ function FamilyOf({ panda }: { panda: Panda }) {
   );
 }
 
-/** One nobody has painted yet is shown on a real photo. */
-function CoverOf({ panda }: { panda: Panda }) {
-  const { data: profile } = useQuery(profileQueryOptions(panda.slug));
-  const cover = profile?.photos[0];
-  return cover ? <Photo url={cover.url} label={`${panda.name}的照片`} credit={cover.credit} /> : null;
-}
+const MET = 6;
 
 function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: Panda | undefined; chosen: MyPanda | null; now: Date }) {
   const fromFace = useGreets(mine);
   const pictured = roster.filter(hasPicture);
+  const today = localToday(now);
+  // Others every day. Those whose home is known have more to tell.
+  const [beside, ...met] = shuffled(roster.filter((panda) => panda.home && panda.id !== mine?.id), today).slice(0, MET + 1);
   return (
     <View className="-mx-gutter">
       {/* It died, or no more is heard of it. Its page says which. */}
@@ -76,11 +78,12 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
       ) : null}
       {mine ? null : <Choose pandas={pictured} />}
       <AfterReveal plays={fromFace}>
-        {mine && !hasPicture(mine) ? <CoverOf panda={mine} /> : null}
-        <FacesBand faces={facesOf(localToday(now), 0, pictured)} />
+        <FacesBand faces={facesOf(today, 0, pictured)} />
         {mine ? <View className="pt-3"><Actions items={actionsFor(mine)} /></View> : null}
         {mine ? <FamilyOf panda={mine} /> : null}
-        <Today roster={roster} now={now} />
+        <Meet pandas={met} now={now} />
+        <Birthdays roster={roster} now={now} />
+        <Today roster={roster} beside={beside ? [beside] : []} now={now} />
       </AfterReveal>
     </View>
   );
@@ -89,6 +92,7 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
 /** The fan's own panda in the light of its hour, and how long it has been here. */
 function Greeting({ mine, now }: { mine: Panda; now: Date }) {
   const fromFace = useGreets(mine);
+  if (!hasPicture(mine)) return <PhotoGreeting name={mine.name} panda={mine} now={now} />;
   return (
     <>
       <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} />
@@ -118,11 +122,12 @@ export function HomeScreen() {
       line={
         line ? (
           <Pressable role="link" disabled={!home?.venue} accessibilityLabel={line} onPress={() => home?.venue && router.push({ pathname: "/institutions/[slug]", params: { slug: home.venue } })} className="min-h-11 justify-center self-start active:opacity-60">
-            <Text variant="footnote" numberOfLines={1} className="tabular-nums">{line}</Text>
+            <Text variant="footnote" numberOfLines={1} className="tabular-nums" style={mine && !hasPicture(mine) ? { color: ON_PHOTO.ink } : undefined}>{line}</Text>
           </Pressable>
         ) : null
       }
       signs={SIGNS}
+      photo={mine && !hasPicture(mine) ? <PandaPhoto id={mine.id} name={mine.name} letter={200} /> : undefined}
       cover={mine ? { floor: GREETING_FLOOR, content: <Greeting key={mine.id} mine={mine} now={now} /> } : undefined}
     >
       {roster && stored ? (
