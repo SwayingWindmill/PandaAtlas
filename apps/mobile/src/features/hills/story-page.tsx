@@ -1,28 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { DOUBT_WORDS, RELATION_WORDS, type Relative, type Relation } from "@zhipanda/my-panda";
-import { Image } from "expo-image";
 import { type Href, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { HILL_TYPE } from "@/design/hill-type";
 import { useFollowPanda } from "@/features/engagement/favorites";
-import { type Photo, profileQueryOptions } from "@/features/pandas/profile";
+import { profileQueryOptions } from "@/features/pandas/profile";
 
-import type { Ground } from "./ground";
+import type { Ground } from "@/design/ground";
+import { HillPhoto } from "./hill-photo";
 import { PICTURES } from "./pictures";
 import { shortPlace } from "./places";
 import { Press, PressWords } from "./press";
-import { Ridge } from "./ridge";
+import { Standing } from "./standing";
 import { storyOf } from "./story";
 
-export type StoryLinks = readonly { label: string; href: Href }[];
+export type StoryLinks = readonly { label: string; onPress: () => void }[];
 
 const PHOTOS_SHOWN = 6;
 const NEAREST: readonly Relation[] = ["mother", "father", "twin", "daughter", "son", "child"];
 
-const relationOf = (relative: Relative) =>
+const relationOf = (relative: Pick<Relative, "relation" | "doubt">) =>
   `${RELATION_WORDS.zh[relative.relation]}${relative.doubt ? `（${DOUBT_WORDS.zh[relative.doubt]}）` : ""}`;
 
 /** Those with a picture stand on the ridge, closest family first; the others are named below. */
@@ -41,27 +40,15 @@ function Family({ relatives, tone, ink, onOpen }: { relatives: Relative[]; tone:
   return (
     <>
       {standing.length > 0 ? (
-        <>
-          <View style={styles.standing}>
-            {standing.map((relative) => {
-              const picture = PICTURES[relative.slug]!;
-              return (
-                <Press key={relative.id} role="link" label={`${relationOf(relative)}${relative.name}`} onPress={() => onOpen(relative.slug)} style={styles.stand}>
-                  <Image source={picture.plain} style={{ height: 190 * picture.tall, width: "100%" }} contentFit="contain" contentPosition="bottom" />
-                </Press>
-              );
-            })}
-            <Ridge edge="rise" color={tone} style={styles.foot} />
-          </View>
-          <View style={[styles.names, { backgroundColor: tone }]}>
-            {standing.map((relative) => (
-              <View key={relative.id} style={styles.standName}>
-                <Text style={[HILL_TYPE.name, { color: ink }]}>{relative.name}</Text>
-                <Text style={[HILL_TYPE.body, { color: ink }]}>{relationOf(relative)}</Text>
-              </View>
-            ))}
-          </View>
-        </>
+        <Standing
+          pandas={standing.map(({ id, slug, name, ...relative }) => {
+            const detail = relationOf(relative);
+            return { id, slug, name, detail, label: `${detail}${name}` };
+          })}
+          tone={tone}
+          ink={ink}
+          onPress={({ slug }) => onOpen(slug)}
+        />
       ) : null}
       {named.length > 0 ? (
         <View style={[styles.named, standing.length > 0 && { backgroundColor: tone, paddingTop: 0 }]}>
@@ -74,34 +61,6 @@ function Family({ relatives, tone, ink, onOpen }: { relatives: Relative[]; tone:
           ))}
         </View>
       ) : null}
-    </>
-  );
-}
-
-function StoryPhoto({ photo, name, above, below, ink }: { photo: Photo; name: string; above: string; below: string; ink: string }) {
-  const [shape, setShape] = useState(4 / 3);
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return (
-    <>
-      <View style={{ aspectRatio: Math.max(0.72, shape), backgroundColor: below }}>
-        <Image
-          source={photo.url}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          transition={200}
-          accessible
-          accessibilityLabel={`${name}的照片`}
-          onLoad={({ source }) => setShape(source.width / Math.max(1, source.height))}
-          onError={() => setFailed(true)}
-        />
-        <Ridge edge="over" color={above} style={{ top: -1 }} />
-        <Ridge edge="fall" color={below} style={styles.foot} />
-      </View>
-      <View style={[styles.credit, { backgroundColor: below }]}>
-        {photo.credit ? <Text style={[HILL_TYPE.small, { color: ink }]}>{photo.credit}</Text> : null}
-      </View>
     </>
   );
 }
@@ -157,10 +116,10 @@ export function StoryPage({ slug, ground, now, onOpen, more }: {
       </View>
       {profile.relatives.length > 0 ? <Family relatives={profile.relatives} tone={toneAt(1)} ink={ink} onOpen={onOpen} /> : null}
       {photos.map((photo, index) => (
-        <StoryPhoto key={photo.id} photo={photo} name={profile.name} above={toneAt(familyTone + index)} below={toneAt(familyTone + index + 1)} ink={ink} />
+        <HillPhoto key={photo.id} url={photo.url} label={`${profile.name}的照片`} credit={photo.credit} above={toneAt(familyTone + index)} below={toneAt(familyTone + index + 1)} ink={ink} />
       ))}
       <View style={[styles.more, { backgroundColor: last }]}>
-        {more?.map(({ label, href }) => <PressWords key={label} role="link" label={label} color={ink} onPress={go(href)} />)}
+        {more?.map(({ label, onPress }) => <PressWords key={label} role="link" label={label} color={ink} onPress={onPress} />)}
         {profile.status === "alive" ? <FollowWords pandaId={profile.id} slug={profile.slug} name={profile.name} ink={ink} /> : null}
         {venue && profile.home ? (
           <PressWords role="link" label={`去${shortPlace(profile.home.name)}看它`} color={ink} onPress={go({ pathname: "/institutions/[slug]", params: { slug: venue } })} />
@@ -186,13 +145,7 @@ const styles = StyleSheet.create({
   page: { width: "100%" },
   paragraphs: { gap: 20, paddingBottom: 28 },
   text: { paddingHorizontal: 22 },
-  standing: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-evenly", paddingTop: 24, paddingHorizontal: 8 },
-  stand: { flex: 1, maxWidth: 190, marginBottom: 8 },
-  foot: { bottom: -1 },
-  names: { flexDirection: "row", justifyContent: "space-evenly", paddingHorizontal: 8, paddingBottom: 40 },
-  standName: { flex: 1, maxWidth: 190, alignItems: "center" },
   named: { flexDirection: "row", flexWrap: "wrap", columnGap: 22, paddingHorizontal: 22, paddingBottom: 32 },
-  credit: { paddingHorizontal: 22, paddingTop: 4, paddingBottom: 36, minHeight: 36 },
   more: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 170 },
   sources: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 16, paddingTop: 24 },
   source: { textDecorationLine: "underline" },

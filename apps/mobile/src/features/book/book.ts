@@ -43,17 +43,6 @@ function day(value: string): string {
   return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")}`;
 }
 
-/** The account's records with those still only on this phone: signing in does not upload a face named before it. */
-export function mergeGames(account: readonly GameEntry[], device: readonly GameEntry[]): GameEntry[] {
-  const merged = new Map(account.map((entry) => [entry.pandaId, entry]));
-  for (const entry of device) {
-    const same = merged.get(entry.pandaId);
-    const first = same && day(same.firstMetAt) <= day(entry.firstMetAt) ? same : entry;
-    merged.set(entry.pandaId, { ...first, timesMet: entry.timesMet + (same?.timesMet ?? 0) });
-  }
-  return [...merged.values()];
-}
-
 export function buildLifeList(games: GameEntry[], seen: SeenEntry[]): LifeList {
   const byPanda = new Map<string, Omit<LifeEntry, "number" | "firstOn">>();
   const entry = (pandaId: string) => {
@@ -83,41 +72,6 @@ export function buildLifeList(games: GameEntry[], seen: SeenEntry[]): LifeList {
   };
 }
 
-/** "8月14日" for a date or date-time. */
-export function monthDay(value: string): string {
-  const [, month, date] = day(value).split("-");
-  return `${Number(month)}月${Number(date)}日`;
-}
-
-const GAME_LABEL: Record<Game, string> = { daily_panda: "每日一猫", guess_panda: "认脸时" };
-
-/**
- * The line under a panda's name: each way the fan met it, oldest first, with the day and, for a
- * 见过, the place. "6月1日每日一猫认出，遇到 3 次　8月14日在史密森国家动物园见过"
- */
-export function entryDetail(entry: LifeEntry, placeName: (placeId: string) => string | null): string {
-  const parts: { on: string; text: string }[] = [];
-  if (entry.seen) {
-    const where = entry.seen.placeId ? placeName(entry.seen.placeId) : null;
-    parts.push({ on: day(entry.seen.on), text: `${monthDay(entry.seen.on)}${where ? `在${where}` : ""}见过` });
-  }
-  if (entry.recognized) {
-    const { game, on, times } = entry.recognized;
-    parts.push({ on: day(on), text: `${monthDay(on)}${GAME_LABEL[game]}认出${times > 1 ? `，遇到 ${times} 次` : ""}` });
-  }
-  return parts
-    .sort((a, b) => a.on.localeCompare(b.on))
-    .map((part) => part.text)
-    .join("　");
-}
-
-export type Filter = "all" | "seen" | "recognized";
-
-export function filterEntries(entries: LifeEntry[], filter: Filter): LifeEntry[] {
-  if (filter === "all") return entries;
-  return entries.filter((entry) => (filter === "seen" ? entry.seen : entry.recognized));
-}
-
 export interface Group {
   key: string;
   title: string;
@@ -127,74 +81,4 @@ export interface Group {
   known: number;
   /** The last day the fan went there, for a base. */
   visitedOn: string | null;
-}
-
-interface PlaceLike {
-  slug: string;
-  placeType: string;
-  name: string | null;
-}
-
-/**
- * One group per base that has pandas living there now, and one per place the fan has been to,
- * even if no panda lives there any more. Bases the fan knows a panda at or has been to come first.
- */
-export function baseGroups(
-  residents: { id: string; placeId: string | null }[],
-  places: Map<string, PlaceLike>,
-  known: Set<string>,
-  visits: { placeId: string; visitedOn: string }[],
-): Group[] {
-  const members = new Map<string, string[]>();
-  for (const panda of residents) {
-    const place = panda.placeId ? places.get(panda.placeId) : undefined;
-    if (!panda.placeId || !place || place.placeType !== "facility") continue;
-    members.set(panda.placeId, [...(members.get(panda.placeId) ?? []), panda.id]);
-  }
-  const lastVisit = new Map<string, string>();
-  for (const visit of visits) {
-    if ((lastVisit.get(visit.placeId) ?? "") < visit.visitedOn) lastVisit.set(visit.placeId, visit.visitedOn);
-  }
-  const ids = new Set([...members.keys(), ...lastVisit.keys()]);
-  const groups = [...ids].flatMap((placeId): Group[] => {
-    const place = places.get(placeId);
-    if (!place?.name) return [];
-    const pandas = members.get(placeId) ?? [];
-    return [
-      {
-        key: placeId,
-        title: place.name,
-        slug: place.slug,
-        members: pandas,
-        known: pandas.filter((id) => known.has(id)).length,
-        visitedOn: lastVisit.get(placeId) ?? null,
-      },
-    ];
-  });
-  return sortGroups(groups);
-}
-
-function sortGroups(groups: Group[]): Group[] {
-  const started = (group: Group) => Number(group.known > 0 || group.visitedOn !== null);
-  return groups.sort(
-    (a, b) =>
-      started(b) - started(a) ||
-      b.known / Math.max(1, b.members.length) - a.known / Math.max(1, a.members.length) ||
-      b.members.length - a.members.length ||
-      a.title.localeCompare(b.title, "zh-CN"),
-  );
-}
-
-/** The started base with the fewest pandas left to know, or null. */
-export function nearlyKnown(groups: readonly Group[]): Group | null {
-  const left = (group: Group) => group.members.length - group.known;
-  return groups.filter((group) => group.known > 0 && left(group) > 0).sort((a, b) => left(a) - left(b) || b.known - a.known)[0] ?? null;
-}
-
-/** What stands under a face on the wall: the way the fan met it, or the day in a view of only one way. */
-export function wallNote(entry: LifeEntry, filter: Filter, thisYear: string): string {
-  const met = filter === "recognized" ? entry.recognized : filter === "seen" ? entry.seen : null;
-  if (!met) return entry.seen ? "见过" : "认出";
-  const [year] = day(met.on).split("-");
-  return year === thisYear ? monthDay(met.on) : `${year}年${monthDay(met.on)}`;
 }

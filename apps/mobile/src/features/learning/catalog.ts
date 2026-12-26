@@ -106,15 +106,6 @@ export function articleHero(article: { images: LearningArticleImage[] }): Learni
   return article.images.find((image) => image.role === "hero" && image.type === "existing" && image.asset);
 }
 
-/** About 400 Chinese characters a minute. Derived from the draft, not stored as a separate claim. */
-export function readingMinutes(article: { body: { sections: LearningArticleSection[] } }): number {
-  const chars = article.body.sections.reduce(
-    (sum, section) => sum + section.paragraphs.reduce((inner, paragraph) => inner + learningText(paragraph.text).length, 0),
-    0,
-  );
-  return Math.max(1, Math.round(chars / 400));
-}
-
 export interface LearningDocument {
   version: string;
   articles: LearningArticle[];
@@ -136,37 +127,6 @@ export interface LearningCatalog {
   challenges: CatalogChallenge[];
 }
 
-export interface LearningPanda {
-  id: string;
-  slug: string;
-  name: string;
-}
-
-export interface ResolvedChallenge {
-  slug: string;
-  prompt: string;
-  tip: string;
-  answerSlug: string;
-  photoPandaId: string;
-  options: { slug: string; pandaId: string; name: string }[];
-}
-
-export interface PresentedOption {
-  slug: string;
-  pandaId: string;
-  name: string;
-  /** Cover photo. Null when this release has no picture of the panda. */
-  photoUrl: string | null;
-}
-
-export interface PresentedChallenge {
-  /** `compare`: a second photo is the question and the choices are named. `named`: one photo each, so the name is the question and the choices stay unnamed until the answer. */
-  mode: "compare" | "named";
-  title: string;
-  questionPhotoUrl: string | null;
-  options: PresentedOption[];
-}
-
 export class CatalogUnavailable extends Error {}
 
 /**
@@ -179,11 +139,6 @@ export function learningText(value: LearningText | undefined, locale: "zh" | "en
   const en = value?.en?.trim() ?? "";
   if (locale === "en") return en || zh;
   return zh || en;
-}
-
-/** A face-guide tip with no body is a slot the writer left blank, so the screen omits it. */
-export function visibleTips<T extends { body: LearningText }>(tips: readonly T[]): T[] {
-  return tips.filter((tip) => learningText(tip.body).length > 0);
 }
 
 export function entryBySlug<T extends { slug: string }>(entries: readonly T[], slug: string): T | undefined {
@@ -236,57 +191,4 @@ export function assembleCatalog(
     faceGuides: mergeBySlug(draftGuides, remote?.faceGuides ?? []),
     challenges: mergeBySlug(draftChallenges, remote?.challenges ?? []),
   };
-}
-
-export function catalogIsEmpty(catalog: LearningCatalog): boolean {
-  return (
-    catalog.articles.length === 0 &&
-    catalog.terms.length === 0 &&
-    catalog.faceGuides.length === 0 &&
-    catalog.challenges.length === 0
-  );
-}
-
-/** Four named options, or null when any panda is absent from the published list. */
-export function resolveChallenge(challenge: CatalogChallenge, pandas: readonly LearningPanda[]): ResolvedChallenge | null {
-  const slugs = [challenge.answerPandaSlug, ...challenge.decoyPandaSlugs];
-  const options = slugs.map((pandaSlug) => {
-    const panda = pandas.find((item) => item.slug === pandaSlug);
-    return panda === undefined ? null : { slug: panda.slug, pandaId: panda.id, name: panda.name };
-  });
-  if (options.some((option) => option === null)) return null;
-  const ready = options.filter((option): option is NonNullable<typeof option> => option !== null);
-  const answer = ready.find((option) => option.slug === challenge.answerPandaSlug);
-  if (answer === undefined) return null;
-  return {
-    slug: challenge.slug,
-    prompt: learningText(challenge.prompt),
-    tip: learningText(challenge.tip),
-    answerSlug: answer.slug,
-    photoPandaId: answer.pandaId,
-    options: [...ready].sort((a, b) => a.slug.localeCompare(b.slug)),
-  };
-}
-
-/**
- * The question must not be the same picture as the correct choice, and the choice must not be
- * labeled with the name when that name is the question.
- * A second published photo of the answer panda becomes the question; the choice keeps the cover.
- * With only one photo, the question is 「哪一只是{名字}？」 and there is no large photo.
- */
-export function presentChallenge(round: ResolvedChallenge, photos: ReadonlyMap<string, readonly string[]>): PresentedChallenge {
-  const options: PresentedOption[] = round.options.map((option) => ({
-    slug: option.slug,
-    pandaId: option.pandaId,
-    name: option.name,
-    photoUrl: photos.get(option.pandaId)?.[0] ?? null,
-  }));
-  const answer = options.find((option) => option.slug === round.answerSlug);
-  const answerPhotos = photos.get(round.photoPandaId) ?? [];
-  const cover = answerPhotos[0];
-  const other = answerPhotos.find((url) => url !== cover);
-  if (other) {
-    return { mode: "compare", title: round.prompt, questionPhotoUrl: other, options };
-  }
-  return { mode: "named", title: `哪一只是${answer?.name ?? ""}？`, questionPhotoUrl: null, options };
 }

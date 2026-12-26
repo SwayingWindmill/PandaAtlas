@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type Href, router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as WebBrowser from "expo-web-browser";
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
@@ -21,6 +22,7 @@ import { Press, PressWords } from "./press";
 import { FADED_AT, Reading } from "./reading";
 import { sittersQueryOptions } from "./sitters";
 import { Sky, useSkyInk } from "./sky";
+import type { StoryLinks } from "./story-page";
 import { FindIcon, OrderIcon } from "./tool-icons";
 import { Tour, type TourHooks } from "./tour";
 
@@ -60,13 +62,20 @@ function Finder({ tour, query, ink, onOpen }: { tour: Tour; query: string; ink: 
 }
 
 const MINE_LINKS: readonly { label: string; href: Href }[] = [
-  { label: "看直播", href: "/live" },
   { label: "那年今天", href: "/on-this-day" },
   { label: "听熊猫叫", href: "/sounds" },
   { label: "认识大熊猫", href: "/learn" },
   { label: "我去过的地方", href: "/visits" },
   { label: "账号和设置", href: "/settings" },
 ];
+
+function linksOf(panda: Sitter, mine: boolean): StoryLinks {
+  const stream = panda.home?.stream;
+  return [
+    ...(stream ? [{ label: "看直播", onPress: () => void WebBrowser.openBrowserAsync(stream) }] : []),
+    ...(mine ? MINE_LINKS.map(({ label, href }) => ({ label, onPress: () => router.push(href) })) : []),
+  ];
+}
 
 function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: number; asked: number }) {
   const insets = useSafeAreaInsets();
@@ -130,7 +139,7 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
           onScrolled={(y) => setScrolled({ reading, y })}
           onTap={tour.tap}
           onOpen={openSlug}
-          more={stage.kind === "mine" ? MINE_LINKS : null}
+          more={linksOf(front, stage.kind === "mine")}
         />
       ) : null}
       <FrontHill tour={tour} state={state} mine={mine} knownCount={known.length} bottom={insets.bottom} />

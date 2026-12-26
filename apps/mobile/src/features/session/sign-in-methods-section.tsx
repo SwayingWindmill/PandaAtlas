@@ -1,12 +1,9 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import Animated from "react-native-reanimated";
+import { View } from "react-native";
 
-import { ListSection } from "@/components/grouped-list";
 import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import { PAGE_ENTER } from "@/design/motion";
+import { Words } from "@/components/words";
 import { rejectedCodeMessage } from "@/features/session/otp";
 import { maskedPhone, toMainlandE164 } from "@/features/session/phone";
 import { PhoneField } from "@/features/session/phone-field";
@@ -17,51 +14,6 @@ import {
   unbindPhone,
   verifyPhoneBind,
 } from "@/features/session/sign-in-methods";
-import { HAIRLINE } from "@/lib/surface";
-
-function MethodRow({
-  label,
-  value,
-  action,
-  onAction,
-  disabled,
-  last,
-}: {
-  label: string;
-  value: string | null;
-  action?: { label: string; tone: "tint" | "destructive" };
-  onAction?: () => void;
-  disabled?: boolean;
-  last?: boolean;
-}) {
-  return (
-    <View>
-      <View className="min-h-11 flex-row items-center gap-3 px-4 py-3">
-        <Text variant="body" className="w-14">
-          {label}
-        </Text>
-        <Text variant="body" className="min-w-0 flex-1 text-muted-foreground" numberOfLines={1}>
-          {value ?? "未绑定"}
-        </Text>
-        {action ? (
-          <Pressable
-            role="button"
-            accessibilityLabel={`${action.label}${label}`}
-            onPress={onAction}
-            disabled={disabled}
-            hitSlop={8}
-            className={disabled ? "opacity-50" : undefined}
-          >
-            <Text variant="body" className={action.tone === "tint" ? "text-primary" : "text-destructive"}>
-              {action.label}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-      {last ? null : <View className="ml-4 bg-border" style={{ height: HAIRLINE }} />}
-    </View>
-  );
-}
 
 /** Binds a mainland phone to this account: a code to the new number, then the phone signs in here too. */
 function BindPhoneCard({ onDone }: { onDone: () => void }) {
@@ -111,15 +63,10 @@ function BindPhoneCard({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Animated.View entering={PAGE_ENTER} className="gap-row rounded-card bg-card p-stack" style={{ borderCurve: "continuous" }}>
-      <View className="gap-hair-gap">
-        <Text variant="headline" role="heading">
-          绑定手机号
+    <View className="gap-3">
+      <Text>
+          {sentTo ? `验证码已发到 ${maskedPhone(sentTo)}` : "加上以后可以用它登录。只支持中国大陆的手机号。"}
         </Text>
-        <Text variant="subheadline" className="text-muted-foreground">
-          {sentTo ? `验证码已发到 ${maskedPhone(sentTo)}` : "绑定后可以用手机号登录这个账号。只支持中国大陆手机号。"}
-        </Text>
-      </View>
       {sentTo ? (
         <>
           <TextField
@@ -130,12 +77,10 @@ function BindPhoneCard({ onDone }: { onDone: () => void }) {
             keyboardType="number-pad"
             textContentType="oneTimeCode"
             autoComplete="one-time-code"
-            className="bg-secondary text-center tracking-widest tabular-nums"
+            className="tracking-widest tabular-nums"
             autoFocus
           />
-          <Button onPress={() => void bind(code)} disabled={busy || code.length !== 6}>
-            <Text>绑定</Text>
-          </Button>
+          <Words main label="绑定" onPress={() => void bind(code)} disabled={busy || code.length !== 6} />
           <ResendButton key={sentAt} sentAt={sentAt} disabled={busy} onPress={() => void send(sentTo)} />
         </>
       ) : (
@@ -146,23 +91,19 @@ function BindPhoneCard({ onDone }: { onDone: () => void }) {
             onSubmitEditing={() => {
               if (target && !busy) void send(target);
             }}
-            className="bg-secondary"
+           
             autoFocus
           />
-          <Button onPress={() => target && void send(target)} disabled={busy || !target}>
-            <Text>获取验证码</Text>
-          </Button>
+          <Words main label="获取验证码" onPress={() => target && void send(target)} disabled={busy || !target} />
         </>
       )}
-      <Button variant="plain" onPress={onDone} disabled={busy}>
-        <Text>取消</Text>
-      </Button>
+      <Words label="取消" onPress={onDone} disabled={busy} />
       {error ? (
-        <Text variant="footnote" className="text-destructive" accessibilityLiveRegion="polite">
+        <Text accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -190,31 +131,14 @@ export function SignInMethodsSection({ email, phone }: { email: string | null; p
   }
 
   return (
-    <View className="gap-row">
-      <ListSection
-        title="登录方式"
-        footer={phone && email ? "至少保留一种登录方式。两种都绑定后，用哪一种都能登录同一个账号。" : undefined}
-      >
-        <MethodRow
-          label="手机号"
-          value={phone ? maskedPhone(phone) : null}
-          action={
-            phone
-              ? canUnbindPhone
-                ? { label: "解绑", tone: "destructive" }
-                : undefined
-              : binding
-                ? undefined
-                : { label: "绑定", tone: "tint" }
-          }
-          onAction={phone ? () => void unbind() : () => setBinding(true)}
-          disabled={busy}
-        />
-        <MethodRow label="邮箱" value={email} last />
-      </ListSection>
+    <View className="gap-3">
+      <Text variant="headline">{phone ? `手机号 ${maskedPhone(phone)}` : "还没有加手机号"}</Text>
+      {email ? <Text variant="headline">{`邮箱 ${email}`}</Text> : null}
+      {canUnbindPhone ? <Words label="去掉手机号" onPress={() => void unbind()} disabled={busy} /> : null}
+      {!phone && !binding ? <Words label="加上手机号" onPress={() => setBinding(true)} /> : null}
       {binding && !phone ? <BindPhoneCard onDone={() => setBinding(false)} /> : null}
       {error ? (
-        <Text variant="footnote" className="px-inset text-destructive" accessibilityLiveRegion="polite">
+        <Text accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

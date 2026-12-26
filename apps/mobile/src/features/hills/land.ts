@@ -1,4 +1,4 @@
-import type { Spot } from "./sun";
+import type { Spot } from "@/design/sun";
 
 // Who sits on which hill. Everyone sits, so one height fits all; cubs come smaller.
 
@@ -10,6 +10,10 @@ const SHOULDER = 0.74;
 
 export interface Home extends Spot {
   slug: string;
+  /** The page of the place, by the slug of who runs it. */
+  venue: string | null;
+  /** Where its pandas can be watched live. */
+  stream: string | null;
   name: string;
   timeZone: string | null;
 }

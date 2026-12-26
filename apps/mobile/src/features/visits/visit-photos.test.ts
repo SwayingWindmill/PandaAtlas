@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  GUEST_PHOTO_SCOPE,
-  MAX_VISIT_PHOTOS,
-  VISIT_PHOTO_MAX_WIDTH,
-  VISIT_PHOTOS_KEY,
-  collageLayoutForCount,
-  computeResizeWidth,
-  getVisitPhotos,
-  migrateGuestVisitPhotosInMap,
-  parseVisitPhotoMap,
-  photoScopeFor,
-  removeVisitPhotosInMap,
-  setVisitPhotosInMap,
-  ticketFilename,
-  visitPhotoKey,
-} from "./visit-photos-model";
+import { GUEST_PHOTO_SCOPE, MAX_VISIT_PHOTOS, VISIT_PHOTOS_KEY, getVisitPhotos, migrateGuestVisitPhotosInMap, parseVisitPhotoMap, photoScopeFor, removeVisitPhotosInMap, setVisitPhotosInMap, visitPhotoKey } from "./visit-photos-model";
 
 const sample = (id: string, uri = `file:///doc/visit-photos/${id}.jpg`) => ({
   id,
@@ -88,22 +73,5 @@ describe("visit-photos-model", () => {
     expect(migrated.next[gKey]).toBeUndefined();
     expect(migrated.next[aKey]?.map((p) => p.id)).toEqual(["a1", "a2", "g1", "g2"]);
     expect(migrated.dropped.map((p) => p.id)).toEqual(["g3"]);
-  });
-
-  it("computes resize targets, collage layouts, and safe export filenames", () => {
-    expect(computeResizeWidth(undefined)).toBeNull();
-    expect(computeResizeWidth(800)).toBeNull();
-    expect(computeResizeWidth(VISIT_PHOTO_MAX_WIDTH)).toBeNull();
-    expect(computeResizeWidth(4032)).toBe(VISIT_PHOTO_MAX_WIDTH);
-
-    expect(collageLayoutForCount(0)).toBe("none");
-    expect(collageLayoutForCount(1)).toBe("single");
-    expect(collageLayoutForCount(2)).toBe("pair");
-    expect(collageLayoutForCount(3)).toBe("triple");
-    expect(collageLayoutForCount(4)).toBe("quad");
-
-    expect(ticketFilename("chengdu-research-base", "2026-11-29")).toBe(
-      "zhipanda-ticket-chengdu-research-base-2026-11-29.png",
-    );
   });
 });

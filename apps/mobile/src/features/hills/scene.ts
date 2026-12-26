@@ -2,12 +2,12 @@ import { HILL_INK } from "@/design/hill-light";
 
 import { type Group, type Land, type Row, SINK, type Sitter, TALL, chance, curve } from "./land";
 import { type Frame, type Painter, type Texture, WHOLE } from "./paint";
-import { type Lab, type Light, type Rgb, type Spot, blend, lightAt, moonAt, sunAt, toHex, toLab, toRgb, turn } from "./sun";
+import { CHENGDU, type Lab, type Light, type Rgb, type Spot, blend, lightAt, moonAt, sunAt, toHex, toLab, toRgb, turn } from "@/design/sun";
+import { frontOf } from "@/design/ground";
 
 // Everything that moves on the hills. It knows nothing of React: the view feeds it touches and frames, and it
 // tells the view what to write on the sky and the front hill.
 
-export const CHENGDU: Spot = { lat: 30.7, lng: 104 };
 const PAPER = toLab([1, 1, 1]);
 const INK: Record<keyof typeof HILL_INK, Rgb> = { light: [1, 1, 1], dark: [0.02, 0.02, 0.02] };
 const HOP_MS = 420;
@@ -521,10 +521,10 @@ export class HillScene {
     const nearRow = rows[rows.length - 1]?.row ?? null;
     const nearHill = nearRow ? this.lightOf(nearRow.group, ms).hill : homeLight.hill;
     const ground = heroLight ? turn(nearHill, heroLight.hill, close) : nearHill;
-    const front: Lab = [ground[0] * 0.9, ground[1], ground[2]];
+    const { page, onFront } = frontOf(ground);
     let group: Group | null = null;
     for (const { row, d } of rows) if (d > -0.75) group = row.group;
-    this.tell({ front: toHex(front), onFront: front[0] < 0.6 ? "light" : "dark", onSky, group: land.crowd ? null : group, minute });
+    this.tell({ front: page, onFront, onSky, group: land.crowd ? null : group, minute });
 
     return (
       this.held || this.scrubbing || this.hours !== 0 || this.goal !== null || this.near !== this.nearGoal || Math.abs(this.speed) > 0.01 ||

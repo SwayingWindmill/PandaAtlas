@@ -1,6 +1,7 @@
 import { type Group, type Order, type Sitter, byHome, byYear, seat, seatCrowd } from "./land";
 import { crowdFor, nextFace } from "./round";
-import { CHENGDU, HillScene } from "./scene";
+import { CHENGDU } from "@/design/sun";
+import { HillScene } from "./scene";
 
 export type Stage =
   /** Nobody chosen yet. */

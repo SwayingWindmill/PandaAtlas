@@ -21,12 +21,6 @@ let writeQueue: Promise<void> = Promise.resolve();
 const resetListeners = new Set<() => void>();
 const transientPinsByPack = new Map<string, readonly string[]>();
 
-/** Temporarily pins keys while a base pack download is streaming so residents cannot evict each other mid-download. */
-export function setTransientOfflinePins(packSlug: string, keys: readonly string[] | null): void {
-  if (keys === null || keys.length === 0) transientPinsByPack.delete(packSlug);
-  else transientPinsByPack.set(packSlug, keys);
-}
-
 /** Registers an in-memory cache reset callback invoked by `clearOfflineCache`. */
 export function registerOfflineCacheReset(listener: () => void): () => void {
   resetListeners.add(listener);

@@ -1,183 +1,83 @@
 @import "tailwindcss";
 @import "uniwind";
-@import "tw-animate-css";
 
 /*
  * The block between the @generated markers is written from src/design/tokens.ts; edit that file and
  * run `npm run design:tokens`.
  */
 
-/* Separators are a hairline. Text does not use them as structure. */
-@utility border-hairline {
-  border-width: 0.5px;
-}
-
-@utility border-t-hairline {
-  border-top-width: 0.5px;
-}
-
-@utility border-b-hairline {
-  border-bottom-width: 0.5px;
-}
-
-@utility h-hairline {
-  height: 0.5px;
-}
-
-@utility w-hairline {
-  width: 0.5px;
-}
-
 /* @generated design-tokens:start (edit src/design/tokens.ts, then npm run design:tokens) */
 @theme {
-  /* Radius. sm–xl are the React Native Reusables scale; the named roles are for screens. */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-card: 24px;
-  --radius-tile: 16px;
-  --radius-control: 12px;
-  --radius-group: 20px;
   --radius-pill: 999px;
-
-  /* Spacing roles on the 4pt scale (numbers like p-4 still work: 4 × 4px). */
-  --spacing-hair-gap: 4px;
-  --spacing-stack-tight: 8px;
-  --spacing-row: 12px;
-  --spacing-gutter: 20px;
-  --spacing-inset: 16px;
-  --spacing-stack: 20px;
-  --spacing-section-tight: 24px;
-  --spacing-section: 32px;
-  --spacing-page: 40px;
-
-  /* Text styles. Weight comes from the <Text> variant, not the size class. */
-  --text-hero: 56px;
-  --text-hero--line-height: 64px;
-  --text-display: 34px;
-  --text-display--line-height: 41px;
-  --text-title: 22px;
-  --text-title--line-height: 28px;
-  --text-stat: 22px;
-  --text-stat--line-height: 28px;
-  --text-figure: 34px;
-  --text-figure--line-height: 41px;
-  --text-headline: 17px;
-  --text-headline--line-height: 24px;
+  --spacing-gutter: 22px;
+  --text-display: 40px;
+  --text-display--line-height: 46px;
+  --text-title: 26px;
+  --text-title--line-height: 32px;
+  --text-headline: 20px;
+  --text-headline--line-height: 26px;
   --text-body: 17px;
   --text-body--line-height: 26px;
-  --text-subheadline: 15px;
-  --text-subheadline--line-height: 22px;
-  --text-footnote: 13px;
-  --text-footnote--line-height: 18px;
-
-  /* 科普 reading column. */
-  --text-reading-title: 28px;
-  --text-reading-title--line-height: 36px;
-  --text-reading-heading: 22px;
-  --text-reading-heading--line-height: 30px;
-  --text-reading-lead: 17px;
-  --text-reading-lead--line-height: 28px;
-  --text-reading-body: 17px;
-  --text-reading-body--line-height: 28px;
-  --text-reading-caption: 13px;
-  --text-reading-caption--line-height: 20px;
-
-  /* The heading font (`font-display`), loaded in app/_layout.tsx. */
-  --font-display: ZhipandaDisplay;
-
-  /* Motion. */
-  --duration-instant: 100ms;
-  --duration-press: 120ms;
-  --duration-quick: 200ms;
-  --duration-base: 280ms;
-  --duration-slow: 480ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-bamboo: cubic-bezier(0.3, 1.15, 0.5, 1);
+  --text-footnote: 15px;
+  --text-footnote--line-height: 22px;
+  --text-reading-lead: 22px;
+  --text-reading-lead--line-height: 33px;
+  --text-reading-body: 18px;
+  --text-reading-body--line-height: 31px;
+  --font-body: GlowSmall;
+  --font-strong: GlowText;
+  --font-display: GlowName;
 }
 
 @layer theme {
   :root {
     @variant light {
-      --color-background: #ffffff; /* systemGroupedBackground */
-      --color-foreground: #000000; /* label */
-      --color-card: #eceeef; /* secondarySystemGroupedBackground */
-      --color-card-foreground: #000000;
-      --color-popover: #eceeef;
-      --color-popover-foreground: #000000;
-      --color-primary: #000000; /* tint */
-      --color-primary-foreground: #ffffff; /* label on a filled button or a tint fill */
-      --color-button: #000000; /* the filled button */
-      --color-graphic: #000000; /* strokes and fills: rings, rails, bars. Not text */
-      --color-pink: #ff9c94; /* the brand pink. Not text */
-      --color-secondary: #e0e3e5; /* fill */
-      --color-secondary-foreground: #000000;
-      --color-muted: #e0e3e5;
-      --color-muted-foreground: #5f6468; /* secondary label */
-      --color-accent: #d1d1d6; /* pressed (shadcn name, not a brand color) */
-      --color-accent-foreground: #000000;
-      --color-destructive: #ce2c31;
-      --color-border: #d1d1d6; /* opaqueSeparator */
-      --color-input: #e0e3e5;
-      --color-ring: #000000;
-      --color-highlight: #000000;
-      --color-highlight-foreground: #000000;
-      --color-highlight-soft: #e0e3e5; /* tinted-button fill */
-      --color-warning: #b25000;
-      --color-paper: #ffffff; /* systemBackground, the reading column */
-      --color-tertiary-foreground: #aeaeb2; /* tertiary label: chevrons, not text */
-      --color-switch-knob: #ffffff; /* the thumb of a switch */
-      --color-on-media: #ffffff; /* over a scrim */
-      --color-media-placeholder: #3a3a3c;
-      --color-photo-stroke: rgba(0,0,0,0.1);
+      --color-background: #429817;
+      --color-foreground: #050505;
+      --color-card: #429817;
+      --color-popover: #429817;
+      --color-primary: #050505;
+      --color-primary-foreground: #429817;
+      --color-button: #050505;
+      --color-graphic: #050505;
+      --color-secondary: #2e6f0e;
+      --color-secondary-foreground: #050505;
+      --color-muted: #2e6f0e;
+      --color-muted-foreground: #082001;
+      --color-accent: #398513;
+      --color-accent-foreground: #050505;
+      --color-destructive: #050505;
+      --color-border: #2e6f0e;
+      --color-input: #2e6f0e;
+      --color-ring: #050505;
+      --color-warning: #050505;
+      --color-on-media: #ffffff;
+      --color-media-placeholder: #398513;
       --color-glass-fallback: rgba(0,0,0,0.38);
-      --color-bar-material: rgba(255,255,255,0.86);
-      --color-map-water: #fafbfb;
-      --color-map-land: #dde2e5;
-      --color-map-wild: #d3e8c9;
-      --color-map-wild-ink: #2f6f35;
     }
-
     @variant dark {
-      --color-background: #000000; /* systemGroupedBackground */
-      --color-foreground: #ffffff; /* label */
-      --color-card: #151517; /* secondarySystemGroupedBackground */
-      --color-card-foreground: #ffffff;
-      --color-popover: #151517;
-      --color-popover-foreground: #ffffff;
-      --color-primary: #ffffff; /* tint */
-      --color-primary-foreground: #000000; /* label on a filled button or a tint fill */
-      --color-button: #ffffff; /* the filled button */
-      --color-graphic: #ffffff; /* strokes and fills: rings, rails, bars. Not text */
-      --color-pink: #ff9c94; /* the brand pink. Not text */
-      --color-secondary: #2c2c2e; /* fill */
+      --color-background: #172678;
+      --color-foreground: #ffffff;
+      --color-card: #172678;
+      --color-popover: #172678;
+      --color-primary: #ffffff;
+      --color-primary-foreground: #172678;
+      --color-button: #ffffff;
+      --color-graphic: #ffffff;
+      --color-secondary: #3d5294;
       --color-secondary-foreground: #ffffff;
-      --color-muted: #2c2c2e;
-      --color-muted-foreground: #a1a1a6; /* secondary label */
-      --color-accent: #3a3a3c; /* pressed (shadcn name, not a brand color) */
+      --color-muted: #3d5294;
+      --color-muted-foreground: #98a6cb;
+      --color-accent: #132169;
       --color-accent-foreground: #ffffff;
-      --color-destructive: #ff6961;
-      --color-border: #38383a; /* opaqueSeparator */
-      --color-input: #2c2c2e;
+      --color-destructive: #ffffff;
+      --color-border: #3d5294;
+      --color-input: #3d5294;
       --color-ring: #ffffff;
-      --color-highlight: #ffffff;
-      --color-highlight-foreground: #ffffff;
-      --color-highlight-soft: #2c2c2e; /* tinted-button fill */
-      --color-warning: #ff9f0a;
-      --color-paper: #000000; /* systemBackground, the reading column */
-      --color-tertiary-foreground: #5b5b60; /* tertiary label: chevrons, not text */
-      --color-switch-knob: #ffffff; /* the thumb of a switch */
-      --color-on-media: #ffffff; /* over a scrim */
-      --color-media-placeholder: #3a3a3c;
-      --color-photo-stroke: rgba(255,255,255,0.1);
+      --color-warning: #ffffff;
+      --color-on-media: #ffffff;
+      --color-media-placeholder: #132169;
       --color-glass-fallback: rgba(0,0,0,0.38);
-      --color-bar-material: rgba(21,21,23,0.86);
-      --color-map-water: #000000;
-      --color-map-land: #1f1f22;
-      --color-map-wild: #1e3a26;
-      --color-map-wild-ink: #8fd18a;
     }
   }
 }

@@ -4,10 +4,11 @@ import { type GestureResponderEvent, Platform, ScrollView, StyleSheet, View } fr
 import { useNow } from "@/features/my-panda/store";
 
 import { FRONT_HEIGHT } from "./front-hill";
-import { groundAt } from "./ground";
+import { groundAt } from "@/design/ground";
+import { CHENGDU } from "@/design/sun";
 import type { Sitter } from "./land";
 import { Ridge } from "./ridge";
-import { CHENGDU, type HillScene } from "./scene";
+import type { HillScene } from "./scene";
 import { type StoryLinks, StoryPage } from "./story-page";
 
 /** Sideways this far, a finger on the panda turns its day instead of scrolling. */

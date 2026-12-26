@@ -23,12 +23,6 @@ function nonEmpty(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-export function defaultChannelEnabled(channel: Channel, category: Category): boolean {
-  if (channel === "station") return true;
-  if (channel === "push") return category !== "knowledge_update";
-  return false;
-}
-
 function isMergedBirthday(content: Record<string, unknown>): boolean {
   return (Array.isArray(content.pandas) && content.pandas.length >= 2) || (typeof content.count === "number" && content.count >= 2);
 }

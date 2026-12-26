@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { queryOptions } from "@tanstack/react-query";
 
-import type { Game, GameEntry } from "@/features/book/book";
+import type { GameEntry } from "@/features/book/book";
 import { type Collection, sortCollections } from "@/features/collections/collections";
 import type { SeenEntry } from "@/features/engagement/seen";
 import { type Visit, sortVisits } from "@/features/visits/visits";
@@ -22,7 +22,6 @@ export const guestSeenEntriesQueryKey = ["guest", "seen-entries"] as const;
 export const guestFollowedVenuesQueryKey = ["guest", "followed-venues"] as const;
 export const guestVisitsQueryKey = ["guest", "visits"] as const;
 export const guestCollectionsQueryKey = ["guest", "collections"] as const;
-export const guestGamesQueryKey = ["guest", "games"] as const;
 
 export interface GuestSeenEntry {
   seenOn: string;
@@ -207,15 +206,6 @@ export async function loadGuestSeen(): Promise<GuestSeenMap> {
   return readJson(GUEST_STORAGE_KEYS.seen, parseSeenMap);
 }
 
-export function guestSeenQueryOptions() {
-  return queryOptions({
-    queryKey: guestSeenQueryKey,
-    queryFn: loadGuestSeen,
-    staleTime: 0,
-    networkMode: "always",
-  });
-}
-
 export async function loadGuestSeenEntries(): Promise<SeenEntry[]> {
   const seen = await loadGuestSeen();
   return Object.entries(seen)
@@ -335,98 +325,8 @@ export async function loadGuestCollections(): Promise<Collection[]> {
   return readJson(GUEST_STORAGE_KEYS.collections, parseCollections);
 }
 
-export function guestCollectionsQueryOptions() {
-  return queryOptions({
-    queryKey: guestCollectionsQueryKey,
-    queryFn: loadGuestCollections,
-    staleTime: 0,
-    networkMode: "always",
-  });
-}
-
-export function createGuestCollection(name: string): Promise<Collection> {
-  return enqueue(GUEST_STORAGE_KEYS.collections, async () => {
-    const current = await loadGuestCollections();
-    const now = new Date().toISOString();
-    const created: Collection = {
-      collectionId: localId("local-col"),
-      name,
-      pandaIds: [],
-      createdAt: now,
-      updatedAt: now,
-    };
-    await writeJson(GUEST_STORAGE_KEYS.collections, guestCollectionsQueryKey, sortCollections([created, ...current]));
-    return created;
-  });
-}
-
-export function renameGuestCollection(collectionId: string, name: string): Promise<Collection> {
-  return enqueue(GUEST_STORAGE_KEYS.collections, async () => {
-    const current = await loadGuestCollections();
-    const target = current.find((item) => item.collectionId === collectionId);
-    if (!target) throw new Error("Guest collection not found");
-    const updated: Collection = { ...target, name, updatedAt: new Date().toISOString() };
-    const next = sortCollections(current.map((item) => (item.collectionId === collectionId ? updated : item)));
-    await writeJson(GUEST_STORAGE_KEYS.collections, guestCollectionsQueryKey, next);
-    return updated;
-  });
-}
-
-export function deleteGuestCollection(collectionId: string): Promise<void> {
-  return enqueue(GUEST_STORAGE_KEYS.collections, async () => {
-    const current = await loadGuestCollections();
-    const next = current.filter((item) => item.collectionId !== collectionId);
-    await writeJson(GUEST_STORAGE_KEYS.collections, guestCollectionsQueryKey, next);
-  });
-}
-
-export function setInGuestCollection(collectionId: string, pandaId: string, inside: boolean): Promise<Collection> {
-  return enqueue(GUEST_STORAGE_KEYS.collections, async () => {
-    const current = await loadGuestCollections();
-    const target = current.find((item) => item.collectionId === collectionId);
-    if (!target) throw new Error("Guest collection not found");
-    const pandaIds = inside
-      ? [...new Set([...target.pandaIds, pandaId])]
-      : target.pandaIds.filter((id) => id !== pandaId);
-    const updated: Collection = { ...target, pandaIds, updatedAt: new Date().toISOString() };
-    const next = sortCollections(current.map((item) => (item.collectionId === collectionId ? updated : item)));
-    await writeJson(GUEST_STORAGE_KEYS.collections, guestCollectionsQueryKey, next);
-    return updated;
-  });
-}
-
 export async function loadGuestGames(): Promise<GameEntry[]> {
   return readJson(GUEST_STORAGE_KEYS.games, parseGames);
-}
-
-export function guestGamesQueryOptions() {
-  return queryOptions({
-    queryKey: guestGamesQueryKey,
-    queryFn: loadGuestGames,
-    staleTime: 0,
-    networkMode: "always",
-  });
-}
-
-export function recordGuestGame(pandaId: string, game: Game, metAt: string): Promise<GameEntry[]> {
-  return enqueue(GUEST_STORAGE_KEYS.games, async () => {
-    const current = await loadGuestGames();
-    const existing = current.find((item) => item.pandaId === pandaId);
-    let next: GameEntry[];
-    if (existing) {
-      if (game === "daily_panda" && existing.firstGame === "daily_panda" && existing.firstMetAt.slice(0, 10) === metAt.slice(0, 10)) {
-        return current;
-      }
-      const firstMetAt = metAt < existing.firstMetAt ? metAt : existing.firstMetAt;
-      const updated: GameEntry = { ...existing, firstMetAt, timesMet: existing.timesMet + 1 };
-      next = current.map((item) => (item.pandaId === pandaId ? updated : item));
-    } else {
-      next = [...current, { pandaId, firstGame: game, firstMetAt: metAt, timesMet: 1 }];
-    }
-    const saved = await writeJson(GUEST_STORAGE_KEYS.games, guestGamesQueryKey, next);
-    invalidateGuestDerived();
-    return saved;
-  });
 }
 
 export async function readAllGuestData(): Promise<GuestData> {

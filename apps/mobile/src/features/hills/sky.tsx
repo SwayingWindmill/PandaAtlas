@@ -1,3 +1,5 @@
+import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -5,6 +7,7 @@ import { HILL_INK } from "@/design/hill-light";
 import { HILL_TYPE } from "@/design/hill-type";
 
 import { clockLine } from "./places";
+import { Press, PressWords } from "./press";
 import type { HillScene, Outlook } from "./scene";
 import { type Tour, type TourState, pandaOf } from "./tour";
 
@@ -42,6 +45,12 @@ export function Sky({ tour, state, knownCount, top, faded, children }: {
   const minute = useOutlook(tour.scene, (outlook) => outlook.minute);
   const panda = tour.sitters[pandaOf(state.stage)];
   const { title, line } = words(tour, state, group, minute, knownCount);
+  const home = state.stage.kind === "all" && state.order === "home" && title && group ? tour.sitters[group.who[0] ?? -1]?.home : null;
+  const heading = title ? (
+    <Text accessibilityRole="header" style={[HILL_TYPE.title, { color: ink }, state.stage.kind === "all" && styles.besideTools]}>
+      {title}
+    </Text>
+  ) : null;
   return (
     <View style={[styles.sky, { paddingTop: top + 20, opacity: 1 - faded }]}>
       {/* The large name behind the panda is a picture, so it is said here. */}
@@ -50,12 +59,19 @@ export function Sky({ tour, state, knownCount, top, faded, children }: {
           {panda.name}
         </Text>
       ) : null}
-      {title ? (
-        <Text accessibilityRole="header" style={[HILL_TYPE.title, { color: ink }, state.stage.kind === "all" && styles.besideTools]}>
-          {title}
-        </Text>
-      ) : null}
+      {home?.venue ? (
+        <Press role="link" label={home.name} style={styles.place} onPress={() => router.push({ pathname: "/institutions/[slug]", params: { slug: home.venue! } })}>
+          {heading}
+        </Press>
+      ) : (
+        heading
+      )}
       {line ? <Text style={[panda ? HILL_TYPE.line : HILL_TYPE.body, styles.figures, { color: ink }]}>{line}</Text> : null}
+      {home?.stream ? (
+        <View style={styles.place}>
+          <PressWords role="link" label="看直播" color={ink} onPress={() => void WebBrowser.openBrowserAsync(home.stream!)} />
+        </View>
+      ) : null}
       {children}
     </View>
   );
@@ -64,6 +80,7 @@ export function Sky({ tour, state, knownCount, top, faded, children }: {
 const styles = StyleSheet.create({
   sky: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 22, gap: 4, pointerEvents: "box-none" },
   said: { position: "absolute", opacity: 0, width: 1, height: 1 },
+  place: { alignSelf: "flex-start" },
   figures: { fontVariant: ["tabular-nums"] },
   besideTools: { paddingRight: 96 },
 });

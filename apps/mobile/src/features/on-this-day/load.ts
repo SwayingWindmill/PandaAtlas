@@ -1,3 +1,4 @@
+import { shortPlace } from "@/features/hills/places";
 import { loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import type { Evidence } from "./life-event";
 import { loadVisits } from "@/features/visits/visits";
@@ -9,6 +10,8 @@ import { type Memory, type MemoryPlace, type PersonalRecords, memoriesOn } from 
 type Place = Awaited<ReturnType<typeof loadPlaces>> extends Map<string, infer P> ? P : never;
 
 /** A place's name and country, as the rules need them. Only the country-level "China" is called 中国. */
+const shortName = (name: string | null | undefined) => (name ? shortPlace(name) : null);
+
 export function memoryPlaces(places: Map<string, Place>): Map<string, MemoryPlace> {
   return new Map(
     [...places].map(([id, place]) => {
@@ -18,7 +21,7 @@ export function memoryPlaces(places: Map<string, Place>): Map<string, MemoryPlac
         {
           id,
           slug: place.placeType === "coarse_location" ? null : place.slug,
-          name: placeName(place),
+          name: shortName(placeName(place)),
           countryCode: place.countryCode ?? (countryLevel ? "CN" : null),
           countryLevel,
         },

@@ -15,8 +15,6 @@ export interface LocalVisitPhoto {
 
 export type VisitPhotoMap = Record<string, LocalVisitPhoto[]>;
 
-export type PhotoCollageLayout = "none" | "single" | "pair" | "triple" | "quad";
-
 export function photoScopeFor(accountId: string | null | undefined): string {
   return accountId && accountId.trim().length > 0 ? accountId : GUEST_PHOTO_SCOPE;
 }
@@ -177,18 +175,4 @@ export function migrateGuestVisitPhotosInMap(
 export function computeResizeWidth(width?: number): number | null {
   if (typeof width !== "number" || !Number.isFinite(width) || width <= 0) return null;
   return width > VISIT_PHOTO_MAX_WIDTH ? VISIT_PHOTO_MAX_WIDTH : null;
-}
-
-export function collageLayoutForCount(count: number): PhotoCollageLayout {
-  if (count <= 0) return "none";
-  if (count === 1) return "single";
-  if (count === 2) return "pair";
-  if (count === 3) return "triple";
-  return "quad";
-}
-
-export function ticketFilename(slug: string, visitedOn: string): string {
-  const safeSlug = slug.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "panda";
-  const safeDate = visitedOn.replace(/[^0-9-]+/g, "") || "today";
-  return `zhipanda-ticket-${safeSlug}-${safeDate}.png`;
 }

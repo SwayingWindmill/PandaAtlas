@@ -13,16 +13,6 @@ export function sortVisits(visits: Visit[]): Visit[] {
   return [...visits].sort((a, b) => b.visitedOn.localeCompare(a.visitedOn) || b.createdAt.localeCompare(a.createdAt));
 }
 
-/** The latest recorded day for each place. */
-export function lastVisitByPlace(visits: Visit[]): Map<string, string> {
-  const latest = new Map<string, string>();
-  for (const visit of visits) {
-    const current = latest.get(visit.placeId);
-    if (!current || visit.visitedOn > current) latest.set(visit.placeId, visit.visitedOn);
-  }
-  return latest;
-}
-
 export async function loadVisits(): Promise<Visit[]> {
   const { data } = await authedApi.GET("/api/v2/me/checkins");
   if (!data) throw new Error("Visits unavailable");

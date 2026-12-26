@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { type Sitter, byHome, byYear, crowdSize, seat, seatCrowd, sizeFor } from "./land";
 import { crowdFor, nextFace } from "./round";
 
-const home = (slug: string, lng: number) => ({ slug, name: slug, lat: 30, lng, timeZone: null });
+const home = (slug: string, lng: number) => ({ slug, name: slug, lat: 30, lng, timeZone: null, venue: null, stream: null });
 const panda = (id: string, at: ReturnType<typeof home> | null, birthDate: string | null = null): Sitter => ({ id, slug: id, name: id, birthDate, home: at, shape: 0.9, size: 1 });
 
 const TOKYO = home("tokyo", 139);

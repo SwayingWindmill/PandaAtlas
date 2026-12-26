@@ -1,4 +1,4 @@
-import type { Rgb } from "./sun";
+import type { Rgb } from "@/design/sun";
 
 // Hills, pandas and one big word, back to front, in one GL canvas. expo-gl gives the same context on phones and the web.
 

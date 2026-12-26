@@ -20,11 +20,12 @@ export function PressWords({ label, onPress, color, fill, quiet = false, role = 
   );
 }
 
-export function Press({ onPress, role = "button", label, selected, style, children }: {
+export function Press({ onPress, role = "button", label, selected, checked, style, children }: {
   onPress: () => void;
   role?: AccessibilityRole;
   label: string;
   selected?: boolean;
+  checked?: boolean;
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
@@ -32,7 +33,7 @@ export function Press({ onPress, role = "button", label, selected, style, childr
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={label}
-      accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityState={{ selected, checked }}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => [{ minHeight: 48, minWidth: 48, justifyContent: "center", transform: [{ scale: pressed ? 0.94 : 1 }] }, style]}

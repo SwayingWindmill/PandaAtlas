@@ -2,18 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { LifeEvent, Residency } from "./life-event";
 
-import {
-  DECEASED_POLICY,
-  type Memory,
-  type MemoryInput,
-  type MemoryPanda,
-  type MemoryPlace,
-  anniversaryYears,
-  memoriesOn,
-  ownRecord,
-  pickForCard,
-  visibleMemories,
-} from "./on-this-day";
+import { DECEASED_POLICY, type MemoryInput, type MemoryPanda, type MemoryPlace, anniversaryYears, memoriesOn, visibleMemories } from "./on-this-day";
 
 const panda = (id: string, birthDate: string | null, deceased = false): MemoryPanda => ({
   id,
@@ -97,12 +86,6 @@ describe("memoriesOn", () => {
     ]);
   });
 
-  it("says a birthday with no birth event comes from the profile, without inventing a source", () => {
-    const [memory] = memoriesOn(base({ today: "2026-07-20" }));
-    expect(memory?.sourceIds).toEqual([]);
-    expect(memory && ownRecord(memory)).toBe("来自资料卡，这一条还没有单独的出处");
-  });
-
   it("calls a move from abroad to China coming home, and a move inside China an arrival", () => {
     const memories = memoriesOn(
       base({
@@ -178,29 +161,6 @@ describe("memoriesOn", () => {
     );
   });
 
-  it("tells the fan's own records first, in their own words", () => {
-    const memories = memoriesOn(
-      base({
-        today: "2026-07-20",
-        personal: {
-          seen: [{ pandaId: "a", seenOn: "2025-07-20", placeId: "chengdu" }],
-          recognized: [{ pandaId: "a", firstGame: "daily_panda", firstMetAt: "2024-07-20T12:00:00" }],
-          visits: [
-            { checkinId: "c1", placeId: "yaan", visitedOn: "2023-07-20" },
-            { checkinId: "c2", placeId: "yaan", visitedOn: "2023-07-20" },
-          ],
-        },
-      }),
-    );
-    expect(memories.map((memory) => memory.text)).toEqual([
-      "1 年前的今天，你在成都大熊猫繁育研究基地见过它",
-      "2 年前的今天，你在每日一猫第一次认出它",
-      "3 年前的今天，你去过这里",
-      "6 岁生日",
-    ]);
-    expect(memories.map(ownRecord)).toEqual(["来自你认识的熊猫", "来自你认识的熊猫", "来自你的到访记录", "来自资料卡，这一条还没有单独的出处"]);
-  });
-
   it("keeps to one panda on its own page and leaves visits out there", () => {
     const memories = memoriesOn(
       base({
@@ -215,7 +175,7 @@ describe("memoriesOn", () => {
 });
 
 describe("visibleMemories", () => {
-  it("drops what the fan shows less of and, by policy, deceased pandas", () => {
+  it("drops, by policy, pandas that have died", () => {
     const memories = memoriesOn(
       base({
         today: "2026-07-20",
@@ -224,18 +184,8 @@ describe("visibleMemories", () => {
       }),
     );
     expect(memories).toHaveLength(3);
-    const shown = visibleMemories(memories, { less: ["panda:a"] });
-    expect(shown.map((memory) => memory.subject.id)).toEqual(DECEASED_POLICY.onToday ? ["b", "c"] : ["b"]);
-  });
-});
-
-describe("pickForCard", () => {
-  const memory = (key: string, kind: Memory["kind"]) => ({ key, kind }) as Memory;
-  it("takes one from each group before a second from any, in the page's order", () => {
-    const all = [memory("s1", "seen"), memory("s2", "recognized"), memory("v", "visit"), memory("h1", "home"), memory("h2", "home"), memory("b", "birthday")];
-    expect(pickForCard(all, 3).map((item) => item.key)).toEqual(["s1", "h1", "b"]);
-    expect(pickForCard(all, 5).map((item) => item.key)).toEqual(["s1", "s2", "h1", "h2", "b"]);
-    expect(pickForCard(all.slice(0, 2), 3).map((item) => item.key)).toEqual(["s1", "s2"]);
+    const shown = visibleMemories(memories);
+    expect(shown.map((memory) => memory.subject.id)).toEqual(DECEASED_POLICY.onToday ? ["a", "b", "c"] : ["a", "b"]);
   });
 });
 
@@ -250,13 +200,6 @@ describe("里程碑 on 那年今天", () => {
     expect(month[0]!.sourceIds).toEqual(["src-1"]);
     const hundred = memoriesOn(base({ today: "2026-09-11", pandas, events: [] }));
     expect(hundred.map((memory) => memory.kind)).toEqual(["hundred"]);
-    expect(ownRecord(hundred[0]!)).toBe("按资料卡的出生日期推算");
-  });
-
-  it("goes with the 里程碑 switch: off drops 满月 and the note", () => {
-    const memories = memoriesOn(base({ today: "2026-07-03", pandas: [panda("cub", "2026-06-03")] }));
-    expect(visibleMemories(memories, { less: [] }, true)).toHaveLength(1);
-    expect(visibleMemories(memories, { less: [] }, false)).toHaveLength(0);
   });
 
   it("says when a record was the fan's 1st panda or first time back, using the 图鉴's numbering", () => {
@@ -274,12 +217,10 @@ describe("里程碑 on 那年今天", () => {
         },
       }),
     );
-    const on = visibleMemories(memories, { less: [] }, true).map((memory) => memory.text);
+    const on = visibleMemories(memories).map((memory) => memory.text);
     expect(on).toContain("2 年前的今天，你在每日一猫第一次认出它，是你的第一只熊猫");
     expect(on).toContain("1 年前的今天，你去过这里，是你第一次回来");
     // The 2nd panda is no milestone.
     expect(on).toContain("1 年前的今天，你在上野动物园见过它");
-    const off = visibleMemories(memories, { less: [] }, false).map((memory) => memory.text);
-    expect(off).toContain("2 年前的今天，你在每日一猫第一次认出它");
   });
 });

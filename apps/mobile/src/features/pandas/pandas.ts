@@ -10,7 +10,6 @@ type Schemas = components["schemas"];
 type PandaSummary = Schemas["PublicPandaSummaryDto"];
 type Place = Schemas["PublicPlaceSummaryDto"];
 type PlaceNameInput = Pick<Place, "nameZh" | "nameEn">;
-type Residency = Schemas["PublicResidencySummaryDto"];
 
 export interface PandaListItem {
   id: string;
@@ -63,12 +62,6 @@ export function placeName(place: PlaceNameInput | undefined): string | null {
   if (!place) return null;
   if (place.nameZh) return place.nameZh;
   return place.nameEn === "China" ? "中国" : null;
-}
-
-/** The open residency, preferring the primary one. */
-export function currentPlaceId(residencies: Residency[]): string | null {
-  const open = residencies.filter((residency) => !residency.endOn);
-  return (open.find((residency) => residency.residencyType === "primary") ?? open[0])?.placeId ?? null;
 }
 
 export function loadPlaces(): Promise<Map<string, Place>> {
@@ -176,10 +169,4 @@ export function searchPandas(items: PandaListItem[], query: string): PandaListIt
     .filter((entry): entry is { item: PandaListItem; rank: number } => entry.rank !== null)
     .sort((a, b) => a.rank - b.rank)
     .map(({ item }) => item);
-}
-
-export function listMeta(item: PandaListItem): string {
-  return [item.place, item.birthDate ? `${item.birthDate.slice(0, 4)} 年出生` : null, item.deceased ? "已离世" : null]
-    .filter(Boolean)
-    .join("　");
 }

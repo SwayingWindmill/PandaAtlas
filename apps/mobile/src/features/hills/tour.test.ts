@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Sitter } from "./land";
 import { Tour, type TourHooks } from "./tour";
 
-const home = { slug: "chengdu", name: "成都", lat: 30.7, lng: 104, timeZone: "Asia/Shanghai" };
+const home = { slug: "chengdu", name: "成都", lat: 30.7, lng: 104, timeZone: "Asia/Shanghai", venue: null, stream: null };
 const sitters: Sitter[] = Array.from({ length: 20 }, (_, n) => ({ id: `id${n}`, slug: `s${n}`, name: `熊${n}`, birthDate: "2018-07-01", home, shape: 0.9, size: 1 }));
 
 let hooks: { [K in keyof TourHooks]: ReturnType<typeof vi.fn<TourHooks[K]>> };

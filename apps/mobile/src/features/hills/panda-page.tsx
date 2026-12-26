@@ -10,12 +10,11 @@ import { HILL_TYPE } from "@/design/hill-type";
 import { useNow } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
 
-import { groundAt } from "./ground";
+import { groundAt } from "@/design/ground";
+import { CHENGDU } from "@/design/sun";
 import { PressWords } from "./press";
 import { sittersQueryOptions } from "./sitters";
 import { StoryPage } from "./story-page";
-
-const CHENGDU = { lat: 30.7, lng: 104 };
 
 const hillOf = (slug: string): Href => ({ pathname: "/", params: { panda: slug } });
 
@@ -45,7 +44,11 @@ export function PandaPage({ slug }: { slug: string }) {
             {panda.name}
           </Text>
         ) : null}
-        <StoryPage slug={slug} ground={ground} now={now} onOpen={(next) => router.push({ pathname: "/pandas/[slug]", params: { slug: next } })} />
+        {pandas && !panda ? (
+          <Text style={[HILL_TYPE.story, styles.name, { color: ground.ink }]}>这里没有这只熊猫。</Text>
+        ) : (
+          <StoryPage slug={slug} ground={ground} now={now} onOpen={(next) => router.push({ pathname: "/pandas/[slug]", params: { slug: next } })} />
+        )}
       </ScrollView>
     </View>
   );

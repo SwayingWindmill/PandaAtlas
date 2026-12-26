@@ -38,12 +38,6 @@ export interface Photo {
   source: string | null;
 }
 
-/** "2020-07-20" → "2020 年 7 月 20 日"; month and year precision stay as precise as the record. */
-export function longDate(value: string): string {
-  const [year, month, day] = value.split("-");
-  return [`${year} 年`, month && `${Number(month)} 月`, day && `${Number(day)} 日`].filter(Boolean).join(" ");
-}
-
 /**
  * A publisher as a seal or chip says it: the name before its long tail.
  * "Smithsonian National Zoo and Conservation Biology Institute" → "史密森",
@@ -82,41 +76,6 @@ export function photosOf(
       };
     });
 }
-
-export async function loadPhotos(slug: string): Promise<Photo[]> {
-  const detail = await loadPandaDetail(slug);
-  return photosOf(detail.media, detail.evidence);
-}
-
-export const photosQueryOptions = (slug: string) =>
-  queryOptions({
-    queryKey: ["public", "photos", slug],
-    queryFn: async () => {
-      const detail = await loadPandaDetail(slug);
-      return { name: displayName(detail.panda), photos: photosOf(detail.media, detail.evidence) };
-    },
-    staleTime: 300_000,
-    networkMode: "always",
-  });
-
-export const photoUrlsQueryOptions = (slugs: string) =>
-  queryOptions({
-    queryKey: ["public", "photo-urls", slugs],
-    queryFn: async () =>
-      new Map(
-        await Promise.all(
-          slugs.split(",").map(async (slug) => {
-            try {
-              return [slug, (await loadPhotos(slug)).map((photo) => photo.url)] as const;
-            } catch {
-              return [slug, [] as string[]] as const;
-            }
-          }),
-        ),
-      ),
-    staleTime: 300_000,
-    networkMode: "always",
-  });
 
 export const profileQueryOptions = (slug: string) =>
   queryOptions({

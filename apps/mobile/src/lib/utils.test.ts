@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
 
+import { TEXT } from "@/design/tokens";
+
 import { cn } from "./utils";
 
 describe("cn", () => {
-  it("keeps the text color next to every design-system text size", () => {
-    for (const size of ["display", "title", "headline", "body", "subheadline", "footnote", "reading-body", "stat", "figure"]) {
-      expect(cn("text-body text-foreground", `text-${size}`)).toContain("text-foreground");
-    }
-  });
-
-  it("lets a later text size replace the earlier one", () => {
-    expect(cn("text-headline", "text-subheadline")).toBe("text-subheadline");
-  });
-
-  it("lets a radius role replace a component's default radius", () => {
-    expect(cn("rounded-full px-6", "rounded-control")).toBe("px-6 rounded-control");
+  it.each(Object.keys(TEXT))("keeps the text colour beside text-%s, and lets it replace another size", (size) => {
+    expect(cn("text-foreground", `text-${size}`)).toBe(`text-foreground text-${size}`);
+    expect(cn("text-xs", `text-${size}`)).toBe(`text-${size}`);
   });
 });

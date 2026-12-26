@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { RefreshControl } from "react-native";
 
-import { useIOSColors } from "@/lib/theme";
+import { usePageColors } from "@/lib/theme";
 
 /**
  * Pull to refresh for a scrolling page: refetches every query the screen is showing, so a page needs
@@ -10,7 +10,7 @@ import { useIOSColors } from "@/lib/theme";
  */
 export function usePullToRefresh() {
   const queryClient = useQueryClient();
-  const colors = useIOSColors();
+  const colors = usePageColors();
   const [refreshing, setRefreshing] = useState(false);
   async function refresh() {
     setRefreshing(true);

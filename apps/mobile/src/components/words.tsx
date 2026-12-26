@@ -1,0 +1,100 @@
+import { type Href, router } from "expo-router";
+import type { ReactNode } from "react";
+import { Pressable, type Role, View } from "react-native";
+
+import { Text } from "@/components/ui/text";
+import { cn } from "@/lib/utils";
+
+interface WordsProps {
+  label: string;
+  onPress?: () => void;
+  href?: Href;
+  /** What stands under the words. */
+  detail?: string | null;
+  /** The main thing to do on the page, filled. */
+  main?: boolean;
+  /** One of several to choose from. */
+  chosen?: boolean;
+  disabled?: boolean;
+  accessibilityLabel?: string;
+}
+
+/** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
+export function Words({ label, onPress, href, detail, main = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+  const role: Role = href ? "link" : chosen === undefined ? "button" : "radio";
+  return (
+    <Pressable
+      role={role}
+      disabled={disabled}
+      accessibilityLabel={accessibilityLabel ?? (detail ? `${label}，${detail}` : label)}
+      accessibilityState={chosen === undefined ? { disabled } : { checked: chosen, disabled }}
+      onPress={href ? () => router.push(href) : onPress}
+      hitSlop={4}
+      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-button px-6", disabled && "opacity-50")}
+    >
+      <Text variant="headline" className={cn(main && "text-primary-foreground", chosen === false && "text-muted-foreground")}>
+        {label}
+      </Text>
+      {detail ? <Text className="pb-2 text-muted-foreground">{detail}</Text> : null}
+    </Pressable>
+  );
+}
+
+/** A few to choose from, next to each other. */
+export function Choices<T extends string>({ value, options, onChange, label }: {
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+  label: string;
+}) {
+  return (
+    <View role="radiogroup" accessibilityLabel={label} className="flex-row flex-wrap gap-x-6">
+      {options.map((option) => (
+        <Words key={option.value} label={option.label} chosen={option.value === value} onPress={() => onChange(option.value)} />
+      ))}
+    </View>
+  );
+}
+
+/** Something that is on or off, and says which. */
+export function OnOff({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <Pressable
+      role="switch"
+      aria-checked={on}
+      accessibilityState={{ checked: on }}
+      accessibilityLabel={label}
+      onPress={() => onChange(!on)}
+      className="min-h-12 flex-row items-center justify-between gap-6 active:opacity-60"
+    >
+      <Text variant="headline" className="min-w-0 flex-1">
+        {label}
+      </Text>
+      <Text variant="headline" className={cn(!on && "text-muted-foreground")}>
+        {on ? "开着" : "关着"}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** A part of a page under its own name. */
+export function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="pt-10">
+      <Text variant="title" className="pb-2">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+/** What a page says when it has nothing yet, or could not read it. */
+export function Note({ children, action, onAction }: { children: string; action?: string; onAction?: () => void }) {
+  return (
+    <View className="gap-3">
+      <Text variant="headline">{children}</Text>
+      {action && onAction ? <Words main label={action} onPress={onAction} /> : null}
+    </View>
+  );
+}

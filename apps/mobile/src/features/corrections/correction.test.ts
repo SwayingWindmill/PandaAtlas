@@ -12,9 +12,9 @@ const complete: CorrectionDraft = {
 describe("draftProblem", () => {
   it("names the first missing field in form order", () => {
     expect(draftProblem(EMPTY_DRAFT)).toBe("选一项哪里不对。");
-    expect(draftProblem({ ...complete, value: "  " })).toBe("写下正确的内容。");
-    expect(draftProblem({ ...complete, sourceTitle: "" })).toBe("写下来源的名称。");
-    expect(draftProblem({ ...complete, locator: "" })).toBe("写下来源的链接或出处。");
+    expect(draftProblem({ ...complete, value: "  " })).toBe("写下应该是什么。");
+    expect(draftProblem({ ...complete, sourceTitle: "" })).toBe("写下你在哪里看到的。");
+    expect(draftProblem({ ...complete, locator: "" })).toBe("写下网址，或书名和页码。");
     expect(draftProblem(complete)).toBeNull();
   });
 });
@@ -51,7 +51,7 @@ describe("buildSubmission", () => {
 
 describe("statusLabel", () => {
   it("says what happened in the fan's words", () => {
-    expect(statusLabel("submitted")).toBe("等待审核");
-    expect(statusLabel("not_accepted")).toBe("未采纳");
+    expect(statusLabel("submitted")).toBe("还在核对");
+    expect(statusLabel("not_accepted")).toBe("核对后没有改");
   });
 });

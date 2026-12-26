@@ -1,14 +1,9 @@
-import { ScreenState } from "@/components/screen-state";
+import { Note } from "@/components/words";
 
-/** A load failure: the sentence, and 重试. */
-export function LoadFailed({
-  message,
-  onRetry,
-  className,
-}: {
-  message: string;
-  onRetry: () => void;
-  className?: string;
-}) {
-  return <ScreenState message={message} actionLabel="重试" onAction={onRetry} className={className} />;
+export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <Note action="再试一次" onAction={onRetry}>
+      {message}
+    </Note>
+  );
 }
