@@ -89,7 +89,7 @@ export function PandaPage({ slug }: { slug: string }) {
   const name = profile?.name ?? listed?.name;
   if (pandas && !listed && !profile && isError) {
     return (
-      <Page title="这里没有这只熊猫">
+      <Page title="没找到这只熊猫">
         <Words main label="看看所有熊猫" onPress={() => router.dismissTo("/pandas")} />
       </Page>
     );

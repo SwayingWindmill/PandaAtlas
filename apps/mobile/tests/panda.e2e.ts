@@ -24,7 +24,7 @@ test("a panda's page tells its story, family, photos and sources", async ({ app,
 
 test("a link to a panda nobody knows says so", async ({ app, screen }) => {
   await app.open("/pandas/no-such-panda");
-  await expect(screen.getByRole("heading", "这里没有这只熊猫")).toBeVisible();
+  await expect(screen.getByRole("heading", "没找到这只熊猫")).toBeVisible();
 });
 
 test("a guest's follow stays after a reload and goes along to the account", async ({ app, screen, browser }) => {
