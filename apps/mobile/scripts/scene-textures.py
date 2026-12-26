@@ -64,9 +64,11 @@ def main():
     save("leaves-far.webp", shadow(12, [(WIDE + 80, -120, 2.7, 5, 300), (-90, 210, 0.2, 4, 280), (WIDE + 80, 760, 2.8, 3, 280)], 17), 0.35)
     y, x = np.mgrid[-1:1:64j, -1:1:400j]
     # Dark right under the feet at both ends, and wide and faint around that.
-    under = np.exp(-(np.abs(x) / 0.74) ** 8 - (np.abs(y) / 0.2) ** 1.6)
-    around = np.exp(-(np.abs(x) / 0.72) ** 4 - (y / 0.46) ** 2)
-    save("shadow.webp", np.clip(under * 0.75 + around * 0.45 - 0.004, 0, 1), 1)
+    # The upper half lies behind the body, so no light shows between the two.
+    below = np.maximum(y - 0.12, 0)
+    under = np.exp(-(np.abs(x) / 0.72) ** 6 - (below / 0.2) ** 1.5 - np.maximum(-y - 0.35, 0) ** 2 * 14)
+    around = np.exp(-(np.abs(x) / 0.72) ** 4 - (below / 0.42) ** 2 - np.maximum(-y - 0.35, 0) ** 2 * 14)
+    save("shadow.webp", np.clip(under * 0.62 + around * 0.38 - 0.02, 0, 1), 1)
     random = np.random.default_rng(1)
     noise = random.normal(0, 1, (256, 256)).astype("f4")
     tiled = np.tile(noise, (3, 3))

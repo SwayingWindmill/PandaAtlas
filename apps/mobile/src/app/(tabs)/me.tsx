@@ -44,7 +44,7 @@ export default function MeScreen() {
       </View>
       <Title className="pt-9 pb-4">记住的脸</Title>
       <FaceWall remembered={remembered} unknown={unknown} />
-      {unknown > 0 ? <Words main wide label={remembered.length > 0 ? `还有 ${unknown} 只，接着认` : "去认第一只"} onPress={() => router.navigate("/faces")} /> : null}
+      {unknown > 0 ? <Words main wide label={remembered.length > 0 ? "接着认" : "去认第一只"} onPress={() => router.navigate("/faces")} /> : null}
       <View className="pt-5">
         {mine ? <Line first icon="panda" label="我的熊猫" detail={mine.name} href="/choose" /> : <Line first icon="panda" label="挑一只做你的熊猫" href="/choose" />}
         <Line icon="ticket" label="我去过的地方" detail="哪天去的，见到了谁" href="/visits" />

@@ -11,7 +11,7 @@ import { askStatusQueryOptions } from "@/features/ask/ask";
 import { shuffled } from "@/features/faces/round";
 import { type CatalogArticle, learningText } from "@/features/learning/catalog";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
-import { PandaPicture } from "@/features/portraits/panda-picture";
+import { PandaBust } from "@/features/portraits/panda-picture";
 import { PICTURES } from "@/features/portraits/pictures";
 import { useAccount } from "@/features/session/account";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,8 @@ function besides(articles: readonly CatalogArticle[]): (string | undefined)[] {
   });
 }
 
+const PICTURE = 92;
+
 function Lead({ article, slug, first }: { article: CatalogArticle; slug: string | undefined; first: boolean }) {
   const title = learningText(article.title);
   return (
@@ -40,9 +42,9 @@ function Lead({ article, slug, first }: { article: CatalogArticle; slug: string 
     >
       <View className="min-w-0 flex-1 gap-1">
         <Text variant="headline">{title}</Text>
-        <Text variant="footnote" numberOfLines={3} className="text-soft">{learningText(article.dek)}</Text>
+        <Text variant="footnote" numberOfLines={2} className="text-soft">{learningText(article.dek)}</Text>
       </View>
-      {slug ? <Nook floor={18} className="items-center justify-end self-start pb-2" style={{ width: 100, height: 112 }}><PandaPicture slug={slug} height={90} /></Nook> : null}
+      {slug ? <Nook className="self-start" style={{ width: PICTURE, height: PICTURE }}><PandaBust slug={slug} width={PICTURE} tall={PICTURE} /></Nook> : null}
     </Pressable>
   );
 }

@@ -28,7 +28,7 @@ function Leaves({ source, width, color, opacity, seconds, reach }: { source: num
     if (!still) wind.set(withRepeat(withTiming(1, { duration: seconds * 1000, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [still, wind, seconds]);
   const sway = useAnimatedStyle(() => ({ transform: [{ translateX: (wind.get() - 0.5) * reach }, { rotate: `${(wind.get() - 0.5) * 1.6}deg` }] }));
-  return <Animated.Image source={source} tintColor={color} style={[{ position: "absolute", top: 0, right: -width * 0.04, width: width * 1.08, height: width * 1.08 * LEAVES_TALL, opacity, transformOrigin: "100% 0%" }, sway]} />;
+  return <Animated.Image source={source} tintColor={color} style={[{ position: "absolute", top: -24, right: -width * 0.04, width: width * 1.08, height: width * 1.08 * LEAVES_TALL, opacity, transformOrigin: "100% 0%" }, sway]} />;
 }
 
 /** A wall with light falling on its middle. */

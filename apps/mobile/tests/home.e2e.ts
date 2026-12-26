@@ -60,7 +60,7 @@ test("the pandas can be seen by home, and by who the fan knows", async ({ app, s
 
 test("the homes can be narrowed down, and lead to their pages", async ({ app, screen }) => {
   const { zoo } = fixture();
-  const home = screen.getByRole("link", new RegExp(`^${zoo.name}，`));
+  const home = screen.getByRole("link", new RegExp(`^${zoo.facility}，`));
   await app.open("/places");
   await expect(home).toBeVisible();
   await screen.getByRole("radio", "国外").tap();

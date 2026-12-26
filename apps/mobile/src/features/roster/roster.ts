@@ -76,10 +76,10 @@ export function rosterQueryOptions() {
 
 export const spotOf = (panda: Panda | undefined): Spot => panda?.home ?? CHENGDU;
 
-const todayAt = (panda: Panda, now: Date) => localDay(now, panda.home?.timeZone ?? HOME_TIME);
+const todayAt = (panda: Pick<Panda, "home">, now: Date) => localDay(now, panda.home?.timeZone ?? HOME_TIME);
 
 /** "6 岁", or the year it was born when no more than that is written down. */
-export function ageOf(panda: Panda, now: Date): string | null {
+export function ageOf(panda: Pick<Panda, "birthDate" | "home">, now: Date): string | null {
   const born = fullDate(panda.birthDate);
   if (!born) return panda.birthDate ? `${panda.birthDate.slice(0, 4)} 年生` : null;
   const years = yearsOld(born, todayAt(panda, now));

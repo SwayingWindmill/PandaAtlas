@@ -3,11 +3,10 @@ import { Pressable, View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
-import { Nook } from "@/components/scene";
 import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { localToday, shortDay } from "@/features/engagement/seen";
-import { PandaPicture } from "@/features/portraits/panda-picture";
+import { PandaHead } from "@/features/portraits/panda-picture";
 import type { Evidence } from "@/features/on-this-day/life-event";
 import { type Memory, visibleMemories } from "@/features/on-this-day/on-this-day";
 import { comingDays, sentenceOn } from "@/features/on-this-day/range";
@@ -29,7 +28,7 @@ function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
         <Text variant="headline">{name}</Text>
         <Text className="text-soft">{text}</Text>
       </View>
-      {kind === "panda" && slug && hasPicture({ slug }) ? <Nook floor={14} className="items-center justify-end pb-1.5" style={{ width: 84, height: 88 }}><PandaPicture slug={slug} height={70} /></Nook> : null}
+      {kind === "panda" && slug && hasPicture({ slug }) ? <PandaHead slug={slug} size={60} /> : null}
     </Pressable>
   );
 }

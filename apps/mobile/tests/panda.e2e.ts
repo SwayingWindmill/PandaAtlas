@@ -12,6 +12,7 @@ test("a panda's page tells its story, family, photos and sources", async ({ app,
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();
   await expect(screen.getByText("2020年7月20日", { exact: false }).first()).toBeVisible();
   await expect(screen.getByText("E2E Photographer", { exact: false }).first()).toBeVisible();
+  await screen.getByRole("button", /^资料来自/).tap();
   await expect(screen.getByRole("link", "来源，E2E Archive")).toBeVisible();
 
   await screen.getByRole("link", new RegExp(`选项丙${runSuffix()}，妈妈`)).tap();

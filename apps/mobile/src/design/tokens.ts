@@ -11,7 +11,7 @@ export const TEXT = {
   /** The one title of a screen. */
   display: { size: 40, lineHeight: 46 },
   /** A name, a part of a page. */
-  title: { size: 26, lineHeight: 32 },
+  title: { size: 24, lineHeight: 30 },
   /** Something to press, or words that lead. */
   headline: { size: 20, lineHeight: 26 },
   body: { size: 17, lineHeight: 26 },

@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui/text";
-import { LIFT } from "@/design/colors";
 import { useColors } from "@/lib/theme";
 
 import { Icon, type IconName } from "./icons";
@@ -29,9 +28,9 @@ function Entry({ icon, label, isFocused, ref: _ref, ...press }: TabTriggerSlotPr
 
 function Bar({ children, ...rest }: ViewProps) {
   const insets = useSafeAreaInsets();
-  const { page } = useColors();
+  const { page, line } = useColors();
   return (
-    <View {...rest} style={{ alignItems: "center", backgroundColor: page, boxShadow: LIFT.bar }}>
+    <View {...rest} style={{ alignItems: "center", backgroundColor: page, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: line }}>
       <View className="w-full max-w-120 flex-row" style={{ height: 60 + insets.bottom }}>
         {children}
       </View>

@@ -1,42 +1,59 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
+import { Words } from "@/components/words";
+import { useNow } from "@/features/my-panda/store";
+import { DrawnFace } from "@/features/portraits/drawn-face";
+import { ageOf } from "@/features/roster/roster";
 
 interface Named {
   id: string;
   slug: string;
   name: string;
   birthDate?: string | null;
+  home?: { name: string } | null;
 }
 
-const ACROSS = 4;
-/** A longer name than this takes two places in its row. */
-const FITS = 4;
+/** So many at once; the others for who asks. */
+const FIRST = 12;
 
-const breadth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) < 256 ? 0.5 : 1), 0);
-
-/** Pandas without a picture, in columns. Those who share a name also say when they were born. */
+/** Pandas nobody has painted yet: an empty face, the name, and what tells apart those who share it. */
 export function Names({ pandas }: { pandas: readonly Named[] }) {
-  const shared = new Set(pandas.map(({ name }) => name).filter((name, index, all) => all.indexOf(name) !== index));
+  const now = useNow();
+  const [all, setAll] = useState(false);
+  // One more line is not worth a press.
+  const shown = all || pandas.length <= FIRST + 2 ? pandas : pandas.slice(0, FIRST);
   return (
-    <View className="flex-row flex-wrap">
-      {pandas.map(({ id, slug, name, birthDate }) => {
-        const born = shared.has(name) && birthDate ? `${birthDate.slice(0, 4)} 年生` : null;
-        return (
-          <Pressable
-            key={id}
-            role="link"
-            accessibilityLabel={born ? `${name}，${born}` : name}
-            onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug } })}
-            className="min-h-12 justify-center pr-2 active:opacity-60"
-            style={{ width: `${(breadth(name) > FITS ? 200 : 100) / ACROSS}%` }}
-          >
-            <Text className="font-strong" numberOfLines={1}>{name}</Text>
-            {born ? <Text variant="label" className="text-soft">{born}</Text> : null}
-          </Pressable>
-        );
-      })}
+    <View>
+      <View className="-mx-1 flex-row flex-wrap">
+        {shown.map(({ id, slug, name, birthDate = null, home }) => {
+          const age = ageOf({ birthDate, home: null }, now);
+          const detail = [age, home?.name].filter(Boolean).join("，");
+          return (
+            <Pressable
+              key={id}
+              role="link"
+              accessibilityLabel={detail ? `${name}，${detail}` : name}
+              onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug } })}
+              className="w-1/2 p-1 active:opacity-60"
+            >
+              <View className="min-h-16 flex-row items-center gap-2.5 bg-ground px-3 py-2" style={{ borderRadius: 18, borderCurve: "continuous" }}>
+                <DrawnFace width={40} />
+                <View className="min-w-0 flex-1">
+                  <View className="flex-row items-baseline gap-1.5">
+                    <Text className="shrink font-strong" numberOfLines={1}>{name}</Text>
+                    {age && home ? <Text variant="label" className="shrink-0 text-soft">{age}</Text> : null}
+                  </View>
+                  {detail ? <Text variant="label" className="text-soft" numberOfLines={1}>{home?.name ?? age}</Text> : null}
+                </View>
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+      {shown.length < pandas.length ? <Words label={`看全部 ${pandas.length} 只`} onPress={() => setAll(true)} /> : null}
     </View>
   );
 }

@@ -86,13 +86,13 @@ function Greeting({ mine, now }: { mine: Panda; now: Date }) {
     <>
       <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} />
       <AfterReveal plays={fromFace}>
-        <View className="pt-5 pb-5"><Figures panda={mine} now={now} /></View>
+        <View className="pt-3.5 pb-4"><Figures panda={mine} now={now} /></View>
       </AfterReveal>
     </>
   );
 }
 /** From its feet to the sheet. */
-const GREETING_FLOOR = HERO_FLOOR + 84;
+const GREETING_FLOOR = HERO_FLOOR + 74;
 
 export function HomeScreen() {
   const stored = useMyPanda();

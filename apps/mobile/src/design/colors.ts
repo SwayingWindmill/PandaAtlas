@@ -34,10 +34,9 @@ const NIGHT: typeof DAY = {
   stageLight: "#6d957c",
 };
 
-/** What lifts a thing off what it lies on: a button, a bar at the foot of the screen, something cut out and laid down. */
+/** What lifts a thing off what it lies on: a button, something cut out and laid down. */
 export const LIFT = {
   button: "inset 0px 1px 0px rgba(255,255,255,0.16), 0px 10px 22px -10px rgba(9,18,13,0.6)",
-  bar: "0px -14px 30px -18px rgba(9,18,13,0.35)",
   cut: "0px 2px 3px rgba(9,18,13,0.12), 0px 10px 18px -6px rgba(9,18,13,0.35)",
 } as const;
 

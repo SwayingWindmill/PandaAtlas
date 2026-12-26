@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -8,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadFailed } from "@/components/load-failed";
 import { SHEET_OVER, Scene, Sheet } from "@/components/scene";
 import { Text } from "@/components/ui/text";
-import { Words } from "@/components/words";
+import { Title, Words } from "@/components/words";
 import { FACE, LIFT, PALETTE } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { useNow } from "@/features/my-panda/store";
@@ -16,9 +17,11 @@ import { DrawnFace } from "@/features/portraits/drawn-face";
 import { AfterReveal, HERO_FLOOR, Hero, PAGE_WIDTH } from "@/features/portraits/hero";
 import { PandaHead } from "@/features/portraits/panda-picture";
 import { PICTURES } from "@/features/portraits/pictures";
+import { Shelf } from "@/features/portraits/shelf";
 import { type Panda, ageOf, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { useColors } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 import { FaceWall } from "./face-wall";
 import { rememberFace, useKnownFaces } from "./known";
@@ -52,7 +55,7 @@ function Option({ panda, met, head, wrong, onPress }: { panda: Panda; met: boole
   );
 }
 
-function Question({ answer, pandas, seed, met, onRight }: { answer: Panda; pandas: readonly Panda[]; seed: string; met: boolean; onRight: () => void }) {
+function Question({ at, answer, pandas, seed, met, onRight }: { at: number; answer: Panda; pandas: readonly Panda[]; seed: string; met: boolean; onRight: () => void }) {
   const window = useWindowDimensions();
   const width = Math.min(window.width, PAGE_WIDTH);
   // All of it is on the screen at once, so nothing has to be kept in mind while scrolling.
@@ -60,8 +63,15 @@ function Question({ answer, pandas, seed, met, onRight }: { answer: Panda; panda
   const head = Math.max(76, Math.min(124, window.height * 0.145));
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
   const [options] = useState(() => optionsFor(answer, pandas, seed, PICTURES[answer.slug]?.alike));
+  const missed = options.find(({ id }) => id === [...wrong].at(-1));
   return (
     <>
+      <View className="px-gutter">
+        <Text variant="display" accessibilityRole="header">这是谁？</Text>
+        <Text accessibilityLiveRegion="polite" className={cn(missed && "font-strong")}>
+          {missed ? `不是${missed.name}，再看看耳朵和眼圈` : `第 ${(at % ROUND) + 1} 只，一共 ${ROUND} 只`}
+        </Text>
+      </View>
       <View className="items-center py-6" accessible accessibilityLabel="画出来的一张熊猫脸">
         <DrawnFace slug={answer.slug} width={face} />
       </View>
@@ -90,11 +100,16 @@ function Found({ panda, known, last, onNext }: { panda: Panda; known: number; la
   const facts = [ageOf(panda, now), panda.home ? `住在${panda.home.name}` : null].filter(Boolean).join("，");
   const { height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
+  const [covered, setCovered] = useState(0);
   return (
-    <View accessibilityLiveRegion="polite" style={{ minHeight: height - 60 }}>
-      <View style={{ paddingTop: top + 28, paddingBottom: SHEET_OVER }}>
-        {/* The room lights up as the view draws back from the face. */}
-        <Animated.View entering={FadeIn.delay(500).duration(700)} style={StyleSheet.absoluteFill}><Scene floor={HERO_FLOOR + 84 + SHEET_OVER} /></Animated.View>
+    <View accessibilityLiveRegion="polite" style={{ minHeight: height }}>
+      {/* The room lights up as the view draws back from the face. Its floor runs on under the sheet that is still to come. */}
+      {covered > 0 ? (
+        <Animated.View entering={FadeIn.delay(500).duration(700)} style={StyleSheet.absoluteFill}>
+          <Scene floor={Math.max(0, height - covered) + HERO_FLOOR + 84 + SHEET_OVER} />
+        </Animated.View>
+      ) : null}
+      <View style={{ paddingTop: top + 28, paddingBottom: SHEET_OVER }} onLayout={({ nativeEvent }) => setCovered(nativeEvent.layout.height)}>
         <Hero slug={panda.slug} name={panda.name} fromFace />
         <AfterReveal plays>
           <View className="w-full max-w-120 self-center px-gutter py-4">
@@ -115,13 +130,15 @@ function Found({ panda, known, last, onNext }: { panda: Panda; known: number; la
   );
 }
 
-function Finished({ remembered, unknown, onMore }: { remembered: readonly Panda[]; unknown: number; onMore: () => void }) {
+function Finished({ faces, remembered, unknown, onMore }: { faces: readonly Panda[]; remembered: readonly Panda[]; unknown: number; onMore: () => void }) {
   return (
     <View className="w-full max-w-120 self-center px-gutter pt-2">
       <Text variant="display" accessibilityRole="header">三只都认出来了</Text>
-      <Text className="pt-2 pb-7 text-soft">{unknown > 0 ? `你认识 ${remembered.length} 只了，还有 ${unknown} 只。明天再来认三只。` : `你认识全部 ${remembered.length} 只了。`}</Text>
+      <Text className="pt-2 pb-5 text-soft">{unknown > 0 ? "明天有三只新的。等不及，现在就再认三只。" : `一共 ${remembered.length} 只，你全都认识了。`}</Text>
+      <View className="-mx-gutter"><Shelf pandas={faces.map(({ id, slug, name }) => ({ id, slug, name }))} onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })} /></View>
+      <Words main wide label="再认三只" onPress={onMore} />
+      <Title className="pt-9 pb-4">{`你认识 ${remembered.length} 只了`}</Title>
       <FaceWall remembered={remembered} unknown={unknown} />
-      <Words label="现在就再认三只" onPress={onMore} />
     </View>
   );
 }
@@ -156,16 +173,12 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: "100%", paddingTop: phase === "found" ? 0 : insets.top + 12, paddingBottom: phase === "found" ? 0 : 28 }}>
         {phase === "ask" ? (
           <View className="w-full max-w-120 self-center">
-            <View className="px-gutter">
-              <Text variant="display" accessibilityRole="header" className="text-ink">这是谁？</Text>
-              <Text>{`第 ${(at % ROUND) + 1} 只，一共 ${ROUND} 只`}</Text>
-            </View>
-            <Question key={`${at}`} answer={answer} pandas={pandas} seed={`${day}-${at}`} met={known.includes(answer.id)} onRight={right} />
+            <Question key={`${at}`} at={at} answer={answer} pandas={pandas} seed={`${day}-${at}`} met={known.includes(answer.id)} onRight={right} />
           </View>
         ) : phase === "found" ? (
           <Found key={answer.id} panda={answer} known={new Set([...known, answer.id]).size} last={at % ROUND === ROUND - 1} onNext={next} />
         ) : (
-          <Finished remembered={remembered} unknown={pandas.length - remembered.length} onMore={() => setPhase("ask")} />
+          <Finished faces={faces} remembered={remembered} unknown={pandas.length - remembered.length} onMore={() => setPhase("ask")} />
         )}
       </ScrollView>
     </View>

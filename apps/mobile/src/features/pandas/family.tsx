@@ -1,45 +1,48 @@
 import { DOUBT_WORDS, RELATION_WORDS, type Relation, type Relative } from "@zhipanda/my-panda";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
-import { Words } from "@/components/words";
-import { Shelf } from "@/features/portraits/shelf";
+import { Nook } from "@/components/scene";
+import { Text } from "@/components/ui/text";
+import { GUTTER } from "@/design/tokens";
+import { DrawnFace } from "@/features/portraits/drawn-face";
+import { PandaBust } from "@/features/portraits/panda-picture";
 import { hasPicture } from "@/features/roster/roster";
 
 const NEAREST: readonly Relation[] = ["mother", "father", "twin", "daughter", "son", "child"];
-const NAMED = 12;
+const WIDTH = 104;
+const TALL = 112;
 
 export const relationOf = (relative: Pick<Relative, "relation" | "doubt">) =>
   `${RELATION_WORDS.zh[relative.relation]}${relative.doubt ? `（${DOUBT_WORDS.zh[relative.doubt]}）` : ""}`;
 
-/** Closest family first: those with a picture sit, the others are named. */
-export function familyOf(relatives: readonly Relative[]): { sitting: Relative[]; named: Relative[] } {
+/** Closest family first. */
+export function familyOf(relatives: readonly Relative[]): Relative[] {
   const rank = ({ relation }: Relative) => (NEAREST.indexOf(relation) + NEAREST.length + 1) % (NEAREST.length + 1);
-  const sorted = [...relatives].sort((a, b) => rank(a) - rank(b));
-  return { sitting: sorted.filter(hasPicture), named: sorted.filter((relative) => !hasPicture(relative)) };
+  return [...relatives].sort((a, b) => rank(a) - rank(b));
 }
 
-/** Lies across the whole width of a page. */
+/** One row across the whole width of a page. */
 export function Family({ relatives }: { relatives: readonly Relative[] }) {
-  const { sitting, named } = familyOf(relatives);
-  const open = (slug: string) => router.push({ pathname: "/pandas/[slug]", params: { slug } });
   return (
-    <View>
-      {sitting.length > 0 ? (
-        <Shelf
-          pandas={sitting.map((relative) => ({ id: relative.id, slug: relative.slug, name: relative.name, detail: relationOf(relative) }))}
-          across={Math.min(3, Math.max(2, sitting.length))}
-          height={sitting.length > 2 ? 124 : 158}
-          onPress={({ slug }) => open(slug)}
-        />
-      ) : null}
-      {named.length > 0 ? (
-        <View className="flex-row flex-wrap gap-x-6 px-gutter">
-          {named.slice(0, NAMED).map((relative) => (
-            <Words key={relative.id} label={relative.name} detail={relationOf(relative)} href={{ pathname: "/pandas/[slug]", params: { slug: relative.slug } }} />
-          ))}
-        </View>
-      ) : null}
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 12 }}>
+      {familyOf(relatives).map((relative) => (
+        <Pressable
+          key={relative.id}
+          role="link"
+          accessibilityLabel={`${relative.name}，${relationOf(relative)}`}
+          onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: relative.slug } })}
+          className="active:opacity-70"
+          style={{ width: WIDTH }}
+        >
+          <Nook className="items-center justify-center" style={{ height: TALL }}>
+            {hasPicture(relative) ? <PandaBust slug={relative.slug} width={WIDTH} tall={TALL} /> : <View><DrawnFace width={76} /></View>}
+          </Nook>
+          <Text className="pt-2 font-strong" numberOfLines={1}>{relative.name}</Text>
+          <Text variant="label" className="text-soft">{RELATION_WORDS.zh[relative.relation]}</Text>
+          {relative.doubt ? <Text variant="label" className="text-soft">{DOUBT_WORDS.zh[relative.doubt]}</Text> : null}
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }

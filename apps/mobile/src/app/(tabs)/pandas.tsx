@@ -7,7 +7,7 @@ import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { TabsRow } from "@/components/tabs-row";
 import { Text } from "@/components/ui/text";
-import { Note } from "@/components/words";
+import { Note, Title } from "@/components/words";
 import { useFollowed } from "@/features/engagement/favorites";
 import { useKnownFaces } from "@/features/faces/known";
 import { useNow } from "@/features/my-panda/store";
@@ -35,8 +35,8 @@ function Group({ pandas, now, home = false }: { pandas: readonly Panda[]; now: D
       </View>
       {named.length > 0 ? (
         <View className="pb-4">
-          {home ? null : <Text variant="title" className="pt-6 pb-1">还没有画像的</Text>}
-          <Names pandas={named} />
+          {home ? null : <Title className="pt-6 pb-3">{`还有 ${named.length} 只`}</Title>}
+          <Names pandas={home ? named.map((panda) => ({ ...panda, home: null })) : named} />
         </View>
       ) : null}
     </>
@@ -56,7 +56,7 @@ export default function PandasScreen() {
     if (way === "home") {
       return byHome(pandas).map((group) => (
         <View key={group.home.slug} className="pb-4">
-          <Text variant="title" className="pb-1">{group.home.name}</Text>
+          <Title icon="pin" className="pb-3">{group.home.name}</Title>
           <Group pandas={byAge(group.pandas)} now={now} home />
         </View>
       ));

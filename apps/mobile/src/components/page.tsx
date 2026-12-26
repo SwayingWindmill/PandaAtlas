@@ -65,7 +65,7 @@ function UnderClock() {
   const { top } = useSafeAreaInsets();
   const { page } = useColors();
   const id = useId().replace(/\W/g, "_");
-  const height = top + 16;
+  const height = top + 10;
   return (
     <View aria-hidden className="pointer-events-none absolute inset-x-0 top-0" style={{ height }}>
       <Svg width="100%" height={height} viewBox="0 0 1 1" preserveAspectRatio="none">

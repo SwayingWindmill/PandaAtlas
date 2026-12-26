@@ -37,7 +37,7 @@ function Guide({ facility, named }: { facility: Facility; named: boolean }) {
           </View>
         ))}
         {tips.map((tip) => <Text key={tip.text} selectable>{tip.text}</Text>)}
-        {coordinates ? <Words icon="pin" label="在地图上看" onPress={() => showOnMap(name, { lat: coordinates.latitude, lng: coordinates.longitude })} /> : null}
+        {coordinates ? <Words main wide icon="pin" label="在地图上看" onPress={() => showOnMap(name, { lat: coordinates.latitude, lng: coordinates.longitude })} /> : null}
       </View>
     </Part>
   );
@@ -47,8 +47,14 @@ const SITTING = 3;
 const COVER_PANDA = 142;
 
 /** Those who live at the place itself and have a picture. The first of them sit at the top of the page. */
-const sittingAt = (place: InstitutionDetail) =>
-  place.residents.filter((panda) => panda.alive && hasPicture(panda) && (!panda.place || shortPlace(panda.place) === shortPlace(place.name)));
+const sittingAt = (place: InstitutionDetail) => place.residents.filter((panda) => panda.alive && hasPicture(panda) && !elsewhereOf(place, panda));
+
+/** The other site a panda lives at, where the place runs several and one of them goes by its own name. */
+function elsewhereOf(place: InstitutionDetail, panda: { place?: string | null }): string | null {
+  const name = shortPlace(place.name);
+  if (!panda.place || shortPlace(panda.place) === name || !place.facilities.some((facility) => shortPlace(facility.name) === name)) return null;
+  return shortPlace(panda.place);
+}
 
 const openPanda = ({ slug }: { slug: string }) => router.push({ pathname: "/pandas/[slug]", params: { slug } });
 
@@ -91,8 +97,8 @@ function Place({ place }: { place: InstitutionDetail }) {
     { icon: "heart", label: following ? "已关注" : "关注", said: following ? `不再关注${name}` : `关注${name}的消息`, on: following, onPress: toggle },
   ];
   const living = place.residents.filter(({ alive }) => alive);
-  const elsewhere = [...new Set(living.flatMap((panda) => (panda.place && shortPlace(panda.place) !== name ? shortPlace(panda.place) : [])))];
-  const here = living.filter((panda) => !panda.place || !elsewhere.includes(shortPlace(panda.place)));
+  const elsewhere = [...new Set(living.flatMap((panda) => elsewhereOf(place, panda) ?? []))];
+  const here = living.filter((panda) => !elsewhereOf(place, panda));
   const others = sittingAt(place).slice(SITTING);
   const untold = place.residents.filter(({ alive }) => !alive);
   return (
@@ -112,7 +118,7 @@ function Place({ place }: { place: InstitutionDetail }) {
         </>
       ) : null}
       {elsewhere.map((other) => (
-        <Part key={other} title={`还有住在${other}的`}><Names pandas={living.filter(({ place: at }) => at && shortPlace(at) === other)} /></Part>
+        <Part key={other} title={`还有住在${other}的`}><Names pandas={living.filter((panda) => elsewhereOf(place, panda) === other)} /></Part>
       ))}
       {untold.length > 0 ? <Part title="近况还没有记录的"><Names pandas={untold} /></Part> : null}
       {guides.map((facility) => <Guide key={facility.id} facility={facility} named={guides.length > 1} />)}

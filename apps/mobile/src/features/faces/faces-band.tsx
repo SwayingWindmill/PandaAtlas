@@ -20,10 +20,17 @@ export function FacesBand({ faces }: { faces: readonly Panda[] }) {
   if (faces.length < 3) return null;
   return (
     <Pressable role="link" accessibilityLabel={title} onPress={() => router.navigate("/faces")} className="px-3.5 pt-2 active:opacity-90">
-      <View className="overflow-hidden px-5 pt-6 pb-5" style={{ borderRadius: 26, borderCurve: "continuous" }}>
+      <View className="overflow-hidden px-5 pt-4 pb-4" style={{ borderRadius: 26, borderCurve: "continuous" }}>
         <Scene faces />
-        <Title icon="eyes" className="pb-3">{title}</Title>
-        <View className="flex-row justify-between pb-3">
+        <View className="flex-row items-center justify-between gap-2 pb-2">
+          <Title icon="eyes" className="min-w-0 flex-1">{title}</Title>
+          {done ? null : (
+            <View className="h-10 justify-center rounded-pill bg-ink px-4" style={{ boxShadow: LIFT.button }}>
+              <Text className="font-strong text-page">{found > 0 ? `${found}/${faces.length}` : "开始"}</Text>
+            </View>
+          )}
+        </View>
+        <View className="flex-row justify-between">
           {faces.map((panda, index) => (
             <View key={panda.id} className="items-center gap-1">
               <DrawnFace slug={panda.slug} width={face} />
@@ -31,13 +38,7 @@ export function FacesBand({ faces }: { faces: readonly Panda[] }) {
             </View>
           ))}
         </View>
-        {done ? (
-          <Text>明天还有三只新的脸。</Text>
-        ) : (
-          <View className="h-13 items-center justify-center rounded-pill bg-ink" style={{ boxShadow: LIFT.button }}>
-            <Text variant="headline" className="text-page">{found > 0 ? "接着猜" : "猜今天的三只"}</Text>
-          </View>
-        )}
+        {done ? <Text className="pt-2">明天还有三只新的脸。</Text> : null}
       </View>
     </Pressable>
   );
