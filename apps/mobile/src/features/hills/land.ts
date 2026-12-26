@@ -111,7 +111,11 @@ export function byYear(pandas: readonly Sitter[]): Group[] {
 
 const PEOPLE_PER_ROW = 980;
 
-export function seat(pandas: readonly Sitter[], groups: readonly Group[], order: Order, loops: boolean): Land {
+/** With fewer homes than this there is no way round: the same hill would come up twice at once. */
+const HOMES_TO_LOOP = 6;
+
+export function seat(pandas: readonly Sitter[], groups: readonly Group[], order: Order, round: boolean): Land {
+  const loops = round && groups.length >= HOMES_TO_LOOP;
   const rows: Row[] = [];
   let at = 0;
   for (const group of groups) {

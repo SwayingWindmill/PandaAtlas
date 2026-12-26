@@ -2,7 +2,7 @@
   "expo": {
     "name": "吱熊猫",
     "slug": "zhipanda",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "zhipanda",
@@ -85,21 +85,7 @@
       ],
       "expo-sharing",
       "expo-apple-authentication",
-      "expo-notifications",
-      [
-        "expo-media-library",
-        {
-          "photosPermission": "让你从相册挑选看猫实拍，仅保存在本机手账中。",
-          "savePhotosPermission": "吱熊猫需要把你选中的熊猫照片保存到相册。",
-          "granularPermissions": ["photo"]
-        }
-      ],
-      [
-        "react-native-nano-icons",
-        {
-          "symbolSets": [{ "inputDir": "./assets/symbols" }]
-        }
-      ]
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,

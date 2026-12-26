@@ -26,11 +26,15 @@ export interface TourState {
   reading: number;
   order: Exclude<Order, "found" | "round">;
   query: string;
+  /** Those a search found, null when nothing is looked for. */
+  who: readonly number[] | null;
   tag: Tag | null;
 }
 
 /** What a tour changes outside itself. */
 export interface TourHooks {
+  /** The fan went to a panda, rather than a link leading there. */
+  met: (panda: Sitter) => void;
   chose: (panda: Sitter) => void;
   learned: (panda: Sitter) => void;
   feel: (what: "open" | "right" | "wrong") => void;
@@ -58,7 +62,7 @@ export class Tour {
     this.mine = mine;
     this.hooks = hooks;
     this.scene = new HillScene(sitters, still);
-    this.state = { stage: mine >= 0 ? { kind: "mine", panda: mine } : { kind: "pick" }, ready: false, reading: -1, order: "home", query: "", tag: null };
+    this.state = { stage: mine >= 0 ? { kind: "mine", panda: mine } : { kind: "pick" }, ready: false, reading: -1, order: "home", query: "", who: null, tag: null };
   }
 
   subscribe = (listener: () => void) => {
@@ -109,7 +113,7 @@ export class Tour {
 
   private show(stage: Stage) {
     this.hush();
-    this.set({ stage, reading: -1, query: "", tag: null });
+    this.set({ stage, reading: -1, query: "", who: null, tag: null });
     const panda = pandaOf(stage);
     if (panda < 0) return this.scene.goBack();
     this.scene.come(panda);
@@ -153,6 +157,12 @@ export class Tour {
     this.hooks.feel("open");
     const picking = stage.kind === "pick" || (stage.kind === "one" && stage.from === "pick");
     this.show({ kind: "one", panda, from: picking ? "pick" : "all" });
+  };
+
+  /** The fan goes to a panda. */
+  visit = (panda: number) => {
+    if (panda !== pandaOf(this.state.stage)) this.hooks.met(this.sitters[panda]!);
+    this.open(panda);
   };
 
   back = () => {
@@ -215,13 +225,13 @@ export class Tour {
     if (panda < 0) return;
     if (stage.kind === "seek") return this.guess(panda, stage.panda, stage.round);
     if (panda === pandaOf(stage)) return this.scene.hop(panda, 34);
-    if (stage.kind !== "look") this.open(panda);
+    if (stage.kind !== "look") this.visit(panda);
   };
 
   /** Leaves only the pandas a search found, or everyone for an empty one. */
   find = (query: string, found: ReadonlySet<string>) => {
-    this.set({ query });
     const who = this.sitters.flatMap((panda, index) => (found.has(panda.slug) ? [index] : []));
+    this.set({ query, who: query.trim() ? who : null });
     this.scene.sit(query.trim() ? seat(this.sitters, byHome(this.sitters, who), "found", false) : this.landIn(this.state.order));
   };
 }

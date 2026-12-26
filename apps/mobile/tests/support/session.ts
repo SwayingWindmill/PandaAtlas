@@ -31,12 +31,22 @@ export async function enterPhoneCode(screen: Screen, phone: string): Promise<voi
   await screen.getByLabel("验证码").fill(TEST_SMS_CODE);
 }
 
-/** Signs a new fan in by phone from the 我的 tab. */
+/** Opens the sign-in page the way a fan does. */
+export async function openSignIn(app: App, screen: Screen): Promise<void> {
+  await app.open("/settings");
+  await screen.getByRole("link", "登录").tap();
+}
+
+/** Only a signed-in fan has this on 账号和设置, where sign-in leads back to. */
+export async function expectSignedIn(screen: Screen): Promise<void> {
+  await expect(screen.getByRole("link", "我的账号")).toBeVisible();
+}
+
+/** Signs a new fan in by phone. */
 export async function signInByPhone(app: App, screen: Screen, phone: string): Promise<void> {
-  await app.open("/me");
-  await screen.getByRole("button", "登录").tap();
+  await openSignIn(app, screen);
   await enterPhoneCode(screen, phone);
-  await expect(screen.getByRole("button", "改名字")).toBeVisible();
+  await expectSignedIn(screen);
 }
 
 /** A fresh local test address; each run signs up a new local Supabase user. */
@@ -80,13 +90,11 @@ export async function latestCode(email: string): Promise<string> {
   return nextCode(email, 0);
 }
 
-/** Signs a new fan in through the app's own screens, starting from the 我的 tab. */
+/** Signs a new fan in through the app's own screens, starting from 账号和设置. */
 export async function signIn(app: App, screen: Screen, email: string): Promise<void> {
-  await app.open("/me");
-  await screen.getByRole("button", "登录").tap();
+  await openSignIn(app, screen);
   await enterCode(screen, email);
-  // Only the signed-in 我的 tab offers 改名字; the code screen also shows the address, so it proves nothing.
-  await expect(screen.getByRole("button", "改名字")).toBeVisible();
+  await expectSignedIn(screen);
 }
 
 /** Completes the sign-in screen the app has just opened; it returns to where the fan came from. */

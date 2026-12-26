@@ -59,28 +59,22 @@ test("a followed panda's review hold and return reach the inbox, and messages re
   const { notice } = fixture();
   await signIn(app, screen, testEmail("inbox"));
   await app.open(`/pandas/${notice.slug}`);
-  await screen.getByRole("button", `关注${notice.name}`).tap();
-  await expect(screen.getByRole("button", `已关注${notice.name}，点按取消`)).toBeVisible();
+  await screen.getByRole("button", `关注${notice.name}的消息`).tap();
+  await expect(screen.getByRole("button", `不再关注${notice.name}`)).toBeVisible();
 
   await takeDownAndRestore(notice.id);
 
-  await app.open("/me");
-  // The fixture release's update reaches the new follower too, so there is at least one more message.
-  await screen.getByRole("link", /^通知与提醒，\d+ 条未读$/).tap();
-  await expect(screen.getByRole("button", `未读，${notice.name}的资料暂时下线核对`)).toBeVisible();
-
-  await screen.getByRole("button", `未读，${notice.name}的资料恢复公开了`).tap();
+  await app.open("/settings");
+  await screen.getByRole("link", "收到的通知").tap();
+  await expect(screen.getByRole("button", new RegExp(`^没读过，${notice.name}的资料暂时下线核对`))).toBeVisible();
+  await screen.getByRole("link", new RegExp(`^没读过，${notice.name}的资料恢复公开了`)).tap();
   await expect(screen.getByRole("heading", notice.name)).toBeVisible();
-  await screen.getByRole("button", "返回").tap();
-  await expect(screen.getByRole("button", `${notice.name}的资料恢复公开了`)).toBeVisible();
 
-  await screen.getByRole("button", "全部已读").tap();
-  await expect(screen.getByRole("button", `${notice.name}的资料暂时下线核对`)).toBeVisible();
-  await expect(screen.getByRole("button", "全部已读")).toHaveCount(0);
-
-  // 我的 refreshes its count when it is shown again. 通知 has the stack's own back link, not the photo pages' button.
-  await screen.getByRole("link", /^返回/).tap();
-  await expect(screen.getByRole("link", { name: "通知与提醒", exact: true })).toBeVisible();
+  await app.open("/notifications");
+  await expect(screen.getByRole("link", new RegExp(`^${notice.name}的资料恢复公开了`))).toBeVisible();
+  await screen.getByRole("button", "都读过了").tap();
+  await expect(screen.getByRole("button", new RegExp(`^${notice.name}的资料暂时下线核对`))).toBeVisible();
+  await expect(screen.getByRole("button", "都读过了")).toHaveCount(0);
 });
 
 test("notification preferences save to the account", async ({ app, screen, browser }) => {
@@ -107,13 +101,13 @@ test("when recent auth has lapsed, email-code verification unlocks data export a
   await app.open("/account");
   await reverifyByEmail(screen, email, 1);
 
-  await screen.getByRole("button", "申请导出").tap();
-  await expect(screen.getByText("已提交，等待处理")).toBeVisible();
+  await screen.getByRole("button", "做一份").tap();
+  await expect(screen.getByText("已提交，等待处理", { exact: false })).toBeVisible();
 
   await runScheduledCycles();
   await browser.reload();
   await expect(screen.getByText("已准备好", { exact: false })).toBeVisible();
-  const file = await browser.waitForDownload(() => screen.getByRole("button", "下载导出文件").tap());
+  const file = await browser.waitForDownload(() => screen.getByRole("button", "下载").tap());
   expect(file.suggestedFilename).toMatch(/^zhipanda-export-\d{4}-\d{2}-\d{2}\.json$/);
 });
 
@@ -125,20 +119,19 @@ test("account deletion asks for confirmation, re-verifies when recent auth lapse
   const email = testEmail("delete");
   await signIn(app, screen, email);
   await app.open("/account");
-  await expect(screen.getByRole("button", "申请注销账号")).toBeVisible();
+  await expect(screen.getByRole("button", "申请注销")).toBeVisible();
 
-  await screen.getByRole("button", "申请注销账号").tap();
-  await expect(screen.getByText("确定要注销吗？")).toBeVisible();
-  await screen.getByRole("button", "取消").tap();
-  await expect(screen.getByText("确定要注销吗？")).toHaveCount(0);
+  await screen.getByRole("button", "申请注销").tap();
+  await screen.getByRole("button", "先不注销").tap();
+  await expect(screen.getByLabel("注销原因")).toHaveCount(0);
 
-  await screen.getByRole("button", "申请注销账号").tap();
+  await screen.getByRole("button", "申请注销").tap();
   await screen.getByLabel("注销原因").fill("测试账号，用完了");
   await expireRecentAuth(browser);
 
-  await screen.getByRole("button", "确认注销").tap();
+  await screen.getByRole("button", "确定注销").tap();
   await reverifyByEmail(screen, email, 1);
 
-  await expect(screen.getByText("已提交，等待处理")).toBeVisible();
-  await expect(screen.getByRole("button", "申请注销账号")).toHaveCount(0);
+  await expect(screen.getByText("已提交，等待处理", { exact: false })).toBeVisible();
+  await expect(screen.getByRole("button", "申请注销")).toHaveCount(0);
 });

@@ -45,17 +45,24 @@ function useInFront(): boolean {
 }
 
 /** The hills, and the finger that walks over them. */
-export function HillsView({ scene, sitters, bottomInset, onReady, onTap }: {
+export function HillsView({ scene, sitters, bottomInset, onReady, onBroken, onTap }: {
   scene: HillScene;
   sitters: readonly Sitter[];
   bottomInset: number;
   /** Once, when the pictures are in and the first frame can be drawn. */
   onReady: () => void;
+  /** This phone cannot draw them, or their pictures did not come. */
+  onBroken: () => void;
   onTap: (index: number) => void;
 }) {
   const [ready, setReady] = useState(false);
   useFrames(scene, useInFront() && ready);
   const touch = useRef({ x: 0, y: 0, lastX: 0, lastY: 0, time: 0, speed: 0, moved: false, left: 0, top: 0 });
+
+  function fail(error: unknown) {
+    reportError(error, "hills");
+    onBroken();
+  }
 
   function create(gl: ExpoWebGLRenderingContext | WebGLRenderingContext) {
     try {
@@ -67,10 +74,10 @@ export function HillsView({ scene, sitters, bottomInset, onReady, onTap }: {
           setReady(true);
           onReady();
         },
-        (error: unknown) => reportError(error, "hills"),
+        fail,
       );
     } catch (error) {
-      reportError(error, "hills");
+      fail(error);
     }
   }
 

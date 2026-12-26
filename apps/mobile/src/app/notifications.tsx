@@ -159,6 +159,7 @@ export default function NotificationsScreen() {
                 <OnOff
                   key={row.channel}
                   label={channel}
+                  said={`${kind}，${channel}`}
                   on={row.enabled}
                   onChange={(on) => {
                     save.mutate({ category: row.category, channel: row.channel, enabled: on });

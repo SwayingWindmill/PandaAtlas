@@ -20,7 +20,7 @@ export default function SoundsScreen() {
             <Pressable
               role="button"
               accessibilityLabel={`${playing ? "停下" : "听"}${clip.title}`}
-              accessibilityState={{ selected: playing }}
+              aria-selected={playing}
               onPress={() => player.toggle(clip.id)}
               className="active:opacity-60"
             >

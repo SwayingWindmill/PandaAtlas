@@ -44,6 +44,7 @@ export function useMemories(days?: (today: string) => string[], key = "today"): 
     queryFn: () => loadMemoryDays({ signedIn, days: requestedDays }),
     enabled: !waiting,
     networkMode: "always",
+    retry: false,
   });
   useRefetchOnFocus(daysQuery.refetch, !waiting);
 

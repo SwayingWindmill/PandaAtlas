@@ -31,13 +31,15 @@ function words(tour: Tour, { stage, order }: TourState, group: Outlook["group"],
 }
 
 /** What stands on the sky: whose hill this is and what time it is there. */
-export function Sky({ tour, state, knownCount, top, faded, children }: {
+export function Sky({ tour, state, knownCount, top, faded, plain, children }: {
   tour: Tour;
   state: TourState;
   knownCount: number;
   top: number;
   /** 0 to 1, as the story rises over it. */
   faded: number;
+  /** Nothing is drawn below, so the panda's name is written here. */
+  plain: boolean;
   children?: ReactNode;
 }) {
   const ink = useSkyInk(tour.scene);
@@ -55,7 +57,7 @@ export function Sky({ tour, state, knownCount, top, faded, children }: {
     <View style={[styles.sky, { paddingTop: top + 20, opacity: 1 - faded }]}>
       {/* The large name behind the panda is a picture, so it is said here. */}
       {panda ? (
-        <Text accessibilityRole="header" style={styles.said}>
+        <Text accessibilityRole="header" style={plain ? [HILL_TYPE.title, { color: ink }] : styles.said}>
           {panda.name}
         </Text>
       ) : null}

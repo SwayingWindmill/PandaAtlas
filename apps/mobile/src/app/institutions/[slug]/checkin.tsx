@@ -132,7 +132,6 @@ function Outing({ place }: { place: InstitutionDetail }) {
             key={panda.id}
             role="checkbox"
             aria-checked={met.has(panda.id)}
-            accessibilityState={{ checked: met.has(panda.id) }}
             onPress={() => meet(panda.id)}
             className="min-h-12 justify-center active:opacity-60"
           >

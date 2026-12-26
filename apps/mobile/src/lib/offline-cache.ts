@@ -2,7 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {
   OFFLINE_COVERS_KEY,
-  OFFLINE_PACKS_KEY,
   OFFLINE_PAGES_KEY,
   OFFLINE_PREFIX,
   PAGES_KEPT,
@@ -11,7 +10,7 @@ import {
   offlineEntry,
 } from "@/lib/offline-keys";
 
-export { OFFLINE_COVERS_KEY, OFFLINE_PACKS_KEY, OFFLINE_PREFIX };
+export { OFFLINE_COVERS_KEY, OFFLINE_PREFIX };
 
 // Network first: a public read always goes to the API, and a successful answer is saved on the device. Only when
 // the request fails (no connection) does the saved copy answer, so an app started offline still shows what it
@@ -19,7 +18,6 @@ export { OFFLINE_COVERS_KEY, OFFLINE_PACKS_KEY, OFFLINE_PREFIX };
 
 let writeQueue: Promise<void> = Promise.resolve();
 const resetListeners = new Set<() => void>();
-const transientPinsByPack = new Map<string, readonly string[]>();
 
 /** Registers an in-memory cache reset callback invoked by `clearOfflineCache`. */
 export function registerOfflineCacheReset(listener: () => void): () => void {
@@ -27,40 +25,10 @@ export function registerOfflineCacheReset(listener: () => void): () => void {
   return () => resetListeners.delete(listener);
 }
 
-/** Collects every `offline:*` page key currently pinned by downloaded or in-flight single-base packs. */
-export async function getPinnedOfflineKeys(): Promise<Set<string>> {
-  const pinned = new Set<string>();
-  for (const transientKeys of transientPinsByPack.values()) {
-    for (const key of transientKeys) {
-      if (key.startsWith(OFFLINE_PREFIX)) pinned.add(key);
-    }
-  }
-  const raw = await AsyncStorage.getItem(OFFLINE_PACKS_KEY).catch(() => null);
-  if (!raw) return pinned;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, { pinnedKeys?: unknown }>;
-    if (!parsed || typeof parsed !== "object") return pinned;
-    for (const manifest of Object.values(parsed)) {
-      if (!manifest || !Array.isArray(manifest.pinnedKeys)) continue;
-      for (const key of manifest.pinnedKeys) {
-        if (typeof key === "string" && key.startsWith(OFFLINE_PREFIX)) {
-          pinned.add(key);
-        }
-      }
-    }
-  } catch {
-    return pinned;
-  }
-  return pinned;
-}
-
 async function persistEntry(entry: OfflineEntry, body: string): Promise<void> {
   await AsyncStorage.setItem(entry.key, body);
   if (!entry.page) return;
-  const [stored, pinned] = await Promise.all([
-    AsyncStorage.getItem(OFFLINE_PAGES_KEY),
-    getPinnedOfflineKeys(),
-  ]);
+  const stored = await AsyncStorage.getItem(OFFLINE_PAGES_KEY);
   let existing: string[] = [];
   if (stored) {
     try {
@@ -70,10 +38,9 @@ async function persistEntry(entry: OfflineEntry, body: string): Promise<void> {
       existing = [];
     }
   }
-  const { pages, drop } = keepRecent(existing, entry.key, PAGES_KEPT, pinned);
+  const { pages, drop } = keepRecent(existing, entry.key, PAGES_KEPT);
   await AsyncStorage.setItem(OFFLINE_PAGES_KEY, JSON.stringify(pages));
-  const removable = drop.filter((item) => !pinned.has(item));
-  if (removable.length > 0) await AsyncStorage.removeMany(removable);
+  if (drop.length > 0) await AsyncStorage.removeMany(drop);
 }
 
 function enqueueSave(entry: OfflineEntry, body: string): Promise<void> {
@@ -85,7 +52,7 @@ function enqueueSave(entry: OfflineEntry, body: string): Promise<void> {
   return writeQueue;
 }
 
-/** Waits for all in-flight response writes to settle before reading or sealing an offline pack. */
+/** Waits for all in-flight response writes to settle before the saved copies are read or deleted. */
 export async function flushOfflineCacheWrites(): Promise<void> {
   await writeQueue;
 }

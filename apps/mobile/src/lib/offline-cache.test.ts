@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  OFFLINE_PACKS_KEY,
   clearOfflineCache,
   flushOfflineCacheWrites,
-  getPinnedOfflineKeys,
   offlineCache,
   registerOfflineCacheReset,
 } from "./offline-cache";
@@ -50,37 +48,16 @@ describe("offlineCache", () => {
     expect(await clearOfflineCache()).toBe(0);
   });
 
-  it("keeps pinned base-pack pages when unpinned reads overflow the 30-page LRU window", async () => {
-    const pinnedKey = "offline:/api/v2/pandas/he-hua-chengdu";
-    stored.set(
-      OFFLINE_PACKS_KEY,
-      JSON.stringify({
-        "chengdu-research-base": {
-          pinnedKeys: [pinnedKey, "offline:/api/v2/institutions/chengdu-research-base"],
-        },
-      }),
-    );
-    expect([...(await getPinnedOfflineKeys())]).toContain(pinnedKey);
-
-    await offlineCache.onResponse({
-      request: new Request("https://api.zhipanda.com/api/v2/pandas/he-hua-chengdu"),
-      response: new Response(JSON.stringify({ slug: "he-hua-chengdu" }), { status: 200 }),
-    });
+  it("keeps the thirty pages opened last", async () => {
     for (let i = 0; i < 35; i += 1) {
       await offlineCache.onResponse({
-        request: new Request(`https://api.zhipanda.com/api/v2/pandas/unpinned-${i}`),
-        response: new Response(JSON.stringify({ slug: `unpinned-${i}` }), { status: 200 }),
+        request: new Request(`https://api.zhipanda.com/api/v2/pandas/panda-${i}`),
+        response: new Response(JSON.stringify({ slug: `panda-${i}` }), { status: 200 }),
       });
     }
     await flushOfflineCacheWrites();
-
-    expect(stored.has(pinnedKey)).toBe(true);
-    const offlineAnswer = await offlineCache.onError({
-      request: new Request("https://api.zhipanda.com/api/v2/pandas/he-hua-chengdu"),
-    });
-    expect(offlineAnswer?.status).toBe(200);
-    expect(await offlineAnswer?.json()).toEqual({ slug: "he-hua-chengdu" });
-    expect(stored.has("offline:/api/v2/pandas/unpinned-0")).toBe(false);
-    expect(stored.has("offline:/api/v2/pandas/unpinned-34")).toBe(true);
+    const kept = (slug: string) => offlineCache.onError({ request: new Request(`https://api.zhipanda.com/api/v2/pandas/${slug}`) });
+    expect(await kept("panda-4")).toBeUndefined();
+    expect(await (await kept("panda-34"))?.json()).toEqual({ slug: "panda-34" });
   });
 });

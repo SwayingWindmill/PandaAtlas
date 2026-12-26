@@ -83,6 +83,8 @@ export const profileQueryOptions = (slug: string) =>
     queryFn: () => loadProfile(slug),
     staleTime: 60_000,
     networkMode: "always",
+    // What it is made of has been asked for twice already.
+    retry: false,
   });
 
 export async function loadProfile(slug: string): Promise<Profile> {

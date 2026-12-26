@@ -16,7 +16,7 @@ const start = (mine: number, asked = -1) => {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  hooks = { chose: vi.fn(), learned: vi.fn(), feel: vi.fn() };
+  hooks = { met: vi.fn(), chose: vi.fn(), learned: vi.fn(), feel: vi.fn() };
 });
 afterEach(() => void vi.useRealTimers());
 

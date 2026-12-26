@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import * as Application from "expo-application";
 import Constants from "expo-constants";
 import { Image } from "expo-image";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Linking, Platform } from "react-native";
 
@@ -71,8 +70,8 @@ export default function SettingsScreen() {
           detail={noMail ? FEEDBACK_EMAIL : null}
           onPress={() => void Linking.openURL(feedbackMailto(APP)).catch(() => setNoMail(true))}
         />
-        <Words label={legalDocuments.privacy.label} onPress={() => void WebBrowser.openBrowserAsync(legalDocuments.privacy.url)} />
-        <Words label={legalDocuments.terms.label} onPress={() => void WebBrowser.openBrowserAsync(legalDocuments.terms.url)} />
+        <Words label={legalDocuments.privacy.label} url={legalDocuments.privacy.url} />
+        <Words label={legalDocuments.terms.label} url={legalDocuments.terms.url} />
       </Part>
 
       <Part title="这台手机上">

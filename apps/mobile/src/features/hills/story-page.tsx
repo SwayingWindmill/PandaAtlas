@@ -120,7 +120,7 @@ export function StoryPage({ slug, ground, now, onOpen, more }: {
       ))}
       <View style={[styles.more, { backgroundColor: last }]}>
         {more?.map(({ label, onPress }) => <PressWords key={label} role="link" label={label} color={ink} onPress={onPress} />)}
-        {profile.status === "alive" ? <FollowWords pandaId={profile.id} slug={profile.slug} name={profile.name} ink={ink} /> : null}
+        {profile.status !== "deceased" ? <FollowWords pandaId={profile.id} slug={profile.slug} name={profile.name} ink={ink} /> : null}
         {venue && profile.home ? (
           <PressWords role="link" label={`去${shortPlace(profile.home.name)}看它`} color={ink} onPress={go({ pathname: "/institutions/[slug]", params: { slug: venue } })} />
         ) : null}

@@ -1,4 +1,5 @@
 import { type Href, router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
 import { Pressable, type Role, View } from "react-native";
 
@@ -9,6 +10,8 @@ interface WordsProps {
   label: string;
   onPress?: () => void;
   href?: Href;
+  /** A page of a website, opened over the app. */
+  url?: string;
   /** What stands under the words. */
   detail?: string | null;
   /** The main thing to do on the page, filled. */
@@ -20,15 +23,15 @@ interface WordsProps {
 }
 
 /** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
-export function Words({ label, onPress, href, detail, main = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
-  const role: Role = href ? "link" : chosen === undefined ? "button" : "radio";
+export function Words({ label, onPress, href, url, detail, main = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+  const role: Role = href || url ? "link" : chosen === undefined ? "button" : "radio";
   return (
     <Pressable
       role={role}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel ?? (detail ? `${label}，${detail}` : label)}
-      accessibilityState={chosen === undefined ? { disabled } : { checked: chosen, disabled }}
-      onPress={href ? () => router.push(href) : onPress}
+      aria-checked={chosen}
+      onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       hitSlop={4}
       className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-button px-6", disabled && "opacity-50")}
     >
@@ -57,13 +60,18 @@ export function Choices<T extends string>({ value, options, onChange, label }: {
 }
 
 /** Something that is on or off, and says which. */
-export function OnOff({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+export function OnOff({ label, said = label, on, onChange }: {
+  label: string;
+  /** What a screen reader says, where the label alone does not tell what it is about. */
+  said?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
     <Pressable
       role="switch"
       aria-checked={on}
-      accessibilityState={{ checked: on }}
-      accessibilityLabel={label}
+      accessibilityLabel={said}
       onPress={() => onChange(!on)}
       className="min-h-12 flex-row items-center justify-between gap-6 active:opacity-60"
     >

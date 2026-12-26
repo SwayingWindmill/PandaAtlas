@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HILL_INK } from "@/design/hill-light";
 import { HILL_TYPE } from "@/design/hill-type";
+import { track } from "@/features/analytics/analytics";
 import { chooseMyPanda, useMyPanda } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { selectionHaptic, successHaptic, tapHaptic } from "@/lib/haptics";
@@ -20,8 +21,9 @@ import { rememberFace, useKnownFaces } from "./known";
 import type { Sitter } from "./land";
 import { Press, PressWords } from "./press";
 import { FADED_AT, Reading } from "./reading";
+import { Roll } from "./roll";
 import { sittersQueryOptions } from "./sitters";
-import { Sky, useSkyInk } from "./sky";
+import { Sky, useOutlook, useSkyInk } from "./sky";
 import type { StoryLinks } from "./story-page";
 import { FindIcon, OrderIcon } from "./tool-icons";
 import { Tour, type TourHooks } from "./tour";
@@ -30,6 +32,7 @@ const FOUND_ELSEWHERE = 4;
 const NOBODY: readonly string[] = [];
 
 const HOOKS: TourHooks = {
+  met: ({ slug }) => track("panda_view", { slug, source: "hills" }),
   chose: chooseMyPanda,
   learned: (panda) => void rememberFace(panda.id),
   feel: (what) => (what === "right" ? successHaptic() : what === "wrong" ? selectionHaptic() : tapHaptic()),
@@ -50,7 +53,8 @@ function Finder({ tour, query, ink, onOpen }: { tour: Tour; query: string; ink: 
         placeholderTextColor={ink}
         accessibilityLabel="按名字找熊猫"
         autoCorrect={false}
-        returnKeyType="done"
+        returnKeyType="search"
+        onSubmitEditing={() => found[0] && onOpen(found[0].slug)}
         style={[HILL_TYPE.title, styles.field, { color: ink, borderBottomColor: ink }]}
       />
       {found.filter((panda) => !seated.has(panda.slug)).slice(0, FOUND_ELSEWHERE).map((panda) => (
@@ -85,7 +89,9 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
   const state = useSyncExternalStore(tour.subscribe, tour.read, tour.read);
   const [scrolled, setScrolled] = useState({ reading: -1, y: 0 });
   const [height, setHeight] = useState(844);
+  const [broken, setBroken] = useState(false);
   const ink = useSkyInk(tour.scene);
+  const ground = useOutlook(tour.scene, (outlook) => outlook.front);
   const { stage, reading, ready, tag } = state;
 
   useEffect(() => tour.setKnown(known), [tour, known]);
@@ -102,16 +108,23 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
 
   function openSlug(slug: string) {
     const panda = sitters.findIndex((sitter) => sitter.slug === slug);
-    if (panda >= 0) tour.open(panda);
+    if (panda >= 0) tour.visit(panda);
     else router.push({ pathname: "/pandas/[slug]", params: { slug } });
   }
 
   const front = sitters[reading];
+  const everyone = sitters.map((_, index) => index);
   return (
     <View style={styles.screen} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
       <StatusBar style={ink === HILL_INK.light ? "light" : "dark"} />
-      <HillsView scene={tour.scene} sitters={sitters} bottomInset={insets.bottom} onReady={() => tour.begin(asked)} onTap={tour.tap} />
-      <Sky tour={tour} state={state} knownCount={known.length} top={insets.top} faded={scrolled.reading === reading ? scrolled.y / FADED_AT : 0}>
+      <HillsView scene={tour.scene} sitters={sitters} bottomInset={insets.bottom} onReady={() => tour.begin(asked)} onBroken={() => {
+        setBroken(true);
+        tour.begin(asked);
+      }} onTap={tour.tap} />
+      {ready && (stage.kind === "pick" || stage.kind === "all") ? (
+        <Roll sitters={sitters} who={state.who ?? everyone} ink={ink} ground={ground} top={insets.top} shown={broken} onOpen={tour.visit} />
+      ) : null}
+      <Sky tour={tour} plain={broken} state={state} knownCount={known.length} top={insets.top} faded={scrolled.reading === reading ? scrolled.y / FADED_AT : 0}>
         {stage.kind === "all" && stage.tool === "find" ? <Finder tour={tour} query={state.query} ink={ink} onOpen={openSlug} /> : null}
       </Sky>
       {stage.kind === "all" ? (
@@ -142,7 +155,7 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
           more={linksOf(front, stage.kind === "mine")}
         />
       ) : null}
-      <FrontHill tour={tour} state={state} mine={mine} knownCount={known.length} bottom={insets.bottom} />
+      <FrontHill tour={tour} faces={!broken} state={state} mine={mine} knownCount={known.length} bottom={insets.bottom} />
       {ready ? null : <Waiting />}
     </View>
   );

@@ -27,7 +27,7 @@ export default {
         permissions: { "clipboard-read": "grant", "clipboard-write": "grant" },
         command: {
           executable: "node",
-          args: ["tests/support/stack.ts", "{port}"],
+          args: ["tests/support/stack.ts", "{port}", process.env.E2E_SUPABASE_WORKDIR ?? "infra"],
           log: ".e2e/logs/stack.log",
           // It builds the API, seeds the database and bundles the app before the URL answers.
           startupTimeout: 600_000,

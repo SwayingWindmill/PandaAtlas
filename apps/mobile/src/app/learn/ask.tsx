@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Href, router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 
@@ -24,7 +23,7 @@ function Source({ link }: { link: AskLink }) {
   const href = appHref(link.appPath);
   const outside = link.references.map((reference) => referenceUrl(reference.url)).find((url) => url !== null);
   if (href) return <Words label={link.title} detail={sourceDetail(link)} href={href as Href} />;
-  return outside ? <Words label={link.title} detail={sourceDetail(link)} onPress={() => void WebBrowser.openBrowserAsync(outside)} /> : null;
+  return outside ? <Words label={link.title} detail={sourceDetail(link)} url={outside} /> : null;
 }
 
 function Conversation({ accountId, remaining, enabled }: { accountId: string; remaining: number; enabled: boolean }) {

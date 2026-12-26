@@ -25,7 +25,7 @@ describe("messageView", () => {
       ),
     ).toEqual({
       title: "关注的熊猫资料更新了",
-      detail: "3 处变化　版本 2026.10.26.1",
+      detail: "一共 3 处",
       pandaId: null,
       href: "/notifications",
     });

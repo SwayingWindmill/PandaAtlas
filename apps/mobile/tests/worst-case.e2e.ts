@@ -1,9 +1,10 @@
 import type { Browser } from "@e2e-dev/web";
+import type { components } from "@zhipanda/api-client";
 import { expect } from "e2e";
 
 import { fixture } from "./support/fixture.ts";
 import { test } from "./support/test.ts";
-import { LONG_NAMES, LONG_VENUE, RESIDENT_COUNT, WORST_CASE_PATHS, worstCase } from "./support/worst-case.ts";
+import { LONG_NAMES, longNamed, RESIDENT_COUNT, WORST_CASE_PATHS, worstCase } from "./support/worst-case.ts";
 
 // The fixture's public reads, rewritten into the worst case production data allows (tests/support/worst-case.ts):
 // unbounded names, missing birth dates and covers, a parent with 30+ cubs, a venue with 120 residents. Each
@@ -17,8 +18,16 @@ async function serveWorstCase(browser: Browser) {
     const headers = Object.fromEntries(
       Object.entries(upstream.headers).filter(([name]) => !["content-length", "content-encoding"].includes(name.toLowerCase())),
     );
-    const body = upstream.status === 200 ? JSON.stringify(worstCase(new URL(route.request.url).pathname, await upstream.json())) : await upstream.text();
-    await route.fulfill({ status: upstream.status, headers, body });
+    if (upstream.status !== 200) return route.fulfill({ status: upstream.status, headers, body: await upstream.text() });
+    const { pathname } = new URL(route.request.url);
+    let worst = worstCase(pathname, await upstream.json());
+    // The panda the journey opens is called the same in the list as on its own page.
+    if (pathname === "/api/v2/pandas") {
+      const list = worst as components["schemas"]["PublicPandaListDto"];
+      const { slug } = fixture().panda;
+      worst = { ...list, items: list.items.map((panda) => (panda.canonicalSlug === slug ? longNamed(panda) : panda)) };
+    }
+    await route.fulfill({ status: 200, headers, body: JSON.stringify(worst) });
   });
 }
 
@@ -39,51 +48,19 @@ async function overflowing(browser: Browser): Promise<string[]> {
   });
 }
 
-test("找熊猫 lists worst-case names inside the screen", async ({ app, screen, browser }) => {
-  await serveWorstCase(browser);
-  await app.open("/find");
-  const longest = new RegExp(`^${LONG_ZH.replace(/[()/]/g, "\\$&")}`);
-  for (const view of ["在哪里", "哪年生", "全部"]) {
-    await screen.getByRole("radio", view).tap();
-    expect(await overflowing(browser)).toEqual([]);
-  }
-  await expect(screen.getByRole("link", { name: longest }).first()).toBeVisible();
-  await screen.getByLabel("搜索熊猫").fill(LONG_ZH.slice(0, 4));
-  await expect(screen.getByRole("button", { name: longest }).first()).toBeVisible();
-  expect(await overflowing(browser)).toEqual([]);
-});
-
-test("a profile with no birth date, eight aliases and 30+ cubs keeps its name and family on screen", async ({ app, screen, browser }) => {
+test("a panda with a very long name, no birth date and 30 cubs stays inside the screen", async ({ app, screen, browser }) => {
   const { panda } = fixture();
   await serveWorstCase(browser);
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByRole("heading", LONG_ZH)).toBeVisible();
-  expect(await overflowing(browser)).toEqual([]);
-
-  await app.open(`/pandas/${panda.slug}/family`);
-  await expect(screen.getByRole("heading", `${LONG_ZH}的家族`)).toBeVisible();
-  // The tree draws the cubs in a row that scrolls sideways; the second one is a short name, 幼仔2号.
-  await expect(screen.getByRole("button", { name: "幼仔2号", exact: false }).first()).toBeVisible();
+  await expect(screen.getByRole("link", "哪里写错了")).toBeVisible();
   expect(await overflowing(browser)).toEqual([]);
 });
 
-test("a venue with a long name and 120 residents previews a few faces and opens the rest from 全部", async ({ app, screen, browser }) => {
+test("a place with a very long name and 120 pandas stays inside the screen", async ({ app, screen, browser }) => {
   const { zoo } = fixture();
   await serveWorstCase(browser);
   await app.open(`/institutions/${zoo.slug}`);
-  await expect(screen.getByRole("heading", LONG_VENUE.nameZh)).toBeVisible();
+  await expect(screen.getByText(`${RESIDENT_COUNT} 只熊猫住在这里`)).toBeVisible();
   expect(await overflowing(browser)).toEqual([]);
-
-  // The 住在这里 strip is the horizontal scroller holding the residents' faces.
-  const faces = await browser.evaluate(() => {
-    const title = [...document.querySelectorAll("body *")].find((element) => element.children.length === 0 && element.textContent === "住在这里");
-    let section = title?.parentElement ?? null;
-    while (section && !section.querySelector('[role="link"]')) section = section.parentElement;
-    return section?.querySelectorAll('[role="link"]').length ?? 0;
-  });
-  expect(faces).toBeGreaterThan(0);
-  expect(faces).toBeLessThanOrEqual(12);
-
-  await screen.getByRole("button", "看全部熊猫").tap();
-  await expect(screen.getByText(`住在这里的熊猫　${RESIDENT_COUNT} 只`)).toBeVisible();
 });

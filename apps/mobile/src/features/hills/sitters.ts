@@ -55,5 +55,7 @@ export function sittersQueryOptions() {
     },
     staleTime: 300_000,
     networkMode: "always",
+    // What it is made of has been asked for twice already.
+    retry: false,
   });
 }

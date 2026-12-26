@@ -15,7 +15,11 @@ export const FRONT_HEIGHT = 66;
 const ORDERS = [["home", "按住处"], ["year", "按年纪"], ["known", "认识的"]] as const;
 
 /** The hill you stand on, with what can be done next. */
-export function FrontHill({ tour, state, mine, knownCount, bottom }: { tour: Tour; state: TourState; mine: number; knownCount: number; bottom: number }) {
+export function FrontHill({ tour, faces, state, mine, knownCount, bottom }: {
+  tour: Tour;
+  /** Whether faces can be shown to learn. */
+  faces: boolean;
+  state: TourState; mine: number; knownCount: number; bottom: number }) {
   const ground = useOutlook(tour.scene, (outlook) => outlook.front);
   const ink = HILL_INK[useOutlook(tour.scene, (outlook) => outlook.onFront)];
   const { stage } = state;
@@ -31,7 +35,7 @@ export function FrontHill({ tour, state, mine, knownCount, bottom }: { tour: Tou
     <>
       {place("我的", stage.kind === "mine", tour.goMine)}
       {place("大家", stage.kind === "all", () => tour.goAll())}
-      {place("认脸", stage.kind === "seek", () => tour.look(0))}
+      {faces && place("认脸", stage.kind === "seek", () => tour.look(0))}
     </>
   );
 
