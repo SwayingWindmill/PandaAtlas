@@ -13,7 +13,7 @@ import { useFollowed } from "@/features/engagement/favorites";
 import { useKnownFaces } from "@/features/faces/known";
 import { useNow } from "@/features/my-panda/store";
 import { aboutOf, pandaIndexQueryOptions } from "@/features/pandas/pandas";
-import { PAGE_WIDTH } from "@/features/portraits/hero";
+import { PAGE_WIDTH } from "@/features/portraits/cover";
 import { Near, PhotoWall, stepsDown, wallHeight } from "@/features/portraits/photo-wall";
 import { type Panda, ageOf, byAge, byHome, rosterQueryOptions } from "@/features/roster/roster";
 
@@ -76,9 +76,9 @@ export default function PandasScreen() {
   return (
     <Page
       tab
-      title="熊猫"
+      title={roster ? `${roster.length} 只熊猫` : "熊猫"}
       signs={<IconButton icon="find" label="找熊猫" href="/search" />}
-      onScroll={({ nativeEvent }) => setSteps(stepsDown(nativeEvent.contentOffset.y))}
+      onScrolled={(y) => setSteps(stepsDown(y))}
     >
       <TabsRow label="怎么排" value={way} options={WAYS} onChange={setWay} />
       <View className="pt-5">

@@ -1,7 +1,6 @@
 import "@/global.css";
 
 import { PortalHost } from "@rn-primitives/portal";
-import { useQuery } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { router, SplashScreen, Stack, type ErrorBoundaryProps } from "expo-router";
 import { ThemeProvider } from "expo-router/react-navigation";
@@ -14,8 +13,6 @@ import { useAnalytics } from "@/features/analytics/analytics";
 import { ConsentSheet } from "@/features/analytics/consent-sheet";
 import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
-import { rosterQueryOptions, spotOf } from "@/features/roster/roster";
-import { useMyPanda } from "@/features/my-panda/store";
 import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
@@ -23,7 +20,7 @@ import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting"
 import { FONTS } from "@/design/type";
 import { QueryProvider } from "@/lib/query-provider";
 import { useSilentUpdates } from "@/lib/ota";
-import { useLightOf } from "@/lib/theme";
+import { useNavigationTheme } from "@/lib/theme";
 
 installGlobalErrorReporting();
 // Until the fonts are in, titles would show in the system face and then jump.
@@ -70,14 +67,10 @@ function OfflineQueueBridge() {
   return null;
 }
 
-/** The pages lie in the light over the home of the fan's own panda. */
 function Pages() {
-  const mine = useMyPanda()?.panda?.id;
-  const { data: roster } = useQuery(rosterQueryOptions());
-  const { night, navigation } = useLightOf(spotOf(roster?.find((panda) => panda.id === mine)));
   return (
-    <ThemeProvider value={navigation}>
-      <StatusBar style={night ? "light" : "dark"} />
+    <ThemeProvider value={useNavigationTheme()}>
+      <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }} />
       <OfflineBanner />
       <ConsentSheet />

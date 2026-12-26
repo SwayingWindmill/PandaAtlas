@@ -1,16 +1,18 @@
 import { queryOptions } from "@tanstack/react-query";
 import { daysUntilBirthday, fullDate, localDay, placeTimeZone, yearsOld } from "@zhipanda/my-panda";
 
-import { CHENGDU, type Spot } from "@/design/sun";
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { streamOf } from "@/features/institutions/streams";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
-import { PICTURES } from "@/features/portraits/pictures";
+import { FACES } from "@/features/portraits/faces";
+import { HEROES } from "@/features/portraits/heroes";
 
 import { shortPlace } from "./places";
 
-export interface Home extends Spot {
+export interface Home {
   slug: string;
+  lat: number;
+  lng: number;
   /** The page of the place, by the slug of who runs it. */
   venue: string | null;
   /** Where its pandas can be watched live. */
@@ -36,7 +38,8 @@ type Venues = ReadonlyMap<string, { slug: string; stream: string | null }>;
 
 const HOME_TIME = "Asia/Shanghai";
 
-export const hasPicture = ({ slug }: { slug: string }) => slug in PICTURES;
+/** Its face shows well enough in its photo to be told from others. */
+export const hasFace = ({ slug }: { slug: string }) => slug in HEROES || FACES[slug]?.clear === true;
 
 function homeOf(panda: PandaListItem, places: Places, venues: Venues): Home | null {
   const place = panda.placeId ? places.get(panda.placeId) : undefined;
@@ -76,8 +79,6 @@ export function rosterQueryOptions() {
   });
 }
 
-export const spotOf = (panda: Panda | undefined): Spot => panda?.home ?? CHENGDU;
-
 const todayAt = (panda: Pick<Panda, "home">, now: Date) => localDay(now, panda.home?.timeZone ?? HOME_TIME);
 
 /** "6 岁", or the year it was born when no more than that is written down. */
@@ -102,8 +103,8 @@ export function byHome(pandas: readonly Panda[]): HomeGroup[] {
     group.pandas.push(panda);
     groups.set(panda.home.slug, group);
   }
-  const drawn = ({ pandas: here }: HomeGroup) => here.filter(hasPicture).length;
-  return [...groups.values()].sort((a, b) => drawn(b) - drawn(a) || b.pandas.length - a.pandas.length || a.home.slug.localeCompare(b.home.slug));
+  const known = ({ pandas: here }: HomeGroup) => here.filter(hasFace).length;
+  return [...groups.values()].sort((a, b) => known(b) - known(a) || b.pandas.length - a.pandas.length || a.home.slug.localeCompare(b.home.slug));
 }
 
 /** The youngest first; those whose year of birth is not known last. */

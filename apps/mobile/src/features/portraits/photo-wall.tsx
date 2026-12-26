@@ -4,8 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
-import { ON_PHOTO } from "@/design/colors";
-import { cn } from "@/lib/utils";
+import { ON_PHOTO, PINK } from "@/design/colors";
 
 import { PhotoFrame } from "./panda-photo";
 
@@ -19,11 +18,21 @@ export interface OnWall {
 /** So many of a long list at once; the others for who asks. */
 const FIRST = 12;
 
-const RATIO = { 2: 0.86, 3: 0.8 } as const;
+const RATIO = 0.8;
+/** With two across, high and low photos take turns: a block is one of each, in both columns. */
+const HIGH = 0.74;
+const LOW = 0.92;
 /** Between two photos. */
 const GAP = 8;
 
-const rowHeight = (wide: number, across: 2 | 3) => (wide / across - GAP) / RATIO[across] + GAP;
+type Across = 2 | 3;
+/** How many pandas make a block, the least of a wall that is drawn or not. */
+const blockOf = (across: Across) => (across === 2 ? 4 : 3);
+
+function blockHeight(wide: number, across: Across): number {
+  const width = wide / across - GAP;
+  return across === 2 ? width / HIGH + width / LOW + 2 * GAP : width / RATIO + GAP;
+}
 
 /** About a screen: how far a page is scrolled down is counted in these. */
 const STEP = 800;
@@ -49,12 +58,35 @@ export function Near({ steps, tall, children }: {
 }
 
 /** About how high the wall of a few pandas is. */
-export const wallHeight = (count: number, across: 2 | 3, wide: number) => Math.ceil(Math.min(count, FIRST) / across) * rowHeight(wide, across);
+export const wallHeight = (count: number, across: Across, wide: number) => Math.ceil(Math.min(count, FIRST) / blockOf(across)) * blockHeight(wide, across);
+
+function Tile({ panda, across, ratio, chosen, onChoose }: { panda: OnWall; across: Across; ratio: number; chosen?: boolean; onChoose?: (id: string) => void }) {
+  const { id, slug, name, detail } = panda;
+  const large = across === 2;
+  return (
+    <Pressable
+      role={chosen === undefined ? "link" : "checkbox"}
+      aria-checked={chosen}
+      accessibilityLabel={detail ? `${name}，${detail}` : name}
+      onPress={() => (onChoose ? onChoose(id) : router.push({ pathname: "/pandas/[slug]", params: { slug } }))}
+      className="p-1 active:opacity-80"
+    >
+      <PhotoFrame panda={panda} ratio={ratio} radius={large ? 28 : 22} words>
+        <View className={large ? "px-4 pb-3.5" : "px-3 pb-2.5"}>
+          <Text role="none" className="font-display" numberOfLines={2} style={{ color: ON_PHOTO.ink, fontSize: large ? 25 : 18, lineHeight: large ? 32 : 24 }}>{name}</Text>
+          {detail ? <Text variant="label" numberOfLines={1} style={{ color: ON_PHOTO.ink, opacity: 0.9 }}>{detail}</Text> : null}
+          {chosen ? <Text variant="label" className="font-strong" style={{ color: PINK.flat }}>见到了</Text> : null}
+        </View>
+        {chosen ? <View aria-hidden className="absolute inset-0 border-4 border-pink" style={{ borderRadius: 22, borderCurve: "continuous" }} /> : null}
+      </PhotoFrame>
+    </Pressable>
+  );
+}
 
 /** Pandas on their own photos, with the name written on each. */
 export function PhotoWall({ pandas, across = 2, steps, onMore, chosen, onChoose }: {
   pandas: readonly OnWall[];
-  across?: 2 | 3;
+  across?: Across;
   /** For a wall that is the page: how far it is scrolled down, by `stepsDown`. All pandas are on it, but only the rows near are drawn. */
   steps?: number;
   /** Where all of them are, if not here. */
@@ -66,38 +98,27 @@ export function PhotoWall({ pandas, across = 2, steps, onMore, chosen, onChoose 
   const [all, setAll] = useState(false);
   const [wide, setWide] = useState(0);
   const whole = steps !== undefined;
-  const row = rowHeight(wide, across);
-  const rows = Math.ceil(pandas.length / across);
-  const from = whole && wide > 0 ? Math.min(rows, Math.max(0, Math.floor(drawn(steps).top / row))) : 0;
-  const to = whole && wide > 0 ? Math.min(rows, Math.ceil(drawn(steps).bottom / row)) : FIRST / across;
+  const block = blockHeight(wide, across);
+  const blocks = Math.ceil(pandas.length / blockOf(across));
+  const from = whole && wide > 0 ? Math.min(blocks, Math.max(0, Math.floor(drawn(steps).top / block))) : 0;
+  const to = whole && wide > 0 ? Math.min(blocks, Math.ceil(drawn(steps).bottom / block)) : FIRST / blockOf(across);
   // One more row is not worth a press.
-  const shown = whole ? pandas.slice(from * across, to * across) : all || pandas.length <= FIRST + across ? pandas : pandas.slice(0, FIRST);
+  const shown = whole ? pandas.slice(from * blockOf(across), to * blockOf(across)) : all || pandas.length <= FIRST + across ? pandas : pandas.slice(0, FIRST);
   return (
     <View>
       <View
-        className="-mx-1 flex-row flex-wrap"
+        className="-mx-1 flex-row"
         onLayout={whole ? ({ nativeEvent: { layout } }) => setWide(layout.width) : undefined}
-        style={whole && wide > 0 ? { paddingTop: from * row, paddingBottom: (rows - to) * row } : undefined}
+        style={whole && wide > 0 ? { paddingTop: from * block, paddingBottom: (blocks - to) * block } : undefined}
       >
-        {shown.map(({ id, slug, name, detail }) => (
-          <Pressable
-            key={id}
-            role={chosen ? "checkbox" : "link"}
-            aria-checked={chosen?.has(id)}
-            accessibilityLabel={detail ? `${name}，${detail}` : name}
-            onPress={() => (onChoose ? onChoose(id) : router.push({ pathname: "/pandas/[slug]", params: { slug } }))}
-            className="p-1 active:opacity-80"
-            style={{ width: `${100 / across}%` }}
-          >
-            <PhotoFrame id={id} name={name} ratio={RATIO[across]} radius={across === 2 ? 20 : 16} words>
-              <View className={cn(across === 2 ? "px-3.5 pb-3" : "px-2.5 pb-2", chosen?.has(id) && "bg-ink pt-2")}>
-                <Text variant={across === 2 ? "headline" : "footnote"} role="none" className={cn("font-strong", chosen?.has(id) && "text-page")} numberOfLines={chosen ? 2 : 1} style={chosen?.has(id) ? undefined : { color: ON_PHOTO.ink }}>{name}</Text>
-                {chosen?.has(id) ? <Text variant="label" className="text-page">见到了</Text> : null}
-                {detail ? <Text variant="label" numberOfLines={1} style={{ color: ON_PHOTO.ink, opacity: 0.86 }}>{detail}</Text> : null}
-              </View>
-              {chosen?.has(id) ? <View aria-hidden className="absolute inset-0 border-4 border-ink" style={{ borderRadius: 16, borderCurve: "continuous" }} /> : null}
-            </PhotoFrame>
-          </Pressable>
+        {Array.from({ length: across }, (_, column) => (
+          <View key={column} style={{ width: `${100 / across}%` }}>
+            {shown
+              .filter((_panda, index) => index % across === column)
+              .map((panda, row) => (
+                <Tile key={panda.id} panda={panda} across={across} ratio={across === 3 ? RATIO : (row + column) % 2 === 0 ? HIGH : LOW} chosen={chosen?.has(panda.id)} onChoose={onChoose} />
+              ))}
+          </View>
         ))}
       </View>
       {!whole && shown.length < pandas.length ? <Words label={`看全部 ${pandas.length} 只`} onPress={onMore ?? (() => setAll(true))} /> : null}

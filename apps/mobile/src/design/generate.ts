@@ -1,12 +1,12 @@
 /** Renders the generated block of `src/global.css`: scripts/design-tokens.mjs writes it, tokens.test.ts checks it. */
-import { CSS_COLORS, PALETTE } from "./colors.ts";
+import { CSS_COLORS, PALETTE, PINK } from "./colors.ts";
 import { FONT_FAMILY, GUTTER, TEXT } from "./tokens.ts";
 
 export const CSS_START = "/* @generated design-tokens:start (edit src/design/tokens.ts, then npm run design:tokens) */";
 export const CSS_END = "/* @generated design-tokens:end */";
 
 export function renderCssBlock(): string {
-  const lines = [CSS_START, "@theme {", "  --radius-pill: 999px;", `  --spacing-gutter: ${GUTTER}px;`];
+  const lines = [CSS_START, "@theme {", "  --radius-pill: 999px;", `  --spacing-gutter: ${GUTTER}px;`, `  --color-pink: ${PINK.flat};`];
   for (const [name, { size, lineHeight }] of Object.entries(TEXT)) lines.push(`  --text-${name}: ${size}px;`, `  --text-${name}--line-height: ${lineHeight}px;`);
   for (const [name, family] of Object.entries(FONT_FAMILY)) lines.push(`  --font-${name}: ${family};`);
   lines.push("}", "", "@layer theme {", "  :root {");

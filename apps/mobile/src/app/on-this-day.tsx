@@ -7,7 +7,7 @@ import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { shortDay } from "@/features/engagement/seen";
 import { useToday } from "@/features/my-panda/store";
-import { PhotoFrame } from "@/features/portraits/panda-photo";
+import { Round } from "@/features/portraits/panda-photo";
 import type { Evidence } from "@/features/on-this-day/life-event";
 import { type Memory, visibleMemories } from "@/features/on-this-day/on-this-day";
 import { comingDays, sentenceOn } from "@/features/on-this-day/range";
@@ -28,7 +28,7 @@ function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
         <Text variant="headline">{name}</Text>
         <Text className="text-soft">{text}</Text>
       </View>
-      {kind === "panda" ? <View style={{ width: 72 }}><PhotoFrame id={id} name={name} ratio={1} radius={18} /></View> : null}
+      {kind === "panda" && slug ? <Round panda={{ id, slug, name }} size={76} /> : null}
     </Pressable>
   );
 }

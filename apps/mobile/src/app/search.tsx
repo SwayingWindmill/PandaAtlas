@@ -10,7 +10,7 @@ import { Text } from "@/components/ui/text";
 import { shuffled } from "@/features/faces/round";
 import { useToday } from "@/features/my-panda/store";
 import { aboutOf, pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
-import { PhotoFrame } from "@/features/portraits/panda-photo";
+import { Round } from "@/features/portraits/panda-photo";
 import { PhotoWall } from "@/features/portraits/photo-wall";
 
 const SHOWN = 20;
@@ -36,7 +36,7 @@ export default function SearchScreen() {
             detail={aboutOf(panda)}
             href={{ pathname: "/pandas/[slug]", params: { slug: panda.slug } }}
           >
-            <View style={{ width: 60 }}><PhotoFrame id={panda.id} name={panda.name} ratio={1} radius={16} /></View>
+            <Round panda={panda} size={60} />
           </Line>
         ))}
         {offered.length > 0 ? (

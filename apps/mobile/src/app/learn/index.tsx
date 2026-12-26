@@ -16,7 +16,7 @@ import { useAccount } from "@/features/session/account";
 import { coverCreditQueryKey } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
-type Beside = Pick<PandaListItem, "id" | "name">;
+type Beside = Pick<PandaListItem, "id" | "slug" | "name">;
 
 /**
  * A panda beside each article, no two the same: one the article shows, or any other. The photos of the articles
@@ -49,7 +49,7 @@ function Lead({ article, panda, first }: { article: CatalogArticle; panda: Besid
         <Text variant="footnote" numberOfLines={2} className="text-soft">{learningText(article.dek)}</Text>
         {panda && credit ? <Text variant="label" numberOfLines={1} className="text-soft">{`图中是${panda.name}，照片 ${credit}`}</Text> : null}
       </View>
-      {panda ? <PhotoFrame id={panda.id} name={panda.name} width={PICTURE} ratio={1} /> : null}
+      {panda ? <PhotoFrame panda={panda} width={PICTURE} ratio={1} /> : null}
     </Pressable>
   );
 }

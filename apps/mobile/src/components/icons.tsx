@@ -3,7 +3,7 @@ import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import { useColors } from "@/lib/theme";
 
-/** Each sign in two layers: `body` is washed in, `line` is drawn over it. */
+/** `body` is filled where a sign is switched on, `line` is drawn over it. */
 interface Sign {
   body?: ReactNode;
   line: ReactNode;
@@ -76,8 +76,8 @@ export function Icon({ name, size = 26, color, filled = false, bold = false }: {
   const drawn = color ?? ink;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      {sign.body ? <G fill={drawn} fillOpacity={filled ? 1 : bold ? 0.42 : 0.17}>{sign.body}</G> : null}
-      <G fill="none" stroke={drawn} strokeWidth={bold ? 1.9 : 1.6} strokeLinecap="round" strokeLinejoin="round">{sign.line}</G>
+      {sign.body ? <G fill={drawn} fillOpacity={filled ? 1 : 0}>{sign.body}</G> : null}
+      <G fill="none" stroke={drawn} strokeWidth={bold ? 2.4 : 1.7} strokeLinecap="round" strokeLinejoin="round">{sign.line}</G>
     </Svg>
   );
 }

@@ -1,16 +1,15 @@
 import { fullDate, yearsOld } from "@zhipanda/my-panda";
-import { Image } from "expo-image";
 import type { ComponentRef, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { QrCode } from "@/components/qr-code";
-import { Scene } from "@/components/scene";
 import { Text } from "@/components/ui/text";
-import { PALETTE } from "@/design/colors";
-import { nameSize } from "@/features/portraits/hero";
-import { PandaPicture } from "@/features/portraits/panda-picture";
+import { ON_PHOTO, seeThrough } from "@/design/colors";
+import { NamedHero, nameSize } from "@/features/portraits/cover";
+import { HEROES, HERO_SIZE } from "@/features/portraits/heroes";
+import { CloseUp } from "@/features/portraits/panda-photo";
+import { useCover, useCredit } from "@/features/portraits/shot";
 import { shortPlace } from "@/features/roster/places";
-import { hasPicture } from "@/features/roster/roster";
 
 import type { Profile } from "./profile";
 import { profileUrl } from "./share-card";
@@ -24,37 +23,36 @@ function lineOf(panda: Profile, now: number): string {
   return [age > 0 ? `${age} 岁` : null, home ? `住在${home}` : null].filter(Boolean).join("，");
 }
 
-/** One panda under its name, made to be sent. */
-export function SharePicture({ panda, night, now, width, pictureRef }: { panda: Profile; night: boolean; now: number; width: number; pictureRef: RefObject<ComponentRef<typeof View> | null> }) {
-  const colors = PALETTE[night ? "dark" : "light"];
-  const { page, ground, ink, name } = colors;
-  const drawn = hasPicture(panda);
-  const photo = drawn ? null : panda.photos[0];
-  const size = nameSize(panda.name, width, width * 0.4);
+const FOOT = 0.4;
+const white = { color: ON_PHOTO.ink } as const;
+
+/** One panda with its name, made to be sent. */
+export function SharePicture({ panda, now, width, pictureRef }: { panda: Profile; now: number; width: number; pictureRef: RefObject<ComponentRef<typeof View> | null> }) {
+  const hero = HEROES[panda.slug];
+  const cover = useCover(panda);
+  const credit = useCredit(panda, !hero);
+  const ground = hero?.ground ?? cover?.ground ?? ON_PHOTO.ground;
+  const height = width * 1.5;
+  const size = nameSize(panda.name, width * 0.9, width * 0.24);
+  const line = lineOf(panda, now);
   return (
-    <View ref={pictureRef} collapsable={false} accessible accessibilityLabel={`${panda.name}的图`} style={{ width, height: width * 1.42, backgroundColor: page, overflow: "hidden" }}>
-      {photo ? (
-        <Image source={photo.url} style={StyleSheet.absoluteFill} contentFit="cover" />
+    <View ref={pictureRef} collapsable={false} accessible accessibilityLabel={`${panda.name}的图`} style={{ width, height, backgroundColor: ground, overflow: "hidden" }}>
+      {hero ? (
+        <View style={{ position: "absolute", top: -(width * HERO_SIZE.height) / HERO_SIZE.width * 0.1 }}><NamedHero hero={hero} name={panda.name} width={width} /></View>
       ) : (
-        <>
-        <Scene floor={width * 0.38} colors={colors} />
-        <Text role="none" className="absolute inset-x-0 text-center font-display" style={{ top: width * 0.05, fontSize: size, lineHeight: size * 1.14, color: name }}>{panda.name}</Text>
-        </>
+        <View style={{ height: height * 0.78, overflow: "hidden" }}>
+          {cover ? <CloseUp shot={cover} width={width} height={height * 0.78} close={0.62} at={0.42} /> : null}
+          <View aria-hidden style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(to bottom, ${seeThrough(ground, 0)} 56%, ${seeThrough(ground, 0.8)} 84%, ${ground} 100%)` }]} />
+        </View>
       )}
-      <View className="absolute inset-x-0 bottom-0 flex-row items-end justify-between px-4 pb-4" style={{ height: width * 0.38, backgroundColor: photo ? ground : undefined }}>
+      <View className="absolute inset-x-0 bottom-0 flex-row items-end justify-between px-5 pb-5" style={{ height: width * FOOT }}>
         <View className="min-w-0 flex-1 pr-3">
-          <Text variant="headline" style={{ color: ink }}>{photo ? panda.name : "吱熊猫"}</Text>
-          <Text variant="footnote" style={{ color: ink }}>{lineOf(panda, now)}</Text>
-          {drawn ? <Text variant="label" style={{ color: ink }}>电脑照着照片画的</Text> : null}
-          {photo?.credit ? <Text variant="label" style={{ color: ink }}>{photo.credit}</Text> : null}
+          {hero ? null : <Text role="none" numberOfLines={1} className="font-display" style={[white, { fontSize: size, lineHeight: size * 1.2 }]}>{panda.name}</Text>}
+          {line ? <Text className="font-strong" style={white}>{line}</Text> : null}
+          <Text variant="label" numberOfLines={2} style={[white, { opacity: 0.75 }]}>{["吱熊猫", credit ? `照片 ${credit}` : null].filter(Boolean).join("，")}</Text>
         </View>
-        <QrCode value={profileUrl(panda.slug)} size={width * 0.2} />
+        <QrCode value={profileUrl(panda.slug)} size={width * 0.19} />
       </View>
-      {drawn ? (
-        <View className="absolute inset-x-0 items-center" style={{ bottom: width * 0.29 }}>
-          <PandaPicture slug={panda.slug} height={width * 0.76} large />
-        </View>
-      ) : null}
     </View>
   );
 }

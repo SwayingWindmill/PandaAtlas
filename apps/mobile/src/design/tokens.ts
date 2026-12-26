@@ -9,9 +9,15 @@ export interface TextStyle {
 /** Which face each is in: components/ui/text.tsx. */
 export const TEXT = {
   /** The one title of a screen. */
-  display: { size: 40, lineHeight: 46 },
+  display: { size: 42, lineHeight: 50 },
+  /** What a part of the page asks or says out loud. */
+  heading: { size: 34, lineHeight: 42 },
+  /** A sentence with a face in it. */
+  telling: { size: 26, lineHeight: 44 },
+  /** A number that counts. */
+  figure: { size: 22, lineHeight: 30 },
   /** A name, a part of a page. */
-  title: { size: 24, lineHeight: 30 },
+  title: { size: 28, lineHeight: 35 },
   /** Something to press, or words that lead. */
   headline: { size: 20, lineHeight: 26 },
   body: { size: 17, lineHeight: 26 },
@@ -26,5 +32,5 @@ export const TEXT = {
 /** The side margin of every page. */
 export const GUTTER = 22;
 
-/** Glow Sans, one file for each weight: the text, words that lead, and names and titles. */
-export const FONT_FAMILY = { body: "GlowSmall", strong: "GlowText", display: "GlowName" } as const;
+/** Chiron GoRound, one file for each weight: the text, words that lead, and names and titles. */
+export const FONT_FAMILY = { body: "RoundText", strong: "RoundStrong", display: "RoundName" } as const;

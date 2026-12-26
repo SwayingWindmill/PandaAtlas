@@ -17,7 +17,7 @@ export function shortPlace(name: string): string {
   return SHORT[name] ?? name;
 }
 
-const DOING = { eating: "大概在吃竹子", resting: "大概在歇着", playing: "大概在玩" } as const;
+export const DOING = { eating: "大概在吃竹子", resting: "大概在歇着", playing: "大概在玩" } as const;
 
 const clocks = new Map<string, Intl.DateTimeFormat>();
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { View, useWindowDimensions } from "react-native";
+import { View } from "react-native";
 
 import { Line } from "@/components/line";
 import { LoadFailed } from "@/components/load-failed";
@@ -13,9 +13,9 @@ import { shortDay } from "@/features/engagement/seen";
 import { useNow } from "@/features/my-panda/store";
 import { type Action, Actions } from "@/features/pandas/actions";
 import { aboutOf } from "@/features/pandas/pandas";
-import { PAGE_WIDTH } from "@/features/portraits/hero";
-import { PandaPhoto, PhotoCredit } from "@/features/portraits/panda-photo";
+import { PhotoCover } from "@/features/portraits/cover";
 import { PhotoWall } from "@/features/portraits/photo-wall";
+import type { Shown } from "@/features/portraits/shot";
 import { clockLine, shortPlace } from "@/features/roster/places";
 import { ageOf } from "@/features/roster/roster";
 import { venueNewsQueryOptions } from "@/features/venue-news/venue-news";
@@ -53,17 +53,15 @@ function elsewhereOf(place: InstitutionDetail, panda: { place?: string | null })
 
 const isHere = (place: InstitutionDetail, panda: InstitutionDetail["residents"][number]) => panda.alive && !elsewhereOf(place, panda);
 
-/** The place under its own name, over the photo of one who lives there. */
-function Cover({ place, face, now }: { place: InstitutionDetail; face: string; now: Date }) {
-  const window = useWindowDimensions();
+/** The place under its own name, on the photo of one who lives there. */
+function Cover({ place, face, now }: { place: InstitutionDetail; face: Shown; now: Date }) {
   const located = place.facilities.find(({ coordinates }) => coordinates);
   const white = { color: ON_PHOTO.ink };
   return (
-    <View className="justify-end px-gutter pb-5" style={{ height: Math.min(window.width, PAGE_WIDTH) * 0.78 }}>
+    <PhotoCover panda={face}>
       <Text variant="display" accessibilityRole="header" style={white}>{shortPlace(place.name)}</Text>
       {located?.timeZone ? <Text className="tabular-nums" style={white}>{clockLine(now.getTime(), located.timeZone)}</Text> : null}
-      <PhotoCredit id={face} />
-    </View>
+    </PhotoCover>
   );
 }
 
@@ -122,7 +120,7 @@ export function PlacePage({ slug }: { slug: string }) {
   const here = place?.residents.filter((panda) => isHere(place, panda)) ?? [];
   const face = here.find((panda) => panda.hasFullBleedCover) ?? here[0];
   return (
-    <Page photo={face ? <PandaPhoto id={face.id} name={face.name} /> : undefined} cover={place && face ? { floor: 0, content: <Cover place={place} face={face.id} now={now} /> } : undefined} title={place && !face ? shortPlace(place.name) : undefined}>
+    <Page cover={place && face ? <Cover place={place} face={face} now={now} /> : undefined} title={place && !face ? shortPlace(place.name) : undefined}>
       {place ? <Place place={place} /> : isError ? <LoadFailed message="这个地方暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">正在过去</Text>}
     </Page>
   );

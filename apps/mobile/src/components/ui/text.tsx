@@ -4,13 +4,16 @@ import { Platform, Text as RNText, type Role } from "react-native";
 
 import { cn } from "@/lib/utils";
 
-// Each weight of Glow Sans is a font of its own, so no style asks for a font weight.
+// Each weight of the font is a font of its own, so no style asks for a font weight.
 const textVariants = cva(cn("text-body font-body text-ink", Platform.select({ web: "select-text" })), {
   variants: {
     variant: {
       default: "",
       display: "text-display font-display",
+      heading: "text-heading font-display",
       title: "text-title font-display",
+      telling: "text-telling font-display",
+      figure: "text-figure font-display",
       headline: "text-headline font-strong",
       body: "text-body",
       footnote: "text-footnote",
@@ -26,7 +29,7 @@ const textVariants = cva(cn("text-body font-body text-ink", Platform.select({ we
 
 type TextVariant = NonNullable<VariantProps<typeof textVariants>["variant"]>;
 
-const LEVEL: Partial<Record<TextVariant, string>> = { display: "1", title: "2", readingHeading: "2" };
+const LEVEL: Partial<Record<TextVariant, string>> = { display: "1", heading: "2", title: "2", readingHeading: "2" };
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
