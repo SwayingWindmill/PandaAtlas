@@ -48,22 +48,25 @@ test("a fan finds a panda by name, with or without a picture", async ({ app, scr
 });
 
 test("the pandas can be seen by home, and by who the fan knows", async ({ app, screen }) => {
+  const { zoo } = fixture();
   await app.open("/pandas");
   await expect(screen.getByRole("link", /^萌兰，/)).toBeVisible();
   await screen.getByRole("radio", "按住处").tap();
-  await expect(screen.getByRole("heading", "成都基地")).toBeVisible();
+  await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5))).first()).toBeVisible();
   await screen.getByRole("radio", "认识的").tap();
   await screen.getByRole("button", "去认脸").tap();
   await expect(screen.getByRole("heading", "这是谁？")).toBeVisible();
 });
 
 test("the homes can be narrowed down, and lead to their pages", async ({ app, screen }) => {
+  const { zoo } = fixture();
+  const home = screen.getByRole("link", new RegExp(`^${zoo.name}，`));
   await app.open("/places");
-  await expect(screen.getByRole("link", /^成都基地，/)).toBeVisible();
+  await expect(home).toBeVisible();
   await screen.getByRole("radio", "国外").tap();
-  await expect(screen.getByRole("link", /^成都基地，/)).toHaveCount(0);
+  await expect(home).toHaveCount(0);
   await screen.getByRole("radio", "全部").tap();
-  await screen.getByRole("link", /^成都基地，/).tap();
+  await home.tap();
   await expect(screen.getByText(/只熊猫住在这里$/)).toBeVisible();
 });
 

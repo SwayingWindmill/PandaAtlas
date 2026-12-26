@@ -7,11 +7,18 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
-import { pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
+import { type PandaListItem, pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { PandaHead } from "@/features/portraits/panda-picture";
 import { shortPlace } from "@/features/roster/places";
 
 const SHOWN = 20;
+
+/** Tells apart those who share a name. */
+function aboutOf({ birthDate, deceased, place }: PandaListItem): string | null {
+  const born = birthDate ? `${birthDate.slice(0, 4)} 年出生` : null;
+  const now = deceased ? "已经离开了我们" : place ? `住在${shortPlace(place)}` : null;
+  return [born, now].filter(Boolean).join("，") || null;
+}
 
 export default function SearchScreen() {
   const [query, setQuery] = useState("");
@@ -27,7 +34,7 @@ export default function SearchScreen() {
             key={panda.id}
             first={index === 0}
             label={panda.name}
-            detail={panda.deceased ? "已经离开了我们" : panda.place ? `住在${shortPlace(panda.place)}` : null}
+            detail={aboutOf(panda)}
             href={{ pathname: "/pandas/[slug]", params: { slug: panda.slug } }}
           >
             <PandaHead slug={panda.slug} size={52} />
