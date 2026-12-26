@@ -6,6 +6,7 @@ import { Pressable, View } from "react-native";
 import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
+import { Title } from "@/components/words";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
 import { facesOf } from "@/features/faces/round";
@@ -15,7 +16,7 @@ import { Actions, type Action } from "@/features/pandas/actions";
 import { Family } from "@/features/pandas/family";
 import { Figures } from "@/features/pandas/figures";
 import { profileQueryOptions } from "@/features/pandas/profile";
-import { AfterReveal, Hero } from "@/features/portraits/hero";
+import { AfterReveal, HERO_FLOOR, Hero } from "@/features/portraits/hero";
 import { Photo } from "@/features/portraits/photo";
 import { clockLine } from "@/features/roster/places";
 import { type Panda, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
@@ -24,6 +25,8 @@ import { Today } from "./today-list";
 
 /** The panda comes out of its drawn face when the app opens and when it is chosen, not each time the page comes back. */
 let greeted: string | null = null;
+/** Asked once, as a part of the page appears: the answer changes as soon as the panda has greeted. */
+const useGreets = (mine: Panda | undefined) => useState(() => mine !== undefined && hasPicture(mine) && greeted !== mine.id)[0];
 
 const SIGNS = (
   <>
@@ -46,7 +49,7 @@ function FamilyOf({ panda }: { panda: Panda }) {
   if (!profile || profile.relatives.length === 0) return null;
   return (
     <View className="pt-9">
-      <Text variant="title" className="px-gutter pb-3">{`${panda.name}的家人`}</Text>
+      <Title icon="twig" className="px-gutter pb-4">{`${panda.name}的家人`}</Title>
       <Family relatives={profile.relatives} />
     </View>
   );
@@ -60,39 +63,45 @@ function CoverOf({ panda }: { panda: Panda }) {
 }
 
 function Home({ roster, mine, now }: { roster: readonly Panda[]; mine: Panda | undefined; now: Date }) {
-  const [fromFace] = useState(() => mine !== undefined && hasPicture(mine) && greeted !== mine.id);
-  useEffect(() => {
-    if (mine) greeted = mine.id;
-  }, [mine]);
+  const fromFace = useGreets(mine);
   const pictured = roster.filter(hasPicture);
   return (
     <View className="-mx-gutter">
-      {mine ? <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} /> : <Choose pandas={pictured} />}
+      {mine ? null : <Choose pandas={pictured} />}
       <AfterReveal plays={fromFace}>
-        {mine ? (
-          <>
-            {hasPicture(mine) ? null : <CoverOf panda={mine} />}
-            <Figures panda={mine} now={now} />
-          </>
-        ) : null}
+        {mine && !hasPicture(mine) ? <CoverOf panda={mine} /> : null}
         <FacesBand faces={facesOf(localToday(), 0, pictured)} />
-        {mine ? (
-          <>
-            <Actions items={actionsFor(mine)} />
-            <FamilyOf panda={mine} />
-          </>
-        ) : null}
+        {mine ? <View className="pt-3"><Actions items={actionsFor(mine)} /></View> : null}
+        {mine ? <FamilyOf panda={mine} /> : null}
         <Today roster={roster} now={now} />
       </AfterReveal>
     </View>
   );
 }
 
+/** The fan's own panda in the light of its hour, and how long it has been here. */
+function Greeting({ mine, now }: { mine: Panda; now: Date }) {
+  const fromFace = useGreets(mine);
+  return (
+    <>
+      <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} />
+      <AfterReveal plays={fromFace}>
+        <View className="pt-5 pb-5"><Figures panda={mine} now={now} /></View>
+      </AfterReveal>
+    </>
+  );
+}
+/** From its feet to the sheet. */
+const GREETING_FLOOR = HERO_FLOOR + 84;
+
 export function HomeScreen() {
   const stored = useMyPanda();
   const now = useNow();
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const mine = roster?.find((panda) => panda.id === stored?.panda?.id);
+  useEffect(() => {
+    if (mine) greeted = mine.id;
+  }, [mine]);
   const home = mine?.home;
   const line = home ? (home.timeZone ? `${home.name} ${clockLine(now.getTime(), home.timeZone)}` : home.name) : null;
   return (
@@ -107,6 +116,7 @@ export function HomeScreen() {
         ) : null
       }
       signs={SIGNS}
+      cover={mine ? { floor: GREETING_FLOOR, content: <Greeting key={mine.id} mine={mine} now={now} /> } : undefined}
     >
       {roster && stored ? (
         <Home roster={roster} mine={mine} now={now} />

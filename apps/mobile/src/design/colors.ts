@@ -1,30 +1,48 @@
-/** One colour by day and one by night, with black and white. Every page is one of them and its ink. */
+/** One colour by day and one by night, with black and white: the green of old celadon, in sun and in moonlight. */
 const DAY = {
-  page: "#d3e4b6",
-  /** The ground a panda sits on. */
-  ground: "#bfd59c",
-  ink: "#10170f",
+  page: "#eef2e8",
+  /** A quiet surface on the page. */
+  ground: "#dfe7da",
+  ink: "#14201a",
   /** A panda's name behind its white head. */
-  name: "#10170f",
+  name: "#20382a",
   /** Ink for what matters less, still easy to read on the page and the ground. */
-  soft: "#3f4f39",
-  line: "#abc487",
-  /** The greener part of a page, where faces are guessed: white heads and black ears both stand out. */
-  stage: "#a6c874",
+  soft: "#3a4a3f",
+  line: "#d0dbcb",
+  /** The backdrop pandas sit before: its light middle, its edges, its floor, and the shadows on it. */
+  sceneLight: "#e4ecdc",
+  sceneEdge: "#9bb091",
+  sceneFloor: "#8aa283",
+  shade: "#2f4a35",
+  /** The same where faces are guessed: white heads and black ears both stand out. */
+  stage: "#a9bd9f",
+  stageLight: "#dbe6d3",
 };
 
 const NIGHT: typeof DAY = {
-  page: "#14211a",
-  ground: "#1d2f24",
-  ink: "#eff5e9",
-  name: "#a9c288",
-  soft: "#a3b8a6",
-  line: "#33493c",
-  stage: "#2f4b37",
+  page: "#0f1a14",
+  ground: "#1a2a20",
+  ink: "#eef3ea",
+  name: "#b4cbb0",
+  soft: "#9fb3a4",
+  line: "#273b2f",
+  sceneLight: "#4a6a56",
+  sceneEdge: "#16251d",
+  sceneFloor: "#101b15",
+  shade: "#050b07",
+  stage: "#2c4536",
+  stageLight: "#5b8069",
 };
 
+/** What lifts a thing off what it lies on: a button, a bar at the foot of the screen, something cut out and laid down. */
+export const LIFT = {
+  button: "inset 0px 1px 0px rgba(255,255,255,0.16), 0px 10px 22px -10px rgba(9,18,13,0.6)",
+  bar: "0px -14px 30px -18px rgba(9,18,13,0.35)",
+  cut: "0px 2px 3px rgba(9,18,13,0.12), 0px 10px 18px -6px rgba(9,18,13,0.35)",
+} as const;
+
 /** A panda's face without the panda: white fur, black ears and patches, by day and by night. */
-export const FACE = { fur: "#fbfdf7", patch: "#10170f" } as const;
+export const FACE = { fur: "#fbfdf7", furLow: "#e3e9de", patch: "#1b241d", patchLow: "#0a100b", cast: "#16251c" } as const;
 
 export const PALETTE = { light: DAY, dark: NIGHT } as const;
 export type Colors = typeof DAY;

@@ -24,7 +24,7 @@ export function Choose({ pandas, onChosen }: { pandas: readonly Panda[]; onChose
         }}
       />
       <View className="px-gutter pt-6">
-        <Words label="想选的不在这里，找一找" href="/search" />
+        <Words icon="find" label="想选的不在这里，找一找" href="/search" />
       </View>
     </View>
   );

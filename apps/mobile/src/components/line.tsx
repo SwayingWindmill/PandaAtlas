@@ -3,13 +3,14 @@ import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
 /** One of a list of ways to go. */
-export function Line({ label, detail, href, url, onPress, first = false, children }: {
+export function Line({ label, icon, detail, href, url, onPress, first = false, children }: {
   label: string;
+  icon?: IconName;
   detail?: string | null;
   href?: Href;
   url?: string;
@@ -25,6 +26,7 @@ export function Line({ label, detail, href, url, onPress, first = false, childre
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       className={cn("min-h-15 flex-row items-center gap-4 py-3.5 active:opacity-60", !first && "border-t border-line")}
     >
+      {icon ? <Icon name={icon} size={28} /> : null}
       {children}
       <View className="min-w-0 flex-1">
         <Text className="font-strong">{label}</Text>

@@ -14,9 +14,9 @@ export const PAGE_WIDTH = 480;
 const REVEAL_MS = 2000;
 const HOLD_MS = 500;
 const NAME = 150;
-const GROUND = 78;
-/** How far its feet come over the edge of the ground. */
-const FEET = 18;
+/** The ground its feet stand on, up to where the wall begins. */
+export const HERO_FLOOR = 70;
+const FEET = 14;
 
 /** Latin letters are narrower than Chinese ones. */
 const breadth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) < 256 ? 0.62 : 1), 0);
@@ -30,11 +30,12 @@ export const nameSize = (name: string, width: number, most = NAME) => Math.min(m
  * bigger than its place while it does, so what stands under it comes in `AfterReveal`.
  */
 export function Hero({ slug, name, fromFace = false }: { slug: string; name: string; fromFace?: boolean }) {
-  const { ground, name: nameColor } = useColors();
-  const width = Math.min(useWindowDimensions().width, PAGE_WIDTH);
+  const { name: nameColor } = useColors();
+  const window = useWindowDimensions();
+  const width = Math.min(window.width, PAGE_WIDTH);
   const still = useReducedMotion();
   const size = nameSize(name, width);
-  const tall = Math.min(330, width * 0.82);
+  const tall = Math.min(330, width * 0.82, window.height * 0.4);
   const nameHeight = Math.round(size * 1.12);
   const height = Math.round(nameHeight * 0.9 + tall);
   const picture = PICTURES[slug];
@@ -50,29 +51,24 @@ export function Hero({ slug, name, fromFace = false }: { slug: string; name: str
     return { opacity: p, transform: [{ translateY: (1 - Easing.out(Easing.cubic)(p)) * 24 }] };
   });
 
-  const floor = useAnimatedStyle(() => ({ opacity: interpolate(seen.get(), [0.2, 0.5], [0, 1], "clamp") }));
-
   return (
-    <View style={{ height: picture ? height : nameHeight + 24 }}>
+    <View className="w-full self-center" style={{ maxWidth: PAGE_WIDTH, height: picture ? height : nameHeight + 24 }}>
       <Animated.View style={[styles.name, rise]}>
         <Text role="heading" aria-level={1} accessibilityRole="header" numberOfLines={1} className="text-center font-display" style={{ color: nameColor, fontSize: size, lineHeight: nameHeight }}>
           {name}
         </Text>
       </Animated.View>
       {picture ? (
-        <>
-          <Animated.View style={[styles.ground, { backgroundColor: ground }, floor]} />
-          <Drawn slug={slug} height={tall} stage={{ width, height }} seen={seen} plays={plays} />
-        </>
+        <Drawn slug={slug} height={tall} stage={{ width, height }} seen={seen} plays={plays} />
       ) : null}
     </View>
   );
 }
 
 /** What a page says under a panda that is still coming out of its face. */
-export function AfterReveal({ plays, children }: { plays: boolean; children: ReactNode }) {
+export function AfterReveal({ plays, className, children }: { plays: boolean; className?: string; children: ReactNode }) {
   const still = useReducedMotion();
-  return <Animated.View entering={plays && !still ? FadeIn.delay(REVEAL_MS * 0.85).duration(300) : undefined}>{children}</Animated.View>;
+  return <Animated.View className={className} entering={plays && !still ? FadeIn.delay(REVEAL_MS * 0.85).duration(300) : undefined}>{children}</Animated.View>;
 }
 
 function Drawn({ slug, height, stage, seen, plays }: {
@@ -124,6 +120,5 @@ function Drawn({ slug, height, stage, seen, plays }: {
 
 const styles = StyleSheet.create({
   name: { position: "absolute", left: 0, right: 0, top: 0 },
-  ground: { position: "absolute", left: -1000, right: -1000, bottom: 0, height: GROUND },
   mark: { position: "absolute", pointerEvents: "none" },
 });

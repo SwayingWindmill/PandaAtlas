@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
+import { Nook } from "@/components/scene";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
 import { askStatusQueryOptions } from "@/features/ask/ask";
@@ -41,7 +42,7 @@ function Lead({ article, slug, first }: { article: CatalogArticle; slug: string 
         <Text variant="headline">{title}</Text>
         <Text variant="footnote" numberOfLines={3} className="text-soft">{learningText(article.dek)}</Text>
       </View>
-      {slug ? <View className="w-24 items-center justify-end"><PandaPicture slug={slug} height={104} /></View> : null}
+      {slug ? <Nook floor={18} className="items-center justify-end self-start pb-2" style={{ width: 100, height: 112 }}><PandaPicture slug={slug} height={90} /></Nook> : null}
     </Pressable>
   );
 }
@@ -50,7 +51,7 @@ function Lead({ article, slug, first }: { article: CatalogArticle; slug: string 
 function AskWords() {
   const { accountId } = useAccount();
   const { data } = useQuery({ ...askStatusQueryOptions(accountId ?? ""), enabled: accountId !== null });
-  return data?.enabled ? <Words main label="问一个问题" href="/learn/ask" /> : null;
+  return data?.enabled ? <Words main wide label="问一个问题" href="/learn/ask" /> : null;
 }
 
 export default function LearnScreen() {

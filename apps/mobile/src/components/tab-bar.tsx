@@ -1,9 +1,9 @@
 import { TabList, TabSlot, TabTrigger, type TabTriggerSlotProps, Tabs } from "expo-router/ui";
-import { usePathname } from "expo-router";
 import { Pressable, StyleSheet, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui/text";
+import { LIFT } from "@/design/colors";
 import { useColors } from "@/lib/theme";
 
 import { Icon, type IconName } from "./icons";
@@ -27,11 +27,11 @@ function Entry({ icon, label, isFocused, ref: _ref, ...press }: TabTriggerSlotPr
   );
 }
 
-function Bar({ onStage, children, ...rest }: ViewProps & { onStage: boolean }) {
+function Bar({ children, ...rest }: ViewProps) {
   const insets = useSafeAreaInsets();
-  const { page, line, stage } = useColors();
+  const { page } = useColors();
   return (
-    <View {...rest} style={{ alignItems: "center", backgroundColor: onStage ? stage : page, borderTopWidth: 1, borderTopColor: onStage ? stage : line }}>
+    <View {...rest} style={{ alignItems: "center", backgroundColor: page, boxShadow: LIFT.bar }}>
       <View className="w-full max-w-120 flex-row" style={{ height: 60 + insets.bottom }}>
         {children}
       </View>
@@ -42,15 +42,14 @@ function Bar({ onStage, children, ...rest }: ViewProps & { onStage: boolean }) {
 // TabTrigger lays its child out in a row, so a class would lose to it.
 const styles = StyleSheet.create({ entry: { flex: 1, flexDirection: "column", justifyContent: "flex-start", alignItems: "center", gap: 2, paddingTop: 9 } });
 
-/** The five places of the app. The bar takes the colour of the page faces are guessed on. */
+/** The five places of the app. */
 export function TabPages() {
-  const onStage = usePathname() === "/faces";
   return (
     <Tabs>
       {/* It grows with its page by default, and would push the bar off the screen. */}
       <TabSlot style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 0 }} />
       <TabList asChild>
-        <Bar onStage={onStage} role="tablist">
+        <Bar role="tablist">
           {ENTRIES.map(({ name, href, label, icon }) => (
             <TabTrigger key={name} name={name} href={href} asChild>
               <Entry icon={icon} label={label} />

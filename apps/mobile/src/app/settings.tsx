@@ -5,6 +5,7 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { Linking, Platform } from "react-native";
 
+import { Line } from "@/components/line";
 import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { OnOff, Part, Words } from "@/components/words";
@@ -34,7 +35,7 @@ function Clear() {
       setSaid("没清掉，稍后再试");
     }
   }
-  return <Words label="清掉存下的图片" detail={said} onPress={() => void clear()} />;
+  return <Line icon="clear" label="清掉存下的图片" detail={said} onPress={() => void clear()} />;
 }
 
 export default function SettingsScreen() {
@@ -47,14 +48,14 @@ export default function SettingsScreen() {
     <Page title="账号和设置">
       {signedIn ? (
         <>
-          <Words label="我的账号" href="/account" />
-          <Words label="收到的通知" href="/notifications" />
-          <Words label="我指出的错误" href="/contributions" />
+          <Line first icon="me" label="我的账号" href="/account" />
+          <Line icon="bell" label="收到的通知" href="/notifications" />
+          <Line icon="paper" label="我指出的错误" href="/contributions" />
         </>
       ) : state.status === "signedOut" ? (
         <>
           <Text className="pb-4">登录后，你的熊猫和去过的地方换了手机也还在，关注的熊猫有消息会告诉你。</Text>
-          <Words main label="登录" href="/sign-in" />
+          <Words main wide icon="key" label="登录" href="/sign-in" />
         </>
       ) : state.status === "unavailable" ? (
         <Text>账号暂时用不了，稍后再试。</Text>
@@ -65,13 +66,15 @@ export default function SettingsScreen() {
           {stats ? `这里有 ${stats.pandas.toLocaleString("zh-CN")} 只大熊猫的资料，来自 ${stats.sources.toLocaleString("zh-CN")} 处公开记录。` : ""}
           每只熊猫的故事后面都写着出处，照片下面写着是谁拍的。坐着的那些熊猫和画出来的脸，是电脑照着真照片画的。
         </Text>
-        <Words
+        <Line
+          first
+          icon="letter"
           label="写信给我们"
           detail={noMail ? FEEDBACK_EMAIL : null}
           onPress={() => void Linking.openURL(feedbackMailto(APP)).catch(() => setNoMail(true))}
         />
-        <Words label={legalDocuments.privacy.label} url={legalDocuments.privacy.url} />
-        <Words label={legalDocuments.terms.label} url={legalDocuments.terms.url} />
+        <Line icon="shield" label={legalDocuments.privacy.label} url={legalDocuments.privacy.url} />
+        <Line icon="paper" label={legalDocuments.terms.label} url={legalDocuments.terms.url} />
       </Part>
 
       <Part title="这台手机上">
@@ -89,7 +92,7 @@ export default function SettingsScreen() {
           </>
         ) : null}
         <Clear />
-        {signedIn || state.status === "unavailable" ? <Words label="退出登录" onPress={() => void signOut()} /> : null}
+        {signedIn || state.status === "unavailable" ? <Line icon="out" label="退出登录" onPress={() => void signOut()} /> : null}
         <Text variant="footnote" className="pt-6 text-soft">
           {`版本 ${versionLabel(APP)}${stats ? `，资料 ${stats.version}` : ""}`}
         </Text>

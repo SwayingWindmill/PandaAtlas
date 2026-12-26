@@ -3,11 +3,15 @@ import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
 import { Pressable, type Role, View } from "react-native";
 
+import { Icon, type IconName } from "@/components/icons";
 import { Text } from "@/components/ui/text";
+import { LIFT } from "@/design/colors";
+import { useColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 interface WordsProps {
   label: string;
+  icon?: IconName;
   onPress?: () => void;
   href?: Href;
   /** A page of a website, opened over the app. */
@@ -25,7 +29,8 @@ interface WordsProps {
 }
 
 /** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
-export function Words({ label, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+export function Words({ label, icon, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+  const { page } = useColors();
   const role: Role = href || url ? "link" : chosen === undefined ? "button" : "radio";
   return (
     <Pressable
@@ -35,11 +40,15 @@ export function Words({ label, onPress, href, url, detail, main = false, wide = 
       aria-checked={chosen}
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       hitSlop={4}
+      style={main ? { boxShadow: LIFT.button } : undefined}
       className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-ink px-6", wide && "items-center self-stretch", disabled && "opacity-50")}
     >
-      <Text variant="headline" className={cn(main && "text-page", chosen === false && "text-soft")}>
-        {label}
-      </Text>
+      <View className="flex-row items-center gap-2.5">
+        {icon ? <Icon name={icon} size={24} color={main ? page : undefined} /> : null}
+        <Text variant="headline" className={cn(main && "text-page", chosen === false && "text-soft")}>
+          {label}
+        </Text>
+      </View>
       {detail ? <Text className="pb-2 text-soft">{detail}</Text> : null}
     </Pressable>
   );
@@ -87,13 +96,21 @@ export function OnOff({ label, said = label, on, onChange }: {
   );
 }
 
+/** The name of a part of a page. */
+export function Title({ icon, className, children }: { icon?: IconName; className?: string; children: string }) {
+  return (
+    <View className={cn("flex-row items-center gap-2.5", className)}>
+      {icon ? <Icon name={icon} size={28} /> : null}
+      <Text variant="title" className="min-w-0 shrink">{children}</Text>
+    </View>
+  );
+}
+
 /** A part of a page under its own name. */
-export function Part({ title, children }: { title: string; children: ReactNode }) {
+export function Part({ title, icon, children }: { title: string; icon?: IconName; children: ReactNode }) {
   return (
     <View className="pt-10">
-      <Text variant="title" className="pb-2">
-        {title}
-      </Text>
+      <Title icon={icon} className="pb-2">{title}</Title>
       {children}
     </View>
   );

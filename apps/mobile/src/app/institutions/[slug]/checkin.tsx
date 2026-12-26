@@ -148,10 +148,10 @@ function Outing({ place }: { place: InstitutionDetail }) {
         </View>
       ) : null}
       {photos.length < MAX_VISIT_PHOTOS ? (
-        <Words label="放几张照片" detail={photosFailed ? "这张没读出来，换一张试试。" : "只存在这台手机里"} onPress={() => void addPhotos()} />
+        <Words icon="photo" label="放几张照片" detail={photosFailed ? "这张没读出来，换一张试试。" : "只存在这台手机里"} onPress={() => void addPhotos()} />
       ) : null}
       <View className="gap-3 pt-6">
-        <Words main label="记下来" disabled={status === "keeping"} onPress={() => void write()} />
+        <Words main wide label="记下来" disabled={status === "keeping"} onPress={() => void write()} />
         {status === "failed" ? <Text accessibilityLiveRegion="polite">没记下来，再试一次。</Text> : null}
       </View>
     </>

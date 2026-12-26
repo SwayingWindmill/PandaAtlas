@@ -34,20 +34,20 @@
 @layer theme {
   :root {
     @variant light {
-      --color-page: #d3e4b6;
-      --color-ground: #bfd59c;
-      --color-ink: #10170f;
-      --color-soft: #3f4f39;
-      --color-line: #abc487;
-      --color-stage: #a6c874;
+      --color-page: #eef2e8;
+      --color-ground: #dfe7da;
+      --color-ink: #14201a;
+      --color-soft: #3a4a3f;
+      --color-line: #d0dbcb;
+      --color-stage: #a9bd9f;
     }
     @variant dark {
-      --color-page: #14211a;
-      --color-ground: #1d2f24;
-      --color-ink: #eff5e9;
-      --color-soft: #a3b8a6;
-      --color-line: #33493c;
-      --color-stage: #2f4b37;
+      --color-page: #0f1a14;
+      --color-ground: #1a2a20;
+      --color-ink: #eef3ea;
+      --color-soft: #9fb3a4;
+      --color-line: #273b2f;
+      --color-stage: #2c4536;
     }
   }
 }

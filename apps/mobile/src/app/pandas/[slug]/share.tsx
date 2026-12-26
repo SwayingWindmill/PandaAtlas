@@ -53,7 +53,7 @@ function Share({ panda }: { panda: Profile }) {
         pictureRef={picture}
       />
       <View className="gap-1 pt-6">
-        <Words main label="发这张图" disabled={busy} onPress={() => void send()} />
+        <Words main wide icon="send" label="发这张图" disabled={busy} onPress={() => void send()} />
         <View className="flex-row gap-x-6">
           <Words label="发链接" onPress={() => void shareLink(panda.name, panda.slug).catch(() => undefined)} />
           <Words label="复制链接" onPress={() => void copy()} />

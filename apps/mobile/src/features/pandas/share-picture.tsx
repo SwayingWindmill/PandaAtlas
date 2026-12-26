@@ -4,6 +4,7 @@ import type { ComponentRef, RefObject } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { QrCode } from "@/components/qr-code";
+import { Scene } from "@/components/scene";
 import { Text } from "@/components/ui/text";
 import { PALETTE } from "@/design/colors";
 import { nameSize } from "@/features/portraits/hero";
@@ -25,7 +26,8 @@ function lineOf(panda: Profile, now: number): string {
 
 /** One panda under its name, made to be sent. */
 export function SharePicture({ panda, night, now, width, pictureRef }: { panda: Profile; night: boolean; now: number; width: number; pictureRef: RefObject<ComponentRef<typeof View> | null> }) {
-  const { page, ground, ink, name } = PALETTE[night ? "dark" : "light"];
+  const colors = PALETTE[night ? "dark" : "light"];
+  const { page, ground, ink, name } = colors;
   const drawn = hasPicture(panda);
   const photo = drawn ? null : panda.photos[0];
   const size = nameSize(panda.name, width, width * 0.4);
@@ -34,9 +36,12 @@ export function SharePicture({ panda, night, now, width, pictureRef }: { panda: 
       {photo ? (
         <Image source={photo.url} style={StyleSheet.absoluteFill} contentFit="cover" />
       ) : (
+        <>
+        <Scene floor={width * 0.38} colors={colors} />
         <Text role="none" className="absolute inset-x-0 text-center font-display" style={{ top: width * 0.05, fontSize: size, lineHeight: size * 1.14, color: name }}>{panda.name}</Text>
+        </>
       )}
-      <View className="absolute inset-x-0 bottom-0 flex-row items-end justify-between px-4 pb-4" style={{ height: width * 0.38, backgroundColor: ground }}>
+      <View className="absolute inset-x-0 bottom-0 flex-row items-end justify-between px-4 pb-4" style={{ height: width * 0.38, backgroundColor: photo ? ground : undefined }}>
         <View className="min-w-0 flex-1 pr-3">
           <Text variant="headline" style={{ color: ink }}>{photo ? panda.name : "吱熊猫"}</Text>
           <Text variant="footnote" style={{ color: ink }}>{lineOf(panda, now)}</Text>

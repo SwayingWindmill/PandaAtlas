@@ -31,7 +31,7 @@ export default function SoundsScreen() {
               </View>
               <View className="h-20 flex-row items-center justify-between" aria-hidden>
                 {clip.waveform.map((height, index) => (
-                  <View key={index} className={cn("w-2.5 rounded-full", index < heard ? "bg-ink" : "bg-ground")} style={{ height: height * 3 }} />
+                  <View key={index} className={cn("w-2.5 rounded-full", index < heard ? "bg-ink" : "bg-stage")} style={{ height: height * 3 }} />
                 ))}
               </View>
               <Text>{clip.description}</Text>

@@ -3,16 +3,16 @@ import { type Href, router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
-import { Band } from "@/components/band";
+import { Icon } from "@/components/icons";
 import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
-import { Words } from "@/components/words";
+import { Title, Words } from "@/components/words";
 import { useFollowPanda } from "@/features/engagement/favorites";
 import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
-import { Hero } from "@/features/portraits/hero";
+import { HERO_FLOOR, Hero } from "@/features/portraits/hero";
 import { Photo } from "@/features/portraits/photo";
 import { clockLine, shortPlace } from "@/features/roster/places";
 import { hasPicture, rosterQueryOptions } from "@/features/roster/roster";
@@ -52,13 +52,13 @@ function Story({ profile }: { profile: Profile }) {
       </View>
       {profile.relatives.length > 0 ? (
         <View className="-mx-gutter pb-9">
-          <Text variant="title" className="px-gutter pb-3">{`${name}的家人`}</Text>
+          <Title icon="twig" className="px-gutter pb-4">{`${name}的家人`}</Title>
           <Family relatives={profile.relatives} />
         </View>
       ) : null}
       {photos.length > gone ? (
         <View className="-mx-gutter">
-          <Text variant="title" className="px-gutter pb-4">照片</Text>
+          <Title icon="photo" className="px-gutter pb-4">照片</Title>
           {photos.map((photo) => <Photo key={photo.id} url={photo.url} label={`${name}的照片`} credit={photo.credit} onGone={() => setGone((count) => count + 1)} />)}
         </View>
       ) : null}
@@ -93,16 +93,31 @@ export function PandaPage({ slug }: { slug: string }) {
   const cover = profile && !hasPicture({ slug }) ? profile.photos[0] : undefined;
   const isMine = mine?.panda?.slug === slug;
   return (
-    <Page alone signs={<IconButton icon="find" label="找熊猫" href="/search" />}>
+    <Page
+      alone
+      signs={<IconButton icon="find" label="找熊猫" href="/search" />}
+      cover={name ? {
+        floor: (hasPicture({ slug }) ? HERO_FLOOR : 0) + (living ? 116 : 20),
+        content: (
+          <>
+            <Hero slug={slug} name={name} />
+            {living ? (
+              <View className="gap-4 pt-4 pb-5">
+                {living.home?.timeZone ? (
+                  <View className="flex-row items-center gap-2 px-gutter">
+                    <Icon name="pin" size={22} />
+                    <Text variant="footnote" className="tabular-nums">{`${living.home.name} ${clockLine(now.getTime(), living.home.timeZone)}`}</Text>
+                  </View>
+                ) : null}
+                <Figures panda={profile?.birthDoubt ? { ...living, birthDate: null } : living} now={now} />
+              </View>
+            ) : <View className="h-5" />}
+          </>
+        ),
+      } : undefined}
+    >
       <View className="-mx-gutter">
-        {name ? <Hero slug={slug} name={name} /> : null}
-        {cover ? <Photo url={cover.url} label={`${name}的照片`} credit={cover.credit} /> : null}
-        {living ? (
-          <Band>
-            {living.home?.timeZone ? <Text className="px-gutter pt-3 pb-3 tabular-nums">{`${living.home.name} ${clockLine(now.getTime(), living.home.timeZone)}`}</Text> : null}
-            <Figures panda={profile?.birthDoubt ? { ...living, birthDate: null } : living} now={now} />
-          </Band>
-        ) : null}
+        {cover ? <View className="pt-6"><Photo url={cover.url} label={`${name}的照片`} credit={cover.credit} /></View> : null}
         {profile ? <Doing profile={profile} stream={living?.home?.stream ?? null} /> : <View className="h-6" />}
       </View>
       {living && mine && !isMine ? (
@@ -110,6 +125,7 @@ export function PandaPage({ slug }: { slug: string }) {
           <Words
             main
             wide
+            icon="paw"
             label="选它做我的熊猫"
             onPress={() => {
               successHaptic();

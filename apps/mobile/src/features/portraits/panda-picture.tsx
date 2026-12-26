@@ -1,16 +1,25 @@
 import { Image } from "expo-image";
 import { View } from "react-native";
 
+import { PALETTE } from "@/design/colors";
 import { useColors } from "@/lib/theme";
 
 import { PICTURES } from "./pictures";
 
-/** One panda sitting. `height` is that of a usual one; a big one comes a little bigger. */
+const SHADOW = require("../../../assets/scene/shadow.webp") as number;
+
+/** One panda sitting, with its shadow on the ground. `height` is that of a usual one; a big one comes a little bigger. */
 export function PandaPicture({ slug, height, large = false }: { slug: string; height: number; large?: boolean }) {
   const picture = PICTURES[slug];
   if (!picture) return null;
   const tall = height * picture.tall;
-  return <Image source={large ? picture.large : picture.small} style={{ height: tall, width: tall * picture.shape }} contentFit="contain" allowDownscaling={!large} accessible={false} />;
+  const width = tall * picture.shape;
+  return (
+    <View aria-hidden style={{ height: tall, width }}>
+      <Image source={SHADOW} tintColor={PALETTE.dark.shade} style={{ position: "absolute", left: -width * 0.12, width: width * 1.24, height: tall * 0.2, bottom: -tall * 0.075, opacity: 0.62 }} contentFit="fill" accessible={false} />
+      <Image source={large ? picture.large : picture.small} style={{ height: tall, width }} contentFit="contain" allowDownscaling={!large} accessible={false} />
+    </View>
+  );
 }
 
 /** Its head in a round window, close enough to tell its face. */

@@ -148,7 +148,7 @@ export default function SignInScreen() {
             className="tracking-widest tabular-nums"
             autoFocus
           />
-          <Words main label="登录" onPress={() => void verify(code)} disabled={busy || code.length !== 6} />
+          <Words main wide label="登录" onPress={() => void verify(code)} disabled={busy || code.length !== 6} />
           <ResendButton key={sentAt} sentAt={sentAt} disabled={busy} onPress={() => void resend()} />
           <Words label={"phone" in sentTo ? "换个手机号" : "换个邮箱"} onPress={() => setSentTo(null)} disabled={busy} />
         </View>
@@ -171,7 +171,7 @@ export default function SignInScreen() {
               autoFocus
             />
           )}
-          <Words main label="获取验证码" onPress={() => void send()} disabled={busy || !ready} />
+          <Words main wide label="获取验证码" onPress={() => void send()} disabled={busy || !ready} />
           <Words label={mode === "phone" ? "用邮箱登录" : "用手机号登录"} onPress={() => switchMode(mode === "phone" ? "email" : "phone")} disabled={busy} />
           {mode === "email" ? (
             <Text className="text-soft">
