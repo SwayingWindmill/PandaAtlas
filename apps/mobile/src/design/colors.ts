@@ -24,14 +24,14 @@ const NIGHT: typeof DAY = {
   ground: "#1a2a20",
   ink: "#eef3ea",
   name: "#b4cbb0",
-  soft: "#9fb3a4",
+  soft: "#b6c7ba",
   line: "#273b2f",
   sceneLight: "#4a6a56",
   sceneEdge: "#16251d",
   sceneFloor: "#101b15",
   shade: "#050b07",
-  stage: "#2c4536",
-  stageLight: "#5b8069",
+  stage: "#365443",
+  stageLight: "#6d957c",
 };
 
 /** What lifts a thing off what it lies on: a button, a bar at the foot of the screen, something cut out and laid down. */

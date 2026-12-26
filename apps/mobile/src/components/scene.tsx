@@ -12,6 +12,8 @@ const LEAVES_FAR = require("../../assets/scene/leaves-far.webp") as number;
 const GRAIN = require("../../assets/scene/grain.png") as number;
 /** Height by width of the shadows of the leaves. */
 const LEAVES_TALL = 1100 / 900;
+/** How light dies away from the middle of a wall: evenly, so that nothing shows where it ends. */
+const FALL_OFF = [1, 0.93, 0.76, 0.54, 0.31, 0.12, 0];
 /** Over how many points the wall bends into the floor. */
 const BEND = 56;
 
@@ -35,10 +37,8 @@ function Wall({ light, edge }: { light: string; edge: string }) {
   return (
     <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
       <Defs>
-        <RadialGradient id={id} cx={42} cy={38} rx={80} ry={62} gradientUnits="userSpaceOnUse">
-          <Stop offset={0} stopColor={light} />
-          <Stop offset={0.45} stopColor={light} stopOpacity={0.62} />
-          <Stop offset={1} stopColor={light} stopOpacity={0} />
+        <RadialGradient id={id} cx={42} cy={36} r={66} gradientUnits="userSpaceOnUse">
+          {FALL_OFF.map((opacity, index) => <Stop key={index} offset={index / (FALL_OFF.length - 1)} stopColor={light} stopOpacity={opacity} />)}
         </RadialGradient>
       </Defs>
       <Rect width={100} height={100} fill={edge} />
