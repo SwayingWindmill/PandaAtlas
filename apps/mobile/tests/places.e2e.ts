@@ -98,7 +98,7 @@ test("an outing just written down is there, even when the list cannot be read ag
   await screen.getByRole("button", "记下来").tap();
   await screen.getByRole("button", "我去过的地方").tap();
   await expect(screen.getByRole("button", /^删掉.*的记录$/)).toBeVisible();
-  await expect(screen.getByText("没连上，这里可能不是最新的。")).toBeVisible();
+  await expect(screen.getByText("刚才没读到新的，这里可能不是最新的。")).toBeVisible();
   await screen.getByRole("button", /^删掉.*的记录$/).tap();
   await screen.getByRole("button", "真的删掉").tap();
   await expect(screen.getByRole("button", /^删掉.*的记录$/)).toHaveCount(0);

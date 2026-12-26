@@ -89,7 +89,7 @@ export default function VisitsScreen() {
 
   return (
     <Page title="我去过的地方">
-      {failed ? <LoadFailed message={whole ? "没连上，这里可能不是最新的。" : "你的记录暂时没读出来。"} onRetry={reload} /> : null}
+      {failed ? <LoadFailed message={whole ? "刚才没读到新的，这里可能不是最新的。" : "你的记录暂时没读出来。"} onRetry={reload} /> : null}
       {written?.length === 0 && !failed ? (
         <Note action="去看看熊猫都住哪" onAction={() => router.dismissTo("/places")}>
           还没有。去一个熊猫的家，点「我去了这里」，记下那天见到了谁。

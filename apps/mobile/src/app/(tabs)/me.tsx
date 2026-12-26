@@ -44,7 +44,7 @@ export default function MeScreen() {
         <Figure icon="paw" value={count(seen?.map(({ pandaId }) => pandaId))} words="见过面的" />
         <Figure icon="pin" value={count(visits?.map(({ placeId }) => placeId))} words="去过的地方" />
       </View>
-      {failed ? <View className="pt-6"><LoadFailed message={whole ? "没连上，见过面的和去过的地方可能不是最新的。" : "见过面的和去过的地方暂时没读出来。"} onRetry={reload} /></View> : null}
+      {failed ? <View className="pt-6"><LoadFailed message={whole ? "刚才没读到新的，见过面的和去过的地方可能不是最新的。" : "见过面的和去过的地方暂时没读出来。"} onRetry={reload} /></View> : null}
       <Title className="pt-9 pb-4">记住的脸</Title>
       {roster && known ? <FaceWall remembered={remembered} unknown={unknown} /> : isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : null}
       {unknown > 0 ? <Words main wide label={remembered.length > 0 ? "接着认" : "去认第一只"} onPress={() => router.navigate("/faces")} /> : null}

@@ -40,7 +40,7 @@ export function useMyRecords(): MyRecords {
     visits,
     seen: storedSeen.data || queued.length > 0 ? mergeSeenWithQueue(storedSeen.data ?? [], accountId ? queued : []) : undefined,
     failed: state.status === "unavailable" || missing,
-    whole: Boolean(stored.data && storedSeen.data),
+    whole: state.status !== "unavailable" && Boolean(stored.data && storedSeen.data),
     reload: () => {
       void stored.refetch();
       void storedSeen.refetch();
