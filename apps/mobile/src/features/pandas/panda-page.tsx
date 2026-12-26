@@ -10,7 +10,7 @@ import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { Title, Words } from "@/components/words";
 import { useFollowPanda } from "@/features/engagement/favorites";
-import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
+import { chooseMyPanda, useMyPanda, useNow, useToday } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { HERO_FLOOR, Hero } from "@/features/portraits/hero";
 import { Photo } from "@/features/portraits/photo";
@@ -42,6 +42,7 @@ function Doing({ profile, stream }: { profile: Profile; stream: string | null })
 
 function Story({ profile }: { profile: Profile }) {
   const { slug, name } = profile;
+  const today = useToday();
   const photos = profile.photos.slice(hasPicture(profile) ? 0 : 1, PHOTOS_SHOWN);
   const [gone, setGone] = useState(0);
   const correct: Href = { pathname: "/pandas/[slug]/correct", params: { slug } };
@@ -49,7 +50,7 @@ function Story({ profile }: { profile: Profile }) {
     <>
       <View className="gap-4 pt-2 pb-9">
         {storyOf(profile).map((paragraph) => <Text key={paragraph} selectable variant="readingBody">{paragraph}</Text>)}
-        {profile.memories.map((memory) => <Text key={memory.key} variant="readingBody">{memory.text}</Text>)}
+        {(profile.memoriesDay === today ? profile.memories : []).map((memory) => <Text key={memory.key} variant="readingBody">{memory.text}</Text>)}
       </View>
       {profile.relatives.length > 0 ? (
         <View className="-mx-gutter pb-9">

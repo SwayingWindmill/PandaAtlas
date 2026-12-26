@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 
 import { track } from "@/features/analytics/analytics";
 import {
@@ -10,12 +10,12 @@ import {
   recordGuestVisit,
   removeGuestVisit,
 } from "@/features/engagement/guest-store";
-import { markSeen, seenEntriesQueryKey, seenIdsQueryKey } from "@/features/engagement/seen";
+import { type SeenEntry, markSeen, seenEntriesQueryKey, seenIdsQueryKey } from "@/features/engagement/seen";
 import { useSession } from "@/features/session/session";
 
 import { enqueueOfflineCheckin, isQueuedVisitId, queueKeyFromVisitId, removeOfflineCheckin } from "./offline-checkin-queue";
 import { queuedCheckinKey } from "./offline-checkin-queue-model";
-import { type Visit, recordVisit, removeVisit, visitsQueryKey } from "./visits";
+import { type Visit, recordVisit, removeVisit, sortVisits, visitsQueryKey } from "./visits";
 
 export interface Outing {
   placeId: string;
@@ -34,16 +34,31 @@ async function keepOnPhone({ placeId, visitedOn, note, pandaIds }: Outing): Prom
   return "sent";
 }
 
-async function keepInAccount(accountId: string, { placeId, visitedOn, note, pandaIds }: Outing): Promise<Kept> {
+/** Changes a list of the account that was read before, without waiting for it to be read again: that may fail. */
+async function change<Row>(client: QueryClient, queryKey: readonly string[], to: (known: Row[]) => Row[]) {
+  // An answer from before the change must not come in after it.
+  await client.cancelQueries({ queryKey });
+  client.setQueryData<Row[]>(queryKey, (known) => known && to(known));
+}
+
+async function keepInAccount(client: QueryClient, accountId: string, { placeId, visitedOn, note, pandaIds }: Outing): Promise<Kept> {
   const waiting = { accountId, placeId, visitedOn, note: note || null };
+  let visit: Visit;
   try {
-    await recordVisit(placeId, visitedOn, note || null);
+    visit = await recordVisit(placeId, visitedOn, note || null);
   } catch {
     await enqueueOfflineCheckin({ ...waiting, visitSynced: false, pandaIds });
     return "waiting";
   }
   const marked = await Promise.all(pandaIds.map((id) => markSeen(id, visitedOn, placeId).catch(() => false)));
   const left = pandaIds.filter((_, index) => !marked[index]);
+  const met = pandaIds.filter((_, index) => marked[index]);
+  await change<Visit>(client, visitsQueryKey(accountId), (known) => sortVisits([visit, ...known.filter(({ checkinId }) => checkinId !== visit.checkinId)]));
+  // The account holds one meeting with each panda, the last one written down.
+  await change<SeenEntry>(client, seenEntriesQueryKey(accountId), (known) => [
+    ...known.filter(({ pandaId }) => !met.includes(pandaId)),
+    ...met.map((pandaId) => ({ pandaId, seenOn: visitedOn, placeId, note: null })),
+  ]);
   if (left.length === 0) return "sent";
   await enqueueOfflineCheckin({ ...waiting, visitSynced: true, pandaIds: left });
   return "waiting";
@@ -66,7 +81,7 @@ export function useVisitKeeper() {
   return {
     async keep(outing: Outing): Promise<Kept> {
       if (!accountId && state.status !== "signedOut") throw new Error("The session is not known yet");
-      const kept = await (accountId ? keepInAccount(accountId, outing) : keepOnPhone(outing));
+      const kept = await (accountId ? keepInAccount(queryClient, accountId, outing) : keepOnPhone(outing));
       track("checkin", { place: outing.placeId });
       void refresh();
       return kept;
@@ -76,6 +91,7 @@ export function useVisitKeeper() {
       else if (isQueuedVisitId(checkinId)) await removeOfflineCheckin(queueKeyFromVisitId(checkinId));
       else {
         await removeVisit(checkinId);
+        await change<Visit>(queryClient, visitsQueryKey(accountId), (known) => known.filter((visit) => visit.checkinId !== checkinId));
         await removeOfflineCheckin(queuedCheckinKey(accountId, placeId, visitedOn));
       }
       void refresh();

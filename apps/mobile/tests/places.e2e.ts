@@ -84,3 +84,22 @@ test("photos of an outing stay on the phone, and go with it", async ({ app, scre
   const left = await browser.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("visit-photos:v1") ?? "{}") as object).length);
   expect(left).toBe(0);
 });
+
+test("an outing just written down is there, even when the list cannot be read again", async ({ app, screen, browser }) => {
+  const { zoo } = fixture();
+  await signIn(app, screen, testEmail("kept"));
+  // The list is read once while it is still empty.
+  await app.open("/visits");
+  await expect(screen.getByText("还没有。", { exact: false })).toBeVisible();
+  await screen.getByRole("button", "去看看熊猫都住哪").tap();
+  await screen.getByRole("link", new RegExp(`^${zoo.name.slice(0, 5)}`)).first().tap();
+  await screen.getByRole("link", "我去了这里").tap();
+  await browser.route("**/api/v2/me/checkins", (route) => (route.request.method === "GET" ? route.abort() : route.continue()));
+  await screen.getByRole("button", "记下来").tap();
+  await screen.getByRole("button", "我去过的地方").tap();
+  await expect(screen.getByRole("button", /^删掉.*的记录$/)).toBeVisible();
+  await expect(screen.getByText("刚才没读到新的，这里可能不是最新的。")).toBeVisible();
+  await screen.getByRole("button", /^删掉.*的记录$/).tap();
+  await screen.getByRole("button", "真的删掉").tap();
+  await expect(screen.getByRole("button", /^删掉.*的记录$/)).toHaveCount(0);
+});

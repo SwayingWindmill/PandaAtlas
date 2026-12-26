@@ -23,6 +23,8 @@ export interface Profile extends Omit<PandaProfile, "photos"> {
    * for a panda that has died (DECEASED_POLICY); 少显示 on 今天 does not reach its own page.
    */
   memories: Memory[];
+  /** The day the memories are of. */
+  memoriesDay: string;
   /** The institution page of each place it lived at that has one, by the place's slug. */
   venues: Readonly<Record<string, string>>;
 }
@@ -127,11 +129,13 @@ export async function loadProfile(slug: string): Promise<Profile> {
     displayName,
   });
   const institutionSlugs = new Map(institutions.map((institution) => [institution.institutionId, institution.slug]));
+  const today = localToday(new Date());
   return {
     ...profile,
+    memoriesDay: today,
     photos: photosOf(detail.media, detail.evidence),
     memories: memoriesOn({
-      today: localToday(new Date()),
+      today,
       pandas: [
         { id: profile.id, slug: profile.slug, name: profile.name, birthDate: profile.birthDoubt ? null : profile.birthDate, deceased: profile.status === "deceased" },
       ],

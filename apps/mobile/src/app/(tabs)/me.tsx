@@ -32,8 +32,8 @@ export default function MeScreen() {
   const { state } = useSession();
   const known = useKnownFaces();
   const mine = useMyPanda()?.panda;
-  const { visits, seen, failed, reload } = useMyRecords();
-  const count = (ids: readonly string[] | undefined) => (ids && !failed ? new Set(ids).size : null);
+  const { visits, seen, failed, whole, reload } = useMyRecords();
+  const count = (ids: readonly string[] | undefined) => (ids && whole ? new Set(ids).size : null);
   const pictured = roster?.filter(hasPicture) ?? [];
   const remembered = (known ?? []).toReversed().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
   const unknown = pictured.length - remembered.length;
@@ -44,7 +44,7 @@ export default function MeScreen() {
         <Figure icon="paw" value={count(seen?.map(({ pandaId }) => pandaId))} words="见过面的" />
         <Figure icon="pin" value={count(visits?.map(({ placeId }) => placeId))} words="去过的地方" />
       </View>
-      {failed ? <View className="pt-6"><LoadFailed message="见过面的和去过的地方暂时没读出来。" onRetry={reload} /></View> : null}
+      {failed ? <View className="pt-6"><LoadFailed message={whole ? "刚才没读到新的，见过面的和去过的地方可能不是最新的。" : "见过面的和去过的地方暂时没读出来。"} onRetry={reload} /></View> : null}
       <Title className="pt-9 pb-4">记住的脸</Title>
       {roster && known ? <FaceWall remembered={remembered} unknown={unknown} /> : isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : null}
       {unknown > 0 ? <Words main wide label={remembered.length > 0 ? "接着认" : "去认第一只"} onPress={() => router.navigate("/faces")} /> : null}
