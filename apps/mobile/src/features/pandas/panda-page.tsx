@@ -32,7 +32,8 @@ function Doing({ profile, stream }: { profile: Profile; stream: string | null })
   const venue = status === "alive" && home?.slug ? profile.venues[home.slug] : undefined;
   const items: Action[] = [
     ...(stream ? [{ icon: "live", label: "看直播", url: stream } as const] : []),
-    ...(status === "deceased" ? [] : [{ icon: "heart", label: following ? "已关注" : "关注", said: following ? `不再关注${name}` : `关注${name}的消息`, on: following, onPress: toggle } as const]),
+    // Who followed it while it lived can still stop.
+    ...(status === "deceased" && !following ? [] : [{ icon: "heart", label: following ? "已关注" : "关注", said: following ? `不再关注${name}` : `关注${name}的消息`, on: following, onPress: toggle } as const]),
     ...(venue && home ? [{ icon: "pin", label: "去看它", said: `去${shortPlace(home.name)}看它`, href: { pathname: "/institutions/[slug]", params: { slug: venue } } } as const] : []),
     { icon: "send", label: "发给朋友", said: `把${name}发给朋友`, href: { pathname: "/pandas/[slug]/share", params: { slug } } },
   ];

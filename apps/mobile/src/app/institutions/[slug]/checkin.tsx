@@ -17,7 +17,7 @@ import { hasPicture } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { type Kept, useVisitKeeper } from "@/features/visits/keep-visit";
 import { shiftVisitDate } from "@/features/visits/visit-diary";
-import { type LocalVisitPhoto, MAX_VISIT_PHOTOS, photoScopeFor, pickAndPrepareVisitPhotos, saveVisitPhotos, useVisitPhotos } from "@/features/visits/visit-photos";
+import { type LocalVisitPhoto, MAX_VISIT_PHOTOS, changedPhotos, photoScopeFor, pickAndPrepareVisitPhotos, saveVisitPhotos, useVisitPhotos } from "@/features/visits/visit-photos";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
 
 const NOTE_MAX = 120;
@@ -38,8 +38,10 @@ function Outing({ place }: { place: InstitutionDetail }) {
   const [note, setNote] = useState("");
   const scope = photoScopeFor(state.status === "signedIn" ? state.accountId : null);
   const savedPhotos = useVisitPhotos(scope, facilityId, day);
-  const [added, setAdded] = useState<LocalVisitPhoto[] | null>(null);
-  const photos = added ?? savedPhotos;
+  // New photos go along when the fan picks another day; the photos of each day stay with it.
+  const [added, setAdded] = useState<readonly LocalVisitPhoto[]>([]);
+  const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
+  const photos = changedPhotos(savedPhotos, added, taken);
   const [status, setStatus] = useState<"asking" | "keeping" | "failed" | Kept>("asking");
   const [photosFailed, setPhotosFailed] = useState(false);
 
@@ -61,7 +63,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
     setPhotosFailed(false);
     try {
       const picked = await pickAndPrepareVisitPhotos(MAX_VISIT_PHOTOS - photos.length);
-      if (picked.length > 0) setAdded([...photos, ...picked].slice(0, MAX_VISIT_PHOTOS));
+      setAdded((before) => [...before, ...picked]);
     } catch {
       setPhotosFailed(true);
     }
@@ -71,7 +73,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
     setStatus("keeping");
     try {
       const kept = await keep({ placeId: facilityId, visitedOn: day, note: note.trim(), pandaIds: here.filter(({ id }) => met.has(id)).map(({ id }) => id) });
-      if (added) await saveVisitPhotos(scope, facilityId, day, added).catch(() => setPhotosFailed(true));
+      if (added.length + taken.size > 0) await saveVisitPhotos(scope, facilityId, day, (saved) => changedPhotos(saved, added, taken)).catch(() => setPhotosFailed(true));
       successHaptic();
       setStatus(kept);
     } catch {
@@ -103,7 +105,6 @@ function Outing({ place }: { place: InstitutionDetail }) {
           onChange={(id) => {
             setFacilityId(id);
             setMet(new Set());
-            setAdded(null);
           }}
         />
       ) : null}
@@ -141,7 +142,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
       {photos.length > 0 ? (
         <View className="flex-row flex-wrap gap-2 pt-6">
           {photos.map((photo, index) => (
-            <Pressable key={photo.id} role="button" accessibilityLabel={`拿掉第 ${index + 1} 张照片`} onPress={() => setAdded(photos.filter((other) => other !== photo))}>
+            <Pressable key={photo.id} role="button" accessibilityLabel={`拿掉第 ${index + 1} 张照片`} onPress={() => setTaken(new Set([...taken, photo.id]))}>
               <Image source={photo.uri} style={{ width: 104, height: 104 }} contentFit="cover" accessible={false} />
             </Pressable>
           ))}
@@ -149,6 +150,8 @@ function Outing({ place }: { place: InstitutionDetail }) {
       ) : null}
       {photos.length < MAX_VISIT_PHOTOS ? (
         <Words icon="photo" label="放几张照片" detail={photosFailed ? "这张没读出来，换一张试试。" : "只存在这台手机里"} onPress={() => void addPhotos()} />
+      ) : added.some((photo) => !photos.includes(photo) && !taken.has(photo.id)) ? (
+        <Text className="pt-3" accessibilityLiveRegion="polite">{`这天已经有照片了，最多放 ${MAX_VISIT_PHOTOS} 张。点一下照片可以拿掉。`}</Text>
       ) : null}
       <View className="gap-3 pt-6">
         <Words main wide label="记下来" disabled={status === "keeping"} onPress={() => void write()} />

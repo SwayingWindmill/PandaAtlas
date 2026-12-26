@@ -134,7 +134,7 @@ function Finished({ faces, remembered, unknown, onMore }: { faces: readonly Pand
   return (
     <View className="w-full max-w-120 self-center px-gutter pt-2">
       <Text variant="display" accessibilityRole="header">三只都认出来了</Text>
-      <Text className="pt-2 pb-5 text-soft">{unknown > 0 ? "明天有三只新的。等不及，现在就再认三只。" : `一共 ${remembered.length} 只，你全都认识了。`}</Text>
+      <Text className="pt-2 pb-5 text-soft">{unknown > 0 ? "明天再来认三只。等不及，现在就接着认。" : `一共 ${remembered.length} 只，你全都认识了。`}</Text>
       <View className="-mx-gutter"><Shelf pandas={faces.map(({ id, slug, name }) => ({ id, slug, name }))} onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })} /></View>
       <Words main wide label="再认三只" onPress={onMore} />
       <Title className="pt-9 pb-4">{`你认识 ${remembered.length} 只了`}</Title>
@@ -143,11 +143,10 @@ function Finished({ faces, remembered, unknown, onMore }: { faces: readonly Pand
   );
 }
 
-function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: number }) {
+function Game({ pandas, day, foundToday }: { pandas: readonly Panda[]; day: string; foundToday: number }) {
   const { page } = useColors();
   const insets = useSafeAreaInsets();
   const known = useKnownFaces() ?? [];
-  const [day] = useState(localToday);
   const [at, setAt] = useState(foundToday);
   const [phase, setPhase] = useState<"ask" | "found" | "finished">(foundToday > 0 && foundToday % ROUND === 0 ? "finished" : "ask");
   const round = Math.floor((phase === "finished" ? at - 1 : at) / ROUND);
@@ -157,7 +156,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
   function right() {
     successHaptic();
     void rememberFace(answer.id);
-    void countFace();
+    void countFace(day);
     setPhase("found");
   }
   function next() {
@@ -187,10 +186,11 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
 
 /** Three drawn faces a day, to be told by their ears, their heads and their eyes. */
 export function FacesScreen() {
+  const day = localToday(useNow());
   const found = useFoundToday();
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const pictured = roster?.filter(hasPicture) ?? [];
-  if (roster && found !== null && pictured.length >= ROUND) return <Game pandas={pictured} foundToday={found} />;
+  if (roster && found !== null && pictured.length >= ROUND) return <Game key={day} pandas={pictured} day={day} foundToday={found} />; // The tab stays alive for days: each has its own game.
   return (
     <View className="flex-1 justify-center gap-4 bg-page px-gutter">
       {isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">熊猫正在过来</Text>}

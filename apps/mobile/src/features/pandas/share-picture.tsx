@@ -45,6 +45,7 @@ export function SharePicture({ panda, night, now, width, pictureRef }: { panda: 
         <View className="min-w-0 flex-1 pr-3">
           <Text variant="headline" style={{ color: ink }}>{photo ? panda.name : "吱熊猫"}</Text>
           <Text variant="footnote" style={{ color: ink }}>{lineOf(panda, now)}</Text>
+          {drawn ? <Text variant="label" style={{ color: ink }}>电脑照着照片画的</Text> : null}
           {photo?.credit ? <Text variant="label" style={{ color: ink }}>{photo.credit}</Text> : null}
         </View>
         <QrCode value={profileUrl(panda.slug)} size={width * 0.2} />

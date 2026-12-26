@@ -27,8 +27,8 @@ export function useFoundToday(): number | null {
   return done && (done.day === localToday() ? done.found : 0);
 }
 
-export async function countFace(): Promise<void> {
+/** `day` is the one whose face it was: midnight may have passed since. */
+export async function countFace(day: string): Promise<void> {
   const done = await pref.read();
-  const day = localToday();
   pref.set({ day, found: (done.day === day ? done.found : 0) + 1 });
 }

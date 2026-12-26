@@ -38,7 +38,7 @@ export function FacesBand({ faces }: { faces: readonly Panda[] }) {
             </View>
           ))}
         </View>
-        {done ? <Text className="pt-2">明天还有三只新的脸。</Text> : null}
+        {done ? <Text className="pt-2">明天再来认三只。</Text> : null}
       </View>
     </Pressable>
   );

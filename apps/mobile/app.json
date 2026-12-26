@@ -46,10 +46,8 @@
           "data": [
             { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/zh/pandas/" },
             { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/zh/institutions/" },
-            { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/zh/places/" },
             { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/en/pandas/" },
-            { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/en/institutions/" },
-            { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/en/places/" }
+            { "scheme": "https", "host": "www.zhipanda.com", "pathPrefix": "/en/institutions/" }
           ],
           "category": ["BROWSABLE", "DEFAULT"]
         }

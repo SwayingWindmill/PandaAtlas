@@ -2,7 +2,7 @@
 // with the web's locale in front: /zh/pandas/a-bao. The app's routes have no locale.
 
 const WEB_HOST = "www.zhipanda.com";
-const LOCALE_PAGE = /^\/(?:zh|en)(\/(?:pandas|institutions|places)\/[^/?#]+)\/?$/;
+const LOCALE_PAGE = /^\/(?:zh|en)(\/(?:pandas|institutions)\/[^/?#]+)\/?$/;
 
 /** The app route for a link the system hands the app; anything else passes through unchanged. */
 export function appPathForLink(link: string): string {

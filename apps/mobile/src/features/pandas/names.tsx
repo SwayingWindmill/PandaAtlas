@@ -14,6 +14,8 @@ interface Named {
   name: string;
   birthDate?: string | null;
   home?: { name: string } | null;
+  /** Said instead of its age and home, of one that has neither any more. */
+  about?: string | null;
 }
 
 /** So many at once; the others for who asks. */
@@ -28,9 +30,9 @@ export function Names({ pandas }: { pandas: readonly Named[] }) {
   return (
     <View>
       <View className="-mx-1 flex-row flex-wrap">
-        {shown.map(({ id, slug, name, birthDate = null, home }) => {
+        {shown.map(({ id, slug, name, birthDate = null, home, about }) => {
           const age = ageOf({ birthDate, home: null }, now);
-          const detail = [age, home?.name].filter(Boolean).join("，");
+          const detail = about ?? [age, home?.name].filter(Boolean).join("，");
           return (
             <Pressable
               key={id}
@@ -46,7 +48,7 @@ export function Names({ pandas }: { pandas: readonly Named[] }) {
                     <Text className="shrink font-strong" numberOfLines={1}>{name}</Text>
                     {age && home ? <Text variant="label" className="shrink-0 text-soft">{age}</Text> : null}
                   </View>
-                  {detail ? <Text variant="label" className="text-soft" numberOfLines={1}>{home?.name ?? age}</Text> : null}
+                  {detail ? <Text variant="label" className="text-soft" numberOfLines={about ? 2 : 1}>{about ?? home?.name ?? age}</Text> : null}
                 </View>
               </View>
             </Pressable>

@@ -46,8 +46,8 @@ test("started again without a connection, the app shows what it read last time, 
   await expect(screen.getByRole("link", "哪里写错了")).toBeVisible();
 
   await app.open("/settings");
-  await screen.getByRole("button", "清掉存下的图片").tap();
-  await expect(screen.getByRole("button", "清掉存下的图片，清好了")).toBeVisible();
+  await screen.getByRole("button", "清掉存下的图片和页面").tap();
+  await expect(screen.getByRole("button", "清掉存下的图片和页面，清好了")).toBeVisible();
   await app.restart();
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByText("它的故事暂时没读出来。")).toBeVisible();

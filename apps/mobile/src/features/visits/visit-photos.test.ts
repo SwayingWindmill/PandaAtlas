@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { GUEST_PHOTO_SCOPE, MAX_VISIT_PHOTOS, VISIT_PHOTOS_KEY, getVisitPhotos, migrateGuestVisitPhotosInMap, parseVisitPhotoMap, photoScopeFor, removeVisitPhotosInMap, setVisitPhotosInMap, visitPhotoKey } from "./visit-photos-model";
+import { GUEST_PHOTO_SCOPE, MAX_VISIT_PHOTOS, VISIT_PHOTOS_KEY, changedPhotos, getVisitPhotos, migrateGuestVisitPhotosInMap, parseVisitPhotoMap, photoScopeFor, removeVisitPhotosInMap, setVisitPhotosInMap, visitPhotoKey } from "./visit-photos-model";
 
 const sample = (id: string, uri = `file:///doc/visit-photos/${id}.jpg`) => ({
   id,
@@ -11,6 +11,18 @@ const sample = (id: string, uri = `file:///doc/visit-photos/${id}.jpg`) => ({
 });
 
 describe("visit-photos-model", () => {
+  it("keeps the photos a day already has when new ones are moved to it", () => {
+    const [today, yesterday] = [visitPhotoKey("guest", "p", "2026-12-26"), visitPhotoKey("guest", "p", "2026-12-25")];
+    const map = { [today]: [sample("t1")], [yesterday]: [sample("y1"), sample("y2")] };
+    // Added while today was shown, and one of today's taken away; then the fan went a day back.
+    const { next, dropped } = setVisitPhotosInMap(map, yesterday, changedPhotos(map[yesterday]!, [sample("new")], new Set(["t1"])));
+    expect(next[yesterday]?.map(({ id }) => id)).toEqual(["y1", "y2", "new"]);
+    expect(next[today]).toEqual(map[today]);
+    expect(dropped).toEqual([]);
+    expect(changedPhotos(map[yesterday]!, [], new Set(["y1"])).map(({ id }) => id)).toEqual(["y2"]);
+    expect(changedPhotos(["1", "2", "3", "4"].map((id) => sample(id)), [sample("5")], new Set())).toHaveLength(MAX_VISIT_PHOTOS);
+  });
+
   it("isolates storage key from offline cache prefix and resolves scopes cleanly", () => {
     expect(VISIT_PHOTOS_KEY.startsWith("offline:")).toBe(false);
     expect(photoScopeFor(null)).toBe(GUEST_PHOTO_SCOPE);

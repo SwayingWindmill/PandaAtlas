@@ -48,8 +48,14 @@ export async function setFollowing(accountId: string, pandaId: string, following
   }
 }
 
-/** Followed panda IDs (signed-in or local guest), or null while loading or unavailable. */
-export function useFollowed(): ReadonlySet<string> | null {
+export interface Followed {
+  /** Panda ids of the account or this phone; null until they are read, which is not the same as none. */
+  ids: ReadonlySet<string> | null;
+  failed: boolean;
+  reload: () => void;
+}
+
+export function useFollowed(): Followed {
   const { state } = useSession();
   const accountId = state.status === "signedIn" ? state.accountId : null;
   const signedOut = state.status === "signedOut";
@@ -62,16 +68,19 @@ export function useFollowed(): ReadonlySet<string> | null {
     ...guestFavoritesQueryOptions(),
     enabled: signedOut,
   });
-  return useMemo(() => {
+  const stored = accountId !== null ? remote : guest;
+  const ids = useMemo(() => {
     if (accountId !== null) return remote.data ? new Set(remote.data) : null;
     if (signedOut) return guest.data ? new Set(guest.data) : null;
     return null;
   }, [accountId, guest.data, remote.data, signedOut]);
+  // A paused read waits for a connection: to a fan that is as good as failed.
+  return { ids, failed: !ids && (state.status === "unavailable" || stored.isError || stored.isPaused), reload: () => void stored.refetch() };
 }
 
 export function useFollowPanda(pandaId: string, slug: string): { following: boolean; toggle: () => void } {
   const { state } = useSession();
-  const following = useFollowed()?.has(pandaId) ?? false;
+  const following = useFollowed().ids?.has(pandaId) ?? false;
   return {
     following,
     toggle: () => {

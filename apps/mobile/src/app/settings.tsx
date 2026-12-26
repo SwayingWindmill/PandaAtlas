@@ -35,7 +35,7 @@ function Clear() {
       setSaid("没清掉，稍后再试");
     }
   }
-  return <Line icon="clear" label="清掉存下的图片" detail={said} onPress={() => void clear()} />;
+  return <Line icon="clear" label="清掉存下的图片和页面" detail={said} onPress={() => void clear()} />;
 }
 
 export default function SettingsScreen() {
@@ -54,7 +54,7 @@ export default function SettingsScreen() {
         </>
       ) : state.status === "signedOut" ? (
         <>
-          <Text className="pb-4">登录后，你的熊猫和去过的地方换了手机也还在，关注的熊猫有消息会告诉你。</Text>
+          <Text className="pb-4">登录后，去过的地方和见过的熊猫换了手机也还在，关注的熊猫有消息会告诉你。</Text>
           <Words main wide icon="key" label="登录" href="/sign-in" />
         </>
       ) : state.status === "unavailable" ? (

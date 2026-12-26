@@ -12,6 +12,7 @@ import { useFollowed } from "@/features/engagement/favorites";
 import { useKnownFaces } from "@/features/faces/known";
 import { useNow } from "@/features/my-panda/store";
 import { Names } from "@/features/pandas/names";
+import { aboutOf, pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { Shelf } from "@/features/portraits/shelf";
 import { type Panda, ageOf, byAge, byHome, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 
@@ -49,7 +50,7 @@ export default function PandasScreen() {
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const known = useKnownFaces();
   const followed = useFollowed();
-  const within = (ids: ReadonlySet<string>) => byAge(roster ?? []).filter((panda) => ids.has(panda.id));
+  const { data: index } = useQuery(pandaIndexQueryOptions());
 
   function list(pandas: readonly Panda[]) {
     if (way === "age") return <Group pandas={byAge(pandas)} now={now} />;
@@ -61,8 +62,20 @@ export default function PandasScreen() {
         </View>
       ));
     }
-    const mine = within(new Set(way === "known" ? known : followed));
-    if (mine.length > 0) return <Group pandas={mine} now={now} />;
+    if (way === "followed" && followed.failed) return <LoadFailed message="你关注的熊猫暂时没读出来。" onRetry={followed.reload} />;
+    const ids = way === "known" ? known && new Set(known) : followed.ids;
+    if (!ids || !index) return <Text variant="headline">熊猫正在过来</Text>;
+    const living = byAge(pandas).filter((panda) => ids.has(panda.id));
+    // Those that died, or of whom no more is heard, are still this fan's.
+    const others = index.filter((panda) => ids.has(panda.id) && !living.some(({ id }) => id === panda.id));
+    if (living.length + others.length > 0) {
+      return (
+        <>
+          {living.length > 0 ? <Group pandas={living} now={now} /> : null}
+          {others.length > 0 ? <Names pandas={others.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, about: aboutOf(panda) }))} /> : null}
+        </>
+      );
+    }
     return way === "known" ? (
       <Note action="去认脸" onAction={() => router.navigate("/faces")}>还没有。认出一只，它就坐到这里来。</Note>
     ) : (

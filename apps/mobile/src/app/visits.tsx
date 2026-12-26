@@ -110,7 +110,7 @@ export default function VisitsScreen() {
                     visit={visit}
                     place={shortPlace(placeName(place) ?? "一个熊猫的家")}
                     venue={venue ? { pathname: "/institutions/[slug]", params: { slug: venue } } : undefined}
-                    pandas={matchSeenPandasForVisit(visit, seen, pandas)}
+                    pandas={matchSeenPandasForVisit(visit, seen ?? [], pandas)}
                     photos={getVisitPhotos(photoMap, scope, visit.placeId, visit.visitedOn)}
                     onRemove={() => takeBack(visit)}
                   />

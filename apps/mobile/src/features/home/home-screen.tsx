@@ -6,10 +6,11 @@ import { Pressable, View } from "react-native";
 import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
-import { Title } from "@/components/words";
+import { Note, Title } from "@/components/words";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
 import { facesOf } from "@/features/faces/round";
+import type { MyPanda } from "@/features/my-panda/my-panda";
 import { useMyPanda, useNow } from "@/features/my-panda/store";
 import { Choose } from "@/features/my-panda/choose";
 import { Actions, type Action } from "@/features/pandas/actions";
@@ -62,11 +63,17 @@ function CoverOf({ panda }: { panda: Panda }) {
   return cover ? <Photo url={cover.url} label={`${panda.name}的照片`} credit={cover.credit} /> : null;
 }
 
-function Home({ roster, mine, now }: { roster: readonly Panda[]; mine: Panda | undefined; now: Date }) {
+function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: Panda | undefined; chosen: MyPanda | null; now: Date }) {
   const fromFace = useGreets(mine);
   const pictured = roster.filter(hasPicture);
   return (
     <View className="-mx-gutter">
+      {/* It died, or no more is heard of it. Its page says which. */}
+      {!mine && chosen ? (
+        <View className="px-gutter pb-8">
+          <Note action="看它的故事" onAction={() => router.push({ pathname: "/pandas/[slug]", params: { slug: chosen.slug } })}>{`${chosen.name}的近况有了变化。`}</Note>
+        </View>
+      ) : null}
       {mine ? null : <Choose pandas={pictured} />}
       <AfterReveal plays={fromFace}>
         {mine && !hasPicture(mine) ? <CoverOf panda={mine} /> : null}
@@ -119,7 +126,7 @@ export function HomeScreen() {
       cover={mine ? { floor: GREETING_FLOOR, content: <Greeting key={mine.id} mine={mine} now={now} /> } : undefined}
     >
       {roster && stored ? (
-        <Home roster={roster} mine={mine} now={now} />
+        <Home roster={roster} mine={mine} chosen={stored.panda} now={now} />
       ) : isError ? (
         <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} />
       ) : (

@@ -118,7 +118,7 @@ export default function SignInScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Text className="pb-6">
-        {sentLabel ? `验证码发到了 ${sentLabel}` : "登录后，你的熊猫和去过的地方都会存着，换了手机也在。"}
+        {sentLabel ? `验证码发到了 ${sentLabel}` : "登录后，关注的熊猫、见过的熊猫和去过的地方都会存着，换了手机也在。"}
       </Text>
       {!sentTo && appleAvailable ? (
         <View className="gap-3" pointerEvents={busy ? "none" : "auto"}>

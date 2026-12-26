@@ -4,6 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { displayName, pandaBirthDate, pandaIsAlive, pandaIsDeceased, pandaSex } from "@/lib/panda";
 import { queryClient } from "@/lib/query-client";
+import { shortPlace } from "@/features/roster/places";
 import { comparePandas } from "./order";
 
 type Schemas = components["schemas"];
@@ -153,6 +154,13 @@ export function loadPandaIndex(): Promise<PandaListItem[]> {
 
 export function pandaIndexQueryOptions() {
   return queryOptions({ queryKey: ["public", "panda-index"], queryFn: buildIndex, staleTime: 300_000, networkMode: "always" });
+}
+
+/** Tells apart those who share a name. */
+export function aboutOf({ birthDate, deceased, place }: PandaListItem): string | null {
+  const born = birthDate ? `${birthDate.slice(0, 4)} 年出生` : null;
+  const now = deceased ? "已经离开了我们" : place ? `住在${shortPlace(place)}` : null;
+  return [born, now].filter(Boolean).join("，") || null;
 }
 
 export function searchPandas(items: PandaListItem[], query: string): PandaListItem[] {

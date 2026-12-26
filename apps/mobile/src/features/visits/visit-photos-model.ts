@@ -100,6 +100,11 @@ function unreferencedRemoved(
   return removed.filter((item) => !stillReferenced.has(item.uri));
 }
 
+/** A day's photos once the fan has added some and taken some away. Only those taken away by hand may go. */
+export function changedPhotos(saved: readonly LocalVisitPhoto[], added: readonly LocalVisitPhoto[], taken: ReadonlySet<string>): LocalVisitPhoto[] {
+  return dedupePhotos([...saved, ...added].filter(({ id }) => !taken.has(id)));
+}
+
 /** Replaces the photo list for one key and reports displaced photos whose URIs are no longer referenced anywhere. */
 export function setVisitPhotosInMap(
   map: VisitPhotoMap,
