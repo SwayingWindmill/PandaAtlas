@@ -14,7 +14,7 @@ import { useNow } from "@/features/my-panda/store";
 import { type Action, Actions } from "@/features/pandas/actions";
 import { aboutOf } from "@/features/pandas/pandas";
 import { PAGE_WIDTH } from "@/features/portraits/hero";
-import { PandaPhoto } from "@/features/portraits/panda-photo";
+import { PandaPhoto, PhotoCredit } from "@/features/portraits/panda-photo";
 import { PhotoWall } from "@/features/portraits/photo-wall";
 import { clockLine, shortPlace } from "@/features/roster/places";
 import { ageOf } from "@/features/roster/roster";
@@ -54,7 +54,7 @@ function elsewhereOf(place: InstitutionDetail, panda: { place?: string | null })
 const isHere = (place: InstitutionDetail, panda: InstitutionDetail["residents"][number]) => panda.alive && !elsewhereOf(place, panda);
 
 /** The place under its own name, over the photo of one who lives there. */
-function Cover({ place, now }: { place: InstitutionDetail; now: Date }) {
+function Cover({ place, face, now }: { place: InstitutionDetail; face: string; now: Date }) {
   const window = useWindowDimensions();
   const located = place.facilities.find(({ coordinates }) => coordinates);
   const white = { color: ON_PHOTO.ink };
@@ -62,6 +62,7 @@ function Cover({ place, now }: { place: InstitutionDetail; now: Date }) {
     <View className="justify-end px-gutter pb-5" style={{ height: Math.min(window.width, PAGE_WIDTH) * 0.78 }}>
       <Text variant="display" accessibilityRole="header" style={white}>{shortPlace(place.name)}</Text>
       {located?.timeZone ? <Text className="tabular-nums" style={white}>{clockLine(now.getTime(), located.timeZone)}</Text> : null}
+      <PhotoCredit id={face} />
     </View>
   );
 }
@@ -118,9 +119,10 @@ function Place({ place }: { place: InstitutionDetail }) {
 export function PlacePage({ slug }: { slug: string }) {
   const now = useNow();
   const { data: place, isError, refetch } = useQuery(institutionQueryOptions(slug));
-  const face = place?.residents.find((panda) => isHere(place, panda));
+  const here = place?.residents.filter((panda) => isHere(place, panda)) ?? [];
+  const face = here.find((panda) => panda.hasFullBleedCover) ?? here[0];
   return (
-    <Page photo={face ? <PandaPhoto id={face.id} name={face.name} /> : undefined} cover={place && face ? { floor: 0, content: <Cover place={place} now={now} /> } : undefined} title={place && !face ? shortPlace(place.name) : undefined}>
+    <Page photo={face ? <PandaPhoto id={face.id} name={face.name} /> : undefined} cover={place && face ? { floor: 0, content: <Cover place={place} face={face.id} now={now} /> } : undefined} title={place && !face ? shortPlace(place.name) : undefined}>
       {place ? <Place place={place} /> : isError ? <LoadFailed message="这个地方暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">正在过去</Text>}
     </Page>
   );

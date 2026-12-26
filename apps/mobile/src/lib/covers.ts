@@ -50,10 +50,12 @@ async function loadCoverStore(): Promise<Map<string, string | null>> {
   return hydratePromise;
 }
 
-/** Remembers who each cover is from. It is not kept for offline use. */
+/** Who took a cover, once it was read. It is not kept for offline use. */
+export const coverCreditQueryKey = (pandaId: string) => ["public", "panda-cover-credit", pandaId] as const;
+
 function rememberCredits(items: readonly { pandaId: string; attributionText?: string | null }[]): void {
   for (const { pandaId, attributionText } of items) {
-    queryClient.setQueryData(["public", "panda-cover-credit", pandaId], attributionText ?? null);
+    queryClient.setQueryData(coverCreditQueryKey(pandaId), attributionText ?? null);
   }
 }
 

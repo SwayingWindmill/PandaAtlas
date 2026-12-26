@@ -91,7 +91,7 @@ export function PhotoWall({ pandas, across = 2, steps, onMore, chosen, onChoose 
           >
             <PhotoFrame id={id} name={name} ratio={RATIO[across]} radius={across === 2 ? 20 : 16} words>
               <View className={cn(across === 2 ? "px-3.5 pb-3" : "px-2.5 pb-2", chosen?.has(id) && "bg-ink pt-2")}>
-                <Text variant={across === 2 ? "headline" : "footnote"} role="none" className={cn("font-strong", chosen?.has(id) && "text-page")} numberOfLines={1} style={chosen?.has(id) ? undefined : { color: ON_PHOTO.ink }}>{name}</Text>
+                <Text variant={across === 2 ? "headline" : "footnote"} role="none" className={cn("font-strong", chosen?.has(id) && "text-page")} numberOfLines={chosen ? 2 : 1} style={chosen?.has(id) ? undefined : { color: ON_PHOTO.ink }}>{name}</Text>
                 {chosen?.has(id) ? <Text variant="label" className="text-page">见到了</Text> : null}
                 {detail ? <Text variant="label" numberOfLines={1} style={{ color: ON_PHOTO.ink, opacity: 0.86 }}>{detail}</Text> : null}
               </View>

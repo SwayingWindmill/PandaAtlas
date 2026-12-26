@@ -22,7 +22,7 @@ export default function SearchScreen() {
   const { data: pandas, isError, refetch } = useQuery(pandaIndexQueryOptions());
   const found = pandas && query.trim() ? searchPandas(pandas, query).slice(0, SHOWN) : [];
   // Others every day, for who has no name in mind.
-  const offered = pandas && !query.trim() ? shuffled(pandas.filter((panda) => panda.alive), today).slice(0, OFFERED) : [];
+  const offered = pandas && !query.trim() ? shuffled(pandas.filter((panda) => panda.alive && panda.hasFullBleedCover), today).slice(0, OFFERED) : [];
   return (
     <Page alone title="找熊猫" keyboardShouldPersistTaps="handled">
       <TextField autoFocus autoCorrect={false} returnKeyType="search" value={query} onChangeText={setQuery} placeholder="叫什么名字，或者住在哪" accessibilityLabel="名字或住的地方" />

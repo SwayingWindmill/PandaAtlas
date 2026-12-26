@@ -27,6 +27,8 @@ export interface Panda {
   name: string;
   birthDate: string | null;
   home: Home | null;
+  /** Its cover photo was found fit to be shown large to whoever comes by: clear, and without a stamp on it. */
+  hasFullBleedCover: boolean;
 }
 
 type Places = Awaited<ReturnType<typeof loadPlaces>>;
@@ -57,7 +59,7 @@ function homeOf(panda: PandaListItem, places: Places, venues: Venues): Home | nu
 export function toRoster(pandas: readonly PandaListItem[], places: Places, venues: Venues = new Map()): Panda[] {
   return pandas
     .filter((panda) => panda.alive)
-    .map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, birthDate: panda.birthDate, home: homeOf(panda, places, venues) }));
+    .map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, birthDate: panda.birthDate, home: homeOf(panda, places, venues), hasFullBleedCover: panda.hasFullBleedCover }));
 }
 
 export function rosterQueryOptions() {
@@ -120,15 +122,4 @@ export function comingBirthdays(pandas: readonly Panda[], now: Date): { panda: P
       return age > 0 ? [{ panda, age, left }] : [];
     })
     .sort((a, b) => a.left - b.left || a.panda.slug.localeCompare(b.panda.slug));
-}
-
-/** Whose birthday it is today where they live, and how old they are. */
-export function birthdaysOn(pandas: readonly Panda[], now: Date): { panda: Panda; age: number }[] {
-  return pandas.flatMap((panda) => {
-    const born = fullDate(panda.birthDate);
-    const today = todayAt(panda, now);
-    if (!born || daysUntilBirthday(born, today) !== 0) return [];
-    const age = yearsOld(born, today);
-    return age > 0 ? [{ panda, age }] : [];
-  });
 }

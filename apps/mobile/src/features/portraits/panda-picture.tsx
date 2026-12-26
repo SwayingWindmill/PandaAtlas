@@ -13,7 +13,7 @@ const SHADOW = require("../../../assets/scene/shadow.webp") as number;
 /** One panda sitting, with its shadow on the ground. `height` is that of a usual one; a big one comes a little bigger. An `alive` one moves, where there is a clip of it. */
 export function PandaPicture({ slug, height, large = false, alive = false }: { slug: string; height: number; large?: boolean; alive?: boolean }) {
   const still = useReducedMotion();
-  const [moves, setMoves] = useState(false);
+  const [moving, setMoving] = useState<string | null>(null);
   const picture = PICTURES[slug];
   if (!picture) return null;
   const tall = height * picture.tall;
@@ -22,11 +22,12 @@ export function PandaPicture({ slug, height, large = false, alive = false }: { s
   return (
     <View aria-hidden style={{ height: tall, width }}>
       <Image source={SHADOW} tintColor={PALETTE.dark.shade} style={{ position: "absolute", left: -width * 0.14, width: width * 1.28, height: tall * 0.24, bottom: -tall * 0.07, opacity: 0.7 }} contentFit="fill" accessible={false} />
-      <Image source={large ? picture.large : picture.small} style={{ height: tall, width, opacity: moves ? 0 : 1 }} contentFit="contain" allowDownscaling={!large} accessible={false} />
+      <Image source={large ? picture.large : picture.small} style={{ height: tall, width, opacity: clip && moving === slug ? 0 : 1 }} contentFit="contain" allowDownscaling={!large} accessible={false} />
       {clip ? (
         <Image
           source={clip.source}
-          onLoad={() => setMoves(true)}
+          key={slug}
+          onLoad={() => setMoving(slug)}
           style={{ position: "absolute", left: -clip.left * tall, top: -clip.top * tall, width: clip.width * tall, height: clip.height * tall }}
           contentFit="contain"
           allowDownscaling={false}

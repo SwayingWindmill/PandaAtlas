@@ -12,7 +12,8 @@ import { ON_PHOTO } from "@/design/colors";
 import { FaceWall } from "@/features/faces/face-wall";
 import { useKnownFaces } from "@/features/faces/known";
 import { useMyPanda } from "@/features/my-panda/store";
-import { PhotoFrame } from "@/features/portraits/panda-photo";
+import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
+import { PhotoCredit, PhotoFrame } from "@/features/portraits/panda-photo";
 import { PhotoWall } from "@/features/portraits/photo-wall";
 import { hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
@@ -39,6 +40,7 @@ function Mine({ id, name }: { id: string; name: string }) {
           <View className="min-w-0 flex-1">
             <Text variant="footnote" style={{ color: ON_PHOTO.ink }}>我的熊猫</Text>
             <Text variant="display" role="none" numberOfLines={1} style={{ color: ON_PHOTO.ink }}>{name}</Text>
+            <PhotoCredit id={id} />
           </View>
           <Text className="pb-1 font-strong" style={{ color: ON_PHOTO.ink }}>换一只</Text>
         </View>
@@ -49,6 +51,8 @@ function Mine({ id, name }: { id: string; name: string }) {
 
 export default function MeScreen() {
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
+  // Those that died since were met all the same.
+  const { data: index } = useQuery(pandaIndexQueryOptions());
   const { state } = useSession();
   const known = useKnownFaces();
   const mine = useMyPanda()?.panda;
@@ -57,7 +61,7 @@ export default function MeScreen() {
   const pictured = roster?.filter(hasPicture) ?? [];
   const remembered = (known ?? []).toReversed().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
   const unknown = pictured.length - remembered.length;
-  const met = [...new Set(seen?.map(({ pandaId }) => pandaId))].flatMap((id) => roster?.find((panda) => panda.id === id) ?? []);
+  const met = [...new Set(seen?.map(({ pandaId }) => pandaId))].flatMap((id) => index?.find((panda) => panda.id === id) ?? []);
   return (
     <Page tab title="我的" signs={<><IconButton icon="bell" label="通知" href="/notifications" /><IconButton icon="gear" label="账号和设置" href="/settings" /></>}>
       {mine ? <Mine id={mine.id} name={mine.name} /> : null}

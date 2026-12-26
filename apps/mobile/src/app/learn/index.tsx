@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
@@ -13,6 +13,7 @@ import { learningQueryOptions } from "@/features/learning/use-catalog";
 import { type PandaListItem, pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { PhotoFrame } from "@/features/portraits/panda-photo";
 import { useAccount } from "@/features/session/account";
+import { coverCreditQueryKey } from "@/lib/covers";
 import { cn } from "@/lib/utils";
 
 type Beside = Pick<PandaListItem, "id" | "name">;
@@ -22,7 +23,7 @@ type Beside = Pick<PandaListItem, "id" | "name">;
  * themselves stand on Wikimedia, which many fans in China cannot reach.
  */
 function besides(articles: readonly CatalogArticle[], pandas: readonly PandaListItem[]): (Beside | undefined)[] {
-  const free = new Map(shuffled(pandas.filter(({ alive }) => alive), "articles").map((panda) => [panda.slug, panda]));
+  const free = new Map(shuffled(pandas.filter(({ alive, hasFullBleedCover }) => alive && hasFullBleedCover), "articles").map((panda) => [panda.slug, panda]));
   return articles.map((article) => {
     const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => free.has(panda)) ?? [...free.keys()][0];
     const panda = slug === undefined ? undefined : free.get(slug);
@@ -34,6 +35,7 @@ function besides(articles: readonly CatalogArticle[], pandas: readonly PandaList
 const PICTURE = 104;
 
 function Lead({ article, panda, first }: { article: CatalogArticle; panda: Beside | undefined; first: boolean }) {
+  const { data: credit } = useQuery<string | null>({ queryKey: coverCreditQueryKey(panda?.id ?? ""), queryFn: skipToken });
   const title = learningText(article.title);
   return (
     <Pressable
@@ -45,6 +47,7 @@ function Lead({ article, panda, first }: { article: CatalogArticle; panda: Besid
       <View className="min-w-0 flex-1 gap-1">
         <Text variant="headline">{title}</Text>
         <Text variant="footnote" numberOfLines={2} className="text-soft">{learningText(article.dek)}</Text>
+        {panda && credit ? <Text variant="label" numberOfLines={1} className="text-soft">{`图中是${panda.name}，照片 ${credit}`}</Text> : null}
       </View>
       {panda ? <PhotoFrame id={panda.id} name={panda.name} width={PICTURE} ratio={1} /> : null}
     </Pressable>

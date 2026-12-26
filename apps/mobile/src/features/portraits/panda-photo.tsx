@@ -1,11 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { type ReactNode, useState } from "react";
 import { type DimensionValue, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
 import { ON_PHOTO } from "@/design/colors";
-import { pandaCoverQueryOptions } from "@/lib/covers";
+import { coverCreditQueryKey, pandaCoverQueryOptions } from "@/lib/covers";
 import { useColors } from "@/lib/theme";
 
 import { BLURS } from "./blurs";
@@ -33,6 +33,13 @@ export function PandaPhoto({ id, name, letter = 64 }: { id: string; name: string
       ) : null}
     </View>
   );
+}
+
+/** Who took the photo of a panda that is shown large, on the photo itself. */
+export function PhotoCredit({ id }: { id: string }) {
+  const { data: credit } = useQuery<string | null>({ queryKey: coverCreditQueryKey(id), queryFn: skipToken });
+  if (!credit) return null;
+  return <Text variant="label" numberOfLines={1} className="pt-1.5" style={{ color: ON_PHOTO.ink, opacity: 0.8 }}>{`照片 ${credit}`}</Text>;
 }
 
 /** A photo in a frame of its own, darkened at its foot when words stand on it. */

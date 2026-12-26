@@ -66,8 +66,8 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
   const fromFace = useGreets(mine);
   const pictured = roster.filter(hasPicture);
   const today = localToday(now);
-  // Others every day. Those whose home is known have more to tell.
-  const [beside, ...met] = shuffled(roster.filter((panda) => panda.home && panda.id !== mine?.id), today).slice(0, MET + 1);
+  // Others every day, of those with a home to tell of and a photo that can be shown large.
+  const [beside, ...met] = shuffled(roster.filter((panda) => panda.home && panda.hasFullBleedCover && panda.id !== mine?.id), today).slice(0, MET + 1);
   return (
     <View className="-mx-gutter">
       {/* It died, or no more is heard of it. Its page says which. */}
@@ -81,9 +81,10 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
         <FacesBand faces={facesOf(today, 0, pictured)} />
         {mine ? <View className="pt-3"><Actions items={actionsFor(mine)} /></View> : null}
         {mine ? <FamilyOf panda={mine} /> : null}
-        <Meet pandas={met} now={now} />
-        <Birthdays roster={roster} now={now} />
-        <Today roster={roster} beside={beside ? [beside] : []} now={now} />
+        {/* Who has no panda yet is choosing one, just above. */}
+        {mine ? <Meet pandas={met} now={now} /> : null}
+        {mine ? <Birthdays roster={roster} now={now} /> : null}
+        <Today roster={roster} beside={beside} now={now} />
       </AfterReveal>
     </View>
   );
@@ -92,7 +93,7 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
 /** The fan's own panda in the light of its hour, and how long it has been here. */
 function Greeting({ mine, now }: { mine: Panda; now: Date }) {
   const fromFace = useGreets(mine);
-  if (!hasPicture(mine)) return <PhotoGreeting name={mine.name} panda={mine} now={now} />;
+  if (!hasPicture(mine)) return <PhotoGreeting id={mine.id} name={mine.name} panda={mine} now={now} />;
   return (
     <>
       <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} />

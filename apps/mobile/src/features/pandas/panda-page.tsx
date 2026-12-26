@@ -17,6 +17,7 @@ import { PandaPhoto } from "@/features/portraits/panda-photo";
 import { Photo } from "@/features/portraits/photo";
 import { clockLine, shortPlace } from "@/features/roster/places";
 import { hasPicture, rosterQueryOptions } from "@/features/roster/roster";
+import { pandaCoverQueryOptions } from "@/lib/covers";
 import { successHaptic } from "@/lib/haptics";
 
 import { type Action, Actions } from "./actions";
@@ -45,7 +46,10 @@ function Doing({ profile, stream }: { profile: Profile; stream: string | null })
 function Story({ profile }: { profile: Profile }) {
   const { slug, name } = profile;
   const today = useToday();
-  const photos = profile.photos.slice(hasPicture(profile) ? 0 : 1, PHOTOS_SHOWN);
+  const painted = hasPicture(profile);
+  const { data: cover } = useQuery({ ...pandaCoverQueryOptions(profile.id), enabled: !painted });
+  // The photo at the top is not shown a second time.
+  const photos = profile.photos.filter(({ url }) => painted || url !== cover).slice(0, PHOTOS_SHOWN);
   const [gone, setGone] = useState(0);
   const correct: Href = { pathname: "/pandas/[slug]/correct", params: { slug } };
   return (
@@ -70,11 +74,7 @@ function Story({ profile }: { profile: Profile }) {
           <Sources sources={[...new Map(profile.sources.map((source) => [source.publisher || source.title, source.url]))].map(([name, url]) => ({ name, url }))} />
         </View>
       ) : null}
-      {hasPicture(profile) ? (
-        <Text variant="footnote" className="pt-3 text-soft">{`最上面的${name}是电脑照着它的照片画的。`}</Text>
-      ) : profile.photos[0]?.credit ? (
-        <Text variant="footnote" className="pt-3 text-soft">{`最上面的${profile.photos[0].credit}`}</Text>
-      ) : null}
+      {painted ? <Text variant="footnote" className="pt-3 text-soft">{`最上面的${name}是电脑照着它的照片画的。`}</Text> : null}
       <Text role="link" variant="footnote" className="self-start pt-3 pb-14 underline" onPress={() => router.push(correct)}>哪里写错了</Text>
     </>
   );
@@ -107,7 +107,7 @@ export function PandaPage({ slug }: { slug: string }) {
       alone
       signs={<IconButton icon="find" label="找熊猫" href="/search" />}
       photo={name && id && !painted ? <PandaPhoto id={id} name={name} letter={200} /> : undefined}
-      cover={name && !painted ? { floor: 0, content: <PhotoGreeting name={name} line={clock} panda={figured} now={now} /> } : name ? {
+      cover={name && !painted ? { floor: 0, content: <PhotoGreeting id={id} name={name} line={clock} panda={figured} now={now} /> } : name ? {
         floor: HERO_FLOOR + (living ? 116 : 20),
         content: (
           <>

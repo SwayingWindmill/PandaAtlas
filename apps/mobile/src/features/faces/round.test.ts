@@ -4,7 +4,7 @@ import type { Panda } from "@/features/roster/roster";
 
 import { facesOf, optionsFor } from "./round";
 
-const pandas: Panda[] = Array.from({ length: 11 }, (_, index) => ({ id: `id-${index}`, slug: `p${index}`, name: `${index}`, birthDate: null, home: null }));
+const pandas: Panda[] = Array.from({ length: 11 }, (_, index) => ({ id: `id-${index}`, slug: `p${index}`, name: `${index}`, birthDate: null, home: null, hasFullBleedCover: false }));
 const ids = (list: readonly Panda[]) => list.map(({ id }) => id);
 
 describe("the faces of a day", () => {
