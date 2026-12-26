@@ -5,7 +5,7 @@ import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useReducedMoti
 import { Text } from "@/components/ui/text";
 import { useColors } from "@/lib/theme";
 
-import { EyeFace, apartOn, eyesBelowTop } from "./eye-face";
+import { DrawnFace, apartOn, eyesBelowTop } from "./drawn-face";
 import { PandaPicture } from "./panda-picture";
 import { PICTURES } from "./pictures";
 
@@ -25,11 +25,11 @@ const breadth = (name: string) => [...name].reduce((sum, letter) => sum + (lette
 export const nameSize = (name: string, width: number, most = NAME) => Math.min(most, Math.floor((width - 24) / (breadth(name) * 1.16)));
 
 /**
- * The panda of a page under its own name. With `fromEyes` it comes out of its mark: the eye patches stand alone on a
- * white face, the panda grows around them, and the view draws back until it sits there whole. It is
+ * The panda of a page under its own name. With `fromFace` it comes out of its drawn face: the
+ * panda grows around the same eyes and ears, and the view draws back until it sits there whole. It is
  * bigger than its place while it does, so what stands under it comes in `AfterReveal`.
  */
-export function Hero({ slug, name, fromEyes = false }: { slug: string; name: string; fromEyes?: boolean }) {
+export function Hero({ slug, name, fromFace = false }: { slug: string; name: string; fromFace?: boolean }) {
   const { ground, name: nameColor } = useColors();
   const width = Math.min(useWindowDimensions().width, PAGE_WIDTH);
   const still = useReducedMotion();
@@ -38,7 +38,7 @@ export function Hero({ slug, name, fromEyes = false }: { slug: string; name: str
   const nameHeight = Math.round(size * 1.12);
   const height = Math.round(nameHeight * 0.9 + tall);
   const picture = PICTURES[slug];
-  const plays = fromEyes && !still;
+  const plays = fromFace && !still;
   const seen = useSharedValue(plays ? 0 : 1);
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export function Hero({ slug, name, fromEyes = false }: { slug: string; name: str
   );
 }
 
-/** What a page says under a panda that is still coming out of its eyes. */
+/** What a page says under a panda that is still coming out of its face. */
 export function AfterReveal({ plays, children }: { plays: boolean; children: ReactNode }) {
   const still = useReducedMotion();
   return <Animated.View entering={plays && !still ? FadeIn.delay(REVEAL_MS * 0.85).duration(300) : undefined}>{children}</Animated.View>;
@@ -82,16 +82,16 @@ function Drawn({ slug, height, stage, seen, plays }: {
   seen: { get: () => number };
   plays: boolean;
 }) {
-  const { eyes, shape, tall } = PICTURES[slug]!;
+  const { face: { x, y, apart, turn }, shape, tall } = PICTURES[slug]!;
   const h = height * tall;
   const w = h * shape;
   const left = (stage.width - w) / 2;
   const top = stage.height - FEET - h;
-  const face = Math.min(stage.width * 0.8, 340);
-  // Close enough for the panda's own patches to lie under the drawn ones.
-  const close = apartOn(face) / (eyes.apart * h);
-  const fromX = stage.width / 2 - (left + eyes.x * w);
-  const fromY = stage.height * 0.42 - (top + eyes.y * h);
+  const face = Math.min(stage.width * 0.9, 380);
+  // Close enough for the panda's own face to lie under the drawn one.
+  const close = apartOn(face) / (apart * h);
+  const fromX = stage.width / 2 - (left + x * w);
+  const fromY = stage.height * 0.42 - (top + y * h);
 
   const view = useAnimatedStyle(() => {
     const back = Easing.inOut(Easing.cubic)(interpolate(seen.get(), [0.3, 1], [0, 1], "clamp"));
@@ -100,7 +100,7 @@ function Drawn({ slug, height, stage, seen, plays }: {
       transform: [
         { translateX: fromX * (1 - back) },
         { translateY: fromY * (1 - back) },
-        { rotate: `${-eyes.turn * (1 - back)}deg` },
+        { rotate: `${-turn * (1 - back)}deg` },
         // By even steps to the eye: a zoom is a ratio, not a distance.
         { scale: close ** (1 - back) },
       ],
@@ -110,12 +110,12 @@ function Drawn({ slug, height, stage, seen, plays }: {
 
   return (
     <>
-      <Animated.View style={[{ position: "absolute", left, top, width: w, height: h, transformOrigin: [eyes.x * w, eyes.y * h, 0] }, view]}>
+      <Animated.View style={[{ position: "absolute", left, top, width: w, height: h, transformOrigin: [x * w, y * h, 0] }, view]}>
         <PandaPicture slug={slug} height={height} large />
       </Animated.View>
       {plays ? (
         <Animated.View style={[styles.mark, { left: (stage.width - face) / 2, top: stage.height * 0.42 - eyesBelowTop(face) }, mark]}>
-          <EyeFace slug={slug} width={face} />
+          <DrawnFace slug={slug} width={face} />
         </Animated.View>
       ) : null}
     </>

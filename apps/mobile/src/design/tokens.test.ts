@@ -13,14 +13,14 @@ describe("generated file", () => {
 });
 
 describe.each(["light", "dark"] as const)("the colours when it is %s", (scheme) => {
-  const { page, ground, ink, soft, stage, onStage, softOnStage } = PALETTE[scheme];
+  const { page, ground, ink, soft, stage } = PALETTE[scheme];
   it.each([
     ["ink on the page", ink, page],
     ["ink on the ground", ink, ground],
     ["soft on the page", soft, page],
     ["soft on the ground", soft, ground],
-    ["white on the stage", onStage, stage],
-    ["soft on the stage", softOnStage, stage],
+    ["ink on the stage", ink, stage],
+    ["soft on the stage", soft, stage],
     ["the page on a button", page, ink],
   ])("%s can be read", (_, text, behind) => {
     expect(contrastRatio(text, behind)).toBeGreaterThanOrEqual(4.5);

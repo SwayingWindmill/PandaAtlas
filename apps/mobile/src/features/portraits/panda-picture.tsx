@@ -13,12 +13,12 @@ export function PandaPicture({ slug, height, large = false }: { slug: string; he
   return <Image source={large ? picture.large : picture.small} style={{ height: tall, width: tall * picture.shape }} contentFit="contain" allowDownscaling={!large} accessible={false} />;
 }
 
-/** Its head in a round window, close enough to tell its eyes. */
+/** Its head in a round window, close enough to tell its face. */
 export function PandaHead({ slug, size }: { slug: string; size: number }) {
   const { ground } = useColors();
   const picture = PICTURES[slug];
   if (!picture) return null;
-  const { x, y, apart } = picture.eyes;
+  const { x, y, apart } = picture.face;
   const height = (size * 0.27) / apart;
   const width = height * picture.shape;
   return (

@@ -9,10 +9,8 @@ const DAY = {
   /** Ink for what matters less, still easy to read on the page and the ground. */
   soft: "#3f4f39",
   line: "#abc487",
-  /** The dark part of a page, where faces are guessed. */
-  stage: "#10170f",
-  onStage: "#fbfdf7",
-  softOnStage: "#a5b39d",
+  /** The greener part of a page, where faces are guessed: white heads and black ears both stand out. */
+  stage: "#a6c874",
 };
 
 const NIGHT: typeof DAY = {
@@ -22,12 +20,10 @@ const NIGHT: typeof DAY = {
   name: "#a9c288",
   soft: "#a3b8a6",
   line: "#33493c",
-  stage: "#080e0a",
-  onStage: "#eff5e9",
-  softOnStage: "#93a797",
+  stage: "#2f4b37",
 };
 
-/** A panda's face without the panda: white fur and black patches, by day and by night. */
+/** A panda's face without the panda: white fur, black ears and patches, by day and by night. */
 export const FACE = { fur: "#fbfdf7", patch: "#10170f" } as const;
 
 export const PALETTE = { light: DAY, dark: NIGHT } as const;
@@ -41,8 +37,6 @@ export const CSS_COLORS: readonly (readonly [cssName: string, role: keyof Colors
   ["soft", "soft"],
   ["line", "line"],
   ["stage", "stage"],
-  ["on-stage", "onStage"],
-  ["soft-on-stage", "softOnStage"],
 ];
 
 /** WCAG 2 contrast ratio between two opaque hex colours. */

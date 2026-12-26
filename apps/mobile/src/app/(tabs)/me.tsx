@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
 import { useKnownFaces } from "@/features/faces/known";
 import { useMyPanda } from "@/features/my-panda/store";
-import { EyeFace } from "@/features/portraits/eye-face";
+import { DrawnFace } from "@/features/portraits/drawn-face";
 import { hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { useMyRecords } from "@/features/visits/my-records";
@@ -43,17 +43,17 @@ export default function MeScreen() {
         <Figure value={new Set(seen.map(({ pandaId }) => pandaId)).size} words="见过面的" />
         <Figure value={new Set(visits.map(({ placeId }) => placeId)).size} words="去过的地方" />
       </View>
-      <Text variant="title" className="pt-9 pb-4">记住的眼圈</Text>
+      <Text variant="title" className="pt-9 pb-4">记住的脸</Text>
       <View className="-mx-2 flex-row flex-wrap">
         {remembered.map((panda) => (
           <Pressable key={panda.id} role="link" accessibilityLabel={panda.name} onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: panda.slug } })} style={{ width: `${100 / ACROSS}%` }} className="items-center gap-1.5 pb-4 active:opacity-70">
-            <EyeFace slug={panda.slug} width={74} />
+            <DrawnFace slug={panda.slug} width={74} />
             <Text variant="footnote" className="font-strong" numberOfLines={1}>{panda.name}</Text>
           </Pressable>
         ))}
         {Array.from({ length: Math.max(0, blanks) }, (_, index) => (
           <Pressable key={index} role="link" accessibilityLabel="还没认出来的，去认脸" onPress={() => router.navigate("/faces")} style={{ width: `${100 / ACROSS}%` }} className="items-center gap-1.5 pb-4 active:opacity-70">
-            <EyeFace width={74} hidden />
+            <DrawnFace width={74} />
           </Pressable>
         ))}
       </View>

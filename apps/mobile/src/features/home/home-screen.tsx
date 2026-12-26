@@ -20,7 +20,7 @@ import { type Panda, hasPicture, rosterQueryOptions } from "@/features/roster/ro
 
 import { Today } from "./today-list";
 
-/** The panda comes out of its eyes when the app opens and when it is chosen, not each time the page comes back. */
+/** The panda comes out of its drawn face when the app opens and when it is chosen, not each time the page comes back. */
 let greeted: string | null = null;
 
 const SIGNS = (
@@ -52,15 +52,15 @@ function FamilyOf({ panda }: { panda: Panda }) {
 }
 
 function Home({ roster, mine, now }: { roster: readonly Panda[]; mine: Panda | undefined; now: Date }) {
-  const [fromEyes] = useState(() => mine !== undefined && greeted !== mine.id);
+  const [fromFace] = useState(() => mine !== undefined && greeted !== mine.id);
   useEffect(() => {
     if (mine) greeted = mine.id;
   }, [mine]);
   const pictured = roster.filter(hasPicture);
   return (
     <View className="-mx-gutter">
-      {mine ? <Hero slug={mine.slug} name={mine.name} fromEyes={fromEyes} /> : <Choose pandas={pictured} />}
-      <AfterReveal plays={fromEyes}>
+      {mine ? <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} /> : <Choose pandas={pictured} />}
+      <AfterReveal plays={fromFace}>
         {mine ? (
           <>
             <Figures panda={mine} now={now} />

@@ -1,4 +1,4 @@
-"""Makes the pandas' pictures and traces their eye patches: assets/pandas/ and src/features/portraits/pictures.ts.
+"""Makes the pandas' pictures and traces their faces: assets/pandas/ and src/features/portraits/pictures.ts.
 
     uv run --with pillow --with numpy --with opencv-python-headless python scripts/panda-pictures.py <cutouts>
 
@@ -9,6 +9,7 @@ of the frame: {slug: [[x, y], [x, y]]}.
 
 import json
 import math
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -21,8 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/pandas"
 LARGE, SMALL = 1080, 330  # heights in pixels: one panda on a screen, many on a page
 FULL = 0.82  # the part of the frame a grown panda fills
+ALIKE = 13  # faces this near to each other, in the units of a drawn face, are the same to a fan
 FRONT = 0.7  # a face turned aside shows one patch much smaller than the other, and is no mark to know a panda by
-APART = 92  # eyes this far apart in the 200 by 120 field their path is drawn in
+APART = 100  # a drawn face is level and has its eyes this far apart, around 0, 0
 
 
 def patches(light, alpha, given, darkness):
@@ -54,16 +56,63 @@ def patches(light, alpha, given, darkness):
     return [(labels == i).astype("u1") for i in picked]
 
 
-def outline(mask):
+def outline(mask, waves_kept, points=24):
+    """Its edge as a few even points. The fewer waves are kept, the rounder it gets."""
     ring = max(cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0].astype(float)
-    waves = np.fft.fft(ring[:, 0] + 1j * ring[:, 1])
-    waves[np.abs(np.fft.fftfreq(len(ring)) * len(ring)) > 7] = 0
-    smooth = np.fft.ifft(waves)[:: max(1, len(ring) // 26)]
+    waves = np.fft.fft(ring[:, 0] + 1j * ring[:, 1]) / len(ring)
+    which = np.fft.fftfreq(len(ring)) * len(ring)
+    kept = np.abs(which) <= waves_kept
+    smooth = np.exp(2j * np.pi * np.outer(np.arange(points) / points, which[kept])) @ waves[kept]
     return np.c_[smooth.real, smooth.imag]
 
 
-def eyes(light, alpha, given):
-    """Their path, level in a field of 200 by 120, and where that field lies on the picture; or what is wrong with it."""
+def ellipse(size):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(size) | 1,) * 2)
+
+
+def head(white, eyes, ears, across, down, apart):
+    """The white of the head without ears, neck and shoulders, rounded over what they cover."""
+    muzzle = np.hypot(across, down - 0.85) < 0.42
+    face = (white & (np.hypot(across, down - 0.3) < 2.1)) | muzzle
+    for shape in (*eyes, *ears):
+        face |= shape > 0
+    face = cv2.morphologyEx(face.astype("u1"), cv2.MORPH_CLOSE, ellipse(apart * 0.12))
+    face = cv2.morphologyEx(face, cv2.MORPH_OPEN, ellipse(apart * 1.7))
+    face &= (np.hypot(across / 1.5, (down - 0.1) / 1.55) < 1).astype("u1")
+    whole = np.zeros_like(face)
+    cv2.fillPoly(whole, [cv2.convexHull(np.argwhere(face)[:, ::-1].astype("i4"))], 1)
+    return whole
+
+
+def ear(fur, alpha, side, across, down, apart):
+    """The roundest dark spot where an ear should be. Against a dark back only its darkest part stands apart."""
+    best, found = -1, None
+    around = (alpha > 0.5) & (down < -0.25) & (np.hypot(across - side * 1.15, down + 1.05) < 0.95)
+    for darkness in (0.42, 0.34, 0.26, 0.2, 0.15):
+        dark = cv2.morphologyEx(((fur < darkness) & around).astype("u1"), cv2.MORPH_OPEN, ellipse(apart * 0.22))
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(dark)
+        for i in range(1, count):
+            spot = labels == i
+            away = math.hypot(across[spot].mean() - side * 1.15, down[spot].mean() + 1.05)
+            if not 0.15 < stats[i, 4] / apart**2 < 0.75 or away > 0.6:
+                continue
+            solid = stats[i, 4] / cv2.contourArea(cv2.convexHull(np.argwhere(spot)[:, ::-1].astype("i4")))
+            if solid - away / 2 > best + 0.03:
+                best, found = solid - away / 2, spot.astype("u1")
+    return found
+
+
+def nose(fur, across, down):
+    dark = ((fur < 0.4) & (np.hypot(across, down - 0.7) < 0.4)).astype("u1")
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(dark)
+    if count < 2:
+        return [0, 65]
+    spot = labels == 1 + int(np.argmax(stats[1:, 4]))
+    return [round(float(axis[spot].mean()) * APART) for axis in (across, down)]
+
+
+def face(light, alpha, given):
+    """Its head, ears and eye patches as flat shapes, and where they lie on the picture; or what is wrong with it."""
     # On a face in shade the patches run into the nose and the body until only the darkest fur counts.
     masks = next((found for darkness in (0.44, 0.36, 0.28, 0.2) if (found := patches(light, alpha, given, darkness))), None)
     if masks is None:
@@ -71,22 +120,55 @@ def eyes(light, alpha, given):
     small, big = sorted(int(mask.sum()) for mask in masks)
     if small < FRONT * big:
         return "seen from the side"
-    rings = [outline(mask) for mask in masks]
-    left, right = (ring.mean(0) for ring in rings)
+    h, w = light.shape
+    left, right = (np.argwhere(mask).mean(0)[::-1] for mask in masks)
     middle, apart = (left + right) / 2, math.dist(left, right)
     turn = math.atan2(right[1] - left[1], right[0] - left[0])
     level = np.array([[math.cos(turn), math.sin(turn)], [-math.sin(turn), math.cos(turn)]])
-    path = ""
-    for ring in rings:
-        p = (ring - middle) @ level.T * APART / apart + [100, 60]
-        n = len(p)
-        path += "M%.1f %.1f" % tuple(p[0])
-        for i in range(n):
-            before, a, b, after = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
-            path += "C%.1f %.1f %.1f %.1f %.1f %.1f" % (*(a + (b - before) / 6), *(b - (after - a) / 6), *b)
-        path += "Z"
-    h, w = light.shape
-    return dict(path=path, x=round(middle[0] / w, 4), y=round(middle[1] / h, 4), apart=round(apart / h, 4), turn=round(math.degrees(turn), 1))
+    y, x = np.mgrid[:h, :w]
+    across, down = ((x - middle[0]) * level[i, 0] + (y - middle[1]) * level[i, 1] for i in (0, 1))
+    across, down = across / apart, down / apart
+    fur = cv2.GaussianBlur((light * alpha).astype("f4"), (0, 0), w / 200)
+    ears = [ear(fur, alpha, side, across, down, apart) for side in (-1, 1)]
+    if any(found is None for found in ears):
+        return "its two ears do not stand apart"
+
+    def path(shapes, waves_kept):
+        drawn = ""
+        for shape in shapes:
+            p = ((outline(shape, waves_kept) - middle) @ level.T * APART / apart).round(1)
+            n = len(p)
+            drawn += "M%.1f %.1f" % tuple(p[0])
+            for i in range(n):
+                before, a, b, after = p[i - 1], p[i], p[(i + 1) % n], p[(i + 2) % n]
+                drawn += "C%.1f %.1f %.1f %.1f %.1f %.1f" % (*(a + (b - before) / 6), *(b - (after - a) / 6), *b)
+            drawn += "Z"
+        return re.sub(r"\.0\b", "", drawn)
+
+    return dict(
+        head=path([head((fur > 0.42) & (alpha > 0.5), masks, ears, across, down, apart)], 3),
+        ears=path(ears, 4),
+        eyes=path(masks, 4),
+        nose=nose(fur, across, down),
+        x=round(middle[0] / w, 4),
+        y=round(middle[1] / h, 4),
+        apart=round(apart / h, 4),
+        turn=round(math.degrees(turn), 1),
+    )
+
+
+def points(path):
+    return np.array([[float(x), float(y)] for x, y in re.findall(r"(-?[\d.]+) (-?[\d.]+)(?=[CZ])", path)])
+
+
+def difference(a, b):
+    """How far the ears, the head and the eyes of two drawn faces lie apart, taken together."""
+    total = 0
+    for part, weight in (("ears", 1), ("head", 1), ("eyes", 2)):
+        p, q = points(a[part]), points(b[part])
+        apart = np.hypot(*(p[:, None] - q[None]).transpose(2, 0, 1))
+        total += weight * (apart.min(0).mean() + apart.min(1).mean()) / 2
+    return total
 
 
 def panda(job):
@@ -113,7 +195,7 @@ def panda(job):
         made = Image.merge("LA", bands).convert("RGBA").resize((round(w * height / h), height), Image.LANCZOS)
         made.save(OUT / name, quality=84, method=5)
     spots = given and [(x * frame - left, y * frame - top) for x, y in given]
-    return slug, w / h, h / frame / FULL, eyes(light, alpha, spots)
+    return slug, w / h, h / frame / FULL, face(light, alpha, spots)
 
 
 def main():
@@ -125,25 +207,29 @@ def main():
     with ProcessPoolExecutor(6) as pool:
         made = list(pool.map(panda, [(path, path.stem, given.get(path.stem)) for path in sorted(source.glob("*.png"))]))
     entries = []
+    faces = {slug: found for slug, _, _, found in made if not isinstance(found, str)}
     for slug, shape, tall, found in made:
         if isinstance(found, str):
             print(f"left out {slug}: {found}")
             for file in OUT.glob(f"{slug}*.webp"):
                 file.unlink()
             continue
+        alike = [other for other, its in faces.items() if other != slug and difference(found, its) < ALIKE]
+        if alike:
+            print(f"{slug} looks like {', '.join(alike)}")
         entries.append(
             f'  "{slug}": {{ large: require("../../../assets/pandas/{slug}.webp"), small: require("../../../assets/pandas/{slug}-small.webp"), '
-            f'shape: {shape:.3f}, tall: {tall:.3f}, eyes: {json.dumps(found)} }},'
+            f'shape: {shape:.3f}, tall: {tall:.3f}, alike: {json.dumps(alike)}, face: {json.dumps(found)} }},'
         )
     (ROOT / "src/features/portraits/pictures.ts").write_text(
         "// Generated by scripts/panda-pictures.py. Do not edit.\n"
-        "export interface Eyes {\n"
-        f"  /** Both patches, level, {APART} apart around the middle of a field of 200 by 120. */\n  path: string;\n"
-        "  /** The middle between them, as parts of the picture's width and height. */\n  x: number;\n  y: number;\n"
+        f"/** Its own face in flat shapes: level, the eyes {APART} apart around 0, 0. */\n"
+        "export interface Face {\n  head: string;\n  ears: string;\n  eyes: string;\n  /** The middle of its nose. */\n  nose: readonly [number, number];\n"
+        "  /** The middle between the eyes, as parts of the picture's width and height. */\n  x: number;\n  y: number;\n"
         "  /** How far apart they are, as a part of the picture's height. */\n  apart: number;\n"
         "  /** How far the head leans, in degrees. */\n  turn: number;\n}\n\n"
         "export interface Picture {\n  large: number;\n  small: number;\n  /** Width by height. */\n  shape: number;\n"
-        "  /** Its height beside a usual panda's. */\n  tall: number;\n  eyes: Eyes;\n}\n\n"
+        "  /** Its height beside a usual panda's. */\n  tall: number;\n  /** Pandas whose drawn face can hardly be told from this one. */\n  alike: readonly string[];\n  face: Face;\n}\n\n"
         "export const PICTURES: Readonly<Record<string, Picture>> = {\n" + "\n".join(entries) + "\n};\n",
         encoding="utf-8",
         newline="\n",

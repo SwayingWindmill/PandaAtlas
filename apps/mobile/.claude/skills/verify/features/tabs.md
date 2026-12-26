@@ -7,7 +7,7 @@
 - `choose` shows `先挑一只熊猫` on `/` until one is chosen; `/choose` does the same from `我的`.
 - `home` has the panda under its name, what time it is there, days lived and days to its birthday, today's three faces, its family, and `今天看点什么`.
 - `pandas` sorts by age (`按年纪`) or home (`按住处`), or keeps to the known (`认识的`) or followed (`关注的`). `/search` finds by name, pinyin or place.
-- `faces` asks for three faces a day, the same for every fan. Until a panda is known the four choices show whole faces, afterwards only names. A wrong choice shows its own eye patches and can not be pressed again.
+- `faces` asks for three faces a day, the same for every fan. Until a panda is known the four choices show whole faces, afterwards only names. A wrong choice shows its own drawn face and can not be pressed again.
 - `places` lists the homes, with their clock, `看直播` where there is a stream, and `怎么去`.
 - `me` counts pandas known, pandas met and places been to, and shows every face the fan has learned.
 
@@ -21,5 +21,5 @@
 
 ## Gotchas
 
-- The panda comes out of its eyes for two seconds on a cold start, after choosing, and after a right answer. What stands under it appears after that.
+- The panda comes out of its drawn face for two seconds on a cold start, after choosing, and after a right answer. What stands under it appears after that.
 - Day and night follow the sun over the fan's panda. Compare screenshots taken at the same `Date`.

@@ -29,4 +29,13 @@ describe("the faces of a day", () => {
     expect(places).not.toContain(-1);
     expect(new Set(places).size).toBeGreaterThan(2);
   });
+
+  it("never stand beside one that has nearly the same face", () => {
+    const alike = ["p1", "p2", "p3", "p4"];
+    for (let day = 0; day < 30; day++) {
+      const options = optionsFor(pandas[0]!, pandas, `${day}`, alike);
+      expect(options).toHaveLength(4);
+      expect(options.filter(({ slug }) => alike.includes(slug))).toEqual([]);
+    }
+  });
 });

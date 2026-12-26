@@ -25,8 +25,8 @@ export function facesOf(day: string, round: number, pandas: readonly Panda[]): P
   return Array.from({ length: Math.min(ROUND, all.length) }, (_, index) => all[(round * ROUND + index) % all.length]!);
 }
 
-/** Who it could be: the panda itself among others. */
-export function optionsFor(answer: Panda, pandas: readonly Panda[], seed: string): Panda[] {
-  const others = shuffled(pandas.filter((panda) => panda.id !== answer.id), seed + answer.id).slice(0, OPTIONS - 1);
+/** Who it could be: the panda itself among others, none of which has nearly its face. */
+export function optionsFor(answer: Panda, pandas: readonly Panda[], seed: string, alike: readonly string[] = []): Panda[] {
+  const others = shuffled(pandas.filter((panda) => panda.id !== answer.id && !alike.includes(panda.slug)), seed + answer.id).slice(0, OPTIONS - 1);
   return shuffled([answer, ...others], answer.id + seed);
 }

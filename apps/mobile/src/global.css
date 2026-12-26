@@ -39,9 +39,7 @@
       --color-ink: #10170f;
       --color-soft: #3f4f39;
       --color-line: #abc487;
-      --color-stage: #10170f;
-      --color-on-stage: #fbfdf7;
-      --color-soft-on-stage: #a5b39d;
+      --color-stage: #a6c874;
     }
     @variant dark {
       --color-page: #14211a;
@@ -49,9 +47,7 @@
       --color-ink: #eff5e9;
       --color-soft: #a3b8a6;
       --color-line: #33493c;
-      --color-stage: #080e0a;
-      --color-on-stage: #eff5e9;
-      --color-soft-on-stage: #93a797;
+      --color-stage: #2f4b37;
     }
   }
 }

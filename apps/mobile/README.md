@@ -25,7 +25,8 @@ policy (`apps/web/features/legal/documents.ts`) and turn off IP storage in the S
 Five tabs (`src/app/(tabs)/`, bar in `src/components/tab-bar.tsx`): home, pandas, faces, places, me. Everything else opens over them.
 
 Every panda is painted in one pose. `apps/mobile/scripts/panda-pictures.py` turns the cutouts into `assets/pandas/` and traces each
-panda's eye patches into `src/features/portraits/pictures.ts`; do not edit either by hand. It refuses a face seen from the side.
+panda's ears, head and eye patches into `src/features/portraits/pictures.ts`; do not edit either by hand. It refuses a face seen from the side, and lists faces too
+alike to stand in one question.
 `src/features/roster/roster.ts` is who lives where, and most pages start from it.
 
 Pages use `src/components/page.tsx`, styled with Tailwind class names through [Uniwind](https://docs.uniwind.dev/). Type sizes live

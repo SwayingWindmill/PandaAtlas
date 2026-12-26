@@ -63,7 +63,7 @@ export default function SettingsScreen() {
       <Part title="关于吱熊猫">
         <Text className="pb-3">
           {stats ? `这里有 ${stats.pandas.toLocaleString("zh-CN")} 只大熊猫的资料，来自 ${stats.sources.toLocaleString("zh-CN")} 处公开记录。` : ""}
-          每只熊猫的故事后面都写着出处，照片下面写着是谁拍的。坐着的那些熊猫和它们的眼圈，是电脑照着真照片画的。
+          每只熊猫的故事后面都写着出处，照片下面写着是谁拍的。坐着的那些熊猫和画出来的脸，是电脑照着真照片画的。
         </Text>
         <Words
           label="写信给我们"

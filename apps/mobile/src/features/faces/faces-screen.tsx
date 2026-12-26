@@ -13,9 +13,10 @@ import { Words } from "@/components/words";
 import { FACE, PALETTE } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { useNow } from "@/features/my-panda/store";
-import { EyeFace } from "@/features/portraits/eye-face";
+import { DrawnFace } from "@/features/portraits/drawn-face";
 import { AfterReveal, Hero, PAGE_WIDTH } from "@/features/portraits/hero";
 import { PandaHead } from "@/features/portraits/panda-picture";
+import { PICTURES } from "@/features/portraits/pictures";
 import { Shelf } from "@/features/portraits/shelf";
 import { type Panda, ageOf, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
@@ -25,8 +26,7 @@ import { rememberFace, useKnownFaces } from "./known";
 import { ROUND, facesOf, optionsFor } from "./round";
 import { countFace, useFoundToday } from "./today";
 
-
-/** One that it could be. After a wrong guess it shows its own eyes, to be held against those above. */
+/** One that it could be. After a wrong guess it shows its own face, to be held against the one above. */
 function Option({ panda, met, head, wrong, onPress }: { panda: Panda; met: boolean; head: number; wrong: boolean; onPress: () => void }) {
   const still = useReducedMotion();
   const shake = useSharedValue(0);
@@ -40,14 +40,14 @@ function Option({ panda, met, head, wrong, onPress }: { panda: Panda; met: boole
       <Pressable role="button" accessibilityLabel={wrong ? `不是${panda.name}` : panda.name} disabled={wrong} onPress={press} className="items-center gap-1.5 p-2 active:opacity-70">
         {met ? (
           <View className="h-15 w-full items-center justify-center rounded-pill" style={{ backgroundColor: wrong ? "transparent" : FACE.fur }}>
-            {wrong ? <EyeFace slug={panda.slug} width={64} /> : <Text variant="headline" style={{ color: FACE.patch }}>{panda.name}</Text>}
+            {wrong ? <DrawnFace slug={panda.slug} width={64} /> : <Text variant="headline" style={{ color: FACE.patch }}>{panda.name}</Text>}
           </View>
         ) : (
           <View className="items-center justify-center" style={{ height: head }}>
-            {wrong ? <EyeFace slug={panda.slug} width={head} /> : <PandaHead slug={panda.slug} size={head} />}
+            {wrong ? <DrawnFace slug={panda.slug} width={head} /> : <PandaHead slug={panda.slug} size={head} />}
           </View>
         )}
-        {met && !wrong ? null : <Text className={wrong ? "text-soft-on-stage" : "font-strong text-on-stage"}>{wrong ? `这是${panda.name}` : panda.name}</Text>}
+        {met && !wrong ? null : <Text className={wrong ? "text-soft" : "font-strong text-ink"}>{wrong ? `这是${panda.name}` : panda.name}</Text>}
       </Pressable>
     </Animated.View>
   );
@@ -60,11 +60,11 @@ function Question({ answer, pandas, seed, met, onRight }: { answer: Panda; panda
   const face = Math.min(width * (met ? 0.84 : 0.7), window.height * 0.36, 360);
   const head = Math.max(76, Math.min(124, window.height * 0.145));
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
-  const [options] = useState(() => optionsFor(answer, pandas, seed));
+  const [options] = useState(() => optionsFor(answer, pandas, seed, PICTURES[answer.slug]?.alike));
   return (
     <>
-      <View className="items-center py-6" accessible accessibilityLabel="一张只有眼圈的脸">
-        <EyeFace slug={answer.slug} width={face} />
+      <View className="items-center py-6" accessible accessibilityLabel="画出来的一张熊猫脸">
+        <DrawnFace slug={answer.slug} width={face} />
       </View>
       <View className="flex-row flex-wrap px-3">
         {options.map((panda) => (
@@ -91,7 +91,7 @@ function Found({ panda, known, last, onNext }: { panda: Panda; known: number; la
   const facts = [ageOf(panda, now), panda.home ? `住在${panda.home.name}` : null].filter(Boolean).join("，");
   return (
     <View accessibilityLiveRegion="polite">
-      <Hero slug={panda.slug} name={panda.name} fromEyes />
+      <Hero slug={panda.slug} name={panda.name} fromFace />
       <AfterReveal plays>
         <Band className="px-gutter pb-5">
           <Text className="font-strong">{`猜对了，你认识 ${known} 只了`}</Text>
@@ -132,7 +132,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
   const round = Math.floor((phase === "finished" ? at - 1 : at) / ROUND);
   const faces = facesOf(day, round, pandas);
   const answer = faces[at % ROUND]!;
-  // The room lights up as the view draws back from the eyes.
+  // The room lights up as the view draws back from the face.
   const light = useSharedValue(phase === "ask" ? 0 : 1);
   const room = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(light.get(), [0, 1], [stage, page]) }));
 
@@ -156,13 +156,13 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
 
   return (
     <Animated.View style={[{ flex: 1 }, room]}>
-      <StatusBar style={phase === "ask" || page === PALETTE.dark.page ? "light" : "dark"} />
+      <StatusBar style={page === PALETTE.dark.page ? "light" : "dark"} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ width: "100%", maxWidth: PAGE_WIDTH, alignSelf: "center", paddingTop: insets.top + 12, paddingBottom: 28 }}>
         {phase === "ask" ? (
           <>
             <View className="px-gutter">
-              <Text variant="display" accessibilityRole="header" className="text-on-stage">这是谁？</Text>
-              <Text className="text-soft-on-stage">{`第 ${(at % ROUND) + 1} 只，一共 ${ROUND} 只`}</Text>
+              <Text variant="display" accessibilityRole="header" className="text-ink">这是谁？</Text>
+              <Text className="text-soft">{`第 ${(at % ROUND) + 1} 只，一共 ${ROUND} 只`}</Text>
             </View>
             <Question key={`${at}`} answer={answer} pandas={pandas} seed={`${day}-${at}`} met={known.includes(answer.id)} onRight={right} />
           </>
@@ -177,7 +177,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
   );
 }
 
-/** Three faces a day with nothing on them but their eye patches. */
+/** Three drawn faces a day, to be told by their ears, their heads and their eyes. */
 export function FacesScreen() {
   const found = useFoundToday();
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
