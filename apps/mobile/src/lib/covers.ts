@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
@@ -156,7 +156,6 @@ export function freeCoversQueryOptions(pandaIds: readonly string[]) {
     },
     staleTime: COVER_STALE_TIME,
     networkMode: "always",
-    placeholderData: keepPreviousData,
   });
 }
 
