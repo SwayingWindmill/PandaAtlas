@@ -26,7 +26,7 @@ function Form({ target }: { target: CorrectionTarget }) {
     if (draftProblem(draft)) return;
     setStatus("sending");
     try {
-      await submitCorrection(buildSubmission(draft, target, localToday()));
+      await submitCorrection(buildSubmission(draft, target, localToday(new Date())));
       setStatus("sent");
     } catch {
       setStatus("failed");

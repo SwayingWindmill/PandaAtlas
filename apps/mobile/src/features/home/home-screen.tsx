@@ -77,7 +77,7 @@ function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: P
       {mine ? null : <Choose pandas={pictured} />}
       <AfterReveal plays={fromFace}>
         {mine && !hasPicture(mine) ? <CoverOf panda={mine} /> : null}
-        <FacesBand faces={facesOf(localToday(), 0, pictured)} />
+        <FacesBand faces={facesOf(localToday(now), 0, pictured)} />
         {mine ? <View className="pt-3"><Actions items={actionsFor(mine)} /></View> : null}
         {mine ? <FamilyOf panda={mine} /> : null}
         <Today roster={roster} now={now} />

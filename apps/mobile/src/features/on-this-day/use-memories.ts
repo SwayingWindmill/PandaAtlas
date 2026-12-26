@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
-import { localToday } from "@/features/engagement/seen";
+import { useToday } from "@/features/my-panda/store";
 import { useSession } from "@/features/session/session";
 import type { Evidence } from "./life-event";
 import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
@@ -31,7 +31,7 @@ export function useMemories(days?: (today: string) => string[], key = "today"): 
   const signedIn = state.status === "signedIn";
   const waiting = state.status === "loading";
   const accountId = state.status === "signedIn" ? state.accountId : null;
-  const today = localToday();
+  const today = useToday();
   const requestedDays = days ? days(today) : [today];
 
   const queryKey =

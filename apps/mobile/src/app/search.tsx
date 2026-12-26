@@ -8,8 +8,8 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
-import { localToday } from "@/features/engagement/seen";
 import { shuffled } from "@/features/faces/round";
+import { useToday } from "@/features/my-panda/store";
 import { aboutOf, pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { PandaHead } from "@/features/portraits/panda-picture";
 import { Shelf } from "@/features/portraits/shelf";
@@ -19,11 +19,12 @@ const SHOWN = 20;
 const OFFERED = 6;
 
 export default function SearchScreen() {
+  const today = useToday();
   const [query, setQuery] = useState("");
   const { data: pandas, isError, refetch } = useQuery(pandaIndexQueryOptions());
   const found = pandas && query.trim() ? searchPandas(pandas, query).slice(0, SHOWN) : [];
   // Others every day, for who has no name in mind.
-  const offered = pandas && !query.trim() ? shuffled(pandas.filter((panda) => panda.alive && hasPicture(panda)), localToday()).slice(0, OFFERED) : [];
+  const offered = pandas && !query.trim() ? shuffled(pandas.filter((panda) => panda.alive && hasPicture(panda)), today).slice(0, OFFERED) : [];
   return (
     <Page alone title="找熊猫" keyboardShouldPersistTaps="handled">
       <TextField autoFocus autoCorrect={false} returnKeyType="search" value={query} onChangeText={setQuery} placeholder="叫什么名字，或者住在哪" accessibilityLabel="名字或住的地方" />

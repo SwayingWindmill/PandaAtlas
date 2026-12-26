@@ -11,8 +11,7 @@ import { SHEET_OVER, Scene, Sheet } from "@/components/scene";
 import { Text } from "@/components/ui/text";
 import { Title, Words } from "@/components/words";
 import { FACE, LIFT, PALETTE } from "@/design/colors";
-import { localToday } from "@/features/engagement/seen";
-import { useNow } from "@/features/my-panda/store";
+import { useNow, useToday } from "@/features/my-panda/store";
 import { DrawnFace } from "@/features/portraits/drawn-face";
 import { AfterReveal, HERO_FLOOR, Hero, PAGE_WIDTH } from "@/features/portraits/hero";
 import { PandaHead } from "@/features/portraits/panda-picture";
@@ -186,7 +185,7 @@ function Game({ pandas, day, foundToday }: { pandas: readonly Panda[]; day: stri
 
 /** Three drawn faces a day, to be told by their ears, their heads and their eyes. */
 export function FacesScreen() {
-  const day = localToday(useNow());
+  const day = useToday();
   const found = useFoundToday();
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const pictured = roster?.filter(hasPicture) ?? [];

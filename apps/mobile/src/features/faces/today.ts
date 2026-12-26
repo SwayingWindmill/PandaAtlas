@@ -1,4 +1,4 @@
-import { localToday } from "@/features/engagement/seen";
+import { useToday } from "@/features/my-panda/store";
 import { createStoredPref } from "@/lib/stored-pref";
 
 interface Done {
@@ -23,8 +23,9 @@ const pref = createStoredPref<Done>({
 
 /** How many of today's faces this fan has found; null until it is read. */
 export function useFoundToday(): number | null {
+  const today = useToday();
   const done = pref.useValue();
-  return done && (done.day === localToday() ? done.found : 0);
+  return done && (done.day === today ? done.found : 0);
 }
 
 /** `day` is the one whose face it was: midnight may have passed since. */

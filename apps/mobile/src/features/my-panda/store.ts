@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { localToday } from "@/features/engagement/seen";
 import { createStoredPref } from "@/lib/stored-pref";
 
 import { type MyPanda, parseMyPanda } from "./my-panda";
@@ -26,3 +27,6 @@ export function useNow(): Date {
   }, []);
   return new Date(minute * 60_000);
 }
+
+/** The day on this phone. A screen that asks the clock itself keeps its first answer: the React Compiler caches it, and tabs stay open for days. */
+export const useToday = (): string => localToday(useNow());

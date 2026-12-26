@@ -5,7 +5,8 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
-import { localToday, shortDay } from "@/features/engagement/seen";
+import { shortDay } from "@/features/engagement/seen";
+import { useToday } from "@/features/my-panda/store";
 import { PandaHead } from "@/features/portraits/panda-picture";
 import type { Evidence } from "@/features/on-this-day/life-event";
 import { type Memory, visibleMemories } from "@/features/on-this-day/on-this-day";
@@ -14,7 +15,7 @@ import { useMemories } from "@/features/on-this-day/use-memories";
 import { hasPicture } from "@/features/roster/roster";
 
 function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
-  const text = sentenceOn(memory, day, localToday());
+  const text = sentenceOn(memory, day, useToday());
   const { kind, slug, name } = memory.subject;
   return (
     <Pressable

@@ -9,8 +9,9 @@ import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
 import { Choices, Note, Words } from "@/components/words";
-import { localToday, shortDay } from "@/features/engagement/seen";
+import { shortDay } from "@/features/engagement/seen";
 import { type InstitutionDetail, institutionQueryOptions } from "@/features/institutions/institutions";
+import { useToday } from "@/features/my-panda/store";
 import { Shelf } from "@/features/portraits/shelf";
 import { shortPlace } from "@/features/roster/places";
 import { hasPicture } from "@/features/roster/roster";
@@ -29,7 +30,7 @@ function busiest({ facilities, residents }: InstitutionDetail): string {
 }
 
 function Outing({ place }: { place: InstitutionDetail }) {
-  const today = localToday();
+  const today = useToday();
   const { state } = useSession();
   const { keep } = useVisitKeeper();
   const [facilityId, setFacilityId] = useState(() => busiest(place));

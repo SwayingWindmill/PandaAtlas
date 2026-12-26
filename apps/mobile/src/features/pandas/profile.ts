@@ -131,7 +131,7 @@ export async function loadProfile(slug: string): Promise<Profile> {
     ...profile,
     photos: photosOf(detail.media, detail.evidence),
     memories: memoriesOn({
-      today: localToday(),
+      today: localToday(new Date()),
       pandas: [
         { id: profile.id, slug: profile.slug, name: profile.name, birthDate: profile.birthDoubt ? null : profile.birthDate, deceased: profile.status === "deceased" },
       ],
