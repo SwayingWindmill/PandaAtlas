@@ -76,7 +76,15 @@ export function CloseUp({ shot, width, height, close, at = 0.5, onGone }: { shot
 }
 
 /** A panda's face in a round window, with a pink ring around it where it is the one that counts. */
-export function Round({ panda, size, ring = 0, close = 0.78, asleep = false }: { panda: Shown; size: number; ring?: number; close?: number; asleep?: boolean }) {
+export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, secret = false }: {
+  panda: Shown;
+  size: number;
+  ring?: number;
+  close?: number;
+  asleep?: boolean;
+  /** Who it is has still to be guessed. */
+  secret?: boolean;
+}) {
   const shot = useClosest(panda);
   const [gone, setGone] = useState(false);
   const { ground } = useColors();
@@ -84,7 +92,7 @@ export function Round({ panda, size, ring = 0, close = 0.78, asleep = false }: {
   return (
     <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, padding: ring, backgroundImage: ring ? PINK.ring : undefined, boxShadow: size > 60 ? LIFT.photo : undefined }}>
       <View style={{ width: inner, height: inner, borderRadius: inner / 2, overflow: "hidden", backgroundColor: ground, opacity: asleep ? 0.6 : 1 }}>
-        {shot === null || gone ? <Letter name={panda.name} size={inner * 0.42} /> : shot ? <CloseUp shot={shot} width={inner} height={inner} close={close} onGone={() => setGone(true)} /> : null}
+        {shot === null || gone ? secret ? <View style={StyleSheet.absoluteFill} className="items-center justify-center"><Text className="text-soft">照片没读出来</Text></View> : <Letter name={panda.name} size={inner * 0.42} /> : shot ? <CloseUp shot={shot} width={inner} height={inner} close={close} onGone={() => setGone(true)} /> : null}
       </View>
     </View>
   );

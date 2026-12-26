@@ -21,7 +21,7 @@ export function Choose({ pandas, onChosen }: { pandas: readonly Panda[]; onChose
   return (
     <View>
       <Text variant="heading" accessibilityRole="header">先挑一只熊猫</Text>
-      <Text className="pt-2 pb-7 text-soft">以后每次打开，它都在首页等你。</Text>
+      <Text className="pt-2 pb-7 text-soft">以后每次打开，先看到的就是它。</Text>
       <View className="flex-row flex-wrap gap-y-6">
         {(all ? sorted : sorted.slice(0, FIRST)).map((panda) => {
           const age = ageOf(panda, now) ?? "生年不详";

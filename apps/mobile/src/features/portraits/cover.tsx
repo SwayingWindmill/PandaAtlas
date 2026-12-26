@@ -89,6 +89,12 @@ export function PhotoCover({ panda, lift = 40, minHeight, children }: {
   );
 }
 
+/** The layered photo of a panda, where it has one and the screen is not too wide for it. */
+export function useHero(slug: string): HeroPhoto | undefined {
+  const { width } = useWindowDimensions();
+  return width <= PAGE_WIDTH ? HEROES[slug] : undefined;
+}
+
 /** The top of a panda's page: its photo, its name, and what stands under that. */
 export function PandaCover({ panda, whole = false, children }: {
   panda: Shown;
@@ -98,7 +104,7 @@ export function PandaCover({ panda, whole = false, children }: {
 }) {
   const { width, height } = useWindowDimensions();
   const minHeight = whole ? height : undefined;
-  const hero = width <= PAGE_WIDTH ? HEROES[panda.slug] : undefined;
+  const hero = useHero(panda.slug);
   const onLayout = useGround(hero?.ground, true);
   if (!hero) {
     const size = Math.max(SMALLEST, nameSize(panda.name, Math.min(width, PAGE_WIDTH) - 48, 86));

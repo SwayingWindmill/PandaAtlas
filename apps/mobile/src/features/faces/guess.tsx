@@ -7,6 +7,7 @@ import { LIFT, ROOM } from "@/design/colors";
 import { Round } from "@/features/portraits/panda-photo";
 import type { Panda } from "@/features/roster/roster";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 import { rememberFace } from "./known";
 import { countFace } from "./today";
@@ -26,12 +27,12 @@ function Name({ panda, wrong, across, onPress }: { panda: Panda; wrong: boolean;
         accessibilityLabel={wrong ? `不是${panda.name}` : panda.name}
         disabled={wrong}
         onPress={press}
-        className="flex-row items-center justify-center gap-2 rounded-pill px-2 active:opacity-80"
+        className={cn("flex-row items-center justify-center rounded-pill active:opacity-80", across === 3 ? "gap-1 px-1" : "gap-2 px-2")}
         style={wrong ? { height: 60, backgroundColor: ROOM.quiet } : { height: 60, backgroundColor: ROOM.white, backgroundImage: ROOM.button, boxShadow: LIFT.button }}
       >
         {/* After a wrong guess it shows its own face, to be held against the one above. */}
-        {wrong ? <Animated.View entering={ZoomIn.duration(220)}><Round panda={panda} size={46} /></Animated.View> : null}
-        <Text variant="headline" role="none" numberOfLines={1} className="shrink font-display" style={{ color: wrong ? ROOM.soft : ROOM.ink }}>{panda.name}</Text>
+        {wrong ? <Animated.View entering={ZoomIn.duration(220)}><Round panda={panda} size={across === 3 ? 34 : 46} /></Animated.View> : null}
+        <Text variant={wrong && across === 3 ? "footnote" : "headline"} role="none" numberOfLines={1} className="shrink font-display" style={{ color: wrong ? ROOM.soft : ROOM.ink }}>{panda.name}</Text>
       </Pressable>
     </Animated.View>
   );

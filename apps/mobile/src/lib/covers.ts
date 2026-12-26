@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { queryOptions } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
@@ -136,6 +136,20 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
 
   if (toPersist.size > 0) await saveOfflineCovers(toPersist);
   return covers;
+}
+
+/** Those of these pandas whose cover may be put before a fan who did not ask for it: not the photos from Pandapia, whose licence is not settled (#961). */
+export function freeCoversQueryOptions(pandaIds: readonly string[]) {
+  return queryOptions({
+    queryKey: ["public", "panda-covers-free", pandaIds],
+    queryFn: async () => {
+      await loadPandaCovers(pandaIds);
+      return pandaIds.filter((id) => !/pandapia/i.test(queryClient.getQueryData<string | null>(coverCreditQueryKey(id)) ?? ""));
+    },
+    staleTime: COVER_STALE_TIME,
+    networkMode: "always",
+    placeholderData: keepPreviousData,
+  });
 }
 
 let asking: { ids: Set<string>; answer: Promise<Map<string, string | null>> } | null = null;

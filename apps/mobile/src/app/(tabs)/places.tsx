@@ -10,7 +10,7 @@ import { TabsRow } from "@/components/tabs-row";
 import { Text } from "@/components/ui/text";
 import { ON_PHOTO } from "@/design/colors";
 import { useNow } from "@/features/my-panda/store";
-import { PhotoFrame, Round } from "@/features/portraits/panda-photo";
+import { PhotoCredit, PhotoFrame, Round } from "@/features/portraits/panda-photo";
 import { Near, stepsDown } from "@/features/portraits/photo-wall";
 import { clockLine } from "@/features/roster/places";
 import { type HomeGroup, type Panda, byAge, byHome, hasFace, rosterQueryOptions } from "@/features/roster/roster";
@@ -33,8 +33,9 @@ const SEEN = 4;
 const TALL = 420;
 
 function Place({ group: { home, pandas }, now }: { group: HomeGroup; now: Date }) {
-  // Those one can see come first; the one on the photo is not shown again.
-  const [face, ...others] = byAge(pandas).sort((a, b) => Number(hasFace(b)) - Number(hasFace(a)));
+  // Photos fit to be shown large come first, then those one can see; the one on the photo is not shown again.
+  const fit = (panda: Panda) => 2 * Number(panda.hasFullBleedCover) + Number(hasFace(panda));
+  const [face, ...others] = byAge(pandas).sort((a, b) => fit(b) - fit(a));
   if (!face) return null;
   // Every home in China has the same clock, which stands once at the top.
   const line = [home.abroad && home.timeZone ? clockLine(now.getTime(), home.timeZone) : null, `${pandas.length} 只熊猫`].filter(Boolean).join("，");
@@ -51,6 +52,7 @@ function Place({ group: { home, pandas }, now }: { group: HomeGroup; now: Date }
           <View className="px-5 pb-4.5">
             <Text variant="title" role="none" numberOfLines={2} style={{ color: ON_PHOTO.ink }}>{home.name}</Text>
             <Text variant="footnote" className="tabular-nums" style={{ color: ON_PHOTO.ink, opacity: 0.9 }}>{line}</Text>
+            <PhotoCredit panda={face} cover />
           </View>
         </PhotoFrame>
       </Pressable>

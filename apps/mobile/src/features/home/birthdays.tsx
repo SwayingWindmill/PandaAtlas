@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { fullDate, localDay } from "@zhipanda/my-panda";
 import { router } from "expo-router";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
@@ -10,6 +11,7 @@ import { GUTTER } from "@/design/tokens";
 import { PAGE_WIDTH } from "@/features/portraits/cover";
 import { Round } from "@/features/portraits/panda-photo";
 import { type Panda, comingBirthdays } from "@/features/roster/roster";
+import { freeCoversQueryOptions } from "@/lib/covers";
 
 const SHOWN = 8;
 const BOX = 300;
@@ -55,7 +57,9 @@ const inDays = (left: number) => (left === 0 ? "今天" : left === 1 ? "明天" 
 
 /** Whose birthday comes next, and when in the year pandas are born. */
 export function Birthdays({ roster, now }: { roster: readonly Panda[]; now: Date }) {
-  const coming = comingBirthdays(roster, now).slice(0, SHOWN);
+  const next = comingBirthdays(roster, now).slice(0, 4 * SHOWN);
+  const { data: free } = useQuery(freeCoversQueryOptions(next.map(({ panda }) => panda.id)));
+  const coming = next.filter(({ panda }) => free?.includes(panda.id)).slice(0, SHOWN);
   const first = coming[0];
   if (!first) return null;
   const { panda, age, left } = first;
@@ -66,17 +70,17 @@ export function Birthdays({ roster, now }: { roster: readonly Panda[]; now: Date
         {`${left === 0 ? "就在今天" : left === 1 ? "明天" : `再过 ${left} 天`}，\n${panda.name}满 ${age} 岁`}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingVertical: 24, gap: 18 }}>
-        {coming.map((next) => (
+        {coming.map((one) => (
           <Pressable
-            key={next.panda.id}
+            key={one.panda.id}
             role="link"
-            accessibilityLabel={`${next.panda.name}，${inDays(next.left)}满 ${next.age} 岁`}
-            onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: next.panda.slug } })}
+            accessibilityLabel={`${one.panda.name}，${inDays(one.left)}满 ${one.age} 岁`}
+            onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: one.panda.slug } })}
             className="w-23 items-center active:opacity-70"
           >
-            <Round panda={next.panda} size={88} />
-            <Text className="pt-2 font-display" numberOfLines={1} style={INK}>{next.panda.name}</Text>
-            <Text variant="label" className="tabular-nums" style={INK}>{inDays(next.left)}</Text>
+            <Round panda={one.panda} size={88} />
+            <Text className="pt-2 font-display" numberOfLines={1} style={INK}>{one.panda.name}</Text>
+            <Text variant="label" className="tabular-nums" style={INK}>{inDays(one.left)}</Text>
           </Pressable>
         ))}
       </ScrollView>

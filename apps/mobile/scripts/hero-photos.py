@@ -2,7 +2,7 @@
 
 Each photo is laid out so that the top of the head is at the same height in all of them. Where it does not reach far
 enough up, the wall behind goes on, out of focus; where that wall is too light for a white name, it is made darker. The
-panda itself is only cut out, never changed.
+panda itself is not redrawn: the photo as a whole is resized, and sharpened where it was small.
 
   python hero-photos.py <originals> <model.onnx> [slug ...]
 
@@ -21,42 +21,42 @@ import onnxruntime as ort
 from PIL import Image
 
 WIDTH, HEIGHT, CROWN, FRONT = 1170, 1740, 690, 960
-COMMONS = "，Wikimedia Commons"
 
 # slug: file, middle of the face across, top of the head down, half the width of the head (parts of the photo's width,
-# height, width), half the width it gets here, and who took it where that is not the panda's cover photo.
+# height, width), half the width it gets here, and who took it: with the licence, and that it was changed, where that is
+# asked for.
 PHOTOS = {
-    "bao-bao": ("hio/0.jpg", 0.57, 0.2, 0.3, 0.378, "Amaury Laporte" + COMMONS),
+    "bao-bao": ("hio/0.jpg", 0.57, 0.2, 0.3, 0.378, "Amaury Laporte，Wikimedia Commons，CC BY 2.0，背景改过"),
     "bao-li": ("gal3/e187c2602bf588ab2f42d09a4d29079cee943930457fa23e452943a649d9351f.webp", 0.7, 0.125, 0.172, 0.378, "Smithsonian's National Zoo and Conservation Biology Institute"),
-    "bei-bei": ("hio/154.jpg", 0.485, 0.17, 0.19, 0.378, "Ron Cogswell" + COMMONS),
+    "bei-bei": ("hio/154.jpg", 0.485, 0.17, 0.19, 0.378, "Ron Cogswell，Wikimedia Commons，CC BY 2.0，背景改过"),
     "fu-bao": ("gal3/ccd785573084c6601e409dd7e80198711c5111d7b952afc294c742e5f3f6316b.webp", 0.46, 0.235, 0.11, 0.27, "Xue Chen / Xinhua"),
-    "he-feng-shanghai-1028": ("big/he-feng-shanghai-1028.webp", 0.475, 0.11, 0.235, 0.378, None),
-    "huanlili": ("big/huanlili.webp", 0.38, 0.215, 0.24, 0.378, None),
-    "katyusha": ("pop/katyusha.webp", 0.6, 0.26, 0.17, 0.36, None),
+    "he-feng-shanghai-1028": ("big/he-feng-shanghai-1028.webp", 0.475, 0.11, 0.235, 0.378, "《看熊猫》/ 读者报"),
+    "huanlili": ("big/huanlili.webp", 0.38, 0.215, 0.24, 0.378, "ZooParc de Beauval"),
+    "katyusha": ("pop/katyusha.webp", 0.6, 0.26, 0.17, 0.36, "Xinhua"),
     "le-bao": ("gal3/ae523efb9b776d5382cb809ab80fa04afb29f59398726298d3e1d75c104557a2.webp", 0.46, 0.28, 0.165, 0.28, "Samsung C&T / Everland"),
-    "lei-lei": ("big/lei-lei.webp", 0.655, 0.09, 0.18, 0.378, None),
-    "lun-lun": ("big/lun-lun.webp", 0.4, 0.04, 0.2, 0.378, None),
-    "mei-lan": ("big/mei-lan.webp", 0.67, 0.09, 0.21, 0.378, None),
-    "mei-xiang": ("hio/143.jpg", 0.645, 0.2, 0.085, 0.27, "angela n." + COMMONS),
-    "meng-lan": ("pop/meng-lan.webp", 0.485, 0.225, 0.078, 0.23, None),
-    "nian-nian-yangzhou-expo-2018": ("big/nian-nian-yangzhou-expo-2018.webp", 0.555, 0.13, 0.22, 0.378, None),
-    "qi-cheng-fuzhou": ("pop/qi-cheng-fuzhou.webp", 0.545, 0.14, 0.1, 0.26, None),
+    "lei-lei": ("big/lei-lei.webp", 0.655, 0.09, 0.18, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
+    "lun-lun": ("big/lun-lun.webp", 0.4, 0.04, 0.2, 0.378, "O01326，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
+    "mei-lan": ("big/mei-lan.webp", 0.67, 0.09, 0.21, 0.378, "Rob，Wikimedia Commons，CC BY 2.0，背景改过"),
+    "mei-xiang": ("hio/143.jpg", 0.645, 0.2, 0.085, 0.27, "angela n.，Wikimedia Commons，CC BY 2.0，背景改过"),
+    "meng-lan": ("pop/meng-lan.webp", 0.485, 0.225, 0.078, 0.23, "Ju Huanzong / Xinhua"),
+    "nian-nian-yangzhou-expo-2018": ("big/nian-nian-yangzhou-expo-2018.webp", 0.555, 0.13, 0.22, 0.378, "仪征市融媒体中心 / 看熊猫杂志"),
+    "qi-cheng-fuzhou": ("pop/qi-cheng-fuzhou.webp", 0.545, 0.14, 0.1, 0.26, "Fuzhou Panda World via Fuzhou News"),
     "qing-bao": ("gal3/6f12104ffa2b01ab1977cdba692f91307683fdfd57b0716a21b257e9d0685aa1.webp", 0.485, 0.17, 0.195, 0.378, "CCRCGP via Xinhua"),
-    "ri-ri": ("big/ri-ri.webp", 0.405, 0.15, 0.2, 0.378, None),
-    "shin-shin": ("hio/129.jpg", 0.47, 0.115, 0.25, 0.378, "江戸村のとくぞう" + COMMONS),
-    "tian-tian": ("hio/163.jpg", 0.495, 0.225, 0.11, 0.33, "O01326" + COMMONS),
-    "wang-wang": ("big/wang-wang.webp", 0.51, 0.08, 0.31, 0.378, None),
-    "xiang-xiang": ("big/xiang-xiang.webp", 0.51, 0.095, 0.18, 0.378, None),
-    "xiao-qi-ji": ("hio/144.jpg", 0.462, 0.085, 0.262, 0.378, "angela n." + COMMONS),
-    "xiao-xiao": ("big/xiao-xiao.webp", 0.45, 0.085, 0.18, 0.378, None),
-    "xin-bao": ("big/xin-bao.webp", 0.45, 0.2, 0.267, 0.378, None),
-    "xing-hui": ("big/xing-hui.webp", 0.51, 0.125, 0.33, 0.378, None),
-    "xing-qiu": ("pop/xing-qiu.webp", 0.53, 0.14, 0.175, 0.31, None),
-    "xiu-qiu-youyou-mother": ("big/xiu-qiu-youyou-mother.webp", 0.47, 0.32, 0.18, 0.378, None),
-    "yang-guang": ("big/yang-guang.webp", 0.46, 0.17, 0.172, 0.378, None),
-    "yuan-yuan-1294": ("big/yuan-yuan-1294.webp", 0.555, 0.22, 0.165, 0.378, None),
-    "yun-zi": ("hio/42.jpg", 0.545, 0.15, 0.165, 0.378, "Mike Lee" + COMMONS),
-    "zhen-zhen": ("big/zhen-zhen.webp", 0.39, 0.14, 0.205, 0.378, None),
+    "ri-ri": ("big/ri-ri.webp", 0.405, 0.15, 0.2, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
+    "shin-shin": ("hio/129.jpg", 0.47, 0.115, 0.25, 0.378, "江戸村のとくぞう，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
+    "tian-tian": ("hio/163.jpg", 0.495, 0.225, 0.11, 0.33, "O01326，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
+    "wang-wang": ("big/wang-wang.webp", 0.51, 0.08, 0.31, 0.378, "Manyman，Wikimedia Commons，CC BY-SA 3.0，背景改过"),
+    "xiang-xiang": ("big/xiang-xiang.webp", 0.51, 0.095, 0.18, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
+    "xiao-qi-ji": ("hio/144.jpg", 0.462, 0.085, 0.262, 0.378, "angela n.，Wikimedia Commons，CC BY 2.0，背景改过"),
+    "xiao-xiao": ("big/xiao-xiao.webp", 0.45, 0.085, 0.18, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
+    "xin-bao": ("big/xin-bao.webp", 0.45, 0.2, 0.267, 0.378, "San Diego Zoo Wildlife Alliance"),
+    "xing-hui": ("big/xing-hui.webp", 0.51, 0.125, 0.33, 0.378, "Pairi Daiza"),
+    "xing-qiu": ("pop/xing-qiu.webp", 0.53, 0.14, 0.175, 0.31, "Adelaide Zoo / Zoos SA"),
+    "xiu-qiu-youyou-mother": ("big/xiu-qiu-youyou-mother.webp", 0.47, 0.32, 0.18, 0.378, "读者报 / 看熊猫"),
+    "yang-guang": ("big/yang-guang.webp", 0.46, 0.17, 0.172, 0.378, "Edinburgh Zoo / RZSS"),
+    "yuan-yuan-1294": ("big/yuan-yuan-1294.webp", 0.555, 0.22, 0.165, 0.378, "华声在线 / 新湖南"),
+    "yun-zi": ("hio/42.jpg", 0.545, 0.15, 0.165, 0.378, "Mike Lee，Wikimedia Commons，CC BY 3.0，背景改过"),
+    "zhen-zhen": ("big/zhen-zhen.webp", 0.39, 0.14, 0.205, 0.378, "San Diego Zoo Wildlife Alliance"),
 }
 
 APP = Path(__file__).resolve().parent.parent
@@ -137,8 +137,8 @@ export interface HeroPhoto {
   /** The dark colour the page goes on in below it. */
   ground: string;
   face: readonly [x: number, y: number, half: number];
-  /** Who took it, where it is not the panda's cover photo. */
-  by?: string;
+  /** Who took it, and what else its licence asks to be said. */
+  by: string;
 }
 
 export const HERO_SIZE = { width: 1170, height: 1740 } as const;
@@ -158,7 +158,8 @@ def entry(slug, ground, face, big, by):
         f'front: require("../../../assets/heroes/{slug}-front.webp")',
         f'ground: "{ground}"',
         f"face: [{round(face, 3)}, {round((CROWN + big * WIDTH * 0.92) / HEIGHT, 3)}, {big}]",
-    ] + ([f"by: {json.dumps(by, ensure_ascii=False)}"] if by else [])
+        f"by: {json.dumps(by, ensure_ascii=False)}",
+    ]
     return f'  "{slug}": {{\n' + "".join(f"    {line},\n" for line in lines) + "  },\n"
 
 

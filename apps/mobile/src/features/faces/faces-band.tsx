@@ -1,12 +1,12 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, useWindowDimensions } from "react-native";
+import { Pressable, View, useWindowDimensions } from "react-native";
 
 import { Text } from "@/components/ui/text";
 import { Band, Words } from "@/components/words";
 import { ON_PHOTO, ROOM } from "@/design/colors";
 import { PAGE_WIDTH } from "@/features/portraits/cover";
-import { Round } from "@/features/portraits/panda-photo";
+import { PhotoCredit, Round } from "@/features/portraits/panda-photo";
 import type { Panda } from "@/features/roster/roster";
 
 import { Names } from "./guess";
@@ -38,11 +38,13 @@ export function FacesBand({ pandas, day }: { pandas: readonly Panda[]; day: stri
         onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: answer.slug } })}
         className="items-center pb-7"
       >
-        <Round panda={answer} size={face} ring={12} close={0.86} />
+        <Round key={answer.id} panda={answer} size={face} ring={12} close={0.86} secret={open} />
       </Pressable>
-      <Text variant="heading" accessibilityRole="header" className="pb-4" style={white}>
+      <Text variant="heading" accessibilityRole="header" style={white}>
         {told ? `猜对了，是${told.name}` : done ? "今天的三只都认出来了" : "它是谁？"}
       </Text>
+      {open ? null : <PhotoCredit panda={answer} />}
+      <View className="h-4" />
       {open ? <Names key={answer.id} answer={answer} options={optionsFor(answer, pandas, day, NAMES)} day={day} onRight={() => setTold(answer)} /> : <Words main wide label={done ? "再认三只" : "认下一只"} onPress={() => { setTold(null); router.navigate("/faces"); }} />}
     </Band>
   );

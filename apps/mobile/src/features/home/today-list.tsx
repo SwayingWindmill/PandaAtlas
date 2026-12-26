@@ -16,8 +16,8 @@ import { PhotoCredit, PhotoFrame } from "@/features/portraits/panda-photo";
 import type { Shown } from "@/features/portraits/shot";
 import type { Panda } from "@/features/roster/roster";
 
-/** One thing to read today, over the whole width: on a photo, with its words at the foot. */
-function Story({ panda, over, title, said, onPress }: { panda: Shown; over: string; title: string; said: string; onPress: () => void }) {
+/** One thing to read today, over the whole width: on a photo, with its words at the foot. Of a `stranger` in the photo it says who that is. */
+function Story({ panda, stranger = false, over, title, said, onPress }: { panda: Shown; stranger?: boolean; over: string; title: string; said: string; onPress: () => void }) {
   return (
     <Pressable role="link" accessibilityLabel={`${over}，${title}`} onPress={onPress} className="pb-4 active:opacity-85">
       <PhotoFrame panda={panda} ratio={1.06} radius={32} words>
@@ -25,6 +25,7 @@ function Story({ panda, over, title, said, onPress }: { panda: Shown; over: stri
           <Text variant="footnote" className="font-strong" style={{ color: ON_PHOTO.ink, opacity: 0.9 }}>{over}</Text>
           <Text variant="title" role="none" style={{ color: ON_PHOTO.ink }}>{title}</Text>
           <Text variant="footnote" numberOfLines={2} className="pt-1" style={{ color: ON_PHOTO.ink, opacity: 0.86 }}>{said}</Text>
+          {stranger ? <Text variant="label" className="pt-1.5" style={{ color: ON_PHOTO.ink, opacity: 0.75 }}>{`图中是${panda.name}`}</Text> : null}
           <PhotoCredit panda={panda} cover />
         </View>
       </PhotoFrame>
@@ -66,6 +67,7 @@ export function Today({ roster, beside, now }: { roster: readonly Panda[]; besid
       {article && beside ? (
         <Story
           panda={beside}
+          stranger
           over="读一篇"
           title={learningText(article.title)}
           said={learningText(article.dek)}

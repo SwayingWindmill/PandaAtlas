@@ -14,7 +14,7 @@ import { ON_PHOTO, PINK, ROOM } from "@/design/colors";
 import { GUTTER } from "@/design/tokens";
 import { useNow, useToday } from "@/features/my-panda/store";
 import { PAGE_WIDTH } from "@/features/portraits/cover";
-import { Round } from "@/features/portraits/panda-photo";
+import { PhotoCredit, Round } from "@/features/portraits/panda-photo";
 import { type Panda, ageOf, hasFace, rosterQueryOptions } from "@/features/roster/roster";
 
 import { FaceWall } from "./face-wall";
@@ -49,13 +49,14 @@ function Face({ panda, options, day, at, told, known, onRight, onNext }: { panda
         <Dots at={at} />
       </View>
       <View className="items-center pt-5 pb-6" accessible accessibilityLabel={told ? `${panda.name}的脸` : "一张熊猫脸"}>
-        <Round panda={panda} size={size} ring={13} close={0.86} />
+        <Round panda={panda} size={size} ring={13} close={0.86} secret={!told} />
       </View>
       <View accessibilityLiveRegion="polite">
         {told ? (
           <Animated.View entering={FadeInDown.duration(320)} className="gap-1">
             <Text variant="headline" style={WHITE}>{`猜对了，你认识 ${known} 只了`}</Text>
             {facts ? <Text style={[WHITE, { opacity: 0.8 }]}>{facts}</Text> : null}
+            <PhotoCredit panda={panda} />
             <View className="pt-4"><Words main wide label={at === ROUND - 1 ? "看看这三只" : "下一只"} onPress={onNext} /></View>
             <View className="items-center">
               <Text role="link" className="px-4 py-3 font-strong" style={WHITE} onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: panda.slug } })}>它的故事</Text>

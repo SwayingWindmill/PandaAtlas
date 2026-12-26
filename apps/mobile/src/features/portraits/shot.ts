@@ -53,5 +53,5 @@ export function useClosest(panda: Pick<Shown, "id" | "slug">): Shot | null | und
 /** Who took the photo of a panda that is shown large. */
 export function useCredit({ id, slug }: Pick<Shown, "id" | "slug">, cover = false): string | null {
   const { data: credit } = useQuery<string | null>({ queryKey: coverCreditQueryKey(id), queryFn: skipToken });
-  return (cover ? null : HEROES[slug]?.by) ?? credit ?? null;
+  return (cover ? undefined : HEROES[slug]?.by) ?? credit ?? null;
 }

@@ -14,8 +14,7 @@ import { ON_PHOTO } from "@/design/colors";
 import { useFollowPanda } from "@/features/engagement/favorites";
 import { chooseMyPanda, useMyPanda, useNow, useToday } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
-import { PandaCover } from "@/features/portraits/cover";
-import { HEROES } from "@/features/portraits/heroes";
+import { PandaCover, useHero } from "@/features/portraits/cover";
 import { Photo } from "@/features/portraits/photo";
 import { shortPlace } from "@/features/roster/places";
 import { type Panda, rosterQueryOptions } from "@/features/roster/roster";
@@ -80,7 +79,8 @@ function Life({ profile }: { profile: Profile }) {
   const today = useToday();
   const { data: cover } = useQuery(pandaCoverQueryOptions(profile.id));
   // The photo at the top is not shown a second time.
-  const photos = profile.photos.filter(({ url }) => profile.slug in HEROES || url !== cover).slice(0, PHOTOS_SHOWN);
+  const layered = useHero(profile.slug) !== undefined;
+  const photos = profile.photos.filter(({ url }) => layered || url !== cover).slice(0, PHOTOS_SHOWN);
   const [gone, setGone] = useState(0);
   const moments = profile.life.filter(({ kind }) => kind !== "lives" && kind !== "recorded");
   const memories = profile.memoriesDay === today ? profile.memories : [];

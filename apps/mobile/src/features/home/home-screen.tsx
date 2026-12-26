@@ -10,7 +10,7 @@ import { Band, Note, Words } from "@/components/words";
 import { ON_PHOTO } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
-import { shuffled } from "@/features/faces/round";
+import { facesOf, shuffled } from "@/features/faces/round";
 import { Choose } from "@/features/my-panda/choose";
 import type { MyPanda } from "@/features/my-panda/my-panda";
 import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
@@ -78,8 +78,11 @@ const MET = 6;
 function Parts({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: Panda | undefined; chosen: MyPanda | null; now: Date }) {
   const faces = roster.filter(hasFace);
   const today = localToday(now);
+  // Whoever is asked for today is not named next to the question.
+  const asked = facesOf(today, 0, faces);
+  const others = roster.filter((panda) => panda.id !== mine?.id && !asked.includes(panda));
   // Others every day, of those with a home to tell of and a photo that can be shown large.
-  const [beside, ...met] = shuffled(faces.filter((panda) => panda.home && panda.hasFullBleedCover && panda.id !== mine?.id), today).slice(0, MET + 1);
+  const [beside, ...met] = shuffled(others.filter((panda) => hasFace(panda) && panda.home && panda.hasFullBleedCover), today).slice(0, MET + 1);
   return (
     <>
       {mine ? null : (
@@ -89,8 +92,8 @@ function Parts({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: 
           <Choose pandas={faces} />
         </Band>
       )}
-      {mine ? <RightNow roster={roster.filter(({ id }) => id !== mine.id)} now={now} day={today} /> : null}
-      <FacesBand pandas={faces} day={today} />
+      {mine ? <RightNow roster={others} now={now} day={today} /> : null}
+      <FacesBand key={today} pandas={faces} day={today} />
       <Meet pandas={met} now={now} />
       <Birthdays roster={roster} now={now} />
       <Today roster={roster} beside={beside} now={now} />

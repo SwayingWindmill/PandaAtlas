@@ -130,7 +130,7 @@ export function Page({ title, children, tab = false, alone = false, bands = fals
     <Scrolled value={scrolled}>
       <Grounds value={setParts}>
         <View className="flex-1 bg-page">
-          {focused && cover ? <StatusBar style={light ? "light" : "dark"} /> : null}
+          {focused && (cover || bands) ? <StatusBar style={light ? "light" : "dark"} /> : null}
           <Animated.ScrollView
             ref={ref}
             className="flex-1"
