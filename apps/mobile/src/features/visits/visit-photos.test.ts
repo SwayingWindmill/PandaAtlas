@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  GUEST_PHOTO_SCOPE,
-  MAX_VISIT_PHOTOS,
-  VISIT_PHOTO_MAX_WIDTH,
-  VISIT_PHOTOS_KEY,
-  collageLayoutForCount,
-  computeResizeWidth,
-  getVisitPhotos,
-  migrateGuestVisitPhotosInMap,
-  parseVisitPhotoMap,
-  photoScopeFor,
-  removeVisitPhotosInMap,
-  setVisitPhotosInMap,
-  ticketFilename,
-  visitPhotoKey,
-} from "./visit-photos-model";
+import { GUEST_PHOTO_SCOPE, MAX_VISIT_PHOTOS, VISIT_PHOTOS_KEY, changedPhotos, getVisitPhotos, migrateGuestVisitPhotosInMap, parseVisitPhotoMap, photoScopeFor, removeVisitPhotosInMap, setVisitPhotosInMap, visitPhotoKey } from "./visit-photos-model";
 
 const sample = (id: string, uri = `file:///doc/visit-photos/${id}.jpg`) => ({
   id,
@@ -26,6 +11,18 @@ const sample = (id: string, uri = `file:///doc/visit-photos/${id}.jpg`) => ({
 });
 
 describe("visit-photos-model", () => {
+  it("keeps the photos a day already has when new ones are moved to it", () => {
+    const [today, yesterday] = [visitPhotoKey("guest", "p", "2026-12-26"), visitPhotoKey("guest", "p", "2026-12-25")];
+    const map = { [today]: [sample("t1")], [yesterday]: [sample("y1"), sample("y2")] };
+    // Added while today was shown, and one of today's taken away; then the fan went a day back.
+    const { next, dropped } = setVisitPhotosInMap(map, yesterday, changedPhotos(map[yesterday]!, [sample("new")], new Set(["t1"])));
+    expect(next[yesterday]?.map(({ id }) => id)).toEqual(["y1", "y2", "new"]);
+    expect(next[today]).toEqual(map[today]);
+    expect(dropped).toEqual([]);
+    expect(changedPhotos(map[yesterday]!, [], new Set(["y1"])).map(({ id }) => id)).toEqual(["y2"]);
+    expect(changedPhotos(["1", "2", "3", "4"].map((id) => sample(id)), [sample("5")], new Set())).toHaveLength(MAX_VISIT_PHOTOS);
+  });
+
   it("isolates storage key from offline cache prefix and resolves scopes cleanly", () => {
     expect(VISIT_PHOTOS_KEY.startsWith("offline:")).toBe(false);
     expect(photoScopeFor(null)).toBe(GUEST_PHOTO_SCOPE);
@@ -88,22 +85,5 @@ describe("visit-photos-model", () => {
     expect(migrated.next[gKey]).toBeUndefined();
     expect(migrated.next[aKey]?.map((p) => p.id)).toEqual(["a1", "a2", "g1", "g2"]);
     expect(migrated.dropped.map((p) => p.id)).toEqual(["g3"]);
-  });
-
-  it("computes resize targets, collage layouts, and safe export filenames", () => {
-    expect(computeResizeWidth(undefined)).toBeNull();
-    expect(computeResizeWidth(800)).toBeNull();
-    expect(computeResizeWidth(VISIT_PHOTO_MAX_WIDTH)).toBeNull();
-    expect(computeResizeWidth(4032)).toBe(VISIT_PHOTO_MAX_WIDTH);
-
-    expect(collageLayoutForCount(0)).toBe("none");
-    expect(collageLayoutForCount(1)).toBe("single");
-    expect(collageLayoutForCount(2)).toBe("pair");
-    expect(collageLayoutForCount(3)).toBe("triple");
-    expect(collageLayoutForCount(4)).toBe("quad");
-
-    expect(ticketFilename("chengdu-research-base", "2026-11-29")).toBe(
-      "zhipanda-ticket-chengdu-research-base-2026-11-29.png",
-    );
   });
 });

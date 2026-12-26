@@ -2,10 +2,13 @@ import { useMemo } from "react";
 import { Platform, View } from "react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 
-import { primitive } from "@/design/tokens";
 import { qrCode } from "@/features/pandas/qr";
 
-const { black, white } = primitive.palette.gray;
+// A code is read by a camera, not by a person: it is black on white whatever the light on the page.
+// eslint-disable-next-line no-restricted-syntax
+const black = "#000000";
+// eslint-disable-next-line no-restricted-syntax
+const white = "#ffffff";
 /** Blank modules around the code; a scanner needs them, and they are the white edge on a dark card. */
 const QUIET = 4;
 // The DOM has no `accessible` attribute; aria-hidden covers web.

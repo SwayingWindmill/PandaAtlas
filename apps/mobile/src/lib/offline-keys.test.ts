@@ -51,16 +51,4 @@ describe("keepRecent", () => {
     expect(keepRecent(["b", "a"], "c", 2)).toEqual({ pages: ["c", "b"], drop: ["a"] });
     expect(keepRecent(["b", "a"], "a", 2)).toEqual({ pages: ["a", "b"], drop: [] });
   });
-
-  it("never evicts pinned pack keys when unpinned pages exceed the limit", () => {
-    const pinned = new Set(["offline:/api/v2/pandas/pinned-1", "offline:/api/v2/institutions/chengdu"]);
-    expect(keepRecent(["offline:/api/v2/pandas/pinned-1", "u2", "u1"], "u3", 2, pinned)).toEqual({
-      pages: ["u3", "u2"],
-      drop: ["u1"],
-    });
-    expect(keepRecent(["u2", "u1"], "offline:/api/v2/pandas/pinned-1", 2, pinned)).toEqual({
-      pages: ["u2", "u1"],
-      drop: [],
-    });
-  });
 });

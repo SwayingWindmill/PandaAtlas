@@ -1,111 +1,144 @@
-import { useNavigation } from "expo-router";
-import { useLayoutEffect, type ReactNode } from "react";
-import { Platform, ScrollView, type ScrollViewProps, View } from "react-native";
+import { type Href, router } from "expo-router";
+import { type ComponentRef, type ReactNode, type Ref, useId, useState } from "react";
+import { Platform, Pressable, ScrollView, type ScrollViewProps, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-import { StatusBarCover } from "@/components/status-bar-cover";
+import { Icon, type IconName } from "@/components/icons";
+import { SHEET_OVER, Scene, Sheet } from "@/components/scene";
 import { Text } from "@/components/ui/text";
-import { useBottomClearance } from "@/lib/bottom-clearance";
+import { useMyPanda } from "@/features/my-panda/store";
+import { PandaPicture } from "@/features/portraits/panda-picture";
+import { hasPicture } from "@/features/roster/roster";
 import { usePullToRefresh } from "@/lib/pull-to-refresh";
-import { PAGE_COLUMN } from "@/lib/surface";
+import { useColors } from "@/lib/theme";
 
-/**
- * Where the screen title is drawn.
- * iOS tab roots use the system large title, which collapses on scroll.
- * iOS pushed screens use the inline system title, except reading screens (`prominent`),
- * which keep the large title in the column the way 科普 does.
- * Web has no large-title bar, so the title is always in the column.
- * Android has no collapsing large title either, so a tab root draws its title in the column, as the
- * mockups do, and so does a `prominent` screen. Other pushed screens keep the title in the toolbar.
- */
-function contentOwnsTitle(prominent: boolean, back: boolean) {
-  if (Platform.OS === "web") return true;
-  if (Platform.OS === "android") return prominent || !back;
-  return prominent;
+export function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
 }
 
-/** Off iOS a tab root has no navigation bar: its column starts under the status area and draws the title. */
-export const ROOT_TITLE_IN_COLUMN = Platform.OS !== "ios";
-
-/**
- * On the web an empty bar title is still an empty h1 that a screen reader stops on.
- * Spread into the options of any screen whose column draws the title.
- */
-export const NO_WEB_BAR_TITLE = Platform.OS === "web" ? { headerTitle: () => null } : {};
-
-/**
- * Air above the title on a barless root: about the height of the bar it stands in for. It is also the
- * height of the date line over the 今天 title with its top gap, so the four tab titles sit on one line.
- */
-export const BARLESS_TOP = 24;
-
-export function Page({
-  label,
-  dateline,
-  title,
-  back = true,
-  prominent = false,
-  children,
-  ...scroll
-}: {
-  label?: string;
-  /** A date over the large title (11月4日), as 今天 draws its own; it puts the title in the column. */
-  dateline?: string;
-  title: string;
-  back?: boolean;
-  /** Draw the large title in the column, and leave the bar as a back button. */
-  prominent?: boolean;
-  children?: ReactNode;
-} & Omit<ScrollViewProps, "children">) {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
-  const bottom = useBottomClearance();
-  const refreshControl = usePullToRefresh();
-  const inContent = contentOwnsTitle(prominent || dateline !== undefined, back);
-  // Off iOS a root screen (no back) has no bar at all, so the column clears the status area itself
-  // and keeps a bar's worth of air above the large title instead of starting at the window's edge.
-  const barless = ROOT_TITLE_IN_COLUMN && !back;
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: inContent ? "" : title,
-      headerLargeTitleEnabled: Platform.OS === "ios" && !inContent && !back,
-      headerBackVisible: back,
-      headerShown: !barless,
-      ...(inContent ? NO_WEB_BAR_TITLE : {}),
-    });
-  }, [navigation, title, back, prominent, inContent, barless]);
-
+/** A bare sign to press, with room around it for a finger. */
+export function IconButton({ icon, label, color, href, onPress }: { icon: IconName; label: string; color?: string; href?: Href; onPress?: () => void }) {
   return (
-    <>
-      {barless ? <StatusBarCover /> : null}
-      <ScrollView
-        className="flex-1 bg-background"
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="gap-6 px-gutter"
-        refreshControl={refreshControl}
-        {...scroll}
-        contentContainerStyle={[PAGE_COLUMN, { paddingBottom: bottom }, barless && { paddingTop: insets.top + BARLESS_TOP }, scroll.contentContainerStyle]}
-      >
-        {inContent ? (
-          <View className="gap-1">
-            {dateline ? (
-              <Text variant="footnote" className="font-semibold text-muted-foreground">
-                {dateline}
-              </Text>
-            ) : null}
-            <Text variant="display" role="heading">
+    <Pressable role={href ? "link" : "button"} accessibilityLabel={label} onPress={href ? () => router.push(href) : onPress} className="size-11 items-center justify-center active:opacity-60">
+      <Icon name={icon} color={color} />
+    </Pressable>
+  );
+}
+
+/** The fan's own panda sits at the foot of a page, and leads home. */
+function Companion() {
+  const insets = useSafeAreaInsets();
+  const mine = useMyPanda()?.panda;
+  return (
+    <View className="flex-1 justify-end pt-14">
+      <View style={{ height: 150 + insets.bottom + 16, paddingBottom: insets.bottom + 16, paddingRight: 22 }} className="items-end justify-end">
+        {mine && hasPicture(mine) ? (
+          <Pressable role="link" accessibilityLabel={`回到${mine.name}那里`} onPress={() => router.dismissTo("/")} className="active:opacity-80">
+            <PandaPicture slug={mine.slug} height={132} />
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export interface PageProps extends Omit<ScrollViewProps, "children"> {
+  title?: string;
+  children?: ReactNode;
+  /** One of the five places of the app: nothing to go back to. */
+  tab?: boolean;
+  /** Without the fan's own panda at its foot: the page of a panda is about that one. */
+  alone?: boolean;
+  /** What stands in the light at the top of the page, over a wall and a floor this high. The rest lies on a sheet over its foot. */
+  cover?: { floor: number; content: ReactNode };
+  /** Signs at the right of the top line. */
+  signs?: ReactNode;
+  /** What stands at the left of the top line of a tab. */
+  line?: ReactNode;
+  ref?: Ref<ComponentRef<typeof ScrollView>>;
+}
+
+/** Lets what is scrolled away fade out under the clock of the phone. */
+function UnderClock() {
+  const { top } = useSafeAreaInsets();
+  const { page } = useColors();
+  const id = useId().replace(/\W/g, "_");
+  const height = top + 10;
+  return (
+    <View aria-hidden className="pointer-events-none absolute inset-x-0 top-0" style={{ height }}>
+      <Svg width="100%" height={height} viewBox="0 0 1 1" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1={0} y1={0} x2={0} y2={1}>
+            <Stop offset={0} stopColor={page} />
+            <Stop offset={top / height} stopColor={page} stopOpacity={0.94} />
+            <Stop offset={1} stopColor={page} stopOpacity={0} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={1} height={1} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
+/** A page: a way back or a line at the top, its title, and what it has to say. */
+export function Page({ title, children, tab = false, alone = false, cover, signs, line, ref, ...scroll }: PageProps) {
+  const insets = useSafeAreaInsets();
+  const refreshControl = usePullToRefresh();
+  const [away, setAway] = useState(false);
+  const top =
+    tab && title ? null : (
+      <View className="min-h-11 w-full max-w-120 flex-row items-center justify-between self-center pr-2.5" style={{ paddingLeft: tab ? 22 : 8 }}>
+        {tab ? <View className="min-w-0 flex-1">{line}</View> : <IconButton icon="back" label="回去" onPress={goBack} />}
+        <View className="flex-row">{signs}</View>
+      </View>
+    );
+  const rest = (
+    <View className="w-full max-w-120 grow self-center" style={{ paddingBottom: tab ? 32 : 0 }}>
+      <View className="px-gutter">
+        {title ? (
+          <View className="flex-row items-start justify-between pt-2 pb-5">
+            <Text variant="display" accessibilityRole="header" className="min-w-0 flex-1">
               {title}
             </Text>
-            {label ? <Text variant="subheadline" className="text-muted-foreground">{label}</Text> : null}
+            {tab ? <View className="-mr-3 flex-row">{signs}</View> : null}
           </View>
-        ) : label || dateline ? (
-          // A pushed Android screen keeps the title in its bar, so the date stands first in the column.
-          <Text variant="subheadline" className="text-muted-foreground">
-            {label ?? dateline}
-          </Text>
         ) : null}
         {children}
+      </View>
+      {tab || alone ? null : <Companion />}
+    </View>
+  );
+  return (
+    <View className="flex-1 bg-page">
+      <ScrollView
+        ref={ref}
+        className="flex-1"
+        refreshControl={Platform.OS === "web" ? undefined : refreshControl}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={32}
+        onScroll={cover ? ({ nativeEvent }) => setAway(nativeEvent.contentOffset.y > 12) : undefined}
+        {...scroll}
+        contentContainerStyle={[{ width: "100%", minHeight: "100%", flexGrow: 1, paddingTop: cover ? 0 : insets.top + 6 }, scroll.contentContainerStyle]}
+      >
+        {cover ? (
+          <>
+            <View style={{ paddingTop: insets.top + 6, paddingBottom: SHEET_OVER }}>
+              <Scene floor={cover.floor + SHEET_OVER} />
+              {top}
+              <View className="w-full max-w-120 self-center">{cover.content}</View>
+            </View>
+            <Sheet>{rest}</Sheet>
+          </>
+        ) : (
+          <>
+            {top}
+            {rest}
+          </>
+        )}
       </ScrollView>
-    </>
+      {cover && !away ? null : <UnderClock />}
+    </View>
   );
 }

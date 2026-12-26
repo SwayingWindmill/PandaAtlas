@@ -72,16 +72,6 @@ function factEntry(panda: PandaSummary, key: string, fallbackKey?: string) {
   return usable(key) ?? (fallbackKey ? usable(fallbackKey) : undefined);
 }
 
-/**
- * How sure the record is of one fact: confirmed, or anything else (provisional) as pending.
- * Null when the record has no usable fact (disputed or empty entries are skipped).
- */
-export function pandaFactStatus(panda: PandaSummary, key: string): "confirmed" | "pending" | null {
-  const item = factEntry(panda, key, `local.${key}`);
-  if (!item) return null;
-  return item.status === "confirmed" ? "confirmed" : "pending";
-}
-
 export function pandaSex(panda: PandaSummary): "male" | "female" | null {
   const value = factEntry(panda, "sex", "local.sex")?.value;
   return value === "male" || value === "female" ? value : null;
@@ -92,11 +82,6 @@ export function pandaBirthDate(panda: PandaSummary): string | null {
   return typeof value === "string" && /^\d{4}/.test(value) ? value : null;
 }
 
-export function pandaDeathDate(panda: PandaSummary): string | null {
-  const value = factEntry(panda, "death_date", "local.death_date")?.value;
-  return typeof value === "string" && /^\d{4}/.test(value) ? value : null;
-}
-
 /** Recorded as alive. A panda with no life status is neither alive nor deceased. */
 export function pandaIsAlive(panda: PandaSummary): boolean {
   return factEntry(panda, "life_status", "local.life_status")?.value === "alive";
@@ -104,14 +89,4 @@ export function pandaIsAlive(panda: PandaSummary): boolean {
 
 export function pandaIsDeceased(panda: PandaSummary): boolean {
   return factEntry(panda, "life_status", "local.life_status")?.value === "deceased";
-}
-
-/**
- * The one character a photo-less avatar shows. Imported names start with years and romanization
- * ("2016 Ai Bang's Cub / 爱浜2016仔"), so the first Han character wins, then the first letter.
- */
-export function nameInitial(name: string): string {
-  const chars = [...name.trim()];
-  const initial = chars.find((char) => HAN.test(char)) ?? chars.find((char) => /\p{L}/u.test(char)) ?? chars[0] ?? "";
-  return initial.toUpperCase();
 }

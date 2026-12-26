@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
+import { Words } from "@/components/words";
 import { secondsUntilResend } from "@/features/session/otp";
 
 /** 重新发送验证码, after the minute Supabase makes a fan wait between two codes. */
@@ -14,8 +13,6 @@ export function ResendButton({ sentAt, disabled, onPress }: { sentAt: number; di
     return () => clearInterval(timer);
   }, [left]);
   return (
-    <Button variant="plain" onPress={onPress} disabled={disabled || left > 0}>
-      <Text className="tabular-nums">{left > 0 ? `${left} 秒后可重新发送` : "重新发送验证码"}</Text>
-    </Button>
+    <Words label={left > 0 ? `${left} 秒后可重新发送` : "重新发送验证码"} onPress={onPress} disabled={disabled || left > 0} />
   );
 }

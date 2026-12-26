@@ -4,13 +4,13 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { displayName, pandaBirthDate, pandaIsAlive, pandaIsDeceased, pandaSex } from "@/lib/panda";
 import { queryClient } from "@/lib/query-client";
+import { shortPlace } from "@/features/roster/places";
 import { comparePandas } from "./order";
 
 type Schemas = components["schemas"];
 type PandaSummary = Schemas["PublicPandaSummaryDto"];
 type Place = Schemas["PublicPlaceSummaryDto"];
 type PlaceNameInput = Pick<Place, "nameZh" | "nameEn">;
-type Residency = Schemas["PublicResidencySummaryDto"];
 
 export interface PandaListItem {
   id: string;
@@ -63,12 +63,6 @@ export function placeName(place: PlaceNameInput | undefined): string | null {
   if (!place) return null;
   if (place.nameZh) return place.nameZh;
   return place.nameEn === "China" ? "中国" : null;
-}
-
-/** The open residency, preferring the primary one. */
-export function currentPlaceId(residencies: Residency[]): string | null {
-  const open = residencies.filter((residency) => !residency.endOn);
-  return (open.find((residency) => residency.residencyType === "primary") ?? open[0])?.placeId ?? null;
 }
 
 export function loadPlaces(): Promise<Map<string, Place>> {
@@ -162,7 +156,14 @@ export function pandaIndexQueryOptions() {
   return queryOptions({ queryKey: ["public", "panda-index"], queryFn: buildIndex, staleTime: 300_000, networkMode: "always" });
 }
 
-export function searchPandas(items: PandaListItem[], query: string, famous: readonly string[] = []): PandaListItem[] {
+/** Tells apart those who share a name. */
+export function aboutOf({ birthDate, deceased, place }: PandaListItem): string | null {
+  const born = birthDate ? `${birthDate.slice(0, 4)} 年出生` : null;
+  const now = deceased ? "已经离开了我们" : place ? `住在${shortPlace(place)}` : null;
+  return [born, now].filter(Boolean).join("，") || null;
+}
+
+export function searchPandas(items: PandaListItem[], query: string): PandaListItem[] {
   const needle = normalizeTerm(query);
   if (!needle) return items;
   const rank = (item: PandaListItem) => {
@@ -171,20 +172,9 @@ export function searchPandas(items: PandaListItem[], query: string, famous: read
     if (item.initials.some((initials) => initials.startsWith(needle))) return 2;
     return item.terms.some((term) => term.includes(needle)) ? 3 : null;
   };
-  const fame = new Map<string, number>();
-  famous.forEach((slug, index) => {
-    if (!fame.has(slug)) fame.set(slug, index);
-  });
-  const fameOf = (item: PandaListItem) => fame.get(item.slug) ?? famous.length;
   return items
     .map((item) => ({ item, rank: rank(item) }))
     .filter((entry): entry is { item: PandaListItem; rank: number } => entry.rank !== null)
-    .sort((a, b) => a.rank - b.rank || fameOf(a.item) - fameOf(b.item))
+    .sort((a, b) => a.rank - b.rank)
     .map(({ item }) => item);
-}
-
-export function listMeta(item: PandaListItem): string {
-  return [item.place, item.birthDate ? `${item.birthDate.slice(0, 4)} 年出生` : null, item.deceased ? "已离世" : null]
-    .filter(Boolean)
-    .join("　");
 }

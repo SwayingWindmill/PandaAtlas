@@ -9,6 +9,8 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: {} }));
 vi.mock("@/lib/api", () => ({ authedApi: api }));
+vi.mock("@/lib/haptics", () => ({ tapHaptic: vi.fn() }));
+vi.mock("@/features/analytics/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/features/session/session", () => ({ useSession: vi.fn() }));
 
 afterEach(() => {

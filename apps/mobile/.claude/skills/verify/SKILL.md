@@ -64,7 +64,7 @@ Two flags stress a screen with real content (the `break-ui` skill). `--worst-cas
 
 **Journeys.** The journeys in `apps/mobile/tests/*.e2e.ts` are the drivers. They use roles and accessible names from the app, never coordinates. Write or extend a journey for the behavior you changed, following the e2e skill at `node_modules/e2e/skills/e2e/SKILL.md`. Then run it by `file:line`.
 
-**Live looks.** For a live look in the browser pane, find elements with `find` or `read_page` by the same accessible names the journeys use, for example `radio "攻略"`, `button "打开<场馆>的页面"`, or `image "大熊猫所在地地图"`.
+**Live looks.** For a live look in the browser pane, find elements with `find` or `read_page` by the same accessible names the journeys use, for example `tab "大家"`, `button "按名字找"`, or `link "看直播"`.
 
 **Feature recipes.** `features/README.md` indexes the recipes, one file per feature.
 

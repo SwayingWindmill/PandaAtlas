@@ -24,6 +24,13 @@ import { RecentAuthCutoffStore } from "./recent-auth-cutoff.store.js";
 
 const E2E_TIME_ZONE = "Asia/Shanghai";
 
+/** Real pandas the app has a picture of. Their slugs outlive a run. */
+const PICTURED_PANDAS = [
+  { slug: "he-hua-chengdu", name: "和花", bornOn: "2020-07-04" },
+  { slug: "meng-lan", name: "萌兰", bornOn: "2015-07-04" },
+  { slug: "qing-bao", name: "青宝", bornOn: "2021-09-12" },
+] as const;
+
 export function shanghaiMonthDay(now = new Date()): string {
   // en-CA formats as YYYY-MM-DD; slice MM-DD so seeded birthdays match e2e.config.ts timezoneId
   // even when e2e's ManagedProcess strips TZ from stack.ts.
@@ -200,6 +207,8 @@ export class E2eFixtureService {
       sourceIds: [sourceId],
     });
 
+    await this.seedPicturedPandas(facility.placeId, sourceId);
+
     const photo = await this.media.createAsset({
       sourceId,
       storageBucket: "panda-media",
@@ -273,6 +282,38 @@ export class E2eFixtureService {
       },
       zoo,
     };
+  }
+
+  /** Published once for a database, so a second run on it finds them there. */
+  private async seedPicturedPandas(placeId: string, sourceId: string): Promise<void> {
+    const present = await this.database.db
+      .selectFrom("panda.slugs")
+      .select("slug")
+      .where("slug", "in", PICTURED_PANDAS.map(({ slug }) => slug))
+      .execute();
+    const slugs = new Set(present.map((row) => row.slug));
+    for (const { slug, name, bornOn } of PICTURED_PANDAS.filter((one) => !slugs.has(one.slug))) {
+      const { pandaId } = await this.pandas.createPanda({
+        canonicalSlug: slug,
+        primaryName: { languageTag: "zh-Hans", value: name, sourceIds: [sourceId] },
+      });
+      for (const [fieldKey, value] of [["birth_date", bornOn], ["life_status", "alive"]] as const) {
+        const assertionId = `e2e-${fieldKey}:${slug}`;
+        const fact = { pandaId, fieldKey, value, lastVerifiedOn: "2026-10-26" };
+        await this.pandas.recordFactAssertion({ ...fact, assertionId, certainty: "confirmed", sourceIds: [sourceId] });
+        await this.pandas.setFactConclusion({ ...fact, status: "confirmed", assertionIds: [assertionId] });
+      }
+      await this.lifeHistory.createResidency({
+        residencyId: `e2e-home:${slug}`,
+        pandaId,
+        placeId,
+        residencyType: "primary",
+        startOn: "2022-01-01",
+        startPrecision: "day",
+        status: "confirmed",
+        sourceIds: [sourceId],
+      });
+    }
   }
 
   public async runScheduledCycles(cycles = 4): Promise<{ cycles: number }> {

@@ -1,10 +1,13 @@
 import type { components } from "@zhipanda/api-client";
 import { queryOptions } from "@tanstack/react-query";
+import { placeTimeZone } from "@zhipanda/my-panda";
 
 import { comparePandas } from "@/features/pandas/order";
 import { type PandaListItem, toPandaListItem } from "@/features/pandas/pandas";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query-client";
+
+import { streamOf } from "./streams";
 
 export interface FormerResident {
   panda: PandaListItem;
@@ -33,13 +36,6 @@ const TIP: Record<Tip["topic"], string> = {
   good_to_know: "提示",
 };
 
-export interface InstitutionListItem {
-  slug: string;
-  name: string;
-  meta: string;
-  domestic: boolean;
-}
-
 export interface Facility {
   id: string;
   name: string;
@@ -50,6 +46,7 @@ export interface Facility {
   verifiedOn: string | null;
   sourceUrls: string[];
   coordinates: { latitude: number; longitude: number } | null;
+  timeZone: string | null;
   /** When the pandas are usually up and resting, as the facility publishes it. */
   viewing: { active: TimeWindow[]; nap: TimeWindow | null } | null;
   photoSpots: { name: string; window: TimeWindow | null }[];
@@ -102,15 +99,6 @@ export function institutionListQueryOptions() {
   });
 }
 
-export function toListItems(institutions: Institution[]): InstitutionListItem[] {
-  return institutions.map((institution) => ({
-    slug: institution.slug,
-    name: nameOf(institution),
-    meta: metaOf(institution),
-    domestic: institution.countryCode === "CN",
-  }));
-}
-
 function facilityOf(place: Place): Facility {
   const guide = place.visitGuide;
   const rows: [string, Schemas["LocalizedTextDto"] | undefined][] = [
@@ -133,6 +121,7 @@ function facilityOf(place: Place): Facility {
         }
       : null,
     photoSpots: (guide?.photoSpots ?? []).flatMap((spot) => (spot.name.zh ? [{ name: spot.name.zh, window: spot.window ?? null }] : [])),
+    timeZone: place.longitude === undefined ? null : placeTimeZone(place.countryCode, place.longitude),
     coordinates:
       place.latitude !== undefined && place.longitude !== undefined ? { latitude: place.latitude, longitude: place.longitude } : null,
   };
@@ -154,7 +143,7 @@ export function institutionQueryOptions(slug: string) {
         name: nameOf(institution),
         meta: metaOf(institution),
         summary: profile?.summary?.zh ?? null,
-        liveCamUrl: profile?.liveCamUrl ?? null,
+        liveCamUrl: streamOf(institution.slug, profile?.liveCamUrl),
         websiteUrl: profile?.websiteUrl ?? null,
         verifiedOn: profile?.verifiedOn ?? null,
         sources: profile?.sourceUrls ?? [],
@@ -172,40 +161,7 @@ export function institutionQueryOptions(slug: string) {
   });
 }
 
-export function loadInstitution(slug: string): Promise<InstitutionDetail> {
-  return queryClient.fetchQuery(institutionQueryOptions(slug));
-}
-
 /** "https://www.panda.org.cn/about" → "panda.org.cn", for naming a source in one line. */
 export function hostname(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] ?? url;
-}
-
-/** A facility worth a 参观攻略 entry: it has at least one published guide line, or somewhere to navigate to. */
-export function hasGuide(facility: Facility): boolean {
-  return (
-    facility.guide.length + facility.tips.length + facility.photoSpots.length > 0 ||
-    facility.viewing !== null ||
-    facility.coordinates !== null
-  );
-}
-
-export function isFreeEntry(facilities: Facility[]): boolean {
-  const tickets = facilities.flatMap((facility) => facility.guide.filter((row) => row.label === "门票"));
-  return tickets.length > 0 && tickets.every((row) => row.value.startsWith("免费"));
-}
-
-export function addressOf(facility: Facility): string | undefined {
-  return facility.guide.find((row) => row.label === "地址")?.value;
-}
-
-/** The most recent day any of these guides was checked, so the section can say how fresh it is. */
-export function guideVerifiedOn(facilities: Facility[]): string | null {
-  const days = facilities.flatMap((facility) => facility.verifiedOn ?? []).sort();
-  return days.at(-1) ?? null;
-}
-
-/** Residents the signed-in fan has not marked 见过 yet, in the page's order. */
-export function unseenResidents(residents: PandaListItem[], seen: ReadonlySet<string>): PandaListItem[] {
-  return residents.filter((panda) => !seen.has(panda.id));
 }

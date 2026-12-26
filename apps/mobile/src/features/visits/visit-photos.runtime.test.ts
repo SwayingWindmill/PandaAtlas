@@ -160,7 +160,7 @@ describe("visit-photos runtime store", () => {
   });
 
   it("persists native files privately, survives clearOfflineCache, migrates guest photos, and cleans up on removal", async () => {
-    const saved = await saveVisitPhotos("acc-rt", "place-cd", "2026-11-29", [
+    const saved = await saveVisitPhotos("acc-rt", "place-cd", "2026-11-29", () => [
       { id: "p-1", uri: "file:///cache/resized-1.jpg", width: 1200, height: 900, createdAt: "2026-11-29T00:00:00Z" },
     ]);
     expect(saved[0]?.uri).toBe("file:///documents/visit-photos/p-1.jpg");
@@ -180,7 +180,7 @@ describe("visit-photos runtime store", () => {
     expect(useAllVisitPhotos()["acc-rt:place-cd:2026-11-29"]).toBeUndefined();
 
     // Guest check-in photo migrates cleanly into the signed-in account scope.
-    await saveVisitPhotos(GUEST_PHOTO_SCOPE, "place-cd", "2026-11-28", [
+    await saveVisitPhotos(GUEST_PHOTO_SCOPE, "place-cd", "2026-11-28", () => [
       { id: "g-1", uri: "file:///documents/visit-photos/g-1.jpg", createdAt: "2026-11-28T00:00:00Z" },
     ]);
     await migrateSyncedGuestVisitPhotos("acc-rt", [{ placeId: "place-cd", visitedOn: "2026-11-28" }]);
@@ -191,7 +191,7 @@ describe("visit-photos runtime store", () => {
   it("rolls back copied files on partial copy failure and prevents slow readStoredMap from overwriting migration", async () => {
     state.failSecondCopy = true;
     await expect(
-      saveVisitPhotos("acc-rt", "place-cd", "2026-11-29", [
+      saveVisitPhotos("acc-rt", "place-cd", "2026-11-29", () => [
         { id: "c1", uri: "file:///cache/c1.jpg", createdAt: "2026-11-29T00:00:00Z" },
         { id: "c2", uri: "file:///cache/c2.jpg", createdAt: "2026-11-29T00:01:00Z" },
       ]),

@@ -23,12 +23,6 @@ function nonEmpty(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
 }
 
-export function defaultChannelEnabled(channel: Channel, category: Category): boolean {
-  if (channel === "station") return true;
-  if (channel === "push") return category !== "knowledge_update";
-  return false;
-}
-
 function isMergedBirthday(content: Record<string, unknown>): boolean {
   return (Array.isArray(content.pandas) && content.pandas.length >= 2) || (typeof content.count === "number" && content.count >= 2);
 }
@@ -110,11 +104,9 @@ export function messageView(
 
   if (content.kind === "knowledge_update") {
     const count = typeof content.changedResourceCount === "number" ? content.changedResourceCount : null;
-    const version = typeof content.releaseVersion === "string" ? content.releaseVersion : null;
     return {
       title: "关注的熊猫资料更新了",
-      detail:
-        [count === null ? null : `${count} 处变化`, version && `版本 ${version}`].filter(Boolean).join("　") || null,
+      detail: count === null ? null : `一共 ${count} 处`,
       pandaId: null,
       href: "/notifications",
     };

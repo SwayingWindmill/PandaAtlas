@@ -2,10 +2,9 @@ import * as WebBrowser from "expo-web-browser";
 import { Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { Words } from "@/components/words";
 import { legalDocuments } from "@/features/legal/legal";
-import { PAGE_COLUMN } from "@/lib/surface";
 
 import { analyticsConsent, setAnalyticsConsent, track } from "./analytics";
 
@@ -17,7 +16,7 @@ function DocumentLink({ id }: { id: keyof typeof legalDocuments }) {
       role="link"
       accessibilityRole="link"
       accessibilityLabel={label}
-      className="font-semibold text-foreground underline"
+      className="font-strong text-ink underline"
       onPress={() => void WebBrowser.openBrowserAsync(document.url)}
     >
       {label}
@@ -34,55 +33,27 @@ export function ConsentSheet() {
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={() => undefined}>
-      <View className="flex-1 justify-end bg-glass-fallback">
+      <View className="flex-1 justify-end bg-black/40">
         <View
           role="dialog"
           aria-labelledby="consent-title"
-          className="gap-4 rounded-t-group bg-background px-5 pt-7"
+          className="gap-4 bg-page px-5 pt-7"
           style={{ paddingBottom: Math.max(insets.bottom, 16) + 24 }}
         >
-          <View className="w-full gap-4" style={PAGE_COLUMN}>
-            <Text variant="title" nativeID="consent-title">
-              欢迎来到吱熊猫
+          <View className="w-full max-w-120 gap-4 self-center">
+            <Text variant="display" nativeID="consent-title">
+              欢迎来看熊猫
             </Text>
-            <Text variant="subheadline" className="text-muted-foreground">
-              使用吱熊猫前，请先阅读
-              <DocumentLink id="terms" />和<DocumentLink id="privacy" />。
+            <Text>
+              先看一下<DocumentLink id="terms" />和<DocumentLink id="privacy" />。
             </Text>
-            <View className="gap-2.5 rounded-control bg-card px-4 py-3.5">
-              <Text variant="subheadline" className="font-semibold">
-                我们会记录哪些使用情况
-              </Text>
-              <Text variant="footnote" className="text-muted-foreground">
-                打开了 app、看了哪只熊猫和哪个场馆、关注、打卡、分享这类操作，以及 app 版本和系统类型。
-              </Text>
-              <Text variant="footnote" className="text-muted-foreground">
-                不记录你写的文字、位置和设备硬件编号。只用来改进 app，不卖给别人，也不用来投广告。
-              </Text>
-            </View>
-            <Text variant="footnote" className="text-muted-foreground">
-              不同意也能正常使用，只是不会记录使用情况。以后可以在「设置」里改。
+            <Text>
+              你同意的话，我们会记下你看了哪只熊猫、去了哪个场馆的页面、有没有关注和分享，还有手机系统和 App 版本，只用来改进这个 App。你写的字和你在哪里都不记，也不卖给别人、不投广告。
             </Text>
-            <View className="gap-2.5 pt-1">
-              <Button
-                className="rounded-control"
-                accessibilityLabel="同意并继续"
-                onPress={() => {
-                  setAnalyticsConsent("granted");
-                  track("onboarding_complete");
-                  track("app_open");
-                }}
-              >
-                <Text>同意并继续</Text>
-              </Button>
-              <Button
-                variant="secondary"
-                className="rounded-control"
-                accessibilityLabel="不同意"
-                onPress={() => setAnalyticsConsent("declined")}
-              >
-                <Text>不同意</Text>
-              </Button>
+            <Text>不同意也能照常用，以后可以在「账号和设置」里改。</Text>
+            <View className="pt-1">
+              <Words main label="同意并继续" onPress={() => { setAnalyticsConsent("granted"); track("onboarding_complete"); track("app_open"); }} />
+              <Words label="不同意" onPress={() => setAnalyticsConsent("declined")} />
             </View>
           </View>
         </View>

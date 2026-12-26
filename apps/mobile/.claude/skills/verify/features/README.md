@@ -12,9 +12,9 @@ This directory is the maintained source for verifying what a user can see and do
 ## Driving conventions
 
 - Start each recipe on its own route with `app.open("<route>")`, not by tapping through from the home page.
-- Find elements by role and accessible name (`screen.getByRole("radio", "攻略")`) or by `getByLabel`, never by position.
+- Find elements by role and accessible name (`screen.getByRole("tab", "熊猫")`) or by `getByLabel`, never by position.
 - Names are Chinese and exact. Copy them from the recipe.
-- The local database is reused across runs. Names repeat with a run suffix (`runSuffix()`), and a marker on the map can hold earlier runs' zoos.
+- The local database is reused across runs. Names repeat with a run suffix (`runSuffix()`).
 
 ## Proof and skip reporting
 
@@ -29,16 +29,8 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 
 ## Features
 
-- [Panda profile](./panda-profile.md) covers a panda's own page: how it is today, 选它做我的熊猫, 关注, 见过, its family, its life, photos, links and sources.
-- [Photo viewer](./photo-viewer.md) covers a panda's full-screen photos: paging, zoom, share and save.
-- [Home, live hall, map and me](./explore.md) covers the 我的熊猫 home tab, choosing a panda, 认脸, `/live`, the 地图 tab (`我去过 N` passport, `?filter=visited`, `时间轴` button, and vertical timeline rail) and the 我 tab.
-- [Compare, play, book & editorial](./compare-play-book.md) covers v4.5 比一比 (`/compare` + `/comparisons` redirect), pre-filled `/relationship?a=...&b=...`, `/play`, `/book`, `/learn`, `/returning`, `/pandas/[slug]/family`, and `/week` → `/on-this-day` redirect.
-- [Venue page](./venue-page.md) covers a zoo's single-scroll detail page (`/institutions/[slug]`), `/institutions/[slug]/checkin` bundle check-in + `SouvenirTicket`, and 关注.
-- [Wild habitat](./wild-habitat.md) covers the map's wild layer, the habitat sheet and a habitat's own page.
-- [Sign-in](./sign-in.md) covers phone and email code sign-in, binding and unbinding a phone, resending a code, a wrong code, the welcome's follow after sign-in, renaming the account and signing out.
-- [Collections and visits](./collections-visits.md) covers making, renaming, emptying and deleting a collection, bundle check-in (`/institutions/[slug]/checkin`), the 看猫手账 timeline (`/visits`), and `/following` dual-tab (`熊猫` / `场馆`).
-- [Account and data](./account-privacy.md) covers the `登录方式` phone bind/unlink section, data export, account deletion confirmation, Apple/email/phone-only SMS re-verification on recent-auth expiry, notification preferences, and the first-follow push prompt.
-- [Usage data and consent](./usage-consent.md) covers the first-launch usage-data sheet, the 设置 `帮助改进吱熊猫` switch, and the product events the app sends.
-- [Error pages](./error-pages.md) covers 找不到页面 for an unknown link and the root error page when a screen throws.
-- [Find pandas](./find-pandas.md) covers 找熊猫: who lives where and what time it is there, who was born when, the wall of every face, search by name, pinyin initials, `#studbook` and place, 最近看过 and 最近搜索.
-- [Sharing a panda](./sharing.md) covers the share card and its QR code, copying and sharing the link, and the 生日卡.
+- [The five tabs](./tabs.md): the home page and choosing a panda, everyone, search, 认脸, 去看它, 我的.
+- [A panda's page](./panda.md): story, family, photos, follow, share, correct.
+- [Places and outings](./places.md): a home's page, 我去了这里, 我去过的地方, offline.
+- [Account, notices and consent](./account.md): sign-in, export and deletion, notifications, usage data.
+- [Things to read and hear](./reading.md): 认识大熊猫, 那年今天, 听熊猫叫, a link that leads nowhere.

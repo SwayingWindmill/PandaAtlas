@@ -11,8 +11,6 @@ function safeSlug(value: unknown): string | null {
 function matchAllowedRoute(route: unknown): Href | null {
   if (typeof route !== "string") return null;
   const trimmed = route.trim();
-  if (trimmed === "/birthdays") return "/birthdays";
-  if (trimmed === "/venue-news") return "/venue-news";
   if (trimmed === "/notifications") return "/notifications";
   const pandaMatch = /^\/pandas\/([a-z0-9-]+)$/i.exec(trimmed);
   if (pandaMatch?.[1]) return `/pandas/${pandaMatch[1]}`;
@@ -50,14 +48,14 @@ export function resolveNotificationHref(
 
   if (data.kind === "birthday_reminder") {
     if (isMergedBirthday(data)) return "/notifications";
-    return pandaRoute(data, "pandaId", pandaSlugById) ?? "/birthdays";
+    return pandaRoute(data, "pandaId", pandaSlugById) ?? "/on-this-day";
   }
   if (data.kind === "panda_news") {
     return pandaRoute(data, "pandaId", pandaSlugById) ?? "/notifications";
   }
   if (data.kind === "venue_news") {
     const instSlug = safeSlug(data.institutionSlug);
-    return instSlug !== null ? `/institutions/${instSlug}` : "/venue-news";
+    return instSlug !== null ? `/institutions/${instSlug}` : "/notifications";
   }
   if (data.kind === "publication_control") {
     return data.action === "restored" ? pandaRoute(data, "resourceId", pandaSlugById) ?? "/notifications" : null;

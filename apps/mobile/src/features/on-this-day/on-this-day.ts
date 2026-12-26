@@ -239,7 +239,7 @@ export function memoriesOn(input: MemoryInput): Memory[] {
       subject: pandaSubject(panda),
       date: stay.startOn,
       years,
-      text: `${years} 年前的今天${home ? `回国，住进${here.name}` : previous?.name ? `从${previous.name}搬到${here.name}` : `住进${here.name}`}`,
+      text: `${years} 年前的今天${home ? `回国，住进${here.name}` : previous?.name && !previous.countryLevel ? `从${previous.name}搬到${here.name}` : `住进${here.name}`}`,
       sourceIds: before ? [...new Set([...stay.sourceIds, ...before.sourceIds])] : stay.sourceIds,
       personal: false,
       deceased: panda.deceased,
@@ -374,60 +374,9 @@ export function memoriesOn(input: MemoryInput): Memory[] {
   );
 }
 
-export interface MemoryPrefs {
-  /** 少显示: subject keys left out of 今天 and the 那年今天 page. */
-  less: string[];
-}
-
-export const DEFAULT_PREFS: MemoryPrefs = { less: [] };
-
-/**
- * What the 那年今天 page shows: no deceased panda (per DECEASED_POLICY), nothing shown less, and with
- * 里程碑 off, no 满月 or 满百天 and no "你的第 10 只"; with it on, that is said after the sentence.
- */
-export function visibleMemories(memories: Memory[], prefs: MemoryPrefs, milestonesOn = true): Memory[] {
-  const less = new Set(prefs.less);
+/** What a list of memories shows: none of a panda that has died, and a milestone said after its sentence. */
+export function visibleMemories(memories: Memory[]): Memory[] {
   return memories
-    .filter((memory) => !less.has(memory.subject.key) && (DECEASED_POLICY.onToday || !memory.deceased))
-    .filter((memory) => milestonesOn || !isCubDay(memory))
-    .map((memory) => (milestonesOn && memory.milestone ? { ...memory, text: `${memory.text}，${memory.milestone}` } : memory));
-}
-
-export function isCubDay(memory: Pick<Memory, "kind">): boolean {
-  return memory.kind === "month" || memory.kind === "hundred";
-}
-
-/** Where a memory's line under the sentence says it comes from, when it has no published source. */
-export function ownRecord(memory: Memory): string | null {
-  if (memory.kind === "seen" || memory.kind === "recognized") return "来自你认识的熊猫";
-  if (memory.kind === "visit") return "来自你的到访记录";
-  if (isCubDay(memory) && memory.sourceIds.length === 0) return "按资料卡的出生日期推算";
-  if (memory.sourceIds.length === 0) return "来自资料卡，这一条还没有单独的出处";
-  return null;
-}
-
-/** Headings on the 那年今天 page, in page order. */
-export const GROUPS: { title: string; kinds: MemoryKind[] }[] = [
-  { title: "你的记录", kinds: ["seen", "recognized", "visit"] },
-  { title: "回国", kinds: ["home"] },
-  { title: "来到新家", kinds: ["arrival"] },
-  { title: "满月和百天", kinds: ["month", "hundred"] },
-  { title: "生日", kinds: ["birthday"] },
-];
-
-/**
- * The few memories the 今天 card has room for: the first of each group in turn, so a day with the fan's own
- * records and a return home shows both, then the rest in order. Kept in the page's order.
- */
-export function pickForCard(memories: Memory[], count: number): Memory[] {
-  const queues = GROUPS.map((group) => memories.filter((memory) => group.kinds.includes(memory.kind)));
-  const picked = new Set<Memory>();
-  for (let round = 0; picked.size < count && queues.some((queue) => queue.length > round); round += 1) {
-    for (const queue of queues) {
-      if (picked.size >= count) break;
-      const next = queue[round];
-      if (next) picked.add(next);
-    }
-  }
-  return memories.filter((memory) => picked.has(memory));
+    .filter((memory) => DECEASED_POLICY.onToday || !memory.deceased)
+    .map((memory) => (memory.milestone ? { ...memory, text: `${memory.text}，${memory.milestone}` } : memory));
 }

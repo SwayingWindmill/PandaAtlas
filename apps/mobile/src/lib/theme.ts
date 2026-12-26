@@ -1,41 +1,44 @@
-import { DarkTheme, DefaultTheme, type Theme } from "expo-router/react-navigation";
-import { useUniwind } from "uniwind";
+import { useEffect, useSyncExternalStore } from "react";
+import { DefaultTheme, type Theme } from "expo-router/react-navigation";
+import { Uniwind } from "uniwind";
 
-import { semantic } from "@/design/tokens";
+import { type Colors, PALETTE } from "@/design/colors";
+import { CHENGDU, type Spot, isNight } from "@/design/sun";
 
-/** The color roles for both appearances, straight from the design tokens, so code and global.css can't drift. */
-export const IOS = semantic.color;
+/** It is day or night in the app as it is over one home: that of the fan's own panda, or Chengdu. */
+let night = isNight(Date.now(), CHENGDU);
+const listeners = new Set<() => void>();
+Uniwind.setTheme(night ? "dark" : "light");
 
-export type AppearanceScheme = keyof typeof IOS;
-
-export function useIOSColors() {
-  const { theme } = useUniwind();
-  const scheme: AppearanceScheme = theme === "dark" ? "dark" : "light";
-  return { scheme, ...IOS[scheme] };
+function look(spot: Spot) {
+  const next = isNight(Date.now(), spot);
+  if (next === night) return;
+  night = next;
+  Uniwind.setTheme(night ? "dark" : "light");
+  for (const listener of listeners) listener();
 }
 
-// The navigator's colors. Screens use class names; this is what the native stack and tabs paint.
-export const NAV_THEME: Record<AppearanceScheme, Theme> = {
-  light: {
-    ...DefaultTheme,
-    colors: {
-      background: IOS.light.groupedBackground,
-      border: IOS.light.separator,
-      card: IOS.light.card,
-      notification: IOS.light.destructive,
-      primary: IOS.light.tint,
-      text: IOS.light.label,
-    },
-  },
-  dark: {
-    ...DarkTheme,
-    colors: {
-      background: IOS.dark.groupedBackground,
-      border: IOS.dark.separator,
-      card: IOS.dark.card,
-      notification: IOS.dark.destructive,
-      primary: IOS.dark.tint,
-      text: IOS.dark.label,
-    },
-  },
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
 };
+const read = () => PALETTE[night ? "dark" : "light"];
+
+export function useColors(): Colors {
+  return useSyncExternalStore(subscribe, read, read);
+}
+
+/** Keeps the app in the light over `spot`. */
+export function useLightOf({ lat, lng }: Spot): { night: boolean; navigation: Theme } {
+  useEffect(() => {
+    const follow = () => look({ lat, lng });
+    follow();
+    const timer = setInterval(follow, 60_000);
+    return () => clearInterval(timer);
+  }, [lat, lng]);
+  const { page, ink, line } = useColors();
+  return {
+    night: page === PALETTE.dark.page,
+    navigation: { ...DefaultTheme, dark: page === PALETTE.dark.page, colors: { background: page, border: line, card: page, notification: ink, primary: ink, text: ink } },
+  };
+}

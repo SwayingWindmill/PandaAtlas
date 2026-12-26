@@ -1,17 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { View } from "react-native";
-import Animated from "react-native-reanimated";
 
-import { ListCell, ListSection } from "@/components/grouped-list";
-import { Check, CircleAlert, Download, FileText, Hourglass, RotateCw } from "@/components/icons";
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
-import { PAGE_ENTER } from "@/design/motion";
+import { Part, Words } from "@/components/words";
 import {
   type PrivacyKind,
   type PrivacyRequest,
@@ -36,16 +31,8 @@ import { SignInMethodsSection } from "@/features/session/sign-in-methods-section
 import { Verification } from "@/features/session/verification";
 import { failedWithoutData } from "@/lib/query-failed";
 
-function StatusCell({ request, last }: { request: PrivacyRequest; last?: boolean }) {
-  const done = request.state === "completed";
-  return (
-    <ListCell
-      icon={done ? Check : request.state === "failed" ? CircleAlert : Hourglass}
-      label={requestStatus(request)}
-      detail={`${shortDay(request.requestedAt.slice(0, 10))}申请`}
-      last={last}
-    />
-  );
+function Status({ request }: { request: PrivacyRequest }) {
+  return <Text className="pb-2">{`${shortDay(request.requestedAt.slice(0, 10))}申请的，${requestStatus(request)}`}</Text>;
 }
 
 type Work = "idle" | "working" | "failed";
@@ -78,28 +65,13 @@ function ExportSection({
   const ready = request?.kind === "access_export" && request.state === "completed";
   const again = canRequest(request);
   return (
-    <View className="gap-1.5">
-      <ListSection title="导出我的数据" footer="导出的是一个 JSON 文件，准备好后 24 小时内可下载。">
-        {request ? <StatusCell request={request} last={!ready && !again} /> : null}
-        {ready ? (
-          <ListCell
-            tone="tint"
-            icon={Download}
-            label="下载导出文件"
-            onPress={() => void run(() => onDownload(request.requestId))}
-            last={!again}
-          />
-        ) : null}
-        {again ? (
-          <ListCell tone="tint" icon={ready ? RotateCw : FileText} label={ready ? "重新导出" : "申请导出"} onPress={() => void run(onRequest)} last />
-        ) : null}
-      </ListSection>
-      {status === "failed" ? (
-        <Text variant="footnote" className="px-inset text-destructive" accessibilityLiveRegion="polite">
-          没能完成，请稍后再试。
-        </Text>
-      ) : null}
-    </View>
+    <Part title="带走我的数据">
+      <Text className="pb-2">会做成一个 JSON 文件，做好后 24 小时内可以下载。</Text>
+      {request ? <Status request={request} /> : null}
+      {ready ? <Words main label="下载" onPress={() => void run(() => onDownload(request.requestId))} /> : null}
+      {again ? <Words label={ready ? "重新做一份" : "做一份"} onPress={() => void run(onRequest)} /> : null}
+      {status === "failed" ? <Text accessibilityLiveRegion="polite">没做成，稍后再试。</Text> : null}
+    </Part>
   );
 }
 
@@ -119,59 +91,36 @@ function DeletionSection({
   const open = canRequest(request) && !confirming;
 
   return (
-    <View className="gap-row">
-      {request || open ? (
-        <ListSection title="注销账号" footer={DELETION_NOTICE}>
-          {request ? <StatusCell request={request} last={!open} /> : null}
-          {open ? <ListCell tone="destructive" label="申请注销账号" onPress={() => setConfirming(true)} last /> : null}
-        </ListSection>
-      ) : null}
+    <Part title="注销账号">
+      <Text className="pb-2">{DELETION_NOTICE}</Text>
+      {request ? <Status request={request} /> : null}
+      {open ? <Words label="申请注销" onPress={() => setConfirming(true)} /> : null}
       {confirming ? (
-        <Animated.View
-          entering={PAGE_ENTER}
-          className="gap-row rounded-card bg-card p-stack"
-          style={{ borderCurve: "continuous" }}
-        >
-          <View className="gap-hair-gap">
-            <Text variant="headline" role="heading">
-              确定要注销吗？
-            </Text>
-            <Text variant="subheadline" className="text-muted-foreground">
-              {DELETION_NOTICE}
-            </Text>
-          </View>
+        <View className="gap-3">
           <TextField
             value={reason}
             onChangeText={(value) => onReasonChange(value.slice(0, 1000))}
-            placeholder="原因（可不填）"
+            placeholder="为什么要走（可以不写）"
             accessibilityLabel="注销原因"
             multiline
             textAlignVertical="top"
-            className="min-h-24 bg-secondary"
           />
-          <Button
-            variant="destructive"
+          <Words
+            main
+            label="确定注销"
+            disabled={status === "working"}
             onPress={() =>
               void run(async () => {
                 await onRequest(reason);
                 setConfirming(false);
               })
             }
-            disabled={status === "working"}
-          >
-            <Text>确认注销</Text>
-          </Button>
-          <Button variant="plain" onPress={() => setConfirming(false)}>
-            <Text>取消</Text>
-          </Button>
-          {status === "failed" ? (
-            <Text variant="footnote" className="text-center text-destructive" accessibilityLiveRegion="polite">
-              没能提交，请稍后再试。
-            </Text>
-          ) : null}
-        </Animated.View>
+          />
+          <Words label="先不注销" onPress={() => setConfirming(false)} />
+          {status === "failed" ? <Text accessibilityLiveRegion="polite">没交上去，稍后再试。</Text> : null}
+        </View>
       ) : null}
-    </View>
+    </Part>
   );
 }
 
@@ -269,17 +218,17 @@ export default function AccountScreen() {
   }
 
   return (
-    <Page label="我的" title="账号与数据">
+    <Page title="我的账号">
       {session.status === "signedIn" ? <SignInMethodsSection email={email} phone={phone} /> : null}
       {gate === "failed" ? (
         <LoadFailed message="暂时打不开。" onRetry={reload} />
       ) : null}
       {gate === "checking" ? (
-        <Skeleton className="h-48 w-full rounded-card" accessibilityLabel="正在加载" />
+        <Text>正在打开</Text>
       ) : null}
       {gate === "verify" ? <Verification email={email} phone={phone} authProvider={authProvider} onVerified={() => void handleVerified()} /> : null}
       {gate === "open" && requests ? (
-        <Animated.View entering={PAGE_ENTER} className="gap-section">
+        <>
           <ExportSection
             request={latestRequest(requests, "access_export")}
             onRequest={() => request("access_export")}
@@ -291,7 +240,7 @@ export default function AccountScreen() {
             onReasonChange={setDeletionReason}
             onRequest={(reason) => request("account_deletion", reason)}
           />
-        </Animated.View>
+        </>
       ) : null}
     </Page>
   );

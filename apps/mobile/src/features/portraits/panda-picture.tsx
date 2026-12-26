@@ -1,0 +1,48 @@
+import { Image } from "expo-image";
+import { View } from "react-native";
+
+import { PALETTE } from "@/design/colors";
+import { useColors } from "@/lib/theme";
+
+import { PICTURES } from "./pictures";
+
+const SHADOW = require("../../../assets/scene/shadow.webp") as number;
+
+/** One panda sitting, with its shadow on the ground. `height` is that of a usual one; a big one comes a little bigger. */
+export function PandaPicture({ slug, height, large = false }: { slug: string; height: number; large?: boolean }) {
+  const picture = PICTURES[slug];
+  if (!picture) return null;
+  const tall = height * picture.tall;
+  const width = tall * picture.shape;
+  return (
+    <View aria-hidden style={{ height: tall, width }}>
+      <Image source={SHADOW} tintColor={PALETTE.dark.shade} style={{ position: "absolute", left: -width * 0.14, width: width * 1.28, height: tall * 0.24, bottom: -tall * 0.07, opacity: 0.7 }} contentFit="fill" accessible={false} />
+      <Image source={large ? picture.large : picture.small} style={{ height: tall, width }} contentFit="contain" allowDownscaling={!large} accessible={false} />
+    </View>
+  );
+}
+
+/** How much of the width of a window lies between its eyes: its face fills most of it. */
+const CLOSE = 0.275;
+/** A round window cuts off the corners, where the ears are. */
+const CLOSE_ROUND = 0.245;
+
+/** Its head and shoulders, close enough to tell its face, `width` wide. Lies in something that cuts off the rest. */
+export function PandaBust({ slug, width, tall, close = CLOSE }: { slug: string; width: number; tall: number; close?: number }) {
+  const picture = PICTURES[slug];
+  if (!picture) return null;
+  const { x, y, apart } = picture.face;
+  const h = (width * close) / apart;
+  const w = h * picture.shape;
+  return <Image source={picture.large} style={{ position: "absolute", width: w, height: h, left: width / 2 - x * w, top: tall * 0.52 - y * h }} contentFit="contain" accessible={false} />;
+}
+
+/** The same in a round window. */
+export function PandaHead({ slug, size }: { slug: string; size: number }) {
+  const { stageLight } = useColors();
+  return (
+    <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", backgroundColor: stageLight }}>
+      <PandaBust slug={slug} width={size} tall={size} close={CLOSE_ROUND} />
+    </View>
+  );
+}

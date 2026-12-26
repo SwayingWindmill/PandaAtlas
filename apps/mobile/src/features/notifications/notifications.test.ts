@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type Message,
-  type Preference,
-  defaultChannelEnabled,
-  messageTime,
-  messageView,
-  preferenceRows,
-  unreadCount,
-} from "./notifications";
+import { type Message, type Preference, messageTime, messageView, preferenceRows, unreadCount } from "./notifications";
 import { resolveNotificationHref } from "./push-routing";
 
 const message = (content: Record<string, unknown>, overrides: Partial<Message> = {}): Message => ({
@@ -33,7 +25,7 @@ describe("messageView", () => {
       ),
     ).toEqual({
       title: "关注的熊猫资料更新了",
-      detail: "3 处变化　版本 2026.10.26.1",
+      detail: "一共 3 处",
       pandaId: null,
       href: "/notifications",
     });
@@ -193,23 +185,6 @@ describe("resolveNotificationHref", () => {
         slugs,
       ),
     ).toBe("/notifications");
-  });
-});
-
-describe("defaultChannelEnabled", () => {
-  it("keeps knowledge_update push off by default and other categories push on", () => {
-    const categories: Preference["category"][] = [
-      "birthday_reminder",
-      "panda_news",
-      "venue_news",
-      "correction",
-      "knowledge_update",
-    ];
-    for (const category of categories) {
-      expect(defaultChannelEnabled("station", category)).toBe(true);
-      expect(defaultChannelEnabled("email", category)).toBe(false);
-      expect(defaultChannelEnabled("push", category)).toBe(category !== "knowledge_update");
-    }
   });
 });
 

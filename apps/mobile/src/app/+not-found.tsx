@@ -1,13 +1,15 @@
 import { router } from "expo-router";
 
 import { Page } from "@/components/page";
-import { ScreenState } from "@/components/screen-state";
+import { Note } from "@/components/words";
 
-/** A deep link or an old link to a route the app no longer has. */
+/** A link to a page the app no longer has. */
 export default function NotFoundScreen() {
   return (
-    <Page title="找不到页面">
-      <ScreenState message="这个链接可能已经失效，或者页面已经搬走了。" actionLabel="回首页" onAction={() => router.replace("/")} />
+    <Page title="这里没有熊猫">
+      <Note action="回到首页" onAction={() => router.dismissTo("/")}>
+        这个链接指的地方已经不在了。
+      </Note>
     </Page>
   );
 }

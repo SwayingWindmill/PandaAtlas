@@ -1,6 +1,7 @@
 import "@/global.css";
 
 import { PortalHost } from "@rn-primitives/portal";
+import { useQuery } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { router, SplashScreen, Stack, type ErrorBoundaryProps } from "expo-router";
 import { ThemeProvider } from "expo-router/react-navigation";
@@ -11,21 +12,21 @@ import { View } from "react-native";
 import { OfflineBanner } from "@/components/offline-banner";
 import { useAnalytics } from "@/features/analytics/analytics";
 import { ConsentSheet } from "@/features/analytics/consent-sheet";
-import { applyStoredAppearance } from "@/features/appearance/appearance";
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { Words } from "@/components/words";
+import { rosterQueryOptions, spotOf } from "@/features/roster/roster";
+import { useMyPanda } from "@/features/my-panda/store";
 import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
 import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting";
-import { primitive } from "@/design/tokens";
+import { FONTS } from "@/design/type";
 import { QueryProvider } from "@/lib/query-provider";
-import { stackScreenOptions } from "@/lib/screen-options";
 import { useSilentUpdates } from "@/lib/ota";
-import { NAV_THEME, useIOSColors } from "@/lib/theme";
+import { useLightOf } from "@/lib/theme";
 
 installGlobalErrorReporting();
-// Until the heading font is in, titles would show in the system face and then jump.
+// Until the fonts are in, titles would show in the system face and then jump.
 void SplashScreen.preventAutoHideAsync();
 
 // Expo Router renders this in place of the whole app when a screen throws while rendering. It sits
@@ -36,25 +37,19 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-background px-8">
-      <Text variant="title" className="text-center">
-        页面出了点问题
-      </Text>
-      <Text variant="body" className="text-center text-muted-foreground">
-        我们已经记下这次错误。可以再试一次，或者先回到首页。
-      </Text>
-      <View className="flex-row gap-3">
-        <Button variant="secondary" onPress={() => void retry()}>
-          <Text>重试</Text>
-        </Button>
-        <Button
+    <View className="flex-1 justify-center gap-6 bg-page px-gutter">
+      <Text variant="display">这一页摔了一跤</Text>
+      <Text>我们已经知道了。</Text>
+      <View className="gap-1">
+        <Words
+          main
+          label="回到首页"
           onPress={() => {
             router.replace("/");
             void retry();
           }}
-        >
-          <Text>回首页</Text>
-        </Button>
+        />
+        <Words label="再试一次" onPress={() => void retry()} />
       </View>
     </View>
   );
@@ -75,13 +70,25 @@ function OfflineQueueBridge() {
   return null;
 }
 
+/** The pages lie in the light over the home of the fan's own panda. */
+function Pages() {
+  const mine = useMyPanda()?.panda?.id;
+  const { data: roster } = useQuery(rosterQueryOptions());
+  const { night, navigation } = useLightOf(spotOf(roster?.find((panda) => panda.id === mine)));
+  return (
+    <ThemeProvider value={navigation}>
+      <StatusBar style={night ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false }} />
+      <OfflineBanner />
+      <ConsentSheet />
+      <PortalHost />
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
-  const { scheme } = useIOSColors();
   useSilentUpdates();
-  useEffect(() => {
-    void applyStoredAppearance();
-  }, []);
-  const [fontLoaded, fontError] = useFonts({ [primitive.fontFamily.display]: require("../../assets/fonts/zhipanda-display.ttf") });
+  const [fontLoaded, fontError] = useFonts(FONTS);
   const ready = fontLoaded || fontError !== null;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -94,16 +101,7 @@ export default function RootLayout() {
         <PushNotificationBridge />
         <OfflineQueueBridge />
         <AnalyticsBridge />
-        <ThemeProvider value={NAV_THEME[scheme]}>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-          <Stack screenOptions={{ ...stackScreenOptions(scheme), headerLargeTitleEnabled: false }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="pandas/[slug]/photos" options={{ title: "照片" }} />
-          </Stack>
-          <OfflineBanner />
-          <ConsentSheet />
-          <PortalHost />
-        </ThemeProvider>
+        <Pages />
       </SessionProvider>
     </QueryProvider>
   );

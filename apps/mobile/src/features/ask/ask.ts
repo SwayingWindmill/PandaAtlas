@@ -59,14 +59,16 @@ export function canSend(text: string): boolean {
 // Only pages the app has: an answer may never send the fan somewhere else inside the app.
 const APP_PATHS = [
   /^\/learn$/u,
-  /^\/learn\/challenge$/u,
-  /^\/learn\/(articles|terms|faces)\/[a-z0-9][a-z0-9-]*$/u,
+  /^\/faces$/u,
+  /^\/learn\/(articles|terms)\/[a-z0-9][a-z0-9-]*$/u,
   /^\/pandas\/[a-z0-9][a-z0-9-]*$/u,
 ];
 
 /** The in-app page a source opens, or null when the path is not one the app knows. */
 export function appHref(path: string): string | null {
-  return APP_PATHS.some((pattern) => pattern.test(path)) ? path : null;
+  // Only the website has a page for each face, and one for the challenge.
+  const here = path.replace(/^\/learn\/challenge$/u, "/faces").replace(/^\/learn\/faces\//u, "/pandas/");
+  return APP_PATHS.some((pattern) => pattern.test(here)) ? here : null;
 }
 
 const KIND_LABEL: Record<string, string> = {

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
-import { Icon } from "@/components/icon";
-import { ShieldCheck } from "@/components/icons";
 import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { Words } from "@/components/words";
 import { type AuthProvider, isAppleSignInAvailable } from "@/features/session/apple-auth";
 import { maskedPhone } from "@/features/session/phone";
 import { type SignInTarget, useSession } from "@/features/session/session";
@@ -28,21 +26,6 @@ function verifyMessage(error: { status?: number; code?: string }): string {
     return "操作太频繁了，请稍后再试。";
   }
   return "暂时没能验证，请稍后再试。";
-}
-
-/** The shield over the title, as iOS opens a security sheet: one bare glyph, no disc behind it. */
-function Header({ title, children }: { title: string; children: string }) {
-  return (
-    <View className="items-center gap-stack-tight">
-      <Icon icon={ShieldCheck} size={40} tone="tint" strokeWidth={1.5} />
-      <Text variant="title" className="text-center">
-        {title}
-      </Text>
-      <Text variant="subheadline" className="text-center text-muted-foreground">
-        {children}
-      </Text>
-    </View>
-  );
 }
 
 /**
@@ -148,25 +131,14 @@ export function Verification({
 
   if (appleMode) {
     return (
-      <View className="gap-stack rounded-card bg-card p-stack" style={{ borderCurve: "continuous" }}>
-        <Header title="先验证是你本人">导出数据和注销账号前，需要通过 Apple ID 确认是你本人。</Header>
-        <Button onPress={() => void verifyApple()} disabled={verifying}>
-          <Text>通过 Apple 再次验证</Text>
-        </Button>
+      <View className="gap-5">
+        <Text variant="headline">导出数据和注销账号前，要用 Apple ID 确认是你本人。</Text>
+        <Words main label="通过 Apple 再次验证" onPress={() => void verifyApple()} disabled={verifying} />
         {email ? (
-          <Button
-            variant="plain"
-            onPress={() => {
-              setError(null);
-              setUseEmailFallback(true);
-            }}
-            disabled={verifying}
-          >
-            <Text>改用邮箱验证码</Text>
-          </Button>
+          <Words label="改用邮箱验证码" onPress={() => { setError(null); setUseEmailFallback(true); }} disabled={verifying} />
         ) : null}
         {error ? (
-          <Text variant="footnote" className="text-center text-destructive" accessibilityLiveRegion="polite">
+          <Text accessibilityLiveRegion="polite">
             {error}
           </Text>
         ) : null}
@@ -175,16 +147,16 @@ export function Verification({
   }
 
   return (
-    <View className="gap-stack rounded-card bg-card p-stack" style={{ borderCurve: "continuous" }}>
-      <Header title="先验证是你本人">
+    <View className="gap-5">
+      <Text variant="headline">
         {sent && address
           ? `验证码已发到 ${address}，输入 6 位验证码后继续。`
           : address
-            ? `导出数据和注销账号前，需要向 ${address} 发送验证码确认是你本人。`
+            ? `导出数据和注销账号前，要往 ${address} 发一个验证码，确认是你本人。`
             : "导出数据和注销账号前，需要先用登录邮箱完成一次验证码确认。"}
-      </Header>
+      </Text>
       {sent && channel ? (
-        <View className="gap-row">
+        <View className="gap-3">
           <TextField
             value={code}
             onChangeText={(value) => setCode(value.replace(/\D/g, "").slice(0, CODE_LENGTH))}
@@ -194,22 +166,16 @@ export function Verification({
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
-            className="bg-secondary text-center tracking-widest tabular-nums"
+            className="tracking-widest tabular-nums"
           />
-          <Button onPress={() => void verify()} disabled={code.length !== CODE_LENGTH || verifying || sending}>
-            <Text>验证</Text>
-          </Button>
-          <Button variant="plain" onPress={() => void send()} disabled={sending || verifying}>
-            <Text>重新发送验证码</Text>
-          </Button>
+          <Words main label="验证" onPress={() => void verify()} disabled={code.length !== CODE_LENGTH || verifying || sending} />
+          <Words label="重新发送验证码" onPress={() => void send()} disabled={sending || verifying} />
         </View>
       ) : (
-        <Button onPress={() => void send()} disabled={!channel || sending}>
-          <Text>发送验证码</Text>
-        </Button>
+        <Words main label="发送验证码" onPress={() => void send()} disabled={!channel || sending} />
       )}
       {error ? (
-        <Text variant="footnote" className="text-center text-destructive" accessibilityLiveRegion="polite">
+        <Text accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

@@ -10,7 +10,7 @@ import { type Fixture, statePath } from "./fixture.ts";
 // database, this run's fixture data, and the Expo web build. e2e has no global setup or second web server, so
 // this one process brings them all up and stops them when e2e stops it. Start Supabase first
 // (npm run infra:start).
-//   node tests/support/stack.ts <app port>
+//   node tests/support/stack.ts <app port> [supabase folder]
 
 const repoRoot = path.resolve(import.meta.dirname, "../../../..");
 const mobileRoot = path.resolve(import.meta.dirname, "../..");
@@ -18,9 +18,11 @@ const appPort = Number(process.argv[2] ?? 8792);
 const apiPort = 3101;
 const appOrigin = `http://localhost:${appPort}`;
 const windows = process.platform === "win32";
+/** Another folder with a copy of infra/supabase runs the journeys on a database of their own. */
+const supabaseDir = process.argv[3] ?? "infra";
 
 const status = JSON.parse(
-  execFileSync("npx", ["supabase", "status", "-o", "json", "--workdir", "infra"], { cwd: repoRoot, encoding: "utf8", shell: true }),
+  execFileSync("npx", ["supabase", "status", "-o", "json", "--workdir", supabaseDir], { cwd: repoRoot, encoding: "utf8", shell: true }),
 ) as { API_URL?: string; DB_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string; MAILPIT_URL: string };
 // The Data API is off locally, so status omits API_URL; Auth answers on the gateway port (infra/supabase/config.toml).
 const supabaseUrl = status.API_URL ?? "http://127.0.0.1:54321";

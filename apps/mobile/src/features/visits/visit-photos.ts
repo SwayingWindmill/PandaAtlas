@@ -32,6 +32,7 @@ export {
   type VisitPhotoMap,
   photoScopeFor,
 } from "./visit-photos-model";
+export { changedPhotos } from "./visit-photos-model";
 export { migrateSyncedGuestVisitPhotos } from "./visit-photos-storage";
 
 let photosCache: VisitPhotoMap | null = null;
@@ -221,12 +222,12 @@ export async function pickAndPrepareVisitPhotos(remainingSlots: number): Promise
   return prepared;
 }
 
-/** Persists a visit's local photos under `(scope, placeId, visitedOn)` outside `offline:` cache keys. */
+/** Changes what is stored of a visit's photos, whatever that is by now, under `(scope, placeId, visitedOn)` outside `offline:` cache keys. */
 export function saveVisitPhotos(
   scope: string,
   placeId: string,
   visitedOn: string,
-  photos: readonly LocalVisitPhoto[],
+  change: (saved: readonly LocalVisitPhoto[]) => readonly LocalVisitPhoto[],
 ): Promise<LocalVisitPhoto[]> {
   return runVisitPhotoStorageTask(async () => {
     const current = await readStoredMap();
@@ -236,7 +237,7 @@ export function saveVisitPhotos(
     let dropped: LocalVisitPhoto[];
     const key = visitPhotoKey(scope, placeId, visitedOn);
     try {
-      persisted = await copyPhotosToPrivateDir(photos.slice(0, MAX_VISIT_PHOTOS), createdFiles);
+      persisted = await copyPhotosToPrivateDir(change(current[key] ?? []).slice(0, MAX_VISIT_PHOTOS), createdFiles);
       const result = setVisitPhotosInMap(current, key, persisted);
       next = result.next;
       dropped = result.dropped;

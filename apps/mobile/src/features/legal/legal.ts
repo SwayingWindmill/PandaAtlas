@@ -7,8 +7,6 @@ export const legalDocuments = {
   privacy: { label: "隐私政策", url: `${SITE}/zh/privacy` },
 } as const;
 
-export type LegalDocumentId = keyof typeof legalDocuments;
-
 /** The sign-in sentence, with the two document titles as the links. */
 export const signInConsent = {
   before: "登录即表示同意",
@@ -16,7 +14,3 @@ export const signInConsent = {
   terms: { label: "《用户协议》", url: legalDocuments.terms.url },
   privacy: { label: "《隐私政策》", url: legalDocuments.privacy.url },
 } as const;
-
-export function signInConsentText(): string {
-  return `${signInConsent.before}${signInConsent.terms.label}${signInConsent.between}${signInConsent.privacy.label}`;
-}

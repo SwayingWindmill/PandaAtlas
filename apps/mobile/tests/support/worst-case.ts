@@ -42,6 +42,11 @@ function longName(index: number): [string, string] {
   return LONG_NAMES[index % LONG_NAMES.length]!;
 }
 
+/** The panda under the longest name there is. */
+export function longNamed(panda: Panda): Panda {
+  return { ...panda, names: withAliases({ ...panda, names: names(longName(0)) }) };
+}
+
 // The list's first rows carry one failure each, as real data mixes them; the rest repeat the cycle.
 function worstPanda(panda: Panda, index: number): Panda {
   switch (index % 6) {
@@ -85,8 +90,7 @@ function worstProfile(body: Schemas["PublicPandaDetailDto"]): Schemas["PublicPan
   return {
     ...body,
     panda: {
-      ...panda,
-      names: withAliases({ ...panda, names: names(longName(0)) }),
+      ...longNamed(panda),
       facts: panda.facts.filter((fact) => !DROPPED_FACTS.has(fact.fieldKey)),
     },
     relatives: [...body.relatives, ...cubs],

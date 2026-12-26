@@ -1,37 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// tailwind-merge has to know the design system's own utilities (src/global.css): otherwise it
-// reads `text-display` as a text color and `border-t-hairline` as a border color, and drops
-// them when a color class follows.
+// tailwind-merge has to know the text styles in src/design/tokens.ts: otherwise it reads `text-display` as a
+// text colour and drops it when a colour follows.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [
-        {
-          text: [
-            "hero", "display",
-            "title",
-            "subheadline",
-            "stat",
-            "figure",
-            "reading-title",
-            "reading-heading",
-            "reading-lead",
-            "reading-body",
-            "reading-caption",
-            "headline",
-            "body",
-            "footnote",
-          ],
-        },
-      ],
-      "border-w": [{ border: ["hairline"] }],
-      "border-w-t": [{ "border-t": ["hairline"] }],
-      "border-w-b": [{ "border-b": ["hairline"] }],
-      rounded: [{ rounded: ["card", "tile", "control", "group", "pill"] }],
-      h: [{ h: ["hairline"] }],
-      w: [{ w: ["hairline"] }],
+      "font-size": [{ text: ["display", "title", "headline", "body", "footnote", "label", "reading-lead", "reading-body"] }],
+      "font-family": [{ font: ["body", "strong", "display"] }],
+      rounded: [{ rounded: ["pill"] }],
     },
   },
 });

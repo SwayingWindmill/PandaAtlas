@@ -32,9 +32,9 @@ export const EMPTY_DRAFT: CorrectionDraft = { topic: null, value: "", sourceTitl
 /** The first thing missing, in form order, or null when the draft can be sent. */
 export function draftProblem(draft: CorrectionDraft): string | null {
   if (!draft.topic) return "选一项哪里不对。";
-  if (!draft.value.trim()) return "写下正确的内容。";
-  if (!draft.sourceTitle.trim()) return "写下来源的名称。";
-  if (!draft.locator.trim()) return "写下来源的链接或出处。";
+  if (!draft.value.trim()) return "写下应该是什么。";
+  if (!draft.sourceTitle.trim()) return "写下你在哪里看到的。";
+  if (!draft.locator.trim()) return "写下网址，或书名和页码。";
   return null;
 }
 
@@ -74,11 +74,11 @@ export function buildSubmission(
 }
 
 const STATUS_LABEL: Record<ContributionStatus, string> = {
-  submitted: "等待审核",
-  accepted: "已采纳",
-  not_accepted: "未采纳",
-  duplicate: "已有人报告",
-  out_of_scope: "不在收录范围",
+  submitted: "还在核对",
+  accepted: "已经改了",
+  not_accepted: "核对后没有改",
+  duplicate: "有人先说过了",
+  out_of_scope: "这里不收这个",
 };
 
 export function statusLabel(status: ContributionStatus): string {

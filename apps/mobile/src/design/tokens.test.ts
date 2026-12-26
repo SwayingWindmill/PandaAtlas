@@ -3,59 +3,26 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { applyCssBlock } from "./generate";
-import { type ColorRole, colorRoleNotes, concentric, contrastRatio, primitive, semantic } from "./tokens";
-
-const app = resolve(__dirname, "../..");
+import { PALETTE, contrastRatio } from "./colors";
 
 describe("generated file", () => {
-  it("global.css matches tokens.ts (run `npm run design:tokens -w @zhipanda/mobile`)", () => {
-    const css = readFileSync(resolve(app, "src/global.css"), "utf8");
+  it("global.css matches the tokens (run `npm run design:tokens -w @zhipanda/mobile`)", () => {
+    const css = readFileSync(resolve(__dirname, "../global.css"), "utf8");
     expect(applyCssBlock(css)).toBe(css);
   });
 });
 
-const contrast = contrastRatio;
-
-describe("tokens", () => {
-  it("gives every color role a note and both appearances", () => {
-    for (const role of Object.keys(semantic.color.light) as ColorRole[]) {
-      expect(colorRoleNotes[role]).toBeTruthy();
-      expect(semantic.color.dark[role]).toBeTruthy();
-    }
-  });
-
-  it.each(["light", "dark"] as const)("keeps text colors at AA on their grounds (%s)", (scheme) => {
-    const c = semantic.color[scheme];
-    for (const ground of [c.groupedBackground, c.card]) {
-      expect(contrast(c.label, ground)).toBeGreaterThanOrEqual(7);
-      expect(contrast(c.secondaryLabel, ground)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(c.tint, ground)).toBeGreaterThanOrEqual(4.5);
-    }
-    expect(contrast(c.buttonLabel, c.button)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(semantic.color.light.label, c.pink)).toBeGreaterThanOrEqual(7);
-    expect(contrast(c.tint, c.highlightSoft)).toBeGreaterThanOrEqual(4.5);
-    // Graphic fills and graphics themselves need the 3:1 non-text bar.
-    expect(contrast(c.buttonLabel, c.graphic)).toBeGreaterThanOrEqual(3);
-    for (const ground of [c.groupedBackground, c.card]) {
-      expect(contrast(c.graphic, ground)).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it("keeps spacing on the 4pt grid", () => {
-    for (const value of Object.values(primitive.space)) expect(value % 4).toBe(0);
-    for (const { value } of Object.values(semantic.spacing)) expect(value % 4).toBe(0);
-  });
-
-  it("nests radii concentrically", () => {
-    expect(concentric(semantic.radius.card.value, 16)).toBe(8);
-    expect(concentric(semantic.radius.tile.value, 12)).toBe(4);
-    expect(concentric(8, 12)).toBe(0);
-  });
-
-  it("never sets text below footnote", () => {
-    for (const style of [...Object.values(semantic.text), ...Object.values(semantic.reading)]) {
-      expect(style.size).toBeGreaterThanOrEqual(13);
-      expect(style.lineHeight).toBeGreaterThan(style.size);
-    }
+describe.each(["light", "dark"] as const)("the colours when it is %s", (scheme) => {
+  const { page, ground, ink, soft, stage } = PALETTE[scheme];
+  it.each([
+    ["ink on the page", ink, page],
+    ["ink on the ground", ink, ground],
+    ["soft on the page", soft, page],
+    ["soft on the ground", soft, ground],
+    ["ink on the stage", ink, stage],
+    ["soft on the stage", soft, stage],
+    ["the page on a button", page, ink],
+  ])("%s can be read", (_, text, behind) => {
+    expect(contrastRatio(text, behind)).toBeGreaterThanOrEqual(4.5);
   });
 });

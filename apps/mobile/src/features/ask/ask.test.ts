@@ -22,7 +22,8 @@ describe("问问熊猫", () => {
   it("opens only pages the app has", () => {
     expect(appHref("/learn")).toBe("/learn");
     expect(appHref("/learn/articles/bamboo")).toBe("/learn/articles/bamboo");
-    expect(appHref("/learn/faces/bao-li")).toBe("/learn/faces/bao-li");
+    expect(appHref("/learn/faces/bao-li")).toBe("/pandas/bao-li");
+    expect(appHref("/learn/challenge")).toBe("/faces");
     expect(appHref("/pandas/mei-xiang")).toBe("/pandas/mei-xiang");
     expect(appHref("/settings")).toBeNull();
     expect(appHref("https://example.com")).toBeNull();
