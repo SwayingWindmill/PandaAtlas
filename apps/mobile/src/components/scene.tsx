@@ -93,8 +93,11 @@ export function Nook({ faces = false, floor = 0, className, style, children }: {
   const colors = useColors();
   return (
     <View className={cn("overflow-hidden", className)} style={[styles.nook, style]}>
-      <Wall {...lightOf(colors, faces)} />
-      {floor > 0 ? <Floor height={floor} bend={floor * 0.7} color={colors.sceneFloor} /> : null}
+      {/* On a phone "100%" leaves out the padding, so the light gets a box without any. */}
+      <View aria-hidden style={StyleSheet.absoluteFill}>
+        <Wall {...lightOf(colors, faces)} />
+        {floor > 0 ? <Floor height={floor} bend={floor * 0.7} color={colors.sceneFloor} /> : null}
+      </View>
       {children}
     </View>
   );

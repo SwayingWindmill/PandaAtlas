@@ -51,6 +51,9 @@ function Outing({ place }: { place: InstitutionDetail }) {
   const others = here.filter((panda) => !hasPicture(panda));
   const facility = place.facilities.find(({ id }) => id === facilityId)!;
 
+  const nameOf = ({ id, name, birthDate }: (typeof here)[number]) =>
+    birthDate && here.some((other) => other.id !== id && other.name === name) ? `${name}（${birthDate.slice(0, 4)} 年生）` : name;
+
   function meet(id: string) {
     selectionHaptic();
     setMet((before) => {
@@ -131,7 +134,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
             className="min-h-12 justify-center active:opacity-60"
           >
             <Text variant="headline" className={met.has(panda.id) ? "underline" : "text-soft"}>
-              {panda.name}
+              {nameOf(panda)}
             </Text>
           </Pressable>
         ))}
@@ -150,7 +153,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
         </View>
       ) : null}
       {photos.length < MAX_VISIT_PHOTOS ? (
-        <Words icon="photo" label="放几张照片" detail={photosFailed ? "这张没读出来，换一张试试。" : "只存在这台手机里"} onPress={() => void addPhotos()} />
+        <View className="pt-4"><Words icon="photo" label="放几张照片" detail={photosFailed ? "这张没读出来，换一张试试。" : "只存在这台手机里"} onPress={() => void addPhotos()} /></View>
       ) : added.some((photo) => !photos.includes(photo) && !taken.has(photo.id)) ? (
         <Text className="pt-3" accessibilityLiveRegion="polite">{`这天已经有照片了，最多放 ${MAX_VISIT_PHOTOS} 张。点一下照片可以拿掉。`}</Text>
       ) : null}

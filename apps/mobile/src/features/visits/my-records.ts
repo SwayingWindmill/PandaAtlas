@@ -12,7 +12,7 @@ export interface MyRecords {
   /** Undefined until they are read. */
   visits: Visit[] | undefined;
   seen: SeenEntry[] | undefined;
-  /** Something could not be read. What waits on this phone may still be there. */
+  /** Something could not be read, or not again: what is here may be old, or only what waits on this phone. */
   failed: boolean;
   reload: () => void;
 }
@@ -31,7 +31,7 @@ export function useMyRecords(): MyRecords {
   const stored = accountId ? remote : local;
   const storedSeen = accountId ? remoteSeen : localSeen;
   // A paused read waits for a connection: to a fan that is as good as failed.
-  const missing = [stored, storedSeen].some((query) => !query.data && (query.isError || query.isPaused));
+  const missing = [stored, storedSeen].some((query) => query.isError || (!query.data && query.isPaused));
   const visits = accountId ? (stored.data || queued.length > 0 ? mergeVisitsWithQueue(stored.data ?? [], queued) : undefined) : stored.data;
   return {
     accountId,
