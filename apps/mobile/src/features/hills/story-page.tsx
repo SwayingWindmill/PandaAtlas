@@ -16,8 +16,6 @@ import { Press, PressWords } from "./press";
 import { Standing } from "./standing";
 import { storyOf } from "./story";
 
-export type StoryLinks = readonly { label: string; onPress: () => void }[];
-
 const PHOTOS_SHOWN = 6;
 const NEAREST: readonly Relation[] = ["mother", "father", "twin", "daughter", "son", "child"];
 
@@ -72,12 +70,13 @@ function FollowWords({ pandaId, slug, name, ink }: { pandaId: string; slug: stri
 }
 
 /** Everything known about one panda, on the hill it sits on. */
-export function StoryPage({ slug, ground, now, onOpen, more }: {
+export function StoryPage({ slug, ground, now, onOpen, stream }: {
   slug: string;
   ground: Ground;
   now: Date;
   onOpen: (slug: string) => void;
-  more?: StoryLinks | null;
+  /** Where its home can be watched live. */
+  stream?: string | null;
 }) {
   const { data: profile, isError, refetch } = useQuery(profileQueryOptions(slug));
   const { tones, ink } = ground;
@@ -119,23 +118,23 @@ export function StoryPage({ slug, ground, now, onOpen, more }: {
         <HillPhoto key={photo.id} url={photo.url} label={`${profile.name}的照片`} credit={photo.credit} above={toneAt(familyTone + index)} below={toneAt(familyTone + index + 1)} ink={ink} />
       ))}
       <View style={[styles.more, { backgroundColor: last }]}>
-        {more?.map(({ label, onPress }) => <PressWords key={label} role="link" label={label} color={ink} onPress={onPress} />)}
+        {stream ? <PressWords role="link" label="看直播" color={ink} onPress={() => void WebBrowser.openBrowserAsync(stream)} /> : null}
         {profile.status !== "deceased" ? <FollowWords pandaId={profile.id} slug={profile.slug} name={profile.name} ink={ink} /> : null}
         {venue && profile.home ? (
           <PressWords role="link" label={`去${shortPlace(profile.home.name)}看它`} color={ink} onPress={go({ pathname: "/institutions/[slug]", params: { slug: venue } })} />
         ) : null}
         <PressWords role="link" label={`把${profile.name}发给朋友`} color={ink} onPress={go({ pathname: "/pandas/[slug]/share", params })} />
-        <PressWords role="link" label="哪里写错了" color={ink} onPress={go({ pathname: "/pandas/[slug]/correct", params })} />
         {profile.sources.length > 0 ? (
           <View style={styles.sources}>
             <Text style={[HILL_TYPE.small, { color: ink }]}>资料来自</Text>
             {[...new Map(profile.sources.map((source) => [source.publisher || source.title, source]))].map(([publisher, source]) => (
-              <Press key={source.id} role="link" label={`来源，${publisher}`} onPress={() => void WebBrowser.openBrowserAsync(source.url)}>
-                <Text style={[HILL_TYPE.small, styles.source, { color: ink }]}>{publisher}</Text>
+              <Press key={source.id} role="link" style={styles.within} label={`来源，${publisher}`} onPress={() => void WebBrowser.openBrowserAsync(source.url)}>
+                <Text numberOfLines={2} style={[HILL_TYPE.small, styles.source, { color: ink }]}>{publisher}</Text>
               </Press>
             ))}
           </View>
         ) : null}
+        <PressWords role="link" label="哪里写错了" color={ink} onPress={go({ pathname: "/pandas/[slug]/correct", params })} />
       </View>
     </View>
   );
@@ -148,5 +147,6 @@ const styles = StyleSheet.create({
   named: { flexDirection: "row", flexWrap: "wrap", columnGap: 22, paddingHorizontal: 22, paddingBottom: 32 },
   more: { paddingHorizontal: 22, paddingTop: 12, paddingBottom: 170 },
   sources: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 16, paddingTop: 24 },
+  within: { maxWidth: "100%" },
   source: { textDecorationLine: "underline" },
 });

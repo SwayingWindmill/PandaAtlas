@@ -33,7 +33,10 @@ test("a new fan picks a panda, and it is there the next time", async ({ app, scr
   await expect(screen.getByRole("heading", /挑一只/)).toBeVisible();
   await goTo(browser, screen, "和花");
   await screen.getByRole("button", "就是它").tap();
-  await expect(screen.getByRole("link", "账号和设置")).toHaveCount(1);
+  await screen.getByRole("link", "到处走走").tap();
+  await expect(screen.getByRole("link", /^账号和设置/)).toBeVisible();
+  await screen.getByRole("button", "回去").tap();
+  await expect(screen.getByRole("heading", "和花")).toHaveCount(1);
 
   await app.restart();
   await expect(screen.getByRole("tab", { name: "我的", selected: true })).toBeVisible();

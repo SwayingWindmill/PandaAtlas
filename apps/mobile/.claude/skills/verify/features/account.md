@@ -10,7 +10,7 @@
 
 ## How to get to it (user POV)
 
-- The end of the story of the fan's own panda, `账号和设置`.
+- The signpost at the top right of the fan's own panda (`到处走走`), then `账号和设置`.
 
 ## Driving it with e2e
 

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { type Href, router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import * as WebBrowser from "expo-web-browser";
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
@@ -15,6 +14,7 @@ import { pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { selectionHaptic, successHaptic, tapHaptic } from "@/lib/haptics";
 import { useBackToClose } from "@/lib/use-back-to-close";
 
+import { NobodyCame, Waiting } from "./empty-hill";
 import { FrontHill } from "./front-hill";
 import { HillsView } from "./hills-view";
 import { rememberFace, useKnownFaces } from "./known";
@@ -24,8 +24,7 @@ import { FADED_AT, Reading } from "./reading";
 import { Roll } from "./roll";
 import { sittersQueryOptions } from "./sitters";
 import { Sky, useOutlook, useSkyInk } from "./sky";
-import type { StoryLinks } from "./story-page";
-import { FindIcon, OrderIcon } from "./tool-icons";
+import { FindIcon, OrderIcon, SignpostIcon } from "./tool-icons";
 import { Tour, type TourHooks } from "./tour";
 
 const FOUND_ELSEWHERE = 4;
@@ -66,22 +65,6 @@ function Finder({ tour, query, ink, onOpen }: { tour: Tour; query: string; ink: 
   );
 }
 
-const MINE_LINKS: readonly { label: string; href: Href }[] = [
-  { label: "那年今天", href: "/on-this-day" },
-  { label: "听熊猫叫", href: "/sounds" },
-  { label: "认识大熊猫", href: "/learn" },
-  { label: "我去过的地方", href: "/visits" },
-  { label: "账号和设置", href: "/settings" },
-];
-
-function linksOf(panda: Sitter, mine: boolean): StoryLinks {
-  const stream = panda.home?.stream;
-  return [
-    ...(stream ? [{ label: "看直播", onPress: () => void WebBrowser.openBrowserAsync(stream) }] : []),
-    ...(mine ? MINE_LINKS.map(({ label, href }) => ({ label, onPress: () => router.push(href) })) : []),
-  ];
-}
-
 function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: number; asked: number }) {
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -114,6 +97,7 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
   }
 
   const front = sitters[reading];
+  const faded = scrolled.reading === reading ? scrolled.y / FADED_AT : 0;
   const everyone = sitters.map((_, index) => index);
   return (
     <View style={styles.screen} onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}>
@@ -135,11 +119,10 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
           onScrolled={(y) => setScrolled({ reading, y })}
           onTap={tour.tap}
           onOpen={openSlug}
-          more={linksOf(front, stage.kind === "mine")}
         />
       ) : null}
       {/* Over the page a panda's story is read on, so what the sky offers can be pressed. */}
-      <Sky tour={tour} plain={broken} state={state} knownCount={known.length} top={insets.top} faded={scrolled.reading === reading ? scrolled.y / FADED_AT : 0}>
+      <Sky tour={tour} plain={broken} state={state} knownCount={known.length} top={insets.top} faded={faded}>
         {stage.kind === "all" && stage.tool === "find" ? <Finder tour={tour} query={state.query} ink={ink} onOpen={openSlug} /> : null}
       </Sky>
       {stage.kind === "all" ? (
@@ -149,6 +132,13 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
           </Press>
           <Press label="换个坐法" style={styles.tool} onPress={() => tour.toggleTool("order")}>
             <OrderIcon color={ink} />
+          </Press>
+        </View>
+      ) : null}
+      {stage.kind === "mine" ? (
+        <View style={[styles.tools, { top: insets.top + 14, opacity: 1 - faded }, faded > 0.5 && styles.gone]}>
+          <Press role="link" label="到处走走" style={styles.tool} onPress={() => router.push("/more")}>
+            <SignpostIcon color={ink} />
           </Press>
         </View>
       ) : null}
@@ -163,25 +153,12 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
   );
 }
 
-function Waiting() {
-  return (
-    <View style={[StyleSheet.absoluteFill, styles.waiting]}>
-      <Text style={[HILL_TYPE.action, styles.onNight]}>熊猫正在坐好</Text>
-    </View>
-  );
-}
-
 export function HillsScreen() {
   const { panda: asked } = useLocalSearchParams<{ panda?: string }>();
   const stored = useMyPanda();
   const { data: sitters, isError, refetch } = useQuery(sittersQueryOptions());
   if (!sitters && isError) {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.waiting]}>
-        <Text style={[HILL_TYPE.story, styles.onNight]}>熊猫们暂时没来。</Text>
-        <PressWords label="再叫一次" color={HILL_INK.light} onPress={() => void refetch()} />
-      </View>
-    );
+    return <NobodyCame onRetry={() => void refetch()} />;
   }
   if (!sitters || !stored) return <Waiting />;
   return (
@@ -199,7 +176,6 @@ const styles = StyleSheet.create({
   field: { borderBottomWidth: 3, paddingVertical: 6, marginRight: 104, height: 62 },
   tools: { position: "absolute", right: 12, flexDirection: "row" },
   tool: { width: 48, height: 48, alignItems: "center" },
+  gone: { pointerEvents: "none" },
   tag: { position: "absolute", minWidth: 180, textAlign: "center", pointerEvents: "none" },
-  waiting: { alignItems: "center", justifyContent: "center", backgroundColor: "black" },
-  onNight: { color: HILL_INK.light },
 });

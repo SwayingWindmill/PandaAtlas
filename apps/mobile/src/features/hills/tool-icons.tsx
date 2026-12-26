@@ -19,3 +19,12 @@ export function OrderIcon({ color }: { color: string }) {
     </Svg>
   );
 }
+
+/** A board on a post. */
+export function SignpostIcon({ color }: { color: string }) {
+  return (
+    <Svg width={28} height={28} viewBox="0 0 24 24" aria-hidden>
+      <Path d="M3.5 5H16l4.5 4.5L16 14H3.5zM10.5 14v7.5" stroke={color} {...line} />
+    </Svg>
+  );
+}

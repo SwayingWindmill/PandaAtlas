@@ -9,7 +9,7 @@ import { CHENGDU } from "@/design/sun";
 import type { Sitter } from "./land";
 import { Ridge } from "./ridge";
 import type { HillScene } from "./scene";
-import { type StoryLinks, StoryPage } from "./story-page";
+import { StoryPage } from "./story-page";
 
 /** Sideways this far, a finger on the panda turns its day instead of scrolling. */
 const SIDEWAYS = 10;
@@ -20,13 +20,11 @@ export const FADED_AT = 160;
 const LET_SCROLL = Platform.OS === "web" ? ({ touchAction: "pan-y" } as object) : null;
 
 /** The story of the panda in front, waiting below the front hill. */
-export function Reading({ scene, panda, height, bottom, more, onScrolled, onTap, onOpen }: {
+export function Reading({ scene, panda, height, bottom, onScrolled, onTap, onOpen }: {
   scene: HillScene;
   panda: Sitter;
   height: number;
   bottom: number;
-  /** Where a fan goes from their own panda. */
-  more: StoryLinks | null;
   onScrolled: (y: number) => void;
   /** The panda under the finger, or −1. */
   onTap: (index: number) => void;
@@ -73,7 +71,7 @@ export function Reading({ scene, panda, height, bottom, more, onScrolled, onTap,
       />
       <View style={{ backgroundColor: ground.tones[0], paddingTop: 18, minHeight: height * 0.7 }}>
         <Ridge edge="front" color={ground.tones[0]} style={styles.edge} />
-        <StoryPage slug={panda.slug} ground={ground} now={now} onOpen={onOpen} more={more} />
+        <StoryPage slug={panda.slug} ground={ground} now={now} onOpen={onOpen} stream={panda.home?.stream} />
       </View>
     </ScrollView>
   );
