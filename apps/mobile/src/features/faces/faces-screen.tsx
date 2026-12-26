@@ -172,6 +172,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
           <Finished faces={faces} onMore={ask} />
         )}
       </ScrollView>
+      <Animated.View style={[{ position: "absolute", left: 0, right: 0, top: 0, height: insets.top }, room]} />
     </Animated.View>
   );
 }

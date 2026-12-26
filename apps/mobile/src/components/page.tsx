@@ -55,37 +55,46 @@ export interface PageProps extends Omit<ScrollViewProps, "children"> {
   ref?: Ref<ComponentRef<typeof ScrollView>>;
 }
 
+/** Keeps what is scrolled away from under the clock of the phone. */
+function UnderClock() {
+  const { top } = useSafeAreaInsets();
+  return <View className="absolute inset-x-0 top-0 bg-page" style={{ height: top }} />;
+}
+
 /** A page: a way back or a line at the top, its title, and what it has to say. */
 export function Page({ title, children, tab = false, signs, line, ref, ...scroll }: PageProps) {
   const insets = useSafeAreaInsets();
   const refreshControl = usePullToRefresh();
   return (
-    <ScrollView
-      ref={ref}
-      className="flex-1 bg-page"
-      refreshControl={Platform.OS === "web" ? undefined : refreshControl}
-      showsVerticalScrollIndicator={false}
-      {...scroll}
-      contentContainerStyle={[{ width: "100%", maxWidth: 480, minHeight: "100%", alignSelf: "center", paddingTop: insets.top + 6, flexGrow: 1, paddingBottom: tab ? 32 : 0 }, scroll.contentContainerStyle]}
-    >
-      {tab && title ? null : (
-        <View className="min-h-11 flex-row items-center justify-between pr-2.5" style={{ paddingLeft: tab ? 22 : 8 }}>
-          {tab ? <View className="min-w-0 flex-1">{line}</View> : <IconButton icon="back" label="回去" onPress={goBack} />}
-          <View className="flex-row">{signs}</View>
-        </View>
-      )}
-      <View className="px-gutter">
-        {title ? (
-          <View className="flex-row items-start justify-between pt-2 pb-5">
-            <Text variant="display" accessibilityRole="header" className="min-w-0 flex-1">
-              {title}
-            </Text>
-            {tab ? <View className="-mr-3 flex-row">{signs}</View> : null}
+    <View className="flex-1 bg-page">
+      <ScrollView
+        ref={ref}
+        className="flex-1"
+        refreshControl={Platform.OS === "web" ? undefined : refreshControl}
+        showsVerticalScrollIndicator={false}
+        {...scroll}
+        contentContainerStyle={[{ width: "100%", maxWidth: 480, minHeight: "100%", alignSelf: "center", paddingTop: insets.top + 6, flexGrow: 1, paddingBottom: tab ? 32 : 0 }, scroll.contentContainerStyle]}
+      >
+        {tab && title ? null : (
+          <View className="min-h-11 flex-row items-center justify-between pr-2.5" style={{ paddingLeft: tab ? 22 : 8 }}>
+            {tab ? <View className="min-w-0 flex-1">{line}</View> : <IconButton icon="back" label="回去" onPress={goBack} />}
+            <View className="flex-row">{signs}</View>
           </View>
-        ) : null}
-        {children}
-      </View>
-      {tab ? null : <Companion />}
-    </ScrollView>
+        )}
+        <View className="px-gutter">
+          {title ? (
+            <View className="flex-row items-start justify-between pt-2 pb-5">
+              <Text variant="display" accessibilityRole="header" className="min-w-0 flex-1">
+                {title}
+              </Text>
+              {tab ? <View className="-mr-3 flex-row">{signs}</View> : null}
+            </View>
+          ) : null}
+          {children}
+        </View>
+        {tab ? null : <Companion />}
+      </ScrollView>
+      <UnderClock />
+    </View>
   );
 }

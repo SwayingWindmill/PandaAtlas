@@ -30,7 +30,7 @@ export const nameSize = (name: string, width: number, most = NAME) => Math.min(m
  * bigger than its place while it does, so what stands under it comes in `AfterReveal`.
  */
 export function Hero({ slug, name, fromEyes = false }: { slug: string; name: string; fromEyes?: boolean }) {
-  const { ground } = useColors();
+  const { ground, name: nameColor } = useColors();
   const width = Math.min(useWindowDimensions().width, PAGE_WIDTH);
   const still = useReducedMotion();
   const size = nameSize(name, width);
@@ -55,7 +55,7 @@ export function Hero({ slug, name, fromEyes = false }: { slug: string; name: str
   return (
     <View style={{ height: picture ? height : nameHeight + 24 }}>
       <Animated.View style={[styles.name, rise]}>
-        <Text role="heading" aria-level={1} accessibilityRole="header" numberOfLines={1} className="text-center font-display" style={{ fontSize: size, lineHeight: nameHeight }}>
+        <Text role="heading" aria-level={1} accessibilityRole="header" numberOfLines={1} className="text-center font-display" style={{ color: nameColor, fontSize: size, lineHeight: nameHeight }}>
           {name}
         </Text>
       </Animated.View>

@@ -69,23 +69,26 @@ function Place({ place }: { place: InstitutionDetail }) {
     ...(place.residents.length > 0 ? [{ icon: "ticket", label: "我去了这里", href: { pathname: "/institutions/[slug]/checkin", params: { slug } } } as const] : []),
     { icon: "heart", label: following ? "已关注" : "关注", said: following ? `不再关注${name}` : `关注${name}的消息`, on: following, onPress: toggle },
   ];
+  const living = place.residents.filter(({ alive }) => alive);
+  const untold = place.residents.filter(({ alive }) => !alive);
   return (
     <>
       {located?.timeZone ? <Text className="-mt-3 tabular-nums">{clockLine(now.getTime(), located.timeZone)}</Text> : null}
       <View className="-mx-gutter pt-2"><Actions items={actions} /></View>
       {place.summary ? <Text variant="readingBody" className="pb-8">{place.summary}</Text> : null}
-      {place.residents.length > 0 ? (
+      {living.length > 0 ? (
         <>
-          <Text variant="title" className="pb-3">{`${place.residents.length} 只熊猫住在这里`}</Text>
+          <Text variant="title" className="pb-3">{`${living.length} 只熊猫住在这里`}</Text>
           <View className="-mx-gutter">
             <Shelf
-              pandas={place.residents.filter(hasPicture).map((panda) => ({ ...panda, detail: ageOf({ ...panda, home: null }, now) }))}
+              pandas={living.filter(hasPicture).map((panda) => ({ ...panda, detail: ageOf({ ...panda, home: null }, now) }))}
               onPress={(panda) => router.push({ pathname: "/pandas/[slug]", params: { slug: panda.slug } })}
             />
           </View>
-          <Names pandas={place.residents.filter((panda) => !hasPicture(panda))} />
+          <Names pandas={living.filter((panda) => !hasPicture(panda))} />
         </>
       ) : null}
+      {untold.length > 0 ? <Part title="近况还没有记录的"><Names pandas={untold} /></Part> : null}
       {guides.map((facility) => <Guide key={facility.id} facility={facility} named={guides.length > 1} />)}
       {news && news.length > 0 ? (
         <Part title="最近的事">

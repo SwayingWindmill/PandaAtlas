@@ -87,7 +87,12 @@ export function birthLine(birth: BirthDetails, locale: Locale): string {
 
 /** A date as exact as the record is: "2020年7月4日", "2020年7月" or "2020年". */
 export function dateLabel(date: string, precision: DatePrecision, locale: Locale, withYear = true): string {
-  return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en", {
+  if (locale === "zh") {
+    // Written out: Android answers in English when the phone is not set to Chinese.
+    const [year, month, day] = date.split("-").map(Number);
+    return `${withYear ? `${year}年` : ""}${precision === "year" ? "" : `${month ?? 1}月`}${precision === "day" ? `${day ?? 1}日` : ""}`;
+  }
+  return new Intl.DateTimeFormat("en", {
     year: withYear ? "numeric" : undefined,
     month: precision === "year" ? undefined : "long",
     day: precision === "day" ? "numeric" : undefined,

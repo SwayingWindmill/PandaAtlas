@@ -4,6 +4,8 @@ const DAY = {
   /** The ground a panda sits on. */
   ground: "#bfd59c",
   ink: "#10170f",
+  /** A panda's name behind its white head. */
+  name: "#10170f",
   /** Ink for what matters less, still easy to read on the page and the ground. */
   soft: "#3f4f39",
   line: "#abc487",
@@ -17,6 +19,7 @@ const NIGHT: typeof DAY = {
   page: "#14211a",
   ground: "#1d2f24",
   ink: "#eff5e9",
+  name: "#a9c288",
   soft: "#a3b8a6",
   line: "#33493c",
   stage: "#080e0a",
