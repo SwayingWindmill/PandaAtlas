@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.20.3",
-  "updatedAt": "2026-12-20T22:45:00+08:00",
+  "version": "2026.12.26.1",
+  "updatedAt": "2026-12-26T19:00:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -2242,11 +2242,35 @@
       "title": "旅韩大熊猫“睿宝”“辉宝”平安回国",
       "url": "https://www.forestry.gov.cn/c/dxm/xxdt/701204.jhtml",
       "publishedOn": "2026-12-16",
-      "lastVerifiedOn": "2026-12-20",
+      "lastVerifiedOn": "2026-12-26",
       "languageTag": "zh-CN",
       "accessState": "accessible",
       "evidenceTier": "primary",
-      "publicSummary": "北京时间 2026-12-15 19 时 42 分，旅韩大熊猫睿宝、辉宝抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受隔离检疫；同时确认华妮（爱宝）、园欣（乐宝）2016 年 3 月赴韩，育有福宝（2020-07 生，2024-04 回国居卧龙神树坪基地）、睿宝与辉宝（2023-07 生）及曙宝（2026-06 生）。"
+      "publicSummary": "北京时间 2026-12-15 19 时 42 分，旅韩大熊猫睿宝、辉宝抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫，没有说明检疫后住在哪里；同时确认华妮（爱宝）、园欣（乐宝）2016 年 3 月赴韩，育有福宝（2020-07 生，2024-04 回国居卧龙神树坪基地）、睿宝与辉宝（2023-07 生）及曙宝（2026-06 生）。"
+    },
+    {
+      "key": "xinhua-2026-12-15-ruibao-huibao-departure",
+      "publisher": "新华网",
+      "title": "旅韩双胞胎大熊猫“睿宝”“辉宝”启程回国",
+      "url": "https://www.xinhuanet.com/photo/20261215/981e3832dfbf40358f690e8de2db51cd/c.html",
+      "publishedOn": "2026-12-15",
+      "lastVerifiedOn": "2026-12-26",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "睿宝、辉宝于 2026-12-15 启程回国，韩国爱宝乐园当天举行欢送仪式。"
+    },
+    {
+      "key": "xinhua-2026-12-16-ruibao-huibao-return",
+      "publisher": "新华网",
+      "title": "旅韩大熊猫“睿宝”“辉宝”平安回国",
+      "url": "https://www.xinhuanet.com/20261216/6244ffd37e2c4d4eb27fdb2ea4e79ab3/c.html",
+      "publishedOn": "2026-12-16",
+      "lastVerifiedOn": "2026-12-26",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "北京时间 2026-12-15 19 时 42 分，睿宝、辉宝抵达成都天府国际机场，随后转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫；图片说明写明两只于 2026-12-16 进入绵阳基地隔离圈舍。报道没有说明检疫后住在哪里。"
     },
     {
       "key": "forestry-2026-11-28-ranran-belgium",
@@ -2329,9 +2353,10 @@
         "startOn": "2026-12-15",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-20",
+        "lastVerifiedOn": "2026-12-26",
         "sourceKeys": [
-          "forestry-2026-12-16-ruibao-huibao-return"
+          "forestry-2026-12-16-ruibao-huibao-return",
+          "xinhua-2026-12-16-ruibao-huibao-return"
         ]
       },
       "lineage": {
@@ -2341,7 +2366,7 @@
       "lifeEvents": [
         {"eventKey": "birth-everland-2023", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-07-07", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园出生，雌性双胞胎之一，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
         {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2026-10-01", "fromPlaceSlug": "everland", "summary": "三星爱宝乐园公告辉宝与睿宝计划于 2026 年 12 月返回中国。", "sourceKeys": ["samsung-2026-oct"]},
-        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "北京时间 2026-12-15 抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return"]}
+        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "2026-12-15 离开韩国爱宝乐园，北京时间当天 19 时 42 分抵达成都天府国际机场，随后转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["xinhua-2026-12-15-ruibao-huibao-departure", "forestry-2026-12-16-ruibao-huibao-return", "xinhua-2026-12-16-ruibao-huibao-return"]}
       ]
     },
     {
@@ -2356,9 +2381,10 @@
         "startOn": "2026-12-15",
         "startPrecision": "day",
         "status": "confirmed",
-        "lastVerifiedOn": "2026-12-20",
+        "lastVerifiedOn": "2026-12-26",
         "sourceKeys": [
-          "forestry-2026-12-16-ruibao-huibao-return"
+          "forestry-2026-12-16-ruibao-huibao-return",
+          "xinhua-2026-12-16-ruibao-huibao-return"
         ]
       },
       "lineage": {
@@ -2368,7 +2394,7 @@
       "lifeEvents": [
         {"eventKey": "birth-everland-2023", "eventType": "birth", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2023-07-07", "toPlaceSlug": "everland", "summary": "在韩国爱宝乐园出生，雌性双胞胎之一，父母为爱宝与乐宝。", "sourceKeys": ["samsung-2023-twins", "samsung-2025-birthday"]},
         {"eventKey": "return-announced-2026", "eventType": "announcement", "eventStatus": "completed", "occurredPrecision": "month", "occurredOn": "2026-10-01", "fromPlaceSlug": "everland", "summary": "三星爱宝乐园公告睿宝与辉宝计划于 2026 年 12 月返回中国。", "sourceKeys": ["samsung-2026-oct"]},
-        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "北京时间 2026-12-15 抵达成都天府国际机场，转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["forestry-2026-12-16-ruibao-huibao-return"]}
+        {"eventKey": "return-mianyang-2026", "eventType": "return", "eventStatus": "completed", "occurredPrecision": "day", "occurredOn": "2026-12-15", "fromPlaceSlug": "everland", "toPlaceSlug": "ccrcgp-mianyang-base", "summary": "2026-12-15 离开韩国爱宝乐园，北京时间当天 19 时 42 分抵达成都天府国际机场，随后转运至中国大熊猫保护研究中心绵阳基地接受至少 30 天隔离检疫。", "sourceKeys": ["xinhua-2026-12-15-ruibao-huibao-departure", "forestry-2026-12-16-ruibao-huibao-return", "xinhua-2026-12-16-ruibao-huibao-return"]}
       ]
     },
     {
