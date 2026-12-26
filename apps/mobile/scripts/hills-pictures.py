@@ -58,7 +58,7 @@ def panda(job):
     rate = min(1, LARGE / frame)
     to_channels(*scaled(light, alpha, (round(w * rate), round(h * rate)))).save(OUT / f"{slug}.jpg", quality=84, subsampling=0, optimize=True)
     ground = Image.merge("LA", [Image.fromarray((np.clip(c, 0, 1) * 255).astype("u1")) for c in scaled(light, alpha, (round(w * STANDING / h), STANDING))])
-    ground.convert("RGBA").save(OUT / f"{slug}.webp", quality=82, method=5)
+    ground.convert("RGBA").save(OUT / f"{slug}-plain.webp", quality=82, method=5)
     small = to_channels(*scaled(light, alpha, (round(w * SMALL / h), SMALL)))
     return slug, small, w / h, h / frame / FULL
 
@@ -96,7 +96,7 @@ def main():
         name_shape = name_picture(slug, names[slug], font)
         entries.append(
             f'  "{slug}": {{ page: {len(pages) - 1}, frame: {json.dumps(frame)}, shape: {shape:.3f}, tall: {tall:.3f}, '
-            f'close: require("../../../assets/hills/{slug}.jpg"), plain: require("../../../assets/hills/{slug}.webp"), word: "{names[slug]}", '
+            f'close: require("../../../assets/hills/{slug}.jpg"), plain: require("../../../assets/hills/{slug}-plain.webp"), word: "{names[slug]}", '
             f'wordShape: {name_shape:.3f}, wordImage: require("../../../assets/hills/{slug}-name.jpg") }},'
         )
     for index, page in enumerate(pages):
