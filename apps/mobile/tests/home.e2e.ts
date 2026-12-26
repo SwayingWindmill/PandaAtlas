@@ -50,7 +50,8 @@ test("a fan finds a panda by name, with or without a picture", async ({ app, scr
 test("the pandas can be seen by home, and by who the fan knows", async ({ app, screen }) => {
   const { zoo } = fixture();
   await app.open("/pandas");
-  await expect(screen.getByRole("link", /^萌兰，/)).toBeVisible();
+  // The youngest of them stands first; those farther down are not drawn yet.
+  await expect(screen.getByRole("link", /^青宝，/)).toBeVisible();
   await screen.getByRole("radio", "按住处").tap();
   await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5))).first()).toBeVisible();
   await screen.getByRole("radio", "认识的").tap();

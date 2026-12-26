@@ -1,11 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import { queryOptions } from "@tanstack/react-query";
 
 import { api, publicMediaUrl } from "@/lib/api";
 import { OFFLINE_COVERS_KEY, registerOfflineCacheReset } from "@/lib/offline-cache";
 import { queryClient } from "@/lib/query-client";
 
-// Queries started in the same frame share one API request, up to the endpoint's limit.
+// The endpoint's limit for one request.
 const BATCH = 50;
 const COVER_STALE_TIME = 300_000;
 const MAX_CACHED_COVERS = 800;
@@ -50,10 +50,12 @@ async function loadCoverStore(): Promise<Map<string, string | null>> {
   return hydratePromise;
 }
 
-/** Remembers who each cover is from. It is not kept for offline use. */
+/** Who took a cover, once it was read. It is not kept for offline use. */
+export const coverCreditQueryKey = (pandaId: string) => ["public", "panda-cover-credit", pandaId] as const;
+
 function rememberCredits(items: readonly { pandaId: string; attributionText?: string | null }[]): void {
   for (const { pandaId, attributionText } of items) {
-    queryClient.setQueryData(["public", "panda-cover-credit", pandaId], attributionText ?? null);
+    queryClient.setQueryData(coverCreditQueryKey(pandaId), attributionText ?? null);
   }
 }
 
@@ -84,7 +86,7 @@ export function saveOfflineCovers(entries: ReadonlyMap<string, string | null>): 
 
 /**
  * Loads cover URLs for the given panda IDs, reusing fresh React Query entries and falling back to
- * AsyncStorage offline covers on network failure.
+ * AsyncStorage offline covers on network failure. A panda whose cover could not be read is left out.
  */
 export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<string, string | null>> {
   const uniqueIds = [...new Set(pandaIds.filter(Boolean))];
@@ -126,11 +128,42 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
     } catch {
       const fallback = await loadCoverStore();
       for (const id of chunk) {
-        covers.set(id, fallback.get(id) ?? null);
+        const kept = fallback.get(id);
+        if (kept !== undefined) covers.set(id, kept);
       }
     }
   }
 
   if (toPersist.size > 0) await saveOfflineCovers(toPersist);
   return covers;
+}
+
+let asking: { ids: Set<string>; answer: Promise<Map<string, string | null>> } | null = null;
+
+/** Covers asked for in the same frame go in one request. */
+function coverOf(pandaId: string): Promise<string | null> {
+  if (!asking) {
+    const ids = new Set<string>();
+    const answer = new Promise((resolve) => setTimeout(resolve, 16)).then(() => {
+      asking = null;
+      return loadPandaCovers([...ids]);
+    });
+    asking = { ids, answer };
+  }
+  asking.ids.add(pandaId);
+  return asking.answer.then((covers) => {
+    const url = covers.get(pandaId);
+    if (url === undefined) throw new Error("Cover unavailable");
+    return url;
+  });
+}
+
+export function pandaCoverQueryOptions(pandaId: string) {
+  return queryOptions({
+    queryKey: ["public", "panda-cover", pandaId],
+    queryFn: () => coverOf(pandaId),
+    staleTime: COVER_STALE_TIME,
+    networkMode: "always",
+    retry: false,
+  });
 }

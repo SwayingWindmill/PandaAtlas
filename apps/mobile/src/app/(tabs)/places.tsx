@@ -7,13 +7,12 @@ import { Pressable, View } from "react-native";
 import { Icon, type IconName } from "@/components/icons";
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
-import { Nook } from "@/components/scene";
 import { TabsRow } from "@/components/tabs-row";
 import { Text } from "@/components/ui/text";
 import { useNow } from "@/features/my-panda/store";
-import { PandaPicture } from "@/features/portraits/panda-picture";
+import { PandaPhoto } from "@/features/portraits/panda-photo";
 import { clockLine } from "@/features/roster/places";
-import { type HomeGroup, byAge, byHome, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
+import { type HomeGroup, byAge, byHome, rosterQueryOptions } from "@/features/roster/roster";
 import { showOnMap } from "@/lib/maps";
 
 const WHERE = [
@@ -29,7 +28,8 @@ const IS: Record<Where, (group: HomeGroup) => boolean> = {
   abroad: ({ home }) => home.abroad,
   live: ({ home }) => home.stream !== null,
 };
-const SITTING = 3;
+const SEEN = 3;
+const TALL = 210;
 
 function Way({ icon, label, said, onPress }: { icon: IconName; label: string; said: string; onPress: () => void }) {
   return (
@@ -41,20 +41,25 @@ function Way({ icon, label, said, onPress }: { icon: IconName; label: string; sa
 }
 
 function Place({ group: { home, pandas }, now }: { group: HomeGroup; now: Date }) {
-  const sitting = byAge(pandas.filter(hasPicture)).slice(0, SITTING);
+  const seen = byAge(pandas).slice(0, SEEN);
   // Every home in China has the same clock, which stands once at the top.
   const line = [home.abroad && home.timeZone ? clockLine(now.getTime(), home.timeZone) : null, `${pandas.length} 只熊猫`].filter(Boolean).join("，");
   return (
     <View className="pb-9">
-      {sitting.length > 0 ? (
-        <Nook floor={30} className="mb-3 flex-row items-end justify-center gap-2 pt-5 pb-3">
-          {sitting.map((panda) => (
-            <Pressable key={panda.id} role="link" accessibilityLabel={panda.name} onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: panda.slug } })} className="active:opacity-70">
-              <PandaPicture slug={panda.slug} height={108} />
-            </Pressable>
-          ))}
-        </Nook>
-      ) : null}
+      <View className="mb-3 flex-row gap-1 overflow-hidden" style={{ height: TALL, borderRadius: 24, borderCurve: "continuous" }}>
+        {seen.map((panda, index) => (
+          <Pressable
+            key={panda.id}
+            role="link"
+            accessibilityLabel={panda.name}
+            onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: panda.slug } })}
+            className="active:opacity-80"
+            style={{ flex: index === 0 && seen.length > 1 ? 1.7 : 1 }}
+          >
+            <PandaPhoto id={panda.id} name={panda.name} />
+          </Pressable>
+        ))}
+      </View>
       <Pressable
         role="link"
         disabled={!home.venue}

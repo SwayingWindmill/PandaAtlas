@@ -1,17 +1,13 @@
 import { DOUBT_WORDS, RELATION_WORDS, type Relation, type Relative } from "@zhipanda/my-panda";
 import { router } from "expo-router";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView } from "react-native";
 
-import { Nook } from "@/components/scene";
 import { Text } from "@/components/ui/text";
 import { GUTTER } from "@/design/tokens";
-import { DrawnFace } from "@/features/portraits/drawn-face";
-import { PandaBust } from "@/features/portraits/panda-picture";
-import { hasPicture } from "@/features/roster/roster";
+import { PhotoFrame } from "@/features/portraits/panda-photo";
 
 const NEAREST: readonly Relation[] = ["mother", "father", "twin", "daughter", "son", "child"];
-const WIDTH = 104;
-const TALL = 112;
+const WIDTH = 132;
 
 export const relationOf = (relative: Pick<Relative, "relation" | "doubt">) =>
   `${RELATION_WORDS.zh[relative.relation]}${relative.doubt ? `（${DOUBT_WORDS.zh[relative.doubt]}）` : ""}`;
@@ -35,9 +31,7 @@ export function Family({ relatives }: { relatives: readonly Relative[] }) {
           className="active:opacity-70"
           style={{ width: WIDTH }}
         >
-          <Nook className="items-center justify-center" style={{ height: TALL }}>
-            {hasPicture(relative) ? <PandaBust slug={relative.slug} width={WIDTH} tall={TALL} /> : <View><DrawnFace width={76} /></View>}
-          </Nook>
+          <PhotoFrame id={relative.id} name={relative.name} ratio={0.84} />
           <Text className="pt-2 font-strong" numberOfLines={1}>{relative.name}</Text>
           <Text variant="label" className="text-soft">{RELATION_WORDS.zh[relative.relation]}</Text>
           {relative.doubt ? <Text variant="label" className="text-soft">{DOUBT_WORDS.zh[relative.doubt]}</Text> : null}

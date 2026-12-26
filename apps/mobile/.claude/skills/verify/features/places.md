@@ -17,4 +17,4 @@
 
 ## Gotchas
 
-- Pandas with a picture are checkboxes in rows; the others are checkboxes of their names below it.
+- The pandas are checkboxes on their photos, twelve at first; `看全部 N 只` shows the others.

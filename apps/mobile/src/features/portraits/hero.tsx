@@ -107,7 +107,7 @@ function Drawn({ slug, height, stage, seen, plays }: {
   return (
     <>
       <Animated.View style={[{ position: "absolute", left, top, width: w, height: h, transformOrigin: [x * w, y * h, 0] }, view]}>
-        <PandaPicture slug={slug} height={height} large />
+        <PandaPicture slug={slug} height={height} large alive />
       </Animated.View>
       {plays ? (
         <Animated.View style={[styles.mark, { left: (stage.width - face) / 2, top: stage.height * 0.42 - eyesBelowTop(face) }, mark]}>

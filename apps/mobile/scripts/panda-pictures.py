@@ -2,14 +2,17 @@
 
     uv run --with pillow --with numpy --with opencv-python-headless python scripts/panda-pictures.py <cutouts>
 
-<cutouts> holds one <slug>.png per panda (black and white, clear ground, every panda painted in the same pose and at the
-same scale in a square frame). eyes.json beside them may name the middles of two patches the search gets wrong, as parts
+<cutouts> holds one <slug>.png per panda (in colour, clear ground, every panda painted in the same pose and at the
+same scale in a square frame). moving/<slug>.webp is the same panda moving, on clear ground in the whole frame, which may be
+higher above its head; its first and last picture are the same as the cutout.
+eyes.json beside them may name the middles of two patches the search gets wrong, as parts
 of the frame: {slug: [[x, y], [x, y]]}.
 """
 
 import json
 import math
 import re
+import shutil
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -24,6 +27,7 @@ LARGE, SMALL = 1080, 330  # heights in pixels: one panda on a screen, many on a 
 FULL = 0.82  # the part of the frame a grown panda fills
 ALIKE = 13  # faces this near to each other, in the units of a drawn face, are the same to a fan
 FRONT = 0.7  # a face turned aside shows one patch much smaller than the other, and is no mark to know a panda by
+LUMA = np.array([0.299, 0.587, 0.114], "f4")
 APART = 100  # a drawn face is level and has its eyes this far apart, around 0, 0
 
 
@@ -79,6 +83,8 @@ def head(white, eyes, ears, across, down, apart):
     face = cv2.morphologyEx(face.astype("u1"), cv2.MORPH_CLOSE, ellipse(apart * 0.12))
     face = cv2.morphologyEx(face, cv2.MORPH_OPEN, ellipse(apart * 1.7))
     face &= (np.hypot(across / 1.5, (down - 0.1) / 1.55) < 1).astype("u1")
+    if not face.any():
+        return None
     whole = np.zeros_like(face)
     cv2.fillPoly(whole, [cv2.convexHull(np.argwhere(face)[:, ::-1].astype("i4"))], 1)
     return whole
@@ -146,6 +152,10 @@ def face(light, alpha, given):
     if any(found is None for found in ears):
         return "its two ears do not stand apart"
 
+    whole = head((fur > 0.42) & (alpha > 0.5), masks, ears, across, down, apart)
+    if whole is None:
+        return "its head does not stand apart"
+
     def path(shapes, waves_kept, even=False):
         drawn = ""
         for shape in shapes:
@@ -160,7 +170,7 @@ def face(light, alpha, given):
         return re.sub(r"\.0\b", "", drawn)
 
     return dict(
-        head=path([head((fur > 0.42) & (alpha > 0.5), masks, ears, across, down, apart)], 3, even=True),
+        head=path([whole], 3, even=True),
         ears=path(ears, 4),
         eyes=path(masks, 4),
         nose=nose(fur, across, down),
@@ -188,11 +198,15 @@ def difference(a, b):
 def panda(job):
     path, slug, given = job
     image = np.asarray(Image.open(path).convert("RGBA")).astype("f4") / 255
-    light, alpha, frame = image[..., 0], image[..., 3], image.shape[0]
+    colour, alpha, frame = image[..., :3], image[..., 3], image.shape[0]
+    light = colour @ LUMA
     ys = np.where((alpha > 0.25).sum(1) > 8)[0]
     xs = np.where((alpha > 0.25).sum(0) > 8)[0]
     top, left = ys[0], xs[0]
-    light, alpha = light[top : ys[-1] + 1, left : xs[-1] + 1], alpha[top : ys[-1] + 1, left : xs[-1] + 1]
+    whole = np.s_[top : ys[-1] + 1, left : xs[-1] + 1]
+    light, alpha, colour = light[whole], alpha[whole], colour[whole]
+    # What the fur adds to grey: cream on the white, brown on the black. Kept while light and dark are evened out below.
+    tint = np.clip(colour / np.maximum(light, 0.05)[..., None], 0.75, 1.3)
     # White fur bright and black fur deep on every one, whatever the light of its photo.
     inside = alpha > 0.94
     low, high = np.percentile(light[inside], [4, 93])
@@ -209,12 +223,15 @@ def panda(job):
     near = cv2.GaussianBlur(light * solid, (0, 0), 6) / (cv2.GaussianBlur(solid, (0, 0), 6) + 1e-4)
     light = light * solid + np.clip(near, 0, 1) * (1 - solid)
     h, w = light.shape
-    bands = [Image.fromarray((np.clip(band, 0, 1) * 255).round().astype("u1")) for band in (light, alpha)]
+    soft = cv2.GaussianBlur(tint * solid[..., None], (0, 0), 5) / (cv2.GaussianBlur(solid, (0, 0), 5) + 1e-4)[..., None]
+    tint = np.where(alpha[..., None] > 0.9, tint, np.clip(soft, 0.75, 1.3))
+    made_of = np.dstack([light[..., None] * tint, alpha])
+    drawn = Image.fromarray((np.clip(made_of, 0, 1) * 255).round().astype("u1"), "RGBA")
     for height, name in ((LARGE, f"{slug}.webp"), (SMALL, f"{slug}-small.webp")):
-        made = Image.merge("LA", bands).convert("RGBA").resize((round(w * height / h), height), Image.LANCZOS)
+        made = drawn.resize((round(w * height / h), height), Image.LANCZOS)
         made.save(OUT / name, quality=84, method=5)
     spots = given and [(x * frame - left, y * frame - top) for x, y in given]
-    return slug, w / h, h / frame / FULL, face(light, alpha, spots)
+    return slug, w / h, h / frame / FULL, face(light, alpha, spots), (left / h, top / h, frame / h)
 
 
 def main():
@@ -223,11 +240,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob("*.webp"):
         old.unlink()
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(4) as pool:
         made = list(pool.map(panda, [(path, path.stem, given.get(path.stem)) for path in sorted(source.glob("*.png"))]))
     entries = []
-    faces = {slug: found for slug, _, _, found in made if not isinstance(found, str)}
-    for slug, shape, tall, found in made:
+    faces = {slug: found for slug, _, _, found, _ in made if not isinstance(found, str)}
+    for slug, shape, tall, found, (left, top, size) in made:
         if isinstance(found, str):
             print(f"left out {slug}: {found}")
             for file in OUT.glob(f"{slug}*.webp"):
@@ -236,9 +253,15 @@ def main():
         alike = [other for other, its in faces.items() if other != slug and difference(found, its) < ALIKE]
         if alike:
             print(f"{slug} looks like {', '.join(alike)}")
+        moving = ""
+        if (source / "moving" / f"{slug}.webp").exists():
+            shutil.copy(source / "moving" / f"{slug}.webp", OUT / f"{slug}-moving.webp")
+            across, high = Image.open(source / "moving" / f"{slug}.webp").size
+            top += (high / across - 1) * size
+            moving = f'moving: {{ source: require("../../../assets/pandas/{slug}-moving.webp"), left: {left:.4f}, top: {top:.4f}, width: {size:.4f}, height: {size * high / across:.4f} }}, '
         entries.append(
             f'  "{slug}": {{ large: require("../../../assets/pandas/{slug}.webp"), small: require("../../../assets/pandas/{slug}-small.webp"), '
-            f'shape: {shape:.3f}, tall: {tall:.3f}, alike: {json.dumps(alike)}, face: {json.dumps(found)} }},'
+            f'{moving}shape: {shape:.3f}, tall: {tall:.3f}, alike: {json.dumps(alike)}, face: {json.dumps(found)} }},'
         )
     (ROOT / "src/features/portraits/pictures.ts").write_text(
         "// Generated by scripts/panda-pictures.py. Do not edit.\n"
@@ -247,7 +270,7 @@ def main():
         "  /** The middle between the eyes, as parts of the picture's width and height. */\n  x: number;\n  y: number;\n"
         "  /** How far apart they are, as a part of the picture's height. */\n  apart: number;\n"
         "  /** How far the head leans, in degrees. */\n  turn: number;\n}\n\n"
-        "export interface Picture {\n  large: number;\n  small: number;\n  /** Width by height. */\n  shape: number;\n"
+        "export interface Picture {\n  large: number;\n  small: number;\n  /** The same panda moving, in a frame this big that begins this far left of and above the picture: parts of its height. */\n  moving?: { source: number; left: number; top: number; width: number; height: number };\n  /** Width by height. */\n  shape: number;\n"
         "  /** Its height beside a usual panda's. */\n  tall: number;\n  /** Pandas whose drawn face can hardly be told from this one. */\n  alike: readonly string[];\n  face: Face;\n}\n\n"
         "export const PICTURES: Readonly<Record<string, Picture>> = {\n" + "\n".join(entries) + "\n};\n",
         encoding="utf-8",

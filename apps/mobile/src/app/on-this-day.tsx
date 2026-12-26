@@ -7,16 +7,15 @@ import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { shortDay } from "@/features/engagement/seen";
 import { useToday } from "@/features/my-panda/store";
-import { PandaHead } from "@/features/portraits/panda-picture";
+import { PhotoFrame } from "@/features/portraits/panda-photo";
 import type { Evidence } from "@/features/on-this-day/life-event";
 import { type Memory, visibleMemories } from "@/features/on-this-day/on-this-day";
 import { comingDays, sentenceOn } from "@/features/on-this-day/range";
 import { useMemories } from "@/features/on-this-day/use-memories";
-import { hasPicture } from "@/features/roster/roster";
 
 function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
   const text = sentenceOn(memory, day, useToday());
-  const { kind, slug, name } = memory.subject;
+  const { kind, id, slug, name } = memory.subject;
   return (
     <Pressable
       role="link"
@@ -29,7 +28,7 @@ function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
         <Text variant="headline">{name}</Text>
         <Text className="text-soft">{text}</Text>
       </View>
-      {kind === "panda" && slug && hasPicture({ slug }) ? <PandaHead slug={slug} size={60} /> : null}
+      {kind === "panda" ? <View style={{ width: 72 }}><PhotoFrame id={id} name={name} ratio={1} radius={18} /></View> : null}
     </Pressable>
   );
 }

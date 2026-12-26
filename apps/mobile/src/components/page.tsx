@@ -1,12 +1,13 @@
 import { type Href, router } from "expo-router";
-import { type ComponentRef, type ReactNode, type Ref, useId, useState } from "react";
-import { Platform, Pressable, ScrollView, type ScrollViewProps, View } from "react-native";
+import { type ComponentRef, type ReactNode, type Ref, createContext, use, useId, useState } from "react";
+import { Platform, Pressable, ScrollView, type ScrollViewProps, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
 import { Icon, type IconName } from "@/components/icons";
 import { SHEET_OVER, Scene, Sheet } from "@/components/scene";
 import { Text } from "@/components/ui/text";
+import { ON_PHOTO } from "@/design/colors";
 import { useMyPanda } from "@/features/my-panda/store";
 import { PandaPicture } from "@/features/portraits/panda-picture";
 import { hasPicture } from "@/features/roster/roster";
@@ -18,11 +19,15 @@ export function goBack() {
   else router.replace("/");
 }
 
+/** Signs that lie on a photo are white. */
+const OnPhoto = createContext(false);
+
 /** A bare sign to press, with room around it for a finger. */
 export function IconButton({ icon, label, color, href, onPress }: { icon: IconName; label: string; color?: string; href?: Href; onPress?: () => void }) {
+  const onPhoto = use(OnPhoto);
   return (
     <Pressable role={href ? "link" : "button"} accessibilityLabel={label} onPress={href ? () => router.push(href) : onPress} className="size-11 items-center justify-center active:opacity-60">
-      <Icon name={icon} color={color} />
+      <Icon name={icon} color={color ?? (onPhoto ? ON_PHOTO.ink : undefined)} />
     </Pressable>
   );
 }
@@ -53,6 +58,8 @@ export interface PageProps extends Omit<ScrollViewProps, "children"> {
   alone?: boolean;
   /** What stands in the light at the top of the page, over a wall and a floor this high. The rest lies on a sheet over its foot. */
   cover?: { floor: number; content: ReactNode };
+  /** Fills the top of the page instead of the wall. */
+  photo?: ReactNode;
   /** Signs at the right of the top line. */
   signs?: ReactNode;
   /** What stands at the left of the top line of a tab. */
@@ -83,7 +90,7 @@ function UnderClock() {
 }
 
 /** A page: a way back or a line at the top, its title, and what it has to say. */
-export function Page({ title, children, tab = false, alone = false, cover, signs, line, ref, ...scroll }: PageProps) {
+export function Page({ title, children, tab = false, alone = false, cover, photo, signs, line, ref, ...scroll }: PageProps) {
   const insets = useSafeAreaInsets();
   const refreshControl = usePullToRefresh();
   const [away, setAway] = useState(false);
@@ -125,8 +132,14 @@ export function Page({ title, children, tab = false, alone = false, cover, signs
         {cover ? (
           <>
             <View style={{ paddingTop: insets.top + 6, paddingBottom: SHEET_OVER }}>
-              <Scene floor={cover.floor + SHEET_OVER} />
-              {top}
+              {photo ? (
+                <>
+                  {photo}
+                  <View aria-hidden style={[StyleSheet.absoluteFill, { backgroundImage: ON_PHOTO.foot }]} />
+                  <View aria-hidden style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 96, backgroundImage: ON_PHOTO.head }} />
+                </>
+              ) : <Scene floor={cover.floor + SHEET_OVER} />}
+              <OnPhoto value={photo !== undefined}>{top}</OnPhoto>
               <View className="w-full max-w-120 self-center">{cover.content}</View>
             </View>
             <Sheet>{rest}</Sheet>
