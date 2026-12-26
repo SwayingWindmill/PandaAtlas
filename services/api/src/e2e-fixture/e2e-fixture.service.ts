@@ -24,8 +24,8 @@ import { RecentAuthCutoffStore } from "./recent-auth-cutoff.store.js";
 
 const E2E_TIME_ZONE = "Asia/Shanghai";
 
-/** Real pandas the app has a picture of: only those can sit on its hills. Their slugs outlive a run. */
-const HILL_PANDAS = [
+/** Real pandas the app has a picture of. Their slugs outlive a run. */
+const PICTURED_PANDAS = [
   { slug: "he-hua-chengdu", name: "和花", bornOn: "2020-07-04" },
   { slug: "meng-lan", name: "萌兰", bornOn: "2015-07-04" },
   { slug: "qing-bao", name: "青宝", bornOn: "2021-09-12" },
@@ -207,7 +207,7 @@ export class E2eFixtureService {
       sourceIds: [sourceId],
     });
 
-    await this.seedHillPandas(facility.placeId, sourceId);
+    await this.seedPicturedPandas(facility.placeId, sourceId);
 
     const photo = await this.media.createAsset({
       sourceId,
@@ -285,14 +285,14 @@ export class E2eFixtureService {
   }
 
   /** Published once for a database, so a second run on it finds them there. */
-  private async seedHillPandas(placeId: string, sourceId: string): Promise<void> {
+  private async seedPicturedPandas(placeId: string, sourceId: string): Promise<void> {
     const present = await this.database.db
       .selectFrom("panda.slugs")
       .select("slug")
-      .where("slug", "in", HILL_PANDAS.map(({ slug }) => slug))
+      .where("slug", "in", PICTURED_PANDAS.map(({ slug }) => slug))
       .execute();
     const slugs = new Set(present.map((row) => row.slug));
-    for (const { slug, name, bornOn } of HILL_PANDAS.filter((one) => !slugs.has(one.slug))) {
+    for (const { slug, name, bornOn } of PICTURED_PANDAS.filter((one) => !slugs.has(one.slug))) {
       const { pandaId } = await this.pandas.createPanda({
         canonicalSlug: slug,
         primaryName: { languageTag: "zh-Hans", value: name, sourceIds: [sourceId] },
