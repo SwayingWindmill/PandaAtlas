@@ -16,7 +16,7 @@ test("a zoo's page says who lives there, and can be followed", async ({ app, scr
   await browser.reload();
   await expect(screen.getByRole("button", /^不再关注/)).toBeVisible();
 
-  await screen.getByRole("link", panda.name).tap();
+  await screen.getByRole("link", new RegExp(`^${panda.name}`)).tap();
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();
 });
 

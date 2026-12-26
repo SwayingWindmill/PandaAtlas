@@ -51,9 +51,9 @@ const sittingAt = (place: InstitutionDetail) => place.residents.filter((panda) =
 
 /** The other site a panda lives at, where the place runs several and one of them goes by its own name. */
 function elsewhereOf(place: InstitutionDetail, panda: { place?: string | null }): string | null {
-  const name = shortPlace(place.name);
-  if (!panda.place || shortPlace(panda.place) === name || !place.facilities.some((facility) => shortPlace(facility.name) === name)) return null;
-  return shortPlace(panda.place);
+  const [name, home] = [shortPlace(place.name), panda.place ? shortPlace(panda.place) : null];
+  const sites = place.facilities.map((facility) => shortPlace(facility.name));
+  return home && home !== name && sites.includes(name) && sites.includes(home) ? home : null;
 }
 
 const openPanda = ({ slug }: { slug: string }) => router.push({ pathname: "/pandas/[slug]", params: { slug } });
