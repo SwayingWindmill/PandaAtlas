@@ -21,14 +21,14 @@ function blurOf(url: string) {
 
 /** A real photo of a panda, filling what it lies in. Without one, the first letter of its name stands there. */
 export function PandaPhoto({ id, name, letter = 64 }: { id: string; name: string; letter?: number }) {
-  const { data: url } = useQuery(pandaCoverQueryOptions(id));
+  const { data: url, isError } = useQuery(pandaCoverQueryOptions(id));
   const [gone, setGone] = useState(false);
   const { ground, soft } = useColors();
   return (
     <View aria-hidden style={[StyleSheet.absoluteFill, { backgroundColor: ground }]} className="items-center justify-center">
       {url && !gone ? (
         <Image source={url} placeholder={blurOf(url)} placeholderContentFit="cover" recyclingKey={url} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={FACE} transition={220} onError={() => setGone(true)} accessible={false} />
-      ) : url === null || gone ? (
+      ) : url === null || gone || isError ? (
         <Text role="none" className="font-display" style={{ fontSize: letter, lineHeight: letter * 1.25, color: soft, opacity: 0.45 }}>{[...name][0]}</Text>
       ) : null}
     </View>

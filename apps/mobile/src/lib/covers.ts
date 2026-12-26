@@ -84,7 +84,7 @@ export function saveOfflineCovers(entries: ReadonlyMap<string, string | null>): 
 
 /**
  * Loads cover URLs for the given panda IDs, reusing fresh React Query entries and falling back to
- * AsyncStorage offline covers on network failure.
+ * AsyncStorage offline covers on network failure. A panda whose cover could not be read is left out.
  */
 export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<string, string | null>> {
   const uniqueIds = [...new Set(pandaIds.filter(Boolean))];
@@ -126,7 +126,8 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
     } catch {
       const fallback = await loadCoverStore();
       for (const id of chunk) {
-        covers.set(id, fallback.get(id) ?? null);
+        const kept = fallback.get(id);
+        if (kept !== undefined) covers.set(id, kept);
       }
     }
   }
@@ -148,7 +149,11 @@ function coverOf(pandaId: string): Promise<string | null> {
     asking = { ids, answer };
   }
   asking.ids.add(pandaId);
-  return asking.answer.then((covers) => covers.get(pandaId) ?? null);
+  return asking.answer.then((covers) => {
+    const url = covers.get(pandaId);
+    if (url === undefined) throw new Error("Cover unavailable");
+    return url;
+  });
 }
 
 export function pandaCoverQueryOptions(pandaId: string) {
