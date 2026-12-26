@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { type Sitter, byHome, byYear, crowdSize, seat, seatCrowd, sizeFor } from "./land";
+import { type Sitter, birthdaysAt, byHome, byYear, crowdSize, seat, seatCrowd, sizeFor } from "./land";
 import { crowdFor, nextFace } from "./round";
 
-const home = (slug: string, lng: number) => ({ slug, name: slug, lat: 30, lng, timeZone: null, venue: null, stream: null });
+const home = (slug: string, lng: number, timeZone: string | null = null) => ({ slug, name: slug, lat: 30, lng, timeZone, venue: null, stream: null });
 const panda = (id: string, at: ReturnType<typeof home> | null, birthDate: string | null = null): Sitter => ({ id, slug: id, name: id, birthDate, home: at, shape: 0.9, size: 1 });
 
 const TOKYO = home("tokyo", 139);
@@ -13,6 +13,12 @@ const ALL = [panda("lost", null), ...MANY, panda("t", TOKYO, "2017-06-12")];
 const everyone = ALL.map((_, index) => index);
 
 describe("hills", () => {
+  it("knows whose birthday it is where they live, and says nothing of a day that is not recorded", () => {
+    const pandas = [panda("lost", null), panda("t", home("tokyo", 139, "Asia/Tokyo"), "2017-06-12"), panda("c", CHENGDU, "2018-06"), panda("new", CHENGDU, "2026-06-12")];
+    expect(birthdaysAt(pandas, Date.parse("2026-06-11T15:30:00Z"))).toEqual([{ index: 1, age: 9 }]);
+    expect(birthdaysAt(pandas, Date.parse("2026-06-12T15:30:00Z"))).toEqual([]);
+  });
+
   it("runs from east to west and leaves out a panda whose home is not known", () => {
     const groups = byHome(ALL, everyone);
     expect(groups.map((group) => group.key)).toEqual(["tokyo", "chengdu"]);

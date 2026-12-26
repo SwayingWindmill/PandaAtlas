@@ -6,6 +6,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { HILL_INK } from "@/design/hill-light";
 import { HILL_TYPE } from "@/design/hill-type";
 
+import { birthdaysAt } from "./land";
 import { clockLine } from "./places";
 import { Press, PressWords } from "./press";
 import type { HillScene, Outlook } from "./scene";
@@ -54,7 +55,7 @@ export function Sky({ tour, state, knownCount, top, faded, plain, children }: {
     </Text>
   ) : null;
   return (
-    <View style={[styles.sky, { paddingTop: top + 20, opacity: 1 - faded }]}>
+    <View style={[styles.sky, faded > 0.5 ? styles.gone : styles.open, { paddingTop: top + 20, opacity: 1 - faded }]}>
       {/* The large name behind the panda is a picture, so it is said here. */}
       {panda ? (
         <Text accessibilityRole="header" style={plain ? [HILL_TYPE.title, { color: ink }] : styles.said}>
@@ -69,6 +70,13 @@ export function Sky({ tour, state, knownCount, top, faded, plain, children }: {
         heading
       )}
       {line ? <Text style={[panda ? HILL_TYPE.line : HILL_TYPE.body, styles.figures, { color: ink }]}>{line}</Text> : null}
+      {state.stage.kind === "mine"
+        ? birthdaysAt(tour.sitters, minute * 60_000).filter(({ index }) => index !== pandaOf(state.stage)).slice(0, 2).map(({ index, age }) => (
+            <View key={index} style={styles.place}>
+              <PressWords label={`今天${tour.sitters[index]!.name}满 ${age} 岁`} color={ink} onPress={() => tour.visit(index)} />
+            </View>
+          ))
+        : null}
       {home?.stream ? (
         <View style={styles.place}>
           <PressWords role="link" label="看直播" color={ink} onPress={() => void WebBrowser.openBrowserAsync(home.stream!)} />
@@ -80,7 +88,9 @@ export function Sky({ tour, state, knownCount, top, faded, plain, children }: {
 }
 
 const styles = StyleSheet.create({
-  sky: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 22, gap: 4, pointerEvents: "box-none" },
+  sky: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: 22, gap: 4 },
+  open: { pointerEvents: "box-none" },
+  gone: { pointerEvents: "none" },
   said: { position: "absolute", opacity: 0, width: 1, height: 1 },
   place: { alignSelf: "flex-start" },
   figures: { fontVariant: ["tabular-nums"] },

@@ -125,6 +125,20 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
       {ready && (stage.kind === "pick" || stage.kind === "all") ? (
         <Roll sitters={sitters} who={state.who ?? everyone} ink={ink} ground={ground} top={insets.top} shown={broken} onOpen={tour.visit} />
       ) : null}
+      {front ? (
+        <Reading
+          key={front.slug}
+          scene={tour.scene}
+          panda={front}
+          height={height}
+          bottom={insets.bottom}
+          onScrolled={(y) => setScrolled({ reading, y })}
+          onTap={tour.tap}
+          onOpen={openSlug}
+          more={linksOf(front, stage.kind === "mine")}
+        />
+      ) : null}
+      {/* Over the page a panda's story is read on, so what the sky offers can be pressed. */}
       <Sky tour={tour} plain={broken} state={state} knownCount={known.length} top={insets.top} faded={scrolled.reading === reading ? scrolled.y / FADED_AT : 0}>
         {stage.kind === "all" && stage.tool === "find" ? <Finder tour={tour} query={state.query} ink={ink} onOpen={openSlug} /> : null}
       </Sky>
@@ -142,19 +156,6 @@ function Hills({ sitters, mine, asked }: { sitters: readonly Sitter[]; mine: num
         <Text accessibilityLiveRegion="polite" style={[HILL_TYPE.name, styles.tag, { color: ink, left: Math.max(12, tag.x - 90), top: Math.max(insets.top + 70, tag.top - 34) }]}>
           {tag.text}
         </Text>
-      ) : null}
-      {front ? (
-        <Reading
-          key={front.slug}
-          scene={tour.scene}
-          panda={front}
-          height={height}
-          bottom={insets.bottom}
-          onScrolled={(y) => setScrolled({ reading, y })}
-          onTap={tour.tap}
-          onOpen={openSlug}
-          more={linksOf(front, stage.kind === "mine")}
-        />
       ) : null}
       <FrontHill tour={tour} faces={!broken} state={state} mine={mine} knownCount={known.length} bottom={insets.bottom} />
       {ready ? null : <Waiting />}

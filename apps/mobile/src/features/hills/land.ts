@@ -1,3 +1,5 @@
+import { daysUntilBirthday, fullDate, localDay, yearsOld } from "@zhipanda/my-panda";
+
 import type { Spot } from "@/design/sun";
 
 // Who sits on which hill. Everyone sits, so one height fits all; cubs come smaller.
@@ -29,6 +31,17 @@ export interface Sitter {
   shape: number;
   /** Its height beside a grown panda's. */
   size: number;
+}
+
+/** Whose birthday it is today where they live, and how old they are. */
+export function birthdaysAt(pandas: readonly Sitter[], ms: number): { index: number; age: number }[] {
+  return pandas.flatMap((panda, index) => {
+    const born = fullDate(panda.birthDate);
+    const today = localDay(new Date(ms), panda.home?.timeZone ?? "Asia/Shanghai");
+    if (!born || daysUntilBirthday(born, today) !== 0) return [];
+    const age = yearsOld(born, today);
+    return age > 0 ? [{ index, age }] : [];
+  });
 }
 
 export interface Group {
