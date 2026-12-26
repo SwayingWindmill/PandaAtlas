@@ -24,7 +24,7 @@ policy (`apps/web/features/legal/documents.ts`) and turn off IP storage in the S
 
 The home page is one WebGL canvas (`expo-gl`, the same code on phones and the web): `src/features/hills/`. `land.ts` seats the
 pandas on hills, `scene.ts` moves them, `paint.ts` draws, `tour.ts` holds where the fan is and what they can do. The pictures in
-`assets/hills/` and `pictures.ts` are made by `scripts/hills-names.mjs` and `scripts/hills-pictures.py`; do not edit them by hand.
+`assets/hills/` and `pictures.ts` are made by `apps/mobile/scripts/hills-names.mjs` and `apps/mobile/scripts/hills-pictures.py`; do not edit them by hand.
 
 The other pages use `src/components/page.tsx` and `words.tsx`, styled with Tailwind class names through
 [Uniwind](https://docs.uniwind.dev/). Type sizes live in `src/design/tokens.ts`; `npm run design:tokens` regenerates
