@@ -7,9 +7,9 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
-import { CHENGDU } from "@/design/sun";
+import { isNight } from "@/design/sun";
 import { track } from "@/features/analytics/analytics";
-import { sittersQueryOptions } from "@/features/hills/sitters";
+import { rosterQueryOptions, spotOf } from "@/features/roster/roster";
 import { useNow } from "@/features/my-panda/store";
 import { type Profile, profileQueryOptions } from "@/features/pandas/profile";
 import { copyLink, shareCardImage, shareLink } from "@/features/pandas/share-card";
@@ -21,7 +21,7 @@ function Share({ panda }: { panda: Profile }) {
   const picture = useRef<ComponentRef<typeof View>>(null);
   const { width } = useWindowDimensions();
   const now = useNow();
-  const { data: sitters } = useQuery(sittersQueryOptions());
+  const { data: roster } = useQuery(rosterQueryOptions());
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +47,7 @@ function Share({ panda }: { panda: Profile }) {
     <>
       <SharePicture
         panda={panda}
-        spot={sitters?.find((sitter) => sitter.slug === panda.slug)?.home ?? CHENGDU}
+        night={isNight(now.getTime(), spotOf(roster?.find(({ slug }) => slug === panda.slug)))}
         now={now.getTime()}
         width={Math.min(width, 480) - GUTTER * 2}
         pictureRef={picture}

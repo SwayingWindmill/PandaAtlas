@@ -21,7 +21,7 @@ test("不同意 keeps the app usable and sends nothing", async ({ app, screen, b
   await expect(screen.getByRole("link", "《隐私政策》")).toBeVisible();
   await screen.getByRole("button", "不同意").tap();
   await expect(screen.getByRole("heading", "欢迎来看熊猫")).not.toBeVisible();
-  await expect(screen.getByRole("heading", /挑一只/)).toBeVisible();
+  await expect(screen.getByRole("heading", "先挑一只熊猫")).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();

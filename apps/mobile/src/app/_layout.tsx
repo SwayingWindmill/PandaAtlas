@@ -14,14 +14,13 @@ import { useAnalytics } from "@/features/analytics/analytics";
 import { ConsentSheet } from "@/features/analytics/consent-sheet";
 import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
-import { CHENGDU } from "@/design/sun";
-import { sittersQueryOptions } from "@/features/hills/sitters";
+import { rosterQueryOptions, spotOf } from "@/features/roster/roster";
 import { useMyPanda } from "@/features/my-panda/store";
 import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
 import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting";
-import { HILL_FONTS } from "@/design/hill-type";
+import { FONTS } from "@/design/type";
 import { QueryProvider } from "@/lib/query-provider";
 import { useSilentUpdates } from "@/lib/ota";
 import { useLightOf } from "@/lib/theme";
@@ -38,13 +37,13 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <View className="flex-1 justify-center gap-6 bg-background px-gutter">
+    <View className="flex-1 justify-center gap-6 bg-page px-gutter">
       <Text variant="display">这一页摔了一跤</Text>
       <Text>我们已经知道了。</Text>
       <View className="gap-1">
         <Words
           main
-          label="回到山坡上"
+          label="回到首页"
           onPress={() => {
             router.replace("/");
             void retry();
@@ -74,9 +73,8 @@ function OfflineQueueBridge() {
 /** The pages lie in the light over the home of the fan's own panda. */
 function Pages() {
   const mine = useMyPanda()?.panda?.id;
-  const { data: sitters } = useQuery(sittersQueryOptions());
-  const home = sitters?.find((sitter) => sitter.id === mine)?.home;
-  const { night, navigation } = useLightOf(home ?? CHENGDU);
+  const { data: roster } = useQuery(rosterQueryOptions());
+  const { night, navigation } = useLightOf(spotOf(roster?.find((panda) => panda.id === mine)));
   return (
     <ThemeProvider value={navigation}>
       <StatusBar style={night ? "light" : "dark"} />
@@ -90,7 +88,7 @@ function Pages() {
 
 export default function RootLayout() {
   useSilentUpdates();
-  const [fontLoaded, fontError] = useFonts(HILL_FONTS);
+  const [fontLoaded, fontError] = useFonts(FONTS);
   const ready = fontLoaded || fontError !== null;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();

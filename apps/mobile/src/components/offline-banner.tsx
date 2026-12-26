@@ -11,7 +11,7 @@ export function OfflineBanner() {
   if (network.isConnected !== false && network.isInternetReachable !== false) return null;
   return (
     <View pointerEvents="none" className="absolute inset-x-0 z-10 items-center" style={{ bottom: insets.bottom + 78 }}>
-      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="bg-foreground px-3 py-1 text-background">
+      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="bg-ink px-3 py-1 text-page">
         没连上网，先看已经读到的。
       </Text>
     </View>

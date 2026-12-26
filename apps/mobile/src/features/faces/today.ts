@@ -1,0 +1,34 @@
+import { localToday } from "@/features/engagement/seen";
+import { createStoredPref } from "@/lib/stored-pref";
+
+interface Done {
+  day: string;
+  /** How many faces have been found that day. */
+  found: number;
+}
+
+const pref = createStoredPref<Done>({
+  key: "zhipanda:today-faces:v1",
+  parse: (stored) => {
+    try {
+      const value = JSON.parse(stored ?? "null") as Partial<Done> | null;
+      if (typeof value?.day === "string" && Number.isInteger(value.found)) return { day: value.day, found: value.found! };
+    } catch {
+      // Unreadable is the same as none.
+    }
+    return { day: "", found: 0 };
+  },
+  serialize: JSON.stringify,
+});
+
+/** How many of today's faces this fan has found; null until it is read. */
+export function useFoundToday(): number | null {
+  const done = pref.useValue();
+  return done && (done.day === localToday() ? done.found : 0);
+}
+
+export async function countFace(): Promise<void> {
+  const done = await pref.read();
+  const day = localToday();
+  pref.set({ day, found: (done.day === day ? done.found : 0) + 1 });
+}

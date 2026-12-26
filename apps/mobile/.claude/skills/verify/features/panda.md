@@ -1,10 +1,11 @@
 # A panda's page
 
-A panda with no picture, or one that has died, has a page of its own: story, family on a hill, photos with credits, sources. A seated panda shows the same story on the hills.
+`/pandas/<slug>` is one panda: its painted picture or a photo, what it is likely doing now, its story, family, photos with credits, and sources.
 
 ## Sub-features
 
 - `follow` is `关注<name>的消息` / `不再关注<name>`, kept on the phone for a guest and moved to the account at sign-in. A panda that has died has none.
+- `mine` is `选它做我的熊猫`, shown for a living panda with a picture that is not the fan's own yet; it leads home.
 - `share` is `/pandas/<slug>/share`: a picture (`发这张图`, `zhipanda-<slug>.png`), `发链接`, `复制链接`.
 - `correct` is `/pandas/<slug>/correct`, for a signed-in fan; the answer comes back on `/contributions`.
 
@@ -18,4 +19,4 @@ A panda with no picture, or one that has died, has a page of its own: story, fam
 
 ## Gotchas
 
-- `/pandas/<slug>` of a seated panda goes to `/?panda=<slug>`.
+- A panda that has died has no clock line, no days to its birthday, no `关注` and no `选它做我的熊猫`.

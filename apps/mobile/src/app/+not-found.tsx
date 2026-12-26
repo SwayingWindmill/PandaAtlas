@@ -7,7 +7,7 @@ import { Note } from "@/components/words";
 export default function NotFoundScreen() {
   return (
     <Page title="这里没有熊猫">
-      <Note action="回到山坡上" onAction={() => router.dismissTo("/")}>
+      <Note action="回到首页" onAction={() => router.dismissTo("/")}>
         这个链接指的地方已经不在了。
       </Note>
     </Page>

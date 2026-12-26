@@ -33,12 +33,12 @@ export function Words({ label, onPress, href, url, detail, main = false, chosen,
       aria-checked={chosen}
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       hitSlop={4}
-      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-button px-6", disabled && "opacity-50")}
+      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-ink px-6", disabled && "opacity-50")}
     >
-      <Text variant="headline" className={cn(main && "text-primary-foreground", chosen === false && "text-muted-foreground")}>
+      <Text variant="headline" className={cn(main && "text-page", chosen === false && "text-soft")}>
         {label}
       </Text>
-      {detail ? <Text className="pb-2 text-muted-foreground">{detail}</Text> : null}
+      {detail ? <Text className="pb-2 text-soft">{detail}</Text> : null}
     </Pressable>
   );
 }
@@ -78,7 +78,7 @@ export function OnOff({ label, said = label, on, onChange }: {
       <Text variant="headline" className="min-w-0 flex-1">
         {label}
       </Text>
-      <Text variant="headline" className={cn(!on && "text-muted-foreground")}>
+      <Text variant="headline" className={cn(!on && "text-soft")}>
         {on ? "开着" : "关着"}
       </Text>
     </Pressable>

@@ -11,13 +11,13 @@ function openDocument(url: string) {
 /** Shown on the sign-in screen: logging in agrees to both documents. */
 export function SignInConsent() {
   return (
-    <Text className="text-muted-foreground">
+    <Text className="text-soft">
       {signInConsent.before}
       <Text
         role="link"
         accessibilityRole="link"
         accessibilityLabel={signInConsent.terms.label}
-        className="font-strong text-foreground underline"
+        className="font-strong text-ink underline"
         onPress={() => openDocument(signInConsent.terms.url)}
       >
         {signInConsent.terms.label}
@@ -27,7 +27,7 @@ export function SignInConsent() {
         role="link"
         accessibilityRole="link"
         accessibilityLabel={signInConsent.privacy.label}
-        className="font-strong text-foreground underline"
+        className="font-strong text-ink underline"
         onPress={() => openDocument(signInConsent.privacy.url)}
       >
         {signInConsent.privacy.label}

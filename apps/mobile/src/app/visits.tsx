@@ -8,21 +8,18 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Note, Words } from "@/components/words";
-import { guestSeenEntriesQueryOptions, guestVisitsQueryOptions } from "@/features/engagement/guest-store";
-import { seenEntriesQueryOptions, shortDay } from "@/features/engagement/seen";
-import { shortPlace } from "@/features/hills/places";
-import { hasPicture, Standing } from "@/features/hills/standing";
+import { shortDay } from "@/features/engagement/seen";
 import { institutionListQueryOptions } from "@/features/institutions/institutions";
 import { type PandaListItem, pandaIndexQueryOptions, placeName, placesQueryOptions } from "@/features/pandas/pandas";
-import { useSession } from "@/features/session/session";
+import { Shelf } from "@/features/portraits/shelf";
+import { shortPlace } from "@/features/roster/places";
+import { hasPicture } from "@/features/roster/roster";
+import { useMyRecords } from "@/features/visits/my-records";
 import { useVisitKeeper } from "@/features/visits/keep-visit";
-import { mergeSeenWithQueue, mergeVisitsWithQueue, useQueuedCheckins } from "@/features/visits/offline-checkin-queue";
 import { groupVisitsByYear, matchSeenPandasForVisit } from "@/features/visits/visit-diary";
 import { type LocalVisitPhoto, clearVisitPhotos, photoScopeFor, useAllVisitPhotos } from "@/features/visits/visit-photos";
 import { getVisitPhotos } from "@/features/visits/visit-photos-model";
-import { type Visit, visitsQueryOptions } from "@/features/visits/visits";
-import { usePageColors } from "@/lib/theme";
-import { useRefetchOnFocus } from "@/lib/use-focus-refetch";
+import { type Visit } from "@/features/visits/visits";
 
 const ROW = 3;
 
@@ -34,7 +31,6 @@ function Entry({ visit, place, venue, pandas, photos, onRemove }: {
   photos: readonly LocalVisitPhoto[];
   onRemove: () => Promise<void>;
 }) {
-  const { label: ink, background } = usePageColors();
   const [asking, setAsking] = useState<"no" | "yes" | "failed">("no");
   const standing = pandas.filter(hasPicture).slice(0, ROW);
   const others = pandas.filter((panda) => !standing.includes(panda));
@@ -46,12 +42,7 @@ function Entry({ visit, place, venue, pandas, photos, onRemove }: {
       </Text>
       {standing.length > 0 ? (
         <View className="-mx-gutter">
-          <Standing
-            pandas={standing.map(({ id, slug, name }) => ({ id, slug, name }))}
-            tone={background}
-            ink={ink}
-            onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })}
-          />
+          <Shelf pandas={standing.map(({ id, slug, name }) => ({ id, slug, name }))} onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })} />
         </View>
       ) : null}
       {others.length > 0 ? <Text>{`${standing.length > 0 ? "还" : ""}见到了${others.map(({ name }) => name).join("、")}。`}</Text> : null}
@@ -64,7 +55,7 @@ function Entry({ visit, place, venue, pandas, photos, onRemove }: {
         </View>
       ) : null}
       {asking === "no" ? (
-        <Text role="button" accessibilityLabel={`删掉${shortDay(visit.visitedOn)}去${place}的记录`} className="self-start py-3 text-muted-foreground" onPress={() => setAsking("yes")}>
+        <Text role="button" accessibilityLabel={`删掉${shortDay(visit.visitedOn)}去${place}的记录`} className="self-start py-3 text-soft" onPress={() => setAsking("yes")}>
           删掉
         </Text>
       ) : (
@@ -79,16 +70,8 @@ function Entry({ visit, place, venue, pandas, photos, onRemove }: {
 }
 
 export default function VisitsScreen() {
-  const { state } = useSession();
-  const accountId = state.status === "signedIn" ? state.accountId : null;
-  const guest = state.status === "signedOut";
   const { remove } = useVisitKeeper();
-  const queued = useQueuedCheckins(accountId);
-  const remote = useQuery({ ...visitsQueryOptions(accountId ?? ""), enabled: accountId !== null });
-  const local = useQuery({ ...guestVisitsQueryOptions(), enabled: guest });
-  const remoteSeen = useQuery({ ...seenEntriesQueryOptions(accountId ?? ""), enabled: accountId !== null });
-  const localSeen = useQuery({ ...guestSeenEntriesQueryOptions(), enabled: guest });
-  useRefetchOnFocus(remote.refetch, accountId !== null);
+  const { accountId, visits: written, seen, failed, reload } = useMyRecords();
   const { data: index } = useQuery(pandaIndexQueryOptions());
   const { data: places } = useQuery(placesQueryOptions());
   const { data: institutions } = useQuery(institutionListQueryOptions());
@@ -97,10 +80,6 @@ export default function VisitsScreen() {
 
   const pandas = useMemo(() => new Map(index?.map((panda) => [panda.id, panda])), [index]);
   const venues = useMemo(() => new Map(institutions?.map((item) => [item.institutionId, item.slug])), [institutions]);
-  const stored = accountId ? remote : local;
-  const written = accountId ? (stored.data || queued.length > 0 ? mergeVisitsWithQueue(stored.data ?? [], queued) : undefined) : stored.data;
-  const seen = mergeSeenWithQueue((accountId ? remoteSeen : localSeen).data ?? [], accountId ? queued : []);
-  const failed = state.status === "unavailable" || (!written && stored.isError);
 
   async function takeBack(visit: Visit) {
     await remove(visit);
@@ -110,9 +89,9 @@ export default function VisitsScreen() {
 
   return (
     <Page title="我去过的地方">
-      {failed ? <LoadFailed message="你的记录暂时没读出来。" onRetry={() => void stored.refetch()} /> : null}
+      {failed ? <LoadFailed message="你的记录暂时没读出来。" onRetry={reload} /> : null}
       {written?.length === 0 ? (
-        <Note action="去看看熊猫都住哪" onAction={() => router.dismissTo("/")}>
+        <Note action="去看看熊猫都住哪" onAction={() => router.dismissTo("/places")}>
           还没有。去一个熊猫的家，点「我去了这里」，记下那天见到了谁。
         </Note>
       ) : null}

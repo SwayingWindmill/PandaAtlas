@@ -5,7 +5,7 @@ import { Platform, Text as RNText, type Role } from "react-native";
 import { cn } from "@/lib/utils";
 
 // Each weight of Glow Sans is a font of its own, so no style asks for a font weight.
-const textVariants = cva(cn("text-body font-body text-foreground", Platform.select({ web: "select-text" })), {
+const textVariants = cva(cn("text-body font-body text-ink", Platform.select({ web: "select-text" })), {
   variants: {
     variant: {
       default: "",
@@ -14,6 +14,7 @@ const textVariants = cva(cn("text-body font-body text-foreground", Platform.sele
       headline: "text-headline font-strong",
       body: "text-body",
       footnote: "text-footnote",
+      label: "text-label",
       readingHeading: "text-title font-display",
       readingLead: "text-reading-lead font-strong",
       readingBody: "text-reading-body",

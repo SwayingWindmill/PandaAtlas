@@ -14,12 +14,12 @@ import { maskedPhone, toMainlandE164 } from "@/features/session/phone";
 import { PhoneField } from "@/features/session/phone-field";
 import { ResendButton } from "@/features/session/resend-button";
 import { type SignInTarget, SignInError, useSession } from "@/features/session/session";
-import { HILL_INK } from "@/design/hill-light";
-import { usePageColors } from "@/lib/theme";
+import { PALETTE } from "@/design/colors";
+import { useColors } from "@/lib/theme";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function SignInScreen() {
-  const { label } = usePageColors();
+  const { page } = useColors();
   const { requestCode, verifyCode, signInWithApple } = useSession();
   // Mainland fans sign in by phone; email stays for those who registered with it.
   const [mode, setMode] = useState<"phone" | "email">("phone");
@@ -125,7 +125,7 @@ export default function SignInScreen() {
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
             buttonStyle={
-              label === HILL_INK.light
+              page === PALETTE.dark.page
                 ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
                 : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
             }
@@ -174,7 +174,7 @@ export default function SignInScreen() {
           <Words main label="获取验证码" onPress={() => void send()} disabled={busy || !ready} />
           <Words label={mode === "phone" ? "用邮箱登录" : "用手机号登录"} onPress={() => switchMode(mode === "phone" ? "email" : "phone")} disabled={busy} />
           {mode === "email" ? (
-            <Text className="text-muted-foreground">
+            <Text className="text-soft">
               用邮箱登录后，可以在「我的账号」里加上手机号，以后用哪个登录都行。
             </Text>
           ) : null}

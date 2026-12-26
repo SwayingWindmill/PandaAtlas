@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, View } from "react-native";
@@ -7,19 +6,23 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { localToday, shortDay } from "@/features/engagement/seen";
-import { PICTURES } from "@/features/hills/pictures";
+import { PandaPicture } from "@/features/portraits/panda-picture";
 import type { Evidence } from "@/features/on-this-day/life-event";
 import { type Memory, visibleMemories } from "@/features/on-this-day/on-this-day";
 import { comingDays, sentenceOn } from "@/features/on-this-day/range";
 import { useMemories } from "@/features/on-this-day/use-memories";
+import { hasPicture } from "@/features/roster/roster";
 
 function MemoryLine({ memory, day, source }: { memory: Memory; day: string; source?: Evidence }) {
   const text = sentenceOn(memory, day, localToday());
   const { kind, slug, name } = memory.subject;
-  const picture = kind === "panda" && slug ? PICTURES[slug] : undefined;
   return (
     <View className="flex-row items-end gap-4 pb-8">
-      {picture ? <Image source={picture.plain} style={{ width: 104, height: 122 * picture.tall }} contentFit="contain" contentPosition="bottom" accessible={false} /> : null}
+      {kind === "panda" && slug && hasPicture({ slug }) ? (
+        <View className="w-26 items-center">
+          <PandaPicture slug={slug} height={112} />
+        </View>
+      ) : null}
       <View className="min-w-0 flex-1">
         <Pressable
           role="link"

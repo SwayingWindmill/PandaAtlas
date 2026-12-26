@@ -1,7 +1,7 @@
 // Store screenshots of five screens at the sizes App Store Connect and Google Play ask for.
 // It drives the app's web build with production's public data, the same build the verify skill's preview uses:
 //   node apps/mobile/scripts/preview-production.mjs          (in another terminal, until http://localhost:8796 answers)
-//   npm run store:screenshots -w @zhipanda/mobile [-- --panda <slug> --venue <slug> --only <device>]
+//   npm run store:screenshots -w @zhipanda/mobile [-- --panda <name> --venue <slug> --only <device>]
 // Output: apps/mobile/store-screenshots/<device>/<nn>-<screen>.png (git-ignored).
 // It is the web rendering: no iOS status bar, and native-only parts (maps, share sheets) look as they do on the web.
 import fs from "node:fs";
@@ -27,17 +27,15 @@ const DEVICES = {
   "android-phone": { width: 360, height: 640, scale: 3 }, // 1080 × 1920
 };
 
-/** The hills are drawn, so it goes there as a fan does. */
-const tap = (role, name) => (page) => page.getByRole(role, { name }).first().click();
 const SCREENS = [
-  { name: "mine" },
-  { name: "everyone", go: tap("tab", "大家") },
-  { name: "faces", go: tap("tab", "认脸") },
-  { name: "story", route: "/", go: async (page) => { await page.mouse.move(180, 300); await page.mouse.wheel(0, 700); } },
+  { name: "mine", route: "/" },
+  { name: "faces", route: "/faces" },
+  { name: "pandas", route: "/pandas" },
+  { name: "places", route: "/places" },
   { name: "place", route: `/institutions/${flags.venue}` },
 ];
 
-/** 17:20 in Chengdu: the light the hills look best in, and the same for every size. */
+/** 17:20 in Chengdu, by day and the same for every size. */
 const HOUR = "2026-10-20T09:20:00Z";
 const outRoot = path.resolve(import.meta.dirname, "../store-screenshots");
 
@@ -81,15 +79,10 @@ try {
     const dir = path.join(outRoot, device);
     fs.mkdirSync(dir, { recursive: true });
     await page.goto(flags.base, { timeout: 120_000 });
-    await page.getByRole("button", { name: new RegExp(`^${flags.panda}，`) }).focus({ timeout: 60_000 });
-    await page.keyboard.press("Enter");
-    await page.getByRole("button", { name: "就是它" }).click();
-    for (const [index, { name, route, go }] of SCREENS.entries()) {
-      if (route) await page.goto(new URL(route, flags.base).toString());
-      await page.waitForTimeout(route ? 6000 : 2000);
-      await go?.(page);
-      // Everyone needs a moment to sit down.
-      await page.waitForTimeout(2500);
+    await page.getByRole("link", { name: new RegExp(`^${flags.panda}，`) }).click({ timeout: 60_000 });
+    for (const [index, { name, route }] of SCREENS.entries()) {
+      await page.goto(new URL(route, flags.base).toString());
+      await page.waitForTimeout(5000);
       const file = path.join(dir, `${String(index + 1).padStart(2, "0")}-${name}.png`);
       await page.screenshot({ path: file });
       count += 1;

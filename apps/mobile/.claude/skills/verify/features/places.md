@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-- 大家, then the home's name; or `去<place>看它` at the end of a panda's story.
+- `去看它` in the tab bar, then the home's name; or `去看它` under a panda.
 
 ## Driving it with e2e
 
@@ -17,4 +17,4 @@
 
 ## Gotchas
 
-- Pandas with a picture stand as checkboxes on a hill; the others are checkboxes of their names below it.
+- Pandas with a picture are checkboxes in rows; the others are checkboxes of their names below it.

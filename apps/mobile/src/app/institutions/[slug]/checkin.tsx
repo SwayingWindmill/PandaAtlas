@@ -10,21 +10,17 @@ import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
 import { Choices, Note, Words } from "@/components/words";
 import { localToday, shortDay } from "@/features/engagement/seen";
-import { shortPlace } from "@/features/hills/places";
-import { hasPicture, Standing } from "@/features/hills/standing";
 import { type InstitutionDetail, institutionQueryOptions } from "@/features/institutions/institutions";
+import { Shelf } from "@/features/portraits/shelf";
+import { shortPlace } from "@/features/roster/places";
+import { hasPicture } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { type Kept, useVisitKeeper } from "@/features/visits/keep-visit";
 import { shiftVisitDate } from "@/features/visits/visit-diary";
 import { type LocalVisitPhoto, MAX_VISIT_PHOTOS, photoScopeFor, pickAndPrepareVisitPhotos, saveVisitPhotos, useVisitPhotos } from "@/features/visits/visit-photos";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
-import { usePageColors } from "@/lib/theme";
 
-const ROW = 3;
 const NOTE_MAX = 120;
-
-const inRows = <T,>(items: readonly T[], length: number) =>
-  Array.from({ length: Math.ceil(items.length / length) }, (_, row) => items.slice(row * length, (row + 1) * length));
 
 /** Where most of its pandas live: that is likely where the fan was. */
 function busiest({ facilities, residents }: InstitutionDetail): string {
@@ -36,7 +32,6 @@ function Outing({ place }: { place: InstitutionDetail }) {
   const today = localToday();
   const { state } = useSession();
   const { keep } = useVisitKeeper();
-  const { label: ink, background } = usePageColors();
   const [facilityId, setFacilityId] = useState(() => busiest(place));
   const [day, setDay] = useState(today);
   const [met, setMet] = useState<ReadonlySet<string>>(new Set());
@@ -120,11 +115,9 @@ function Outing({ place }: { place: InstitutionDetail }) {
         {day < today ? <Words label="晚一天" onPress={() => setDay(shiftVisitDate(day, 1, today))} /> : null}
       </View>
 
-      <Text className="pt-4 text-muted-foreground">点一下见到的熊猫。</Text>
+      <Text className="pt-4 text-soft">点一下见到的熊猫。</Text>
       <View className="-mx-gutter">
-        {inRows(pictured, ROW).map((row) => (
-          <Standing key={row[0]!.id} pandas={row.map(({ id, slug, name }) => ({ id, slug, name }))} tone={background} ink={ink} chosen={met} onPress={({ id }) => meet(id)} />
-        ))}
+        <Shelf pandas={pictured.map(({ id, slug, name }) => ({ id, slug, name }))} chosen={met} onPress={({ id }) => meet(id)} />
       </View>
       <View className="flex-row flex-wrap gap-x-6">
         {others.map((panda) => (
@@ -135,7 +128,7 @@ function Outing({ place }: { place: InstitutionDetail }) {
             onPress={() => meet(panda.id)}
             className="min-h-12 justify-center active:opacity-60"
           >
-            <Text variant="headline" className={met.has(panda.id) ? "underline" : "text-muted-foreground"}>
+            <Text variant="headline" className={met.has(panda.id) ? "underline" : "text-soft"}>
               {panda.name}
             </Text>
           </Pressable>

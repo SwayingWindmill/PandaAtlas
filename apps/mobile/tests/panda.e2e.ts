@@ -14,7 +14,7 @@ test("a panda's page tells its story, family, photos and sources", async ({ app,
   await expect(screen.getByText("E2E Photographer", { exact: false }).first()).toBeVisible();
   await expect(screen.getByRole("link", "来源，E2E Archive")).toBeVisible();
 
-  await screen.getByRole("link", `妈妈选项丙${runSuffix()}`).tap();
+  await screen.getByRole("link", new RegExp(`选项丙${runSuffix()}，妈妈`)).tap();
   await expect(screen.getByRole("heading", `选项丙${runSuffix()}`)).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
@@ -24,7 +24,7 @@ test("a panda's page tells its story, family, photos and sources", async ({ app,
 
 test("a link to a panda nobody knows says so", async ({ app, screen }) => {
   await app.open("/pandas/no-such-panda");
-  await expect(screen.getByText("这里没有这只熊猫。")).toBeVisible();
+  await expect(screen.getByRole("heading", "这里没有这只熊猫")).toBeVisible();
 });
 
 test("a guest's follow stays after a reload and goes along to the account", async ({ app, screen, browser }) => {

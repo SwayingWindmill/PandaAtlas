@@ -1,10 +1,6 @@
 /** Renders the generated block of `src/global.css`: scripts/design-tokens.mjs writes it, tokens.test.ts checks it. */
-import { CSS_COLORS, groundAt, pageColors } from "./ground.ts";
-import { CHENGDU } from "./sun.ts";
+import { CSS_COLORS, PALETTE } from "./colors.ts";
 import { FONT_FAMILY, GUTTER, TEXT } from "./tokens.ts";
-
-/** What a page looks like until the app knows the light: a noon and a night over Chengdu. */
-const BEFORE = { light: Date.UTC(2026, 5, 21, 5), dark: Date.UTC(2026, 5, 21, 17) } as const;
 
 export const CSS_START = "/* @generated design-tokens:start (edit src/design/tokens.ts, then npm run design:tokens) */";
 export const CSS_END = "/* @generated design-tokens:end */";
@@ -16,8 +12,7 @@ export function renderCssBlock(): string {
   lines.push("}", "", "@layer theme {", "  :root {");
   for (const scheme of ["light", "dark"] as const) {
     lines.push(`    @variant ${scheme} {`);
-    const colors = pageColors(groundAt(BEFORE[scheme], CHENGDU));
-    for (const [cssName, role] of CSS_COLORS) lines.push(`      --color-${cssName}: ${colors[role]};`);
+    for (const [cssName, role] of CSS_COLORS) lines.push(`      --color-${cssName}: ${PALETTE[scheme][role]};`);
     lines.push("    }");
   }
   lines.push("  }", "}", CSS_END);

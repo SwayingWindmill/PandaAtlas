@@ -1,4 +1,4 @@
-import { shortPlace } from "@/features/hills/places";
+import { shortPlace } from "@/features/roster/places";
 import { loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import type { Evidence } from "./life-event";
 import { loadVisits } from "@/features/visits/visits";

@@ -12,7 +12,7 @@ This directory is the maintained source for verifying what a user can see and do
 ## Driving conventions
 
 - Start each recipe on its own route with `app.open("<route>")`, not by tapping through from the home page.
-- Find elements by role and accessible name (`screen.getByRole("tab", "大家")`) or by `getByLabel`, never by position.
+- Find elements by role and accessible name (`screen.getByRole("tab", "熊猫")`) or by `getByLabel`, never by position.
 - Names are Chinese and exact. Copy them from the recipe.
 - The local database is reused across runs. Names repeat with a run suffix (`runSuffix()`).
 
@@ -29,7 +29,7 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 
 ## Features
 
-- [The hills](./hills.md): the home page, choosing a panda, everyone by home, search, 认脸.
+- [The five tabs](./tabs.md): the home page and choosing a panda, everyone, search, 认脸, 去看它, 我的.
 - [A panda's page](./panda.md): story, family, photos, follow, share, correct.
 - [Places and outings](./places.md): a home's page, 我去了这里, 我去过的地方, offline.
 - [Account, notices and consent](./account.md): sign-in, export and deletion, notifications, usage data.

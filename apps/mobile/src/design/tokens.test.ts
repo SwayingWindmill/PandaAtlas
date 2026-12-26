@@ -3,8 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { applyCssBlock } from "./generate";
-import { contrastRatio, groundAt } from "./ground";
-import { CHENGDU } from "./sun";
+import { PALETTE, contrastRatio } from "./colors";
 
 describe("generated file", () => {
   it("global.css matches the tokens (run `npm run design:tokens -w @zhipanda/mobile`)", () => {
@@ -13,19 +12,17 @@ describe("generated file", () => {
   });
 });
 
-describe("the ground of a page", () => {
-  const QUARTERS = Array.from({ length: 96 }, (_, quarter) => quarter * 15 * 60_000);
+describe.each(["light", "dark"] as const)("the colours when it is %s", (scheme) => {
+  const { page, ground, ink, soft, stage, onStage, softOnStage } = PALETTE[scheme];
   it.each([
-    ["midsummer in Chengdu", Date.UTC(2026, 5, 21), CHENGDU],
-    ["midwinter in Chengdu", Date.UTC(2026, 11, 21), CHENGDU],
-    ["midsummer in Berlin", Date.UTC(2026, 5, 21), { lat: 52.5, lng: 13.3 }],
-    ["midwinter in Adelaide", Date.UTC(2026, 5, 21), { lat: -34.9, lng: 138.6 }],
-  ])("can be read at any time of a day at %s", (_, day, spot) => {
-    for (const at of QUARTERS) {
-      const { tones, ink, soft } = groundAt(day + at, spot);
-      expect(contrastRatio(ink, tones[0])).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(soft, tones[0])).toBeGreaterThanOrEqual(4.5);
-      for (const tone of tones) expect(contrastRatio(ink, tone)).toBeGreaterThanOrEqual(4);
-    }
+    ["ink on the page", ink, page],
+    ["ink on the ground", ink, ground],
+    ["soft on the page", soft, page],
+    ["soft on the ground", soft, ground],
+    ["white on the stage", onStage, stage],
+    ["soft on the stage", softOnStage, stage],
+    ["the page on a button", page, ink],
+  ])("%s can be read", (_, text, behind) => {
+    expect(contrastRatio(text, behind)).toBeGreaterThanOrEqual(4.5);
   });
 });

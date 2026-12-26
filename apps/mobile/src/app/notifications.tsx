@@ -139,7 +139,7 @@ export default function NotificationsScreen() {
           >
             <Text variant={isNew ? "title" : "headline"}>{title}</Text>
             {detail ? <Text>{detail}</Text> : null}
-            <Text variant="footnote" className="tabular-nums text-muted-foreground">
+            <Text variant="footnote" className="tabular-nums text-soft">
               {messageTime(message.createdAt)}
             </Text>
           </Pressable>
@@ -154,7 +154,7 @@ export default function NotificationsScreen() {
           {permission === "denied" ? <Words label="去系统设置里打开通知" onPress={() => void Linking.openSettings()} /> : null}
           {byKind(preferenceRows(stored.data)).map(([kind, rows]) => (
             <View key={kind} className="pt-5">
-              <Text className="text-muted-foreground">{kind}</Text>
+              <Text className="text-soft">{kind}</Text>
               {rows.map(({ row, channel }) => (
                 <OnOff
                   key={row.channel}

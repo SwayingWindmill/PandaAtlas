@@ -63,7 +63,7 @@ export default function SettingsScreen() {
       <Part title="关于吱熊猫">
         <Text className="pb-3">
           {stats ? `这里有 ${stats.pandas.toLocaleString("zh-CN")} 只大熊猫的资料，来自 ${stats.sources.toLocaleString("zh-CN")} 处公开记录。` : ""}
-          每只熊猫的故事后面都写着出处，照片下面写着是谁拍的。山坡上的熊猫是电脑照着真照片画的。
+          每只熊猫的故事后面都写着出处，照片下面写着是谁拍的。坐着的那些熊猫和它们的眼圈，是电脑照着真照片画的。
         </Text>
         <Words
           label="写信给我们"
@@ -85,12 +85,12 @@ export default function SettingsScreen() {
                 setAnalyticsConsent(on ? "granted" : "declined");
               }}
             />
-            <Text className="pb-3 text-muted-foreground">开着时会记下你看了哪些熊猫和地方，只用来改进这个 App。关掉就不再记，没发出的也会删掉。</Text>
+            <Text className="pb-3 text-soft">开着时会记下你看了哪些熊猫和地方，只用来改进这个 App。关掉就不再记，没发出的也会删掉。</Text>
           </>
         ) : null}
         <Clear />
         {signedIn || state.status === "unavailable" ? <Words label="退出登录" onPress={() => void signOut()} /> : null}
-        <Text variant="footnote" className="pt-6 text-muted-foreground">
+        <Text variant="footnote" className="pt-6 text-soft">
           {`版本 ${versionLabel(APP)}${stats ? `，资料 ${stats.version}` : ""}`}
         </Text>
       </Part>

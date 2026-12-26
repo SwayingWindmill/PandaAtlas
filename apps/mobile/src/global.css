@@ -20,6 +20,8 @@
   --text-body--line-height: 26px;
   --text-footnote: 15px;
   --text-footnote--line-height: 22px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
   --text-reading-lead: 22px;
   --text-reading-lead--line-height: 33px;
   --text-reading-body: 18px;
@@ -32,52 +34,24 @@
 @layer theme {
   :root {
     @variant light {
-      --color-background: #429817;
-      --color-foreground: #050505;
-      --color-card: #429817;
-      --color-popover: #429817;
-      --color-primary: #050505;
-      --color-primary-foreground: #429817;
-      --color-button: #050505;
-      --color-graphic: #050505;
-      --color-secondary: #2e6f0e;
-      --color-secondary-foreground: #050505;
-      --color-muted: #2e6f0e;
-      --color-muted-foreground: #082001;
-      --color-accent: #398513;
-      --color-accent-foreground: #050505;
-      --color-destructive: #050505;
-      --color-border: #2e6f0e;
-      --color-input: #2e6f0e;
-      --color-ring: #050505;
-      --color-warning: #050505;
-      --color-on-media: #ffffff;
-      --color-media-placeholder: #398513;
-      --color-glass-fallback: rgba(0,0,0,0.38);
+      --color-page: #d3e4b6;
+      --color-ground: #bfd59c;
+      --color-ink: #10170f;
+      --color-soft: #3f4f39;
+      --color-line: #abc487;
+      --color-stage: #10170f;
+      --color-on-stage: #fbfdf7;
+      --color-soft-on-stage: #a5b39d;
     }
     @variant dark {
-      --color-background: #172678;
-      --color-foreground: #ffffff;
-      --color-card: #172678;
-      --color-popover: #172678;
-      --color-primary: #ffffff;
-      --color-primary-foreground: #172678;
-      --color-button: #ffffff;
-      --color-graphic: #ffffff;
-      --color-secondary: #3d5294;
-      --color-secondary-foreground: #ffffff;
-      --color-muted: #3d5294;
-      --color-muted-foreground: #98a6cb;
-      --color-accent: #132169;
-      --color-accent-foreground: #ffffff;
-      --color-destructive: #ffffff;
-      --color-border: #3d5294;
-      --color-input: #3d5294;
-      --color-ring: #ffffff;
-      --color-warning: #ffffff;
-      --color-on-media: #ffffff;
-      --color-media-placeholder: #132169;
-      --color-glass-fallback: rgba(0,0,0,0.38);
+      --color-page: #14211a;
+      --color-ground: #1d2f24;
+      --color-ink: #eff5e9;
+      --color-soft: #a3b8a6;
+      --color-line: #33493c;
+      --color-stage: #080e0a;
+      --color-on-stage: #eff5e9;
+      --color-soft-on-stage: #93a797;
     }
   }
 }

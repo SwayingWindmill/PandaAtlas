@@ -28,11 +28,11 @@ test("那年今天 tells of a birthday today", async ({ app, screen }) => {
   await expect(screen.getByRole("link", new RegExp(`^选项丁${runSuffix()}，`))).toBeVisible();
 });
 
-test("a page that is not there leads back to the hills", async ({ app, screen }) => {
+test("a page that is not there leads back home", async ({ app, screen }) => {
   await app.open("/no-such-page/at-all");
   await expect(screen.getByRole("heading", "这里没有熊猫")).toBeVisible();
-  await screen.getByRole("button", "回到山坡上").tap();
-  await expect(screen.getByRole("heading", /挑一只/)).toBeVisible();
+  await screen.getByRole("button", "回到首页").tap();
+  await expect(screen.getByRole("heading", "先挑一只熊猫")).toBeVisible();
 });
 
 test("账号和设置 leads to the two documents and to a letter with the version in it", async ({ app, screen, browser }) => {

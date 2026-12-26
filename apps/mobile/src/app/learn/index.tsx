@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
@@ -8,7 +7,8 @@ import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
 import { askStatusQueryOptions } from "@/features/ask/ask";
-import { PICTURES } from "@/features/hills/pictures";
+import { PandaPicture } from "@/features/portraits/panda-picture";
+import { hasPicture } from "@/features/roster/roster";
 import { type CatalogArticle, learningText } from "@/features/learning/catalog";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
 import { useAccount } from "@/features/session/account";
@@ -16,10 +16,9 @@ import { useAccount } from "@/features/session/account";
 /** An article, beside a panda it shows. */
 function Lead({ article, slug }: { article: CatalogArticle; slug: string | undefined }) {
   const title = learningText(article.title);
-  const picture = slug ? PICTURES[slug] : undefined;
   return (
     <Pressable role="link" accessibilityLabel={title} onPress={() => router.push({ pathname: "/learn/articles/[slug]", params: { slug: article.slug } })} className="pb-10 active:opacity-60">
-      {picture ? <Image source={picture.plain} style={{ height: 150 * picture.tall, aspectRatio: picture.shape, marginBottom: 6 }} contentFit="contain" contentPosition="bottom" accessible={false} /> : null}
+      {slug ? <View className="pb-2"><PandaPicture slug={slug} height={140} /></View> : null}
       <Text variant="title">{title}</Text>
       <Text className="pt-1">{learningText(article.dek)}</Text>
     </Pressable>
@@ -30,7 +29,7 @@ function Lead({ article, slug }: { article: CatalogArticle; slug: string | undef
 function withPandas(articles: readonly CatalogArticle[]): { article: CatalogArticle; slug: string | undefined }[] {
   const used = new Set<string>();
   return articles.map((article) => {
-    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => PICTURES[panda] && !used.has(panda));
+    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => hasPicture({ slug: panda }) && !used.has(panda));
     if (slug) used.add(slug);
     return { article, slug };
   });

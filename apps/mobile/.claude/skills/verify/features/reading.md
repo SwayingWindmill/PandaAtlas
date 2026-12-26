@@ -9,7 +9,7 @@
 
 ## How to get to it (user POV)
 
-- The signpost at the top right of the fan's own panda, `到处走走`.
+- `今天看点什么`, at the foot of the home page.
 
 ## Driving it with e2e
 

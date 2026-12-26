@@ -1,4 +1,4 @@
-// Type and measure of the pages. `npm run design:tokens` writes them, and the colours from ground.ts, into
+// Type and measure of the pages. `npm run design:tokens` writes them, and the colours from colors.ts, into
 // src/global.css; tokens.test.ts fails when that is out of date.
 
 export interface TextStyle {
@@ -15,8 +15,10 @@ export const TEXT = {
   /** Something to press, or words that lead. */
   headline: { size: 20, lineHeight: 26 },
   body: { size: 17, lineHeight: 26 },
-  /** Credits and dates. Nothing is smaller. */
+  /** Credits and dates. */
   footnote: { size: 15, lineHeight: 22 },
+  /** Under a tab, on a small label. */
+  label: { size: 13, lineHeight: 18 },
   "reading-lead": { size: 22, lineHeight: 33 },
   "reading-body": { size: 18, lineHeight: 31 },
 } as const satisfies Record<string, TextStyle>;

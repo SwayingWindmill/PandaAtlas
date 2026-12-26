@@ -16,7 +16,7 @@ function DocumentLink({ id }: { id: keyof typeof legalDocuments }) {
       role="link"
       accessibilityRole="link"
       accessibilityLabel={label}
-      className="font-strong text-foreground underline"
+      className="font-strong text-ink underline"
       onPress={() => void WebBrowser.openBrowserAsync(document.url)}
     >
       {label}
@@ -33,11 +33,11 @@ export function ConsentSheet() {
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={() => undefined}>
-      <View className="flex-1 justify-end bg-glass-fallback">
+      <View className="flex-1 justify-end bg-black/40">
         <View
           role="dialog"
           aria-labelledby="consent-title"
-          className="gap-4 bg-background px-5 pt-7"
+          className="gap-4 bg-page px-5 pt-7"
           style={{ paddingBottom: Math.max(insets.bottom, 16) + 24 }}
         >
           <View className="w-full max-w-120 gap-4 self-center">

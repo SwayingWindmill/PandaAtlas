@@ -6,11 +6,10 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
-import { HillPhoto } from "@/features/hills/hill-photo";
+import { Photo } from "@/features/portraits/photo";
 import { type CatalogArticle, type LearningArticleImage, type LearningText, articleHero, entryBySlug, learningText } from "@/features/learning/catalog";
 import { Citations } from "@/features/learning/citations";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
-import { usePageColors } from "@/lib/theme";
 
 const TERM_MARK = /\[\[([a-z0-9]+(?:-[a-z0-9]+)*)\|([^\]]+)\]\]/;
 
@@ -37,12 +36,11 @@ function Paragraph({ text, refs, numbers }: { text: LearningText; refs: readonly
 }
 
 function Figure({ image }: { image: LearningArticleImage }) {
-  const { background, label } = usePageColors();
   if (image.type !== "existing" || !image.asset) return null;
   const caption = learningText(image.caption);
   return (
     <View className="-mx-gutter">
-      <HillPhoto url={image.asset} label={caption} credit={image.credit ? `${caption} ${image.credit}` : caption} above={background} below={background} ink={label} />
+      <Photo url={image.asset} label={caption} credit={image.credit ? `${caption} ${image.credit}` : caption} />
     </View>
   );
 }
