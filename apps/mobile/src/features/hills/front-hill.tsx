@@ -81,6 +81,6 @@ export function FrontHill({ tour, faces, state, mine, knownCount, bottom }: {
 const styles = StyleSheet.create({
   front: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 22 },
   edge: { top: -39 },
-  bar: { height: FRONT_HEIGHT - 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16 },
+  bar: { height: FRONT_HEIGHT - 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16, width: "100%", maxWidth: 480, alignSelf: "center" },
   only: { flex: 1, alignItems: "center" },
 });

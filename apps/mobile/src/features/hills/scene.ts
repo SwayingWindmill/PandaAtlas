@@ -364,7 +364,9 @@ export class HillScene {
     this.bodiesInSky = at;
     const place = (height: number, hour: number) => {
       const edge = 34 * this.unit;
-      const x = clamp(this.width * (0.5 + (hour / 100) * 0.62), edge, this.width - edge);
+      // On the hills the words stand at the top left, so the sun and the moon keep to the right of them.
+      const left = mix(this.width * 0.5, edge, smooth(this.near));
+      const x = mix(left, this.width - edge, clamp(0.5 + hour / 160, 0, 1));
       return [x, horizon + 12 - Math.sin(Math.max(-0.4, (height * Math.PI) / 180)) * Math.max(40, horizon - 178)] as const;
     };
     painter.sky({

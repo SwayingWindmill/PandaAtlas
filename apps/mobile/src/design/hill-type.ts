@@ -1,6 +1,6 @@
 import type { TextStyle } from "react-native";
 
-/** Glow Sans, cut down to the Chinese characters in common use. One weight per file, so no style asks for another. */
+/** Glow Sans, cut down to the 6,763 characters of GB 2312 and those in the pandas' records. One weight per file, so no style asks for another. */
 export const HILL_FONTS = {
   GlowName: require("../../assets/fonts/glow-name.otf"),
   GlowText: require("../../assets/fonts/glow-text.otf"),

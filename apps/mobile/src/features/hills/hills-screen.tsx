@@ -55,6 +55,7 @@ function Finder({ tour, query, ink, onOpen }: { tour: Tour; query: string; ink: 
         autoCorrect={false}
         returnKeyType="search"
         onSubmitEditing={() => found[0] && onOpen(found[0].slug)}
+        className="outline-none"
         style={[HILL_TYPE.title, styles.field, { color: ink, borderBottomColor: ink }]}
       />
       {found.filter((panda) => !seated.has(panda.slug)).slice(0, FOUND_ELSEWHERE).map((panda) => (
@@ -193,8 +194,8 @@ export function HillsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, width: "100%", maxWidth: 480, alignSelf: "center", overflow: "hidden", backgroundColor: "black" },
-  field: { outlineWidth: 0, borderBottomWidth: 3, paddingVertical: 6, marginRight: 104, height: 62 },
+  screen: { flex: 1, width: "100%", overflow: "hidden", backgroundColor: "black" },
+  field: { borderBottomWidth: 3, paddingVertical: 6, marginRight: 104, height: 62 },
   tools: { position: "absolute", right: 12, flexDirection: "row" },
   tool: { width: 48, height: 48, alignItems: "center" },
   tag: { position: "absolute", minWidth: 180, textAlign: "center", pointerEvents: "none" },
