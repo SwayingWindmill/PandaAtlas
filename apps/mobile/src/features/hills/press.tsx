@@ -1,0 +1,43 @@
+import type { ReactNode } from "react";
+import { type AccessibilityRole, Pressable, type StyleProp, Text, type ViewStyle } from "react-native";
+
+import { HILL_TYPE } from "@/design/hill-type";
+
+/** Words to press. Filled ones are the main thing to do on the screen. */
+export function PressWords({ label, onPress, color, fill, quiet = false, role = "button", accessibilityLabel }: {
+  label: string;
+  onPress: () => void;
+  color: string;
+  fill?: string;
+  quiet?: boolean;
+  role?: AccessibilityRole;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Press onPress={onPress} role={role} label={accessibilityLabel ?? label} style={fill ? { backgroundColor: fill, borderRadius: 26, paddingHorizontal: 22, height: 52 } : { height: 52 }}>
+      <Text style={[HILL_TYPE.action, { color, opacity: quiet ? 0.6 : 1 }]}>{label}</Text>
+    </Press>
+  );
+}
+
+export function Press({ onPress, role = "button", label, selected, style, children }: {
+  onPress: () => void;
+  role?: AccessibilityRole;
+  label: string;
+  selected?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole={role}
+      accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [{ minHeight: 48, minWidth: 48, justifyContent: "center", transform: [{ scale: pressed ? 0.94 : 1 }] }, style]}
+    >
+      {children}
+    </Pressable>
+  );
+}

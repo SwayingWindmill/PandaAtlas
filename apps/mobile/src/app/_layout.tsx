@@ -18,6 +18,7 @@ import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
 import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting";
+import { HILL_FONTS } from "@/design/hill-type";
 import { primitive } from "@/design/tokens";
 import { QueryProvider } from "@/lib/query-provider";
 import { stackScreenOptions } from "@/lib/screen-options";
@@ -81,7 +82,7 @@ export default function RootLayout() {
   useEffect(() => {
     void applyStoredAppearance();
   }, []);
-  const [fontLoaded, fontError] = useFonts({ [primitive.fontFamily.display]: require("../../assets/fonts/zhipanda-display.ttf") });
+  const [fontLoaded, fontError] = useFonts({ [primitive.fontFamily.display]: require("../../assets/fonts/zhipanda-display.ttf"), ...HILL_FONTS });
   const ready = fontLoaded || fontError !== null;
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync();
@@ -97,8 +98,8 @@ export default function RootLayout() {
         <ThemeProvider value={NAV_THEME[scheme]}>
           <StatusBar style={scheme === "dark" ? "light" : "dark"} />
           <Stack screenOptions={{ ...stackScreenOptions(scheme), headerLargeTitleEnabled: false }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="pandas/[slug]/photos" options={{ title: "照片" }} />
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="pandas/[slug]/index" options={{ headerShown: false }} />
           </Stack>
           <OfflineBanner />
           <ConsentSheet />

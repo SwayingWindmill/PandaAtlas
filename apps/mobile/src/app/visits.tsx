@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNetworkState } from "expo-network";
-import { router, useNavigation } from "expo-router";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { router } from "expo-router";
+import { useMemo, useState } from "react";
 import { ActionSheetIOS, Modal, Platform, Pressable, ScrollView, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -249,7 +249,6 @@ export default function VisitsScreen() {
   const signedIn = accountId !== null;
   const signedOut = session.status === "signedOut";
   const queryClient = useQueryClient();
-  const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const network = useNetworkState();
   const isOffline = network.isConnected === false || network.isInternetReachable === false;
@@ -262,24 +261,6 @@ export default function VisitsScreen() {
   const today = localToday();
   const photoScope = photoScopeFor(signedIn ? accountId : null);
   const photoMap = useAllVisitPhotos();
-
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      headerRight: () => (
-        <Pressable
-          role="link"
-          accessibilityLabel="足迹地图"
-          onPress={() => router.push({ pathname: "/map", params: { filter: "visited" } })}
-          hitSlop={6}
-          className="mr-1 min-h-11 justify-center px-2 active:opacity-60"
-        >
-          <Text variant="subheadline" className="font-semibold text-primary" numberOfLines={1}>
-            足迹地图
-          </Text>
-        </Pressable>
-      ),
-    });
-  }, [navigation]);
 
   const remoteList = useQuery({ ...visitsQueryOptions(accountId ?? ""), enabled: signedIn });
   const guestList = useQuery({ ...guestVisitsQueryOptions(), enabled: signedOut });

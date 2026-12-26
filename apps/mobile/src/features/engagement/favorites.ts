@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { guestFavoritesQueryOptions } from "@/features/engagement/guest-store";
+import { track } from "@/features/analytics/analytics";
+import { guestFavoritesQueryOptions, setGuestFollowing } from "@/features/engagement/guest-store";
 import { useSession } from "@/features/session/session";
 import { authedApi } from "@/lib/api";
+import { tapHaptic } from "@/lib/haptics";
 import { queryClient } from "@/lib/query-client";
 
 const favoritesKey = (accountId: string) => ["private", accountId, "favorites"] as const;
@@ -65,4 +67,18 @@ export function useFollowed(): ReadonlySet<string> | null {
     if (signedOut) return guest.data ? new Set(guest.data) : null;
     return null;
   }, [accountId, guest.data, remote.data, signedOut]);
+}
+
+export function useFollowPanda(pandaId: string, slug: string): { following: boolean; toggle: () => void } {
+  const { state } = useSession();
+  const following = useFollowed()?.has(pandaId) ?? false;
+  return {
+    following,
+    toggle: () => {
+      tapHaptic();
+      if (!following) track("panda_follow", { slug });
+      if (state.status === "signedOut") void setGuestFollowing(pandaId, !following);
+      else if (state.status === "signedIn") void setFollowing(state.accountId, pandaId, !following);
+    },
+  };
 }

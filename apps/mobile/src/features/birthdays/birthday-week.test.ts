@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { birthdayWeek, nextBirthday, whenLabel } from "./birthday-week";
 
-import { eventsFor } from "./events";
-
 const panda = (id: string, birthDate: string | null, deceased = false) => ({
   id,
   slug: `s-${id}`,
@@ -40,13 +38,6 @@ describe("labels and reminder", () => {
     expect([0, 1, 2, 5].map(whenLabel)).toEqual(["今天", "明天", "后天", "5 天后"]);
   });
 });
-describe("eventsFor", () => {
-  it("keeps only https entries for the panda", () => {
-    const ev = { pandaSlug: "a", title: "t", source: "s", date: "2026-08-23", checkedOn: "2026-08-01" };
-    expect(eventsFor("a", [{ ...ev, url: "https://x" }, { ...ev, url: "http://x" }, { ...ev, pandaSlug: "b", url: "https://y" }])).toHaveLength(1);
-  });
-});
-
 describe("nextBirthday", () => {
   it("counts the days to this year's birthday, or next year's once it has passed", () => {
     expect(nextBirthday("2005-08-23", "2026-08-20")).toEqual({ date: "2026-08-23", inDays: 3, age: 21 });

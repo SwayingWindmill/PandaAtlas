@@ -224,7 +224,7 @@ export default function FollowingScreen() {
             <ScreenState
               message="在熊猫资料页点「关注」，它们会排在这里。"
               actionLabel="找熊猫"
-              onAction={() => router.push("/find")}
+              onAction={() => router.dismissTo("/")}
             />
           ) : null}
           {pandaItems && pandaItems.length > 0 ? (

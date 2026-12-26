@@ -162,7 +162,7 @@ export function pandaIndexQueryOptions() {
   return queryOptions({ queryKey: ["public", "panda-index"], queryFn: buildIndex, staleTime: 300_000, networkMode: "always" });
 }
 
-export function searchPandas(items: PandaListItem[], query: string, famous: readonly string[] = []): PandaListItem[] {
+export function searchPandas(items: PandaListItem[], query: string): PandaListItem[] {
   const needle = normalizeTerm(query);
   if (!needle) return items;
   const rank = (item: PandaListItem) => {
@@ -171,15 +171,10 @@ export function searchPandas(items: PandaListItem[], query: string, famous: read
     if (item.initials.some((initials) => initials.startsWith(needle))) return 2;
     return item.terms.some((term) => term.includes(needle)) ? 3 : null;
   };
-  const fame = new Map<string, number>();
-  famous.forEach((slug, index) => {
-    if (!fame.has(slug)) fame.set(slug, index);
-  });
-  const fameOf = (item: PandaListItem) => fame.get(item.slug) ?? famous.length;
   return items
     .map((item) => ({ item, rank: rank(item) }))
     .filter((entry): entry is { item: PandaListItem; rank: number } => entry.rank !== null)
-    .sort((a, b) => a.rank - b.rank || fameOf(a.item) - fameOf(b.item))
+    .sort((a, b) => a.rank - b.rank)
     .map(({ item }) => item);
 }
 
