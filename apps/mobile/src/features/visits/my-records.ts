@@ -14,6 +14,8 @@ export interface MyRecords {
   seen: SeenEntry[] | undefined;
   /** Something could not be read, or not again: what is here may be old, or only what waits on this phone. */
   failed: boolean;
+  /** Everything is here, though it may be old when `failed`. */
+  whole: boolean;
   reload: () => void;
 }
 
@@ -38,6 +40,7 @@ export function useMyRecords(): MyRecords {
     visits,
     seen: storedSeen.data || queued.length > 0 ? mergeSeenWithQueue(storedSeen.data ?? [], accountId ? queued : []) : undefined,
     failed: state.status === "unavailable" || missing,
+    whole: Boolean(stored.data && storedSeen.data),
     reload: () => {
       void stored.refetch();
       void storedSeen.refetch();

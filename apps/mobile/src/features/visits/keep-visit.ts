@@ -34,17 +34,11 @@ async function keepOnPhone({ placeId, visitedOn, note, pandaIds }: Outing): Prom
   return "sent";
 }
 
-/** The account's lists as they are now, without waiting for them to be read again: that may fail. */
-async function showKept(client: QueryClient, accountId: string, visit: Visit, pandaIds: readonly string[]) {
-  const [visits, entries] = [visitsQueryKey(accountId), seenEntriesQueryKey(accountId)];
-  // An answer from before the visit must not come in after it.
-  await Promise.all([visits, entries].map((queryKey) => client.cancelQueries({ queryKey })));
-  client.setQueryData<Visit[]>(visits, (known) => known && sortVisits([visit, ...known.filter(({ checkinId }) => checkinId !== visit.checkinId)]));
-  const { visitedOn: seenOn, placeId } = visit;
-  client.setQueryData<SeenEntry[]>(
-    entries,
-    (known) => known && [...known.filter((entry) => !(pandaIds.includes(entry.pandaId) && entry.seenOn === seenOn && entry.placeId === placeId)), ...pandaIds.map((pandaId) => ({ pandaId, seenOn, placeId, note: null }))],
-  );
+/** Changes a list of the account that was read before, without waiting for it to be read again: that may fail. */
+async function change<Row>(client: QueryClient, queryKey: readonly string[], to: (known: Row[]) => Row[]) {
+  // An answer from before the change must not come in after it.
+  await client.cancelQueries({ queryKey });
+  client.setQueryData<Row[]>(queryKey, (known) => known && to(known));
 }
 
 async function keepInAccount(client: QueryClient, accountId: string, { placeId, visitedOn, note, pandaIds }: Outing): Promise<Kept> {
@@ -58,7 +52,13 @@ async function keepInAccount(client: QueryClient, accountId: string, { placeId, 
   }
   const marked = await Promise.all(pandaIds.map((id) => markSeen(id, visitedOn, placeId).catch(() => false)));
   const left = pandaIds.filter((_, index) => !marked[index]);
-  await showKept(client, accountId, visit, pandaIds.filter((id) => !left.includes(id)));
+  const met = pandaIds.filter((_, index) => marked[index]);
+  await change<Visit>(client, visitsQueryKey(accountId), (known) => sortVisits([visit, ...known.filter(({ checkinId }) => checkinId !== visit.checkinId)]));
+  // The account holds one meeting with each panda, the last one written down.
+  await change<SeenEntry>(client, seenEntriesQueryKey(accountId), (known) => [
+    ...known.filter(({ pandaId }) => !met.includes(pandaId)),
+    ...met.map((pandaId) => ({ pandaId, seenOn: visitedOn, placeId, note: null })),
+  ]);
   if (left.length === 0) return "sent";
   await enqueueOfflineCheckin({ ...waiting, visitSynced: true, pandaIds: left });
   return "waiting";
@@ -91,6 +91,7 @@ export function useVisitKeeper() {
       else if (isQueuedVisitId(checkinId)) await removeOfflineCheckin(queueKeyFromVisitId(checkinId));
       else {
         await removeVisit(checkinId);
+        await change<Visit>(queryClient, visitsQueryKey(accountId), (known) => known.filter((visit) => visit.checkinId !== checkinId));
         await removeOfflineCheckin(queuedCheckinKey(accountId, placeId, visitedOn));
       }
       void refresh();
