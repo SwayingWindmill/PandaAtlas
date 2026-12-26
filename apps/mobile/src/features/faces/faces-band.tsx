@@ -3,7 +3,6 @@ import { Pressable, View, useWindowDimensions } from "react-native";
 
 import { Band } from "@/components/band";
 import { Text } from "@/components/ui/text";
-import { PALETTE } from "@/design/colors";
 import { GUTTER } from "@/design/tokens";
 import { DrawnFace } from "@/features/portraits/drawn-face";
 import { PAGE_WIDTH } from "@/features/portraits/hero";
@@ -18,7 +17,7 @@ export function FacesBand({ faces }: { faces: readonly Panda[] }) {
   const face = (Math.min(useWindowDimensions().width, PAGE_WIDTH) - 2 * GUTTER - 2 * 16) / 3;
   if (faces.length < 3) return null;
   return (
-    <Pressable role="link" accessibilityLabel={done ? "今天的三只都认出来了，再来三只" : "看脸，猜猜是谁"} onPress={() => router.navigate("/faces")} className="active:opacity-90">
+    <Pressable role="link" accessibilityLabel={done ? "今天的三只都认出来了" : "看脸，猜猜是谁"} onPress={() => router.navigate("/faces")} className="active:opacity-90">
       <Band tone="bg-stage" className="gap-5 px-gutter pt-7 pb-6">
       <Text variant="title" className="text-ink">
         {done ? "今天的三只都认出来了" : "看脸，猜猜是谁"}
@@ -31,11 +30,13 @@ export function FacesBand({ faces }: { faces: readonly Panda[] }) {
           </View>
         ))}
       </View>
-      <View className="h-13 items-center justify-center rounded-pill" style={{ backgroundColor: PALETTE.light.page }}>
-        <Text className="font-strong" style={{ color: PALETTE.light.ink }}>
-          {done ? "再来三只" : found > 0 ? "接着猜" : "猜今天的三只"}
-        </Text>
-      </View>
+      {done ? (
+        <Text>明天还有三只新的脸。</Text>
+      ) : (
+        <View className="h-13 items-center justify-center rounded-pill bg-ink">
+          <Text className="font-strong text-page">{found > 0 ? "接着猜" : "猜今天的三只"}</Text>
+        </View>
+      )}
       </Band>
     </Pressable>
   );

@@ -84,6 +84,19 @@ def head(white, eyes, ears, across, down, apart):
     return whole
 
 
+def upright(ring):
+    """The outline as it is seen from straight in front: each side takes the middle between the two."""
+    x, y = ring.T
+    centre = np.array([(x.min() + x.max()) / 2, (y.min() + y.max()) / 2])
+    dx, dy = (ring - centre).T
+    around = np.arctan2(dy, dx)
+    order = np.argsort(around)
+    angles = np.arange(len(ring)) / len(ring) * 2 * np.pi - np.pi / 2
+    far = lambda a: np.interp((a + np.pi) % (2 * np.pi) - np.pi, around[order], np.hypot(dx, dy)[order], period=2 * np.pi)
+    reach = (far(angles) + far(np.pi - angles)) / 2
+    return np.c_[np.cos(angles), np.sin(angles)] * reach[:, None] + centre
+
+
 def ear(fur, alpha, side, across, down, apart):
     """The roundest dark spot where an ear should be. Against a dark back only its darkest part stands apart."""
     best, found = -1, None
@@ -133,10 +146,11 @@ def face(light, alpha, given):
     if any(found is None for found in ears):
         return "its two ears do not stand apart"
 
-    def path(shapes, waves_kept):
+    def path(shapes, waves_kept, even=False):
         drawn = ""
         for shape in shapes:
-            p = ((outline(shape, waves_kept) - middle) @ level.T * APART / apart).round(1)
+            p = (outline(shape, waves_kept) - middle) @ level.T * APART / apart
+            p = (upright(p) if even else p).round(1)
             n = len(p)
             drawn += "M%.1f %.1f" % tuple(p[0])
             for i in range(n):
@@ -146,7 +160,7 @@ def face(light, alpha, given):
         return re.sub(r"\.0\b", "", drawn)
 
     return dict(
-        head=path([head((fur > 0.42) & (alpha > 0.5), masks, ears, across, down, apart)], 3),
+        head=path([head((fur > 0.42) & (alpha > 0.5), masks, ears, across, down, apart)], 3, even=True),
         ears=path(ears, 4),
         eyes=path(masks, 4),
         nose=nose(fur, across, down),
@@ -182,11 +196,16 @@ def panda(job):
     # White fur bright and black fur deep on every one, whatever the light of its photo.
     inside = alpha > 0.94
     low, high = np.percentile(light[inside], [4, 93])
-    light = np.clip((light - low) / (high - low), 0, 1.08) * 0.93 + 0.035
+    light = np.clip((light - low) / (high - low), 0, None) * 0.93 + 0.035
     white = np.median(light[inside & (light > 0.5)])
-    light = np.clip(light, 1e-4, 1) ** np.clip(np.log(0.80) / np.log(min(white, 0.97)), 0.6, 1.5)
-    # Light runs on past the outline, so no dark line shows where the edge is soft.
+    light = np.maximum(light, 1e-4) ** np.clip(np.log(0.80) / np.log(min(white, 0.97)), 0.6, 1.5)
+    # The brightest fur keeps its hairs instead of running into plain white.
     solid = (alpha > 0.5).astype("f4")
+    around = cv2.GaussianBlur(light * solid, (0, 0), light.shape[1] / 90) / (cv2.GaussianBlur(solid, (0, 0), light.shape[1] / 90) + 1e-4)
+    away_from_edge = cv2.GaussianBlur(cv2.erode(solid, ellipse(light.shape[1] / 45)), (0, 0), light.shape[1] / 180)
+    light = light + (light - around) * 0.7 * np.clip((around - 0.7) / 0.25, 0, 1) * away_from_edge
+    light = np.where(light > 0.74, 0.74 + 0.25 * np.tanh((light - 0.74) / 0.25), light)
+    # Light runs on past the outline, so no dark line shows where the edge is soft.
     near = cv2.GaussianBlur(light * solid, (0, 0), 6) / (cv2.GaussianBlur(solid, (0, 0), 6) + 1e-4)
     light = light * solid + np.clip(near, 0, 1) * (1 - solid)
     h, w = light.shape

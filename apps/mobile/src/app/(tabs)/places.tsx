@@ -41,7 +41,8 @@ function Way({ icon, label, said, onPress }: { icon: IconName; label: string; sa
 
 function Place({ group: { home, pandas }, now }: { group: HomeGroup; now: Date }) {
   const sitting = byAge(pandas.filter(hasPicture)).slice(0, SITTING);
-  const line = [home.timeZone ? clockLine(now.getTime(), home.timeZone) : null, `${pandas.length} 只熊猫`].filter(Boolean).join("，");
+  // Every home in China has the same clock, which stands once at the top.
+  const line = [home.abroad && home.timeZone ? clockLine(now.getTime(), home.timeZone) : null, `${pandas.length} 只熊猫`].filter(Boolean).join("，");
   const ways = (
     <>
       {home.stream ? <Way icon="live" label="看直播" said={`看${home.name}的直播`} onPress={() => void WebBrowser.openBrowserAsync(home.stream!)} /> : null}
@@ -86,6 +87,7 @@ export default function PlacesScreen() {
   return (
     <Page tab title="去看它">
       <TabsRow label="哪里的" value={where} options={WHERE} onChange={setWhere} />
+      {where === "abroad" ? null : <Text className="pt-3 tabular-nums">{`国内 ${clockLine(now.getTime(), "Asia/Shanghai")}`}</Text>}
       <View className="pt-4">
         {roster ? (
           byHome(roster).filter(IS[where]).map((group) => <Place key={group.home.slug} group={group} now={now} />)

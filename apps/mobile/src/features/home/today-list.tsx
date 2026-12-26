@@ -31,8 +31,9 @@ export function Today({ roster, now }: { roster: readonly Panda[]; now: Date }) 
           <PandaHead slug={panda.slug} size={48} />
         </Line>
       ))}
-      <Line first={birthdays.length === 0} label={memory ? `那年今天，${memory.subject.name}` : "那年今天"} detail={memory ? sentenceOn(memory, today, today) : "往年的这几天，熊猫们有过什么事"} href="/on-this-day" />
-      {article ? <Line label={learningText(article.title)} detail={learningText(article.dek)} href={{ pathname: "/learn/articles/[slug]", params: { slug: article.slug } }} /> : null}
+      {memory ? <Line first={birthdays.length === 0} label={`那年今天，${memory.subject.name}`} detail={sentenceOn(memory, today, today)} href="/on-this-day" /> : null}
+      {article ? <Line first={birthdays.length === 0 && !memory} label={learningText(article.title)} detail={learningText(article.dek)} href={{ pathname: "/learn/articles/[slug]", params: { slug: article.slug } }} /> : null}
+      {memory ? null : <Line label="快到的日子" detail="往年的这几天，熊猫们有过什么事" href="/on-this-day" />}
       <Line label="认识大熊猫" detail="黑眼圈、竹子，还有怎么认脸" href="/learn" />
       <Line label="听熊猫叫" detail="轻轻的叫声，还有啃竹子的声音" href="/sounds" />
     </View>

@@ -7,32 +7,43 @@ import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
 import { askStatusQueryOptions } from "@/features/ask/ask";
-import { PandaPicture } from "@/features/portraits/panda-picture";
-import { hasPicture } from "@/features/roster/roster";
+import { shuffled } from "@/features/faces/round";
 import { type CatalogArticle, learningText } from "@/features/learning/catalog";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
+import { PandaPicture } from "@/features/portraits/panda-picture";
+import { PICTURES } from "@/features/portraits/pictures";
 import { useAccount } from "@/features/session/account";
+import { cn } from "@/lib/utils";
 
-/** An article, beside a panda it shows. */
-function Lead({ article, slug }: { article: CatalogArticle; slug: string | undefined }) {
-  const title = learningText(article.title);
-  return (
-    <Pressable role="link" accessibilityLabel={title} onPress={() => router.push({ pathname: "/learn/articles/[slug]", params: { slug: article.slug } })} className="pb-10 active:opacity-60">
-      {slug ? <View className="pb-2"><PandaPicture slug={slug} height={140} /></View> : null}
-      <Text variant="title">{title}</Text>
-      <Text className="pt-1">{learningText(article.dek)}</Text>
-    </Pressable>
-  );
+/**
+ * A panda beside each article, no two the same: one the article shows, or any other. The photos of the articles
+ * themselves stand on Wikimedia, which many fans in China cannot reach.
+ */
+function besides(articles: readonly CatalogArticle[]): (string | undefined)[] {
+  const free = new Set(shuffled(Object.keys(PICTURES), "articles"));
+  return articles.map((article) => {
+    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => free.has(panda)) ?? [...free][0];
+    if (slug) free.delete(slug);
+    return slug;
+  });
 }
 
-/** Each article gets a panda from its own photos that no article above it has. */
-function withPandas(articles: readonly CatalogArticle[]): { article: CatalogArticle; slug: string | undefined }[] {
-  const used = new Set<string>();
-  return articles.map((article) => {
-    const slug = article.images.flatMap(({ pandaSlug }) => pandaSlug ?? []).find((panda) => hasPicture({ slug: panda }) && !used.has(panda));
-    if (slug) used.add(slug);
-    return { article, slug };
-  });
+function Lead({ article, slug, first }: { article: CatalogArticle; slug: string | undefined; first: boolean }) {
+  const title = learningText(article.title);
+  return (
+    <Pressable
+      role="link"
+      accessibilityLabel={title}
+      onPress={() => router.push({ pathname: "/learn/articles/[slug]", params: { slug: article.slug } })}
+      className={cn("flex-row gap-4 py-4 active:opacity-60", !first && "border-t border-line")}
+    >
+      <View className="min-w-0 flex-1 gap-1">
+        <Text variant="headline">{title}</Text>
+        <Text variant="footnote" numberOfLines={3} className="text-soft">{learningText(article.dek)}</Text>
+      </View>
+      {slug ? <View className="w-24 items-center justify-end"><PandaPicture slug={slug} height={104} /></View> : null}
+    </Pressable>
+  );
 }
 
 /** Asking is open only to a signed-in fan, and only while the API has it switched on. */
@@ -44,12 +55,13 @@ function AskWords() {
 
 export default function LearnScreen() {
   const { data: catalog, isError, refetch } = useQuery(learningQueryOptions());
+  const pandas = besides(catalog?.articles ?? []);
   return (
     <Page title="认识大熊猫">
       {!catalog && isError ? <LoadFailed message="文章暂时没读出来。" onRetry={() => void refetch()} /> : null}
       {!catalog && !isError ? <Text variant="headline">正在翻书</Text> : null}
       <AskWords />
-      {catalog ? withPandas(catalog.articles).map((lead) => <Lead key={lead.article.slug} {...lead} />) : null}
+      {catalog?.articles.map((article, index) => <Lead key={article.slug} article={article} slug={pandas[index]} first={index === 0} />)}
       {catalog && catalog.terms.length > 0 ? (
         <Part title="这些词是什么意思">
           <View className="flex-row flex-wrap gap-x-6">

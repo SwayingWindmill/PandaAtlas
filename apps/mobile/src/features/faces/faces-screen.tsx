@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
@@ -17,11 +16,11 @@ import { DrawnFace } from "@/features/portraits/drawn-face";
 import { AfterReveal, Hero, PAGE_WIDTH } from "@/features/portraits/hero";
 import { PandaHead } from "@/features/portraits/panda-picture";
 import { PICTURES } from "@/features/portraits/pictures";
-import { Shelf } from "@/features/portraits/shelf";
 import { type Panda, ageOf, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { useColors } from "@/lib/theme";
 
+import { FaceWall } from "./face-wall";
 import { rememberFace, useKnownFaces } from "./known";
 import { ROUND, facesOf, optionsFor } from "./round";
 import { countFace, useFoundToday } from "./today";
@@ -106,18 +105,13 @@ function Found({ panda, known, last, onNext }: { panda: Panda; known: number; la
   );
 }
 
-function Finished({ faces, onMore }: { faces: readonly Panda[]; onMore: () => void }) {
+function Finished({ remembered, unknown, onMore }: { remembered: readonly Panda[]; unknown: number; onMore: () => void }) {
   return (
-    <View className="pt-2">
-      <Text variant="display" accessibilityRole="header" className="px-gutter pb-8">三只都认出来了</Text>
-      <Shelf pandas={faces} height={132} onPress={({ slug }) => router.push({ pathname: "/pandas/[slug]", params: { slug } })} />
-      <View className="gap-2 px-gutter pt-7">
-        <Text className="pb-3 text-soft">明天还有三只新的脸。</Text>
-        <View className="flex-row items-center gap-x-6">
-          <Words main label="再来三只" onPress={onMore} />
-          <Words label="我记住的脸" href="/me" />
-        </View>
-      </View>
+    <View className="px-gutter pt-2">
+      <Text variant="display" accessibilityRole="header">三只都认出来了</Text>
+      <Text className="pt-2 pb-7 text-soft">{unknown > 0 ? `你认识 ${remembered.length} 只了，还有 ${unknown} 只。明天再来认三只。` : `你认识全部 ${remembered.length} 只了。`}</Text>
+      <FaceWall remembered={remembered} unknown={unknown} />
+      <Words label="现在就再认三只" onPress={onMore} />
     </View>
   );
 }
@@ -132,6 +126,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
   const round = Math.floor((phase === "finished" ? at - 1 : at) / ROUND);
   const faces = facesOf(day, round, pandas);
   const answer = faces[at % ROUND]!;
+  const remembered = known.toReversed().flatMap((id) => pandas.find((panda) => panda.id === id) ?? []);
   // The room lights up as the view draws back from the face.
   const light = useSharedValue(phase === "ask" ? 0 : 1);
   const room = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(light.get(), [0, 1], [stage, page]) }));
@@ -169,7 +164,7 @@ function Game({ pandas, foundToday }: { pandas: readonly Panda[]; foundToday: nu
         ) : phase === "found" ? (
           <Found key={answer.id} panda={answer} known={new Set([...known, answer.id]).size} last={at % ROUND === ROUND - 1} onNext={next} />
         ) : (
-          <Finished faces={faces} onMore={ask} />
+          <Finished remembered={remembered} unknown={pandas.length - remembered.length} onMore={ask} />
         )}
       </ScrollView>
       <Animated.View style={[{ position: "absolute", left: 0, right: 0, top: 0, height: insets.top }, room]} />

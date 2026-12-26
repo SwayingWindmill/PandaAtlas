@@ -7,10 +7,11 @@ import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
 import { TabsRow } from "@/components/tabs-row";
 import { Text } from "@/components/ui/text";
-import { Note, Words } from "@/components/words";
+import { Note } from "@/components/words";
 import { useFollowed } from "@/features/engagement/favorites";
 import { useKnownFaces } from "@/features/faces/known";
 import { useNow } from "@/features/my-panda/store";
+import { Names } from "@/features/pandas/names";
 import { Shelf } from "@/features/portraits/shelf";
 import { type Panda, ageOf, byAge, byHome, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 
@@ -30,14 +31,12 @@ function Group({ pandas, now, home = false }: { pandas: readonly Panda[]; now: D
   return (
     <>
       <View className="-mx-gutter">
-        <Shelf pandas={sitting.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, detail: ageOf(panda, now) }))} onPress={open} />
+        <Shelf pandas={sitting.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, detail: ageOf(panda, now) ?? "生年不详" }))} onPress={open} />
       </View>
       {named.length > 0 ? (
         <View className="pb-4">
           {home ? null : <Text variant="title" className="pt-6 pb-1">还没有画像的</Text>}
-          <View className="flex-row flex-wrap gap-x-6">
-            {named.map((panda) => <Words key={panda.id} label={panda.name} href={{ pathname: "/pandas/[slug]", params: { slug: panda.slug } }} />)}
-          </View>
+          <Names pandas={named} />
         </View>
       ) : null}
     </>

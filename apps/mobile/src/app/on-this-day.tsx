@@ -1,9 +1,9 @@
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Pressable, View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
+import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { localToday, shortDay } from "@/features/engagement/seen";
 import { PandaPicture } from "@/features/portraits/panda-picture";
@@ -13,34 +13,37 @@ import { comingDays, sentenceOn } from "@/features/on-this-day/range";
 import { useMemories } from "@/features/on-this-day/use-memories";
 import { hasPicture } from "@/features/roster/roster";
 
-function MemoryLine({ memory, day, source }: { memory: Memory; day: string; source?: Evidence }) {
+function MemoryLine({ memory, day }: { memory: Memory; day: string }) {
   const text = sentenceOn(memory, day, localToday());
   const { kind, slug, name } = memory.subject;
   return (
-    <View className="flex-row items-end gap-4 pb-8">
-      {kind === "panda" && slug && hasPicture({ slug }) ? (
-        <View className="w-26 items-center">
-          <PandaPicture slug={slug} height={112} />
-        </View>
-      ) : null}
-      <View className="min-w-0 flex-1">
-        <Pressable
-          role="link"
-          disabled={!slug}
-          accessibilityLabel={`${name}，${text}`}
-          onPress={() => slug && router.push(kind === "panda" ? { pathname: "/pandas/[slug]", params: { slug } } : { pathname: "/institutions/[slug]", params: { slug } })}
-          className="active:opacity-60"
-        >
-          <Text variant="title">{name}</Text>
-          <Text>{text}</Text>
-        </Pressable>
-        {source?.publisher && source.url ? (
-          <Text role="link" variant="footnote" className="underline" onPress={() => void WebBrowser.openBrowserAsync(source.url)}>
-            {source.publisher}
-          </Text>
-        ) : null}
+    <Pressable
+      role="link"
+      disabled={!slug}
+      accessibilityLabel={`${name}，${text}`}
+      onPress={() => slug && router.push(kind === "panda" ? { pathname: "/pandas/[slug]", params: { slug } } : { pathname: "/institutions/[slug]", params: { slug } })}
+      className="flex-row items-end gap-4 border-t border-line py-3.5 active:opacity-60"
+    >
+      <View className="min-w-0 flex-1 self-center">
+        <Text variant="headline">{name}</Text>
+        <Text className="text-soft">{text}</Text>
       </View>
-    </View>
+      {kind === "panda" && slug && hasPicture({ slug }) ? <PandaPicture slug={slug} height={92} /> : null}
+    </Pressable>
+  );
+}
+
+/** The memories of one day, and once under them all who wrote them down. */
+function Day({ date, memories, sources }: { date: string; memories: readonly Memory[]; sources: ReadonlyMap<string, Evidence> }) {
+  const told = memories.flatMap(({ key }) => {
+    const source = sources.get(key);
+    return source?.publisher && source.url ? [{ name: source.publisher, url: source.url }] : [];
+  });
+  return (
+    <>
+      {memories.map((memory) => <MemoryLine key={memory.key} memory={memory} day={date} />)}
+      <Sources sources={[...new Map(told.map((source) => [source.url, source])).values()]} />
+    </>
   );
 }
 
@@ -50,19 +53,17 @@ export default function OnThisDayScreen() {
   const [today, ...later] = (days ?? []).map((day) => ({ date: day.date, memories: visibleMemories(day.memories) }));
   const coming = later.filter((day) => day.memories.length > 0);
   return (
-    <Page title="那年今天">
+    <Page title={today?.memories.length === 0 ? "快到的日子" : "那年今天"}>
       {failed ? <LoadFailed message="往年的事暂时没翻出来。" onRetry={reload} /> : null}
       {!days && !failed ? <Text variant="headline">正在翻往年的事</Text> : null}
-      {today?.memories.map((memory) => <MemoryLine key={memory.key} memory={memory} day={today.date} source={sources.get(memory.key)} />)}
-      {today && today.memories.length === 0 ? <Text variant="headline">今天在往年没有记下什么事。</Text> : null}
+      {today && today.memories.length > 0 ? <Day date={today.date} memories={today.memories} sources={sources} /> : null}
+      {today && today.memories.length === 0 ? <Text>{coming.length > 0 ? "往年的这几天，它们有过这些事。" : "往年的这几天没有记下什么事。"}</Text> : null}
       {coming.map((day) => (
         <View key={day.date} className="pt-6">
-          <Text variant="headline" className="pb-3 tabular-nums">
+          <Text variant="title" className="pb-3 tabular-nums">
             {shortDay(day.date)}
           </Text>
-          {day.memories.map((memory) => (
-            <MemoryLine key={memory.key} memory={memory} day={day.date} source={sources.get(memory.key)} />
-          ))}
+          <Day date={day.date} memories={day.memories} sources={sources} />
         </View>
       ))}
     </Page>

@@ -48,6 +48,8 @@ export interface PageProps extends Omit<ScrollViewProps, "children"> {
   children?: ReactNode;
   /** One of the five places of the app: nothing to go back to. */
   tab?: boolean;
+  /** Without the fan's own panda at its foot: the page of a panda is about that one. */
+  alone?: boolean;
   /** Signs at the right of the top line. */
   signs?: ReactNode;
   /** What stands at the left of the top line of a tab. */
@@ -62,7 +64,7 @@ function UnderClock() {
 }
 
 /** A page: a way back or a line at the top, its title, and what it has to say. */
-export function Page({ title, children, tab = false, signs, line, ref, ...scroll }: PageProps) {
+export function Page({ title, children, tab = false, alone = false, signs, line, ref, ...scroll }: PageProps) {
   const insets = useSafeAreaInsets();
   const refreshControl = usePullToRefresh();
   return (
@@ -92,7 +94,7 @@ export function Page({ title, children, tab = false, signs, line, ref, ...scroll
           ) : null}
           {children}
         </View>
-        {tab ? null : <Companion />}
+        {tab || alone ? null : <Companion />}
       </ScrollView>
       <UnderClock />
     </View>

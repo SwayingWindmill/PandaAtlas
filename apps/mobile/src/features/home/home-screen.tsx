@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
@@ -15,6 +16,7 @@ import { Family } from "@/features/pandas/family";
 import { Figures } from "@/features/pandas/figures";
 import { profileQueryOptions } from "@/features/pandas/profile";
 import { AfterReveal, Hero } from "@/features/portraits/hero";
+import { Photo } from "@/features/portraits/photo";
 import { clockLine } from "@/features/roster/places";
 import { type Panda, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
 
@@ -30,12 +32,11 @@ const SIGNS = (
   </>
 );
 
-function actionsFor({ slug, name, home }: Panda): Action[] {
+function actionsFor({ slug, home }: Panda): Action[] {
   const params = { slug };
   return [
     ...(home?.stream ? [{ icon: "live", label: "看直播", url: home.stream } as const] : []),
     { icon: "book", label: "它的故事", href: { pathname: "/pandas/[slug]", params } },
-    ...(home?.venue ? [{ icon: "pin", label: "去看它", said: `去${home.name}看它`, href: { pathname: "/institutions/[slug]", params: { slug: home.venue } } } as const] : []),
     { icon: "send", label: "发给朋友", href: { pathname: "/pandas/[slug]/share", params } },
   ];
 }
@@ -51,8 +52,15 @@ function FamilyOf({ panda }: { panda: Panda }) {
   );
 }
 
+/** One nobody has painted yet is shown on a real photo. */
+function CoverOf({ panda }: { panda: Panda }) {
+  const { data: profile } = useQuery(profileQueryOptions(panda.slug));
+  const cover = profile?.photos[0];
+  return cover ? <Photo url={cover.url} label={`${panda.name}的照片`} credit={cover.credit} /> : null;
+}
+
 function Home({ roster, mine, now }: { roster: readonly Panda[]; mine: Panda | undefined; now: Date }) {
-  const [fromFace] = useState(() => mine !== undefined && greeted !== mine.id);
+  const [fromFace] = useState(() => mine !== undefined && hasPicture(mine) && greeted !== mine.id);
   useEffect(() => {
     if (mine) greeted = mine.id;
   }, [mine]);
@@ -63,12 +71,17 @@ function Home({ roster, mine, now }: { roster: readonly Panda[]; mine: Panda | u
       <AfterReveal plays={fromFace}>
         {mine ? (
           <>
+            {hasPicture(mine) ? null : <CoverOf panda={mine} />}
             <Figures panda={mine} now={now} />
-            <Actions items={actionsFor(mine)} />
           </>
         ) : null}
         <FacesBand faces={facesOf(localToday(), 0, pictured)} />
-        {mine ? <FamilyOf panda={mine} /> : null}
+        {mine ? (
+          <>
+            <Actions items={actionsFor(mine)} />
+            <FamilyOf panda={mine} />
+          </>
+        ) : null}
         <Today roster={roster} now={now} />
       </AfterReveal>
     </View>
@@ -81,11 +94,18 @@ export function HomeScreen() {
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const mine = roster?.find((panda) => panda.id === stored?.panda?.id);
   const home = mine?.home;
+  const line = home ? (home.timeZone ? `${home.name} ${clockLine(now.getTime(), home.timeZone)}` : home.name) : null;
   return (
     <Page
       key={mine?.id}
       tab
-      line={home ? <Text variant="footnote" numberOfLines={1} className="tabular-nums">{home.timeZone ? `${home.name} ${clockLine(now.getTime(), home.timeZone)}` : home.name}</Text> : null}
+      line={
+        line ? (
+          <Pressable role="link" disabled={!home?.venue} accessibilityLabel={line} onPress={() => home?.venue && router.push({ pathname: "/institutions/[slug]", params: { slug: home.venue } })} className="min-h-11 justify-center self-start active:opacity-60">
+            <Text variant="footnote" numberOfLines={1} className="tabular-nums">{line}</Text>
+          </Pressable>
+        ) : null
+      }
       signs={SIGNS}
     >
       {roster && stored ? (

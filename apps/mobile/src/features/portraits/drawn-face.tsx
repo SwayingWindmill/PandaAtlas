@@ -30,7 +30,7 @@ export function DrawnFace({ slug, width }: { slug?: string; width: number }) {
         <>
           <Path d={face.head} fill={FACE.fur} />
           <Path d={face.ears + face.eyes} fill={FACE.patch} />
-          <G transform={`translate(${face.nose[0]} ${face.nose[1]})`}>
+          <G transform={`translate(${face.nose[0]} ${face.nose[1]}) scale(1.3)`}>
             <Path d={NOSE} fill={FACE.patch} />
           </G>
         </>

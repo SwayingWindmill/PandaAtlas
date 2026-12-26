@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { type Href, router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { Band } from "@/components/band";
 import { LoadFailed } from "@/components/load-failed";
 import { IconButton, Page } from "@/components/page";
+import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { Words } from "@/components/words";
 import { useFollowPanda } from "@/features/engagement/favorites";
@@ -41,6 +42,7 @@ function Doing({ profile, stream }: { profile: Profile; stream: string | null })
 function Story({ profile }: { profile: Profile }) {
   const { slug, name } = profile;
   const photos = profile.photos.slice(hasPicture(profile) ? 0 : 1, PHOTOS_SHOWN);
+  const [gone, setGone] = useState(0);
   const correct: Href = { pathname: "/pandas/[slug]/correct", params: { slug } };
   return (
     <>
@@ -54,25 +56,19 @@ function Story({ profile }: { profile: Profile }) {
           <Family relatives={profile.relatives} />
         </View>
       ) : null}
-      {photos.length > 0 ? (
+      {photos.length > gone ? (
         <View className="-mx-gutter">
           <Text variant="title" className="px-gutter pb-4">照片</Text>
-          {photos.map((photo) => <Photo key={photo.id} url={photo.url} label={`${name}的照片`} credit={photo.credit} />)}
+          {photos.map((photo) => <Photo key={photo.id} url={photo.url} label={`${name}的照片`} credit={photo.credit} onGone={() => setGone((count) => count + 1)} />)}
         </View>
       ) : null}
       {profile.sources.length > 0 ? (
         <View className="pt-4">
-          <Text variant="footnote" className="text-soft">资料来自</Text>
-          <View className="flex-row flex-wrap gap-x-5">
-            {[...new Map(profile.sources.map((source) => [source.publisher || source.title, source]))].map(([publisher, source]) => (
-              <Text key={source.id} role="link" variant="footnote" accessibilityLabel={`来源，${publisher}`} numberOfLines={2} className="py-2 underline" onPress={() => void WebBrowser.openBrowserAsync(source.url)}>
-                {publisher}
-              </Text>
-            ))}
-          </View>
+          <Sources sources={[...new Map(profile.sources.map((source) => [source.publisher || source.title, source.url]))].map(([name, url]) => ({ name, url }))} />
         </View>
       ) : null}
-      <Text role="link" variant="footnote" className="self-start py-3 underline" onPress={() => router.push(correct)}>哪里写错了</Text>
+      {hasPicture(profile) ? <Text variant="footnote" className="pt-3 text-soft">{`最上面的${name}是电脑照着它的照片画的。`}</Text> : null}
+      <Text role="link" variant="footnote" className="self-start pt-3 pb-14 underline" onPress={() => router.push(correct)}>哪里写错了</Text>
     </>
   );
 }
@@ -97,7 +93,7 @@ export function PandaPage({ slug }: { slug: string }) {
   const cover = profile && !hasPicture({ slug }) ? profile.photos[0] : undefined;
   const isMine = mine?.panda?.slug === slug;
   return (
-    <Page signs={<IconButton icon="find" label="找熊猫" href="/search" />}>
+    <Page alone signs={<IconButton icon="find" label="找熊猫" href="/search" />}>
       <View className="-mx-gutter">
         {name ? <Hero slug={slug} name={name} /> : null}
         {cover ? <Photo url={cover.url} label={`${name}的照片`} credit={cover.credit} /> : null}
@@ -109,10 +105,11 @@ export function PandaPage({ slug }: { slug: string }) {
         ) : null}
         {profile ? <Doing profile={profile} stream={living?.home?.stream ?? null} /> : <View className="h-6" />}
       </View>
-      {living && hasPicture(living) && mine && !isMine ? (
+      {living && mine && !isMine ? (
         <View className="pb-6">
           <Words
             main
+            wide
             label="选它做我的熊猫"
             onPress={() => {
               successHaptic();

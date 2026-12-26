@@ -70,7 +70,7 @@ test("the homes can be narrowed down, and lead to their pages", async ({ app, sc
   await expect(screen.getByText(/只熊猫住在这里$/)).toBeVisible();
 });
 
-test("three faces are told by their eye patches, and stay known", async ({ app, screen }) => {
+test("three faces are told apart, and stay known", async ({ app, screen }) => {
   await app.open("/faces");
   for (const next of ["下一只", "下一只", "看看这三只"]) {
     await expect(screen.getByRole("heading", "这是谁？")).toBeVisible();

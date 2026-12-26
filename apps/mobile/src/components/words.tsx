@@ -16,6 +16,8 @@ interface WordsProps {
   detail?: string | null;
   /** The main thing to do on the page, filled. */
   main?: boolean;
+  /** As wide as the page, where it stands alone. */
+  wide?: boolean;
   /** One of several to choose from. */
   chosen?: boolean;
   disabled?: boolean;
@@ -23,7 +25,7 @@ interface WordsProps {
 }
 
 /** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
-export function Words({ label, onPress, href, url, detail, main = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+export function Words({ label, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
   const role: Role = href || url ? "link" : chosen === undefined ? "button" : "radio";
   return (
     <Pressable
@@ -33,7 +35,7 @@ export function Words({ label, onPress, href, url, detail, main = false, chosen,
       aria-checked={chosen}
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       hitSlop={4}
-      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-ink px-6", disabled && "opacity-50")}
+      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-ink px-6", wide && "items-center self-stretch", disabled && "opacity-50")}
     >
       <Text variant="headline" className={cn(main && "text-page", chosen === false && "text-soft")}>
         {label}
