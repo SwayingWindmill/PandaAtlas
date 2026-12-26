@@ -49,7 +49,7 @@ export function SharePicture({ panda, now, width, pictureRef }: { panda: Profile
         <View className="min-w-0 flex-1 pr-3">
           {hero ? null : <Text role="none" numberOfLines={1} className="font-display" style={[white, { fontSize: size, lineHeight: size * 1.2 }]}>{panda.name}</Text>}
           {line ? <Text className="font-strong" style={white}>{line}</Text> : null}
-          <Text variant="label" numberOfLines={2} style={[white, { opacity: 0.75 }]}>{["吱熊猫", credit ? `照片 ${credit}` : null].filter(Boolean).join("，")}</Text>
+          <Text variant="label" style={[white, { opacity: 0.75 }]}>{["吱熊猫", credit ? `照片 ${credit}` : null].filter(Boolean).join("，")}</Text>
         </View>
         <QrCode value={profileUrl(panda.slug)} size={width * 0.19} />
       </View>

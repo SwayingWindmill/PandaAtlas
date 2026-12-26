@@ -3,7 +3,7 @@
 
 export const OFFLINE_PREFIX = "offline:";
 export const OFFLINE_PAGES_KEY = `${OFFLINE_PREFIX}pages`;
-export const OFFLINE_COVERS_KEY = `${OFFLINE_PREFIX}covers:v1`;
+export const OFFLINE_COVERS_KEY = `${OFFLINE_PREFIX}covers:v2`;
 
 const LISTS = new Set([
   "/api/v2/pandas",

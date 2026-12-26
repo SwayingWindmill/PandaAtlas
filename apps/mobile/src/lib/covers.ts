@@ -9,9 +9,21 @@ import { queryClient } from "@/lib/query-client";
 const BATCH = 50;
 const COVER_STALE_TIME = 300_000;
 const MAX_CACHED_COVERS = 800;
+
+/** A cover as it is kept on the phone, with who took it; no url where the panda has none. */
+export interface KeptCover {
+  url: string | null;
+  credit: string | null;
+}
+
+const isKept = (value: unknown): value is KeptCover => {
+  if (typeof value !== "object" || value === null || !("url" in value) || !("credit" in value)) return false;
+  return [value.url, value.credit].every((part) => typeof part === "string" || part === null);
+};
+
 let coverEpoch = 0;
-let hydratedCovers: Map<string, string | null> | null = null;
-let hydratePromise: Promise<Map<string, string | null>> | null = null;
+let hydratedCovers: Map<string, KeptCover> | null = null;
+let hydratePromise: Promise<Map<string, KeptCover>> | null = null;
 let saveChain: Promise<void> = Promise.resolve();
 
 registerOfflineCacheReset(() => {
@@ -20,18 +32,18 @@ registerOfflineCacheReset(() => {
   hydratePromise = null;
 });
 
-async function loadCoverStore(): Promise<Map<string, string | null>> {
+async function loadCoverStore(): Promise<Map<string, KeptCover>> {
   if (hydratedCovers) return hydratedCovers;
   if (!hydratePromise) {
     const epoch = coverEpoch;
     const promise = AsyncStorage.getItem(OFFLINE_COVERS_KEY)
       .then((raw) => {
-        const map = new Map<string, string | null>();
+        const map = new Map<string, KeptCover>();
         if (raw) {
           const parsed = JSON.parse(raw) as unknown;
           if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            for (const [id, url] of Object.entries(parsed)) {
-              if (typeof url === "string" || url === null) map.set(id, url);
+            for (const [id, kept] of Object.entries(parsed)) {
+              if (isKept(kept)) map.set(id, kept);
             }
           }
         }
@@ -50,26 +62,20 @@ async function loadCoverStore(): Promise<Map<string, string | null>> {
   return hydratePromise;
 }
 
-/** Who took a cover, once it was read. It is not kept for offline use. */
+/** Who took a cover, once it was read. */
 export const coverCreditQueryKey = (pandaId: string) => ["public", "panda-cover-credit", pandaId] as const;
 
-function rememberCredits(items: readonly { pandaId: string; attributionText?: string | null }[]): void {
-  for (const { pandaId, attributionText } of items) {
-    queryClient.setQueryData(coverCreditQueryKey(pandaId), attributionText ?? null);
-  }
-}
-
-/** Persists `pandaId -> url | null` into AsyncStorage so resident thumbnails render when offline. */
-export function saveOfflineCovers(entries: ReadonlyMap<string, string | null>): Promise<void> {
+/** Keeps covers on the phone, so that they are there without a connection. */
+export function saveOfflineCovers(entries: ReadonlyMap<string, KeptCover>): Promise<void> {
   if (entries.size === 0) return saveChain;
   const run = async () => {
     const epoch = coverEpoch;
     const store = await loadCoverStore();
     if (epoch !== coverEpoch) return;
-    for (const [id, url] of entries) {
+    for (const [id, cover] of entries) {
       // Re-insert so recently refreshed pandas move to the back of Map iteration order.
       store.delete(id);
-      store.set(id, url);
+      store.set(id, cover);
     }
     while (store.size > MAX_CACHED_COVERS) {
       const oldest = store.keys().next().value;
@@ -111,25 +117,27 @@ export async function loadPandaCovers(pandaIds: readonly string[]): Promise<Map<
 
   if (missing.length === 0) return covers;
 
-  const toPersist = new Map<string, string | null>();
+  const toPersist = new Map<string, KeptCover>();
   for (let start = 0; start < missing.length; start += BATCH) {
     const chunk = missing.slice(start, start + BATCH);
     try {
       const { data, error } = await api.GET("/api/v2/panda-covers", { params: { query: { ids: chunk.join(",") } } });
       if (error || !data) throw new Error("Covers unavailable");
-      rememberCredits(data.items);
-      const found = new Map(data.items.map((cover) => [cover.pandaId, publicMediaUrl(cover.objectKey)]));
+      const found = new Map(data.items.map((cover) => [cover.pandaId, { url: publicMediaUrl(cover.objectKey), credit: cover.attributionText ?? null }]));
       for (const id of chunk) {
-        const url = found.get(id) ?? null;
-        covers.set(id, url);
-        toPersist.set(id, url);
-        queryClient.setQueryData(["public", "panda-cover", id], url);
+        const cover = found.get(id) ?? { url: null, credit: null };
+        covers.set(id, cover.url);
+        toPersist.set(id, cover);
+        queryClient.setQueryData(["public", "panda-cover", id], cover.url);
+        queryClient.setQueryData(coverCreditQueryKey(id), cover.credit);
       }
     } catch {
       const fallback = await loadCoverStore();
       for (const id of chunk) {
         const kept = fallback.get(id);
-        if (kept !== undefined) covers.set(id, kept);
+        if (!kept) continue;
+        covers.set(id, kept.url);
+        queryClient.setQueryData(coverCreditQueryKey(id), kept.credit);
       }
     }
   }

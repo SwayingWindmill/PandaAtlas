@@ -75,11 +75,15 @@ test("three faces are told apart, and stay known", async ({ app, screen }) => {
   await app.open("/faces");
   for (const next of ["下一只", "下一只", "看看这三只"]) {
     await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
-    // 和花 has no photo here: the letter that stands for it elsewhere would give it away.
-    await expect(screen.getByText("和", { exact: true })).toHaveCount(0);
     // Whoever it is, it is one of these; a wrong one says so and can not be pressed again.
-    for (const name of ["和花", "萌兰", "青宝"]) {
-      if ((await screen.getByText(/^猜对了/).count()) === 0) await screen.getByRole("button", name).tap();
+    for (const name of ["萌兰", "青宝", "和花"]) {
+      if ((await screen.getByText(/^猜对了/).count()) > 0) break;
+      if (name === "和花") {
+        // It has no photo here, and the letter that stands for it elsewhere would give it away.
+        await expect(screen.getByText("照片没读出来")).toBeVisible();
+        await expect(screen.getByText("和", { exact: true })).toHaveCount(0);
+      }
+      await screen.getByRole("button", name).tap();
     }
     await screen.getByRole("button", next).tap();
   }
