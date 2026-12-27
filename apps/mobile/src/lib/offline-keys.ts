@@ -15,6 +15,7 @@ const LISTS = new Set([
   "/api/v2/updates",
   "/api/v2/learning",
   "/api/v2/venue-news",
+  "/api/v2/panda-news",
   "/api/v2/comparisons",
   "/api/v2/news",
 ]);

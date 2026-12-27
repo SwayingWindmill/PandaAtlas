@@ -8,6 +8,7 @@ import path from "node:path";
 import { assertVerifiedDatabase } from "./batch-database.js";
 import { publishedComparisons } from "./modules/catalog/application/comparison-catalog.js";
 import { publishedOverseasStatus } from "./modules/catalog/application/overseas-status-catalog.js";
+import { publishedPandaNews } from "./modules/catalog/application/panda-news-catalog.js";
 import { publishedVenueNews } from "./modules/catalog/application/venue-news-catalog.js";
 import type { JsonValue } from "./modules/panda/application/panda.application.js";
 import {
@@ -37,11 +38,12 @@ import type { Database } from "./platform/database/database.types.js";
 
 const REPORT_DIRECTORY = ".batch-work/content";
 
-type CatalogTable = "place.venue_news_catalog" | "place.overseas_status_catalog" | "place.comparison_catalog";
+type CatalogTable = "panda.news_catalog" | "place.venue_news_catalog" | "place.overseas_status_catalog" | "place.comparison_catalog";
 
-export type ContentKind = "venue-news" | "overseas-status" | "comparisons" | "institutions" | "panda-enrichment";
+export type ContentKind = "panda-news" | "venue-news" | "overseas-status" | "comparisons" | "institutions" | "panda-enrichment";
 
 const KINDS: Record<string, ContentKind> = {
+  "data/curation/panda-news/panda-news.json": "panda-news",
   "data/curation/venue-news/venue-news.json": "venue-news",
   "data/curation/overseas-status/overseas-status.json": "overseas-status",
   "data/curation/comparisons/comparisons.json": "comparisons",
@@ -883,6 +885,7 @@ export async function writeContent(db: Kysely<Database>, kind: ContentKind, file
   if (!version) throw new Error(`${kind} needs a version.`);
   const row = { version, document: file };
   const catalogs = {
+    "panda-news": { table: "panda.news_catalog", count: () => publishedPandaNews(row).items.length },
     "venue-news": { table: "place.venue_news_catalog", count: () => publishedVenueNews(row).items.length },
     "overseas-status": { table: "place.overseas_status_catalog", count: () => publishedOverseasStatus(row).items.length },
     comparisons: { table: "place.comparison_catalog", count: () => publishedComparisons(row).items.length },

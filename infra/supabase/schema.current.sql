@@ -1994,6 +1994,18 @@ CREATE TABLE IF NOT EXISTS "panda"."names" (
 
 ALTER TABLE "panda"."names" OWNER TO "postgres";
 
+CREATE TABLE IF NOT EXISTS "panda"."news_catalog" (
+    "catalog_id" smallint DEFAULT 1 NOT NULL,
+    "version" "text" NOT NULL,
+    "document" "jsonb" NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "news_catalog_document_object" CHECK (("jsonb_typeof"("document") = 'object'::"text")),
+    CONSTRAINT "news_catalog_items_array" CHECK (("jsonb_typeof"(("document" -> 'items'::"text")) = 'array'::"text")),
+    CONSTRAINT "news_catalog_singleton" CHECK (("catalog_id" = 1))
+);
+
+ALTER TABLE "panda"."news_catalog" OWNER TO "postgres";
+
 CREATE TABLE IF NOT EXISTS "panda"."pandas" (
     "panda_id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
@@ -2979,6 +2991,9 @@ ALTER TABLE ONLY "panda"."names"
 
 ALTER TABLE ONLY "panda"."names"
     ADD CONSTRAINT "names_pkey" PRIMARY KEY ("name_id");
+
+ALTER TABLE ONLY "panda"."news_catalog"
+    ADD CONSTRAINT "news_catalog_pkey" PRIMARY KEY ("catalog_id");
 
 ALTER TABLE ONLY "panda"."pandas"
     ADD CONSTRAINT "pandas_pkey" PRIMARY KEY ("panda_id");
@@ -4117,6 +4132,8 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "panda"."fact_conclusions" TO "zhipan
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "panda"."name_sources" TO "zhipanda_app";
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "panda"."names" TO "zhipanda_app";
+
+GRANT SELECT ON TABLE "panda"."news_catalog" TO "zhipanda_app";
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "panda"."pandas" TO "zhipanda_app";
 

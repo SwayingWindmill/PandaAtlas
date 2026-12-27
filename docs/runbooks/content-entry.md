@@ -10,6 +10,7 @@
 |---|---|---|---|
 | 场馆简介、地图点、参观指南（开放时间、票价、观猫时段、拍照点） | `data/curation/institutions/institutions.json` | 文件里的 `$comment` | `curation.content`，之后再跑 `release.publish` |
 | 场馆动态 | `data/curation/venue-news/venue-news.json` | [SCHEMA.md](../../data/curation/venue-news/SCHEMA.md) | `curation.content` |
+| 熊猫近况（App 首页、熊猫页和「近况」页） | `data/curation/panda-news/panda-news.json`，照片放 `apps/web/public/panda-news/` | [SCHEMA.md](../../data/curation/panda-news/SCHEMA.md) | 有新照片时先部署网站，再跑 `curation.content` |
 | 海外大熊猫状态（归国熊猫） | `data/curation/overseas-status/overseas-status.json` | [SCHEMA.md](../../data/curation/overseas-status/SCHEMA.md) | `curation.content` |
 | 比一比（发现页） | `data/curation/comparisons/comparisons.json` | [SCHEMA.md](../../data/curation/comparisons/SCHEMA.md) | `curation.content` |
 | 头部大熊猫档案补全（事实、当前常驻场馆、确认血统） | `data/curation/panda-enrichment/top-pandas.json` | [SCHEMA.md](../../data/curation/panda-enrichment/SCHEMA.md) | `curation.content`（需先跑 `institutions.json`，之后再跑 `release.publish` 和 `curation.guess-questions`） |
@@ -26,7 +27,7 @@
    ```
    它会跑改动涉及的校验，也可以只跑某一个，例如 `python scripts/curation/validate_venue_news.py`。
 3. **核对来源。** 打开 `sourceUrl`，确认原文和条目一致，再把 `status` 改成 `published`，并把 `updatedAt` 或 `verifiedOn` 改成今天。一个人核对即可。
-4. **改版本号。** `venue-news.json`、`overseas-status.json`、`comparisons.json`、`top-pandas.json` 和 `learning.json` 的内容变了就要换 `version`，例如 `2026.11.22.1`。其中 `venue-news.json`、`overseas-status.json`、`comparisons.json`、`learning.json` 内容变了但版本没换，批处理会拒绝写入；`institutions.json` 没有版本号。
+4. **改版本号。** `venue-news.json`、`panda-news.json`、`overseas-status.json`、`comparisons.json`、`top-pandas.json` 和 `learning.json` 的内容变了就要换 `version`，例如 `2026.11.22.1`。其中 `venue-news.json`、`panda-news.json`、`overseas-status.json`、`comparisons.json`、`learning.json` 内容变了但版本没换，批处理会拒绝写入；`institutions.json` 没有版本号。
 5. **开 PR，CI 通过后合并。** 只改了内容的 PR 不触发代码部署。
 6. **发布。** 在 GitHub Actions 打开 **Bounded Batch Operations**，在 `main` 上运行：
    - operation 选表格里的发布操作，manifest 填该文件路径
@@ -46,6 +47,7 @@
 - 场馆简介：超过一年没有核对。
 - 海外大熊猫：还没回国的条目，超过 30 天没有核对。
 - 场馆动态：已发布超过 60 天的条目，要确认是否仍然有效，失效就改回 `draft`。
+- 熊猫近况：写着还在进行、天数已经满了的条目，要查后来怎样，补一条新的。
 - 月度挑战：月底前 10 天，下个月还没有已发布的主题。不写也可以，App 会用默认清单。
 
 逐条核对后改日期，再按上面的流程发布。要提前看清单，可以手动运行这个工作流，或在本地运行 `python scripts/curation/review_due.py`。
@@ -54,4 +56,4 @@
 
 - 不用 Supabase 后台或 SQL 直接改生产数据。数据库里的内容总能从 `data/curation/` 重新写出来。
 - 不为内容写迁移。表结构才走迁移，见 [production-release.md](production-release.md#migration-rules)。以前的 `*_institution_content.sql` 保留为已应用的历史。
-- 不录非官方来源：粉丝帖、媒体转载、二手截图都不算。
+- 不录非官方来源：粉丝帖、媒体转载、二手截图都不算。熊猫近况另外接受新闻机构自己的报道。

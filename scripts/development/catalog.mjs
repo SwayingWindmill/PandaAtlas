@@ -301,6 +301,15 @@ const commands = [
     effect: "read-only",
   },
   {
+    id: "curation.panda-news-check",
+    category: "verification",
+    description: "Validate 熊猫近况.",
+    command: "python",
+    args: ["scripts/curation/validate_panda_news.py"],
+    requires: ["python"],
+    effect: "read-only",
+  },
+  {
     id: "curation.comparisons-check",
     category: "verification",
     description: "Validate 比一比 comparisons.",
@@ -537,6 +546,7 @@ export const DEVELOPMENT_SCOPE_COMMAND_IDS = Object.freeze({
     "curation.check",
     "curation.institutions-check",
     "curation.venue-news-check",
+    "curation.panda-news-check",
     "curation.overseas-status-check",
     "curation.comparisons-check",
     "curation.panda-enrichment-check",

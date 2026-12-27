@@ -1023,6 +1023,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/panda-news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published 熊猫近况: what happened to pandas lately, each with its source, the latest first */
+        get: operations["listPandaNews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/comparisons": {
         parameters: {
             query?: never;
@@ -2433,6 +2450,54 @@ export interface components {
         VenueNewsDto: {
             version: string;
             items: components["schemas"]["VenueNewsItemDto"][];
+        };
+        PandaNewsCountDto: {
+            /** @description What is counted, as in 回国第 13 天. */
+            label: string;
+            /**
+             * Format: date
+             * @description The first day of the count.
+             */
+            since: string;
+            /** @description How many days it takes at least, where that was announced. */
+            days: number | null;
+        };
+        PandaNewsPhotoDto: {
+            url: string;
+            /** @description Who is in it. */
+            pandaSlug: string;
+            credit: string;
+        };
+        PandaNewsItemDto: {
+            id: string;
+            /** @description Who it happened to; the first one stands for all. */
+            pandaSlugs: string[];
+            /** Format: date */
+            happenedOn: string;
+            title: string;
+            /** @description What happened, in one or two sentences that stay true once it is over. */
+            line: string;
+            /** @description It goes on for a while. */
+            ongoing: boolean;
+            count: components["schemas"]["PandaNewsCountDto"] | null;
+            photos: components["schemas"]["PandaNewsPhotoDto"][];
+            /** @description Where it was read (https). */
+            sourceUrl: string;
+            sourcePublisher: string;
+            /**
+             * Format: date
+             * @description When the source was published.
+             */
+            publishedOn: string;
+            /**
+             * Format: date-time
+             * @description When this entry was last checked against the source.
+             */
+            updatedAt: string;
+        };
+        PandaNewsDto: {
+            version: string;
+            items: components["schemas"]["PandaNewsItemDto"][];
         };
         ComparisonDto: {
             id: string;
@@ -4594,6 +4659,32 @@ export interface operations {
                 };
             };
             /** @description The stored venue news catalog is invalid. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPandaNews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PandaNewsDto"];
+                };
+            };
+            /** @description The stored panda news catalog is invalid. */
             503: {
                 headers: {
                     [name: string]: unknown;

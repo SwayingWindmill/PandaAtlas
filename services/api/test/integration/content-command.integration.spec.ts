@@ -40,6 +40,19 @@ describe("curation.content", () => {
     ).rejects.toBeInstanceOf(Rollback);
   });
 
+  it("writes the curated panda news", async () => {
+    await expect(
+      database.transaction().execute(async (trx) => {
+        const file: unknown = JSON.parse(
+          readFileSync(new URL("../../../../data/curation/panda-news/panda-news.json", import.meta.url), "utf8"),
+        );
+        expect(await writeContent(trx, "panda-news", file)).toMatchObject({ kind: "panda-news", outcome: "written" });
+        expect(await writeContent(trx, "panda-news", file)).toMatchObject({ outcome: "already current" });
+        throw new Rollback();
+      }),
+    ).rejects.toBeInstanceOf(Rollback);
+  });
+
   it("upserts the curated institutions and their named facility places idempotently without touching non-facilities", async () => {
     await expect(
       database.transaction().execute(async (trx) => {

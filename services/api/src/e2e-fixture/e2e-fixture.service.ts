@@ -19,6 +19,7 @@ import {
 import { publishRelease } from "../modules/publication/application/release-command.js";
 import type { ReleaseManifest } from "../modules/publication/application/release-manifest.js";
 import { sql } from "kysely";
+import { writeContent } from "../content-command.js";
 import { DatabaseService } from "../platform/database/database.service.js";
 import { RecentAuthCutoffStore } from "./recent-auth-cutoff.store.js";
 
@@ -208,6 +209,7 @@ export class E2eFixtureService {
     });
 
     await this.seedPicturedPandas(facility.placeId, sourceId);
+    await this.seedPandaNews(run);
 
     const photo = await this.media.createAsset({
       sourceId,
@@ -314,6 +316,46 @@ export class E2eFixtureService {
         sourceIds: [sourceId],
       });
     }
+  }
+
+  /** 青宝 came home three days ago and goes on resting; 和花 did something yesterday. */
+  private async seedPandaNews(run: string): Promise<void> {
+    const daysAgo = (days: number) =>
+      new Intl.DateTimeFormat("en-CA", { timeZone: E2E_TIME_ZONE }).format(new Date(Date.now() - days * 86_400_000));
+    const entry = {
+      status: "published",
+      photos: [],
+      sourceUrl: "https://example.test/news",
+      sourcePublisher: "E2E 日报",
+      updatedAt: new Date().toISOString(),
+    };
+    await writeContent(this.database.db, "panda-news", {
+      version: `e2e-${run}`,
+      items: [
+        {
+          ...entry,
+          id: "qing-bao-return",
+          pandaSlugs: ["qing-bao"],
+          happenedOn: daysAgo(3),
+          publishedOn: daysAgo(3),
+          title: "回国",
+          line: "住进隔离圈舍，至少 30 天。",
+          ongoing: true,
+          count: { label: "回国", since: daysAgo(3), days: 30 },
+        },
+        {
+          ...entry,
+          id: "he-hua-snow",
+          pandaSlugs: ["he-hua-chengdu", "meng-yuan"],
+          happenedOn: daysAgo(1),
+          publishedOn: daysAgo(1),
+          title: "在雪地里打滚",
+          line: "下了第一场雪，在雪地里打滚。",
+          ongoing: false,
+          count: null,
+        },
+      ],
+    });
   }
 
   public async runScheduledCycles(cycles = 4): Promise<{ cycles: number }> {

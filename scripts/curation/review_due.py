@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INSTITUTIONS = ROOT / "data/curation/institutions/institutions.json"
 VENUE_NEWS = ROOT / "data/curation/venue-news/venue-news.json"
+PANDA_NEWS = ROOT / "data/curation/panda-news/panda-news.json"
 OVERSEAS = ROOT / "data/curation/overseas-status/overseas-status.json"
 LEARNING = ROOT / "data/curation/learning/learning.json"
 
@@ -27,6 +28,8 @@ PROFILE_DAYS = 365
 VISIT_DAYS = 90
 OVERSEAS_DAYS = 30
 NEWS_DAYS = 60
+# How long the app shows something as going on when it was not said how long it takes.
+ONGOING_DAYS = 30
 # Remind about next month's 挑战 theme this many days before the month ends.
 THEME_LEAD_DAYS = 10
 
@@ -94,6 +97,19 @@ def news_items(content: dict, today: date) -> list[str]:
     return items
 
 
+def panda_news_items(content: dict, today: date) -> list[str]:
+    """What went on and should be over by now: fans want to know how it ended."""
+    items: list[str] = []
+    for item in content.get("items", []):
+        if item.get("status") != "published" or not item.get("ongoing"):
+            continue
+        count = item.get("count") or {}
+        since = overdue(count.get("since") or item.get("happenedOn"), (count.get("days") or ONGOING_DAYS) - 1, today)
+        if since:
+            items.append(f"{'、'.join(item.get('pandaSlugs', []))}：{item.get('title')}（{since.isoformat()}）。结束了吗？补一条后来怎样，再把这条的 ongoing 改成 false")
+    return items
+
+
 def theme_items(content: dict, today: date) -> list[str]:
     first_of_next = (today.replace(day=28) + timedelta(days=4)).replace(day=1)
     if (first_of_next - today).days > THEME_LEAD_DAYS:
@@ -108,6 +124,7 @@ def review(today: date) -> list[tuple[str, list[str]]]:
         ("场馆与观猫信息", institution_items(load(INSTITUTIONS), today)),
         ("海外大熊猫状态", overseas_items(load(OVERSEAS), today)),
         ("场馆动态", news_items(load(VENUE_NEWS), today)),
+        ("熊猫近况", panda_news_items(load(PANDA_NEWS), today)),
         ("月度挑战", theme_items(load(LEARNING), today)),
     ]
 

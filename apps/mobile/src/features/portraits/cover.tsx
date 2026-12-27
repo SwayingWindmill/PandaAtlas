@@ -96,10 +96,12 @@ export function useHero(slug: string): HeroPhoto | undefined {
 }
 
 /** The top of a panda's page: its photo, its name, and what stands under that. */
-export function PandaCover({ panda, whole = false, children }: {
+export function PandaCover({ panda, whole = false, high = false, children }: {
   panda: Shown;
   /** As high as the screen, so that nothing else is seen at first. */
   whole?: boolean;
+  /** Starts the words right under the chin: there are more of them. */
+  high?: boolean;
   children?: ReactNode;
 }) {
   const { width, height } = useWindowDimensions();
@@ -118,7 +120,7 @@ export function PandaCover({ panda, whole = false, children }: {
   return (
     <View style={{ backgroundColor: hero.ground, minHeight }} onLayout={onLayout}>
       <NamedHero hero={hero} name={panda.name} width={width} />
-      <View className="px-gutter pb-8" style={{ marginTop: -width * 0.13 }}>
+      <View className="px-gutter pb-8" style={{ marginTop: -width * (high ? 0.25 : 0.13) }}>
         {children}
         <PhotoCredit panda={panda} />
       </View>
