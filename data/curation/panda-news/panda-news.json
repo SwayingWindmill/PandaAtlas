@@ -20,14 +20,14 @@
       "updatedAt": "2026-12-27T21:30:00+08:00"
     },
     {
-      "id": "2026-12-21-chen-xing-off-exhibit",
+      "id": "2026-12-21-chen-xing-ill",
       "status": "published",
       "pandaSlugs": [
         "chen-xing-malaysia"
       ],
       "happenedOn": "2026-12-21",
-      "title": "暂停见客，接受治疗",
-      "line": "身体不舒服，暂停了见客。中国专家到了马来西亚，帮忙治疗。",
+      "title": "肠胃不适，接受治疗",
+      "line": "肠胃不舒服，吃得少，还流鼻涕。中国专家到了马来西亚，一起治疗。",
       "ongoing": true,
       "count": null,
       "photos": [],
