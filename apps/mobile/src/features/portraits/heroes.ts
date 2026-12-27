@@ -17,6 +17,13 @@ export const HERO_FRONT = 960;
 
 /** Made by scripts/hero-photos.py. */
 export const HEROES: Readonly<Record<string, HeroPhoto>> = {
+  "bai-yun": {
+    photo: require("../../../assets/heroes/bai-yun.webp"),
+    front: require("../../../assets/heroes/bai-yun-front.webp"),
+    ground: "#3a402f",
+    face: [0.5, 0.63, 0.378],
+    by: "mliu92，Wikimedia Commons，CC BY-SA 2.0，背景改过",
+  },
   "bao-bao": {
     photo: require("../../../assets/heroes/bao-bao.webp"),
     front: require("../../../assets/heroes/bao-bao-front.webp"),
@@ -52,6 +59,13 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "《看熊猫》/ 读者报",
   },
+  "he-hua-chengdu": {
+    photo: require("../../../assets/heroes/he-hua-chengdu.webp"),
+    front: require("../../../assets/heroes/he-hua-chengdu-front.webp"),
+    ground: "#463b31",
+    face: [0.5, 0.63, 0.378],
+    by: "iPanda via Caixin Global",
+  },
   "huanlili": {
     photo: require("../../../assets/heroes/huanlili.webp"),
     front: require("../../../assets/heroes/huanlili-front.webp"),
@@ -59,12 +73,33 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "ZooParc de Beauval",
   },
+  "hui-bao": {
+    photo: require("../../../assets/heroes/hui-bao.webp"),
+    front: require("../../../assets/heroes/hui-bao-front.webp"),
+    ground: "#364226",
+    face: [0.5, 0.619, 0.36],
+    by: "Samsung C&T / Everland",
+  },
+  "kai-kai-singapore": {
+    photo: require("../../../assets/heroes/kai-kai-singapore.webp"),
+    front: require("../../../assets/heroes/kai-kai-singapore-front.webp"),
+    ground: "#3c3e3b",
+    face: [0.5, 0.677, 0.29],
+    by: "Actuall7，Wikimedia Commons，CC BY 4.0，背景改过",
+  },
   "katyusha": {
     photo: require("../../../assets/heroes/katyusha.webp"),
     front: require("../../../assets/heroes/katyusha-front.webp"),
     ground: "#33403e",
     face: [0.5, 0.619, 0.36],
     by: "Xinhua",
+  },
+  "lan-yun-vienna": {
+    photo: require("../../../assets/heroes/lan-yun-vienna.webp"),
+    front: require("../../../assets/heroes/lan-yun-vienna-front.webp"),
+    ground: "#334325",
+    face: [0.5, 0.727, 0.28],
+    by: "CCRCGP via ORF",
   },
   "le-bao": {
     photo: require("../../../assets/heroes/le-bao.webp"),
@@ -104,9 +139,9 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
   "meng-lan": {
     photo: require("../../../assets/heroes/meng-lan.webp"),
     front: require("../../../assets/heroes/meng-lan-front.webp"),
-    ground: "#314230",
-    face: [0.5, 0.539, 0.23],
-    by: "Ju Huanzong / Xinhua",
+    ground: "#413e2b",
+    face: [0.5, 0.582, 0.3],
+    by: "Han Haidan / China News Service",
   },
   "nian-nian-yangzhou-expo-2018": {
     photo: require("../../../assets/heroes/nian-nian-yangzhou-expo-2018.webp"),
@@ -129,6 +164,20 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "CCRCGP via Xinhua",
   },
+  "qizai-qinling": {
+    photo: require("../../../assets/heroes/qizai-qinling.webp"),
+    front: require("../../../assets/heroes/qizai-qinling-front.webp"),
+    ground: "#393f39",
+    face: [0.5, 0.63, 0.378],
+    by: "Xinhua",
+  },
+  "rauhin-shirahama": {
+    photo: require("../../../assets/heroes/rauhin-shirahama.webp"),
+    front: require("../../../assets/heroes/rauhin-shirahama-front.webp"),
+    ground: "#303f4a",
+    face: [0.5, 0.557, 0.26],
+    by: "Adventure World via るるぶ",
+  },
   "ri-ri": {
     photo: require("../../../assets/heroes/ri-ri.webp"),
     front: require("../../../assets/heroes/ri-ri-front.webp"),
@@ -136,12 +185,33 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "Tokyo Zoological Park Society / Ueno Zoo",
   },
+  "rui-bao": {
+    photo: require("../../../assets/heroes/rui-bao.webp"),
+    front: require("../../../assets/heroes/rui-bao-front.webp"),
+    ground: "#2a452b",
+    face: [0.5, 0.63, 0.378],
+    by: "Samsung C&T / Everland",
+  },
+  "saihin-shirahama": {
+    photo: require("../../../assets/heroes/saihin-shirahama.webp"),
+    front: require("../../../assets/heroes/saihin-shirahama-front.webp"),
+    ground: "#36421f",
+    face: [0.5, 0.607, 0.34],
+    by: "Adventure World via るるぶ",
+  },
   "shin-shin": {
     photo: require("../../../assets/heroes/shin-shin.webp"),
     front: require("../../../assets/heroes/shin-shin-front.webp"),
     ground: "#39421d",
     face: [0.5, 0.63, 0.378],
     by: "江戸村のとくぞう，Wikimedia Commons，CC BY-SA 4.0，背景改过",
+  },
+  "tai-shan": {
+    photo: require("../../../assets/heroes/tai-shan.webp"),
+    front: require("../../../assets/heroes/tai-shan-front.webp"),
+    ground: "#374130",
+    face: [0.5, 0.682, 0.33],
+    by: "Pandora_60，Wikimedia Commons，CC BY-SA 2.0，背景改过",
   },
   "tian-tian": {
     photo: require("../../../assets/heroes/tian-tian.webp"),
@@ -233,5 +303,12 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     ground: "#344322",
     face: [0.5, 0.63, 0.378],
     by: "San Diego Zoo Wildlife Alliance",
+  },
+  "zhu-yu-madrid": {
+    photo: require("../../../assets/heroes/zhu-yu-madrid.webp"),
+    front: require("../../../assets/heroes/zhu-yu-madrid-front.webp"),
+    ground: "#354227",
+    face: [0.5, 0.63, 0.378],
+    by: "CMG",
   },
 };

@@ -10,7 +10,7 @@ import { successHaptic } from "@/lib/haptics";
 
 import { chooseMyPanda, useNow } from "./store";
 
-const FIRST = 18;
+const FIRST = 24;
 
 /** Those whose face shows well. Any other living panda can be chosen on its own page. */
 export function Choose({ pandas, onChosen }: { pandas: readonly Panda[]; onChosen?: () => void }) {

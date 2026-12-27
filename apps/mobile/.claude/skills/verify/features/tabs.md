@@ -17,7 +17,7 @@
 
 ## Driving it with e2e
 
-- `tests/home.e2e.ts`. The fixture publishes 和花, 萌兰 and 青宝, who can be guessed; 萌兰 and 青宝 have a layered photo that ships with the app. The other fixture pandas show their cover photo, or the first letter of their name.
+- `tests/home.e2e.ts`. The fixture publishes 和花, 梦圆 and 青宝, who can be guessed; 和花 and 青宝 have a layered photo that ships with the app. The other fixture pandas show their cover photo, or the first letter of their name.
 
 ## Gotchas
 
