@@ -69,8 +69,9 @@ PHOTOS = {
     "zhen-zhen": ("big/zhen-zhen.webp", 0.39, 0.14, 0.205, 0.378, "San Diego Zoo Wildlife Alliance"),
     "zhu-yu-madrid": ("new/zhu-yu.png", 0.53, 0.073, 0.17, 0.378, "CMG"),
 }
-# The middle of the face, down the photo, where the back stands higher than the head: the top is that of the back there.
-LOW_FACES = {"kai-kai-singapore": 0.31, "lan-yun-vienna": 0.42}
+# The middle of the face, down the photo, where it is lower than reckoned from the top: the back stands higher than the
+# head, or the head hangs.
+LOW_FACES = {"kai-kai-singapore": 0.31, "lan-yun-vienna": 0.42, "tai-shan": 0.36}
 
 APP = Path(__file__).resolve().parent.parent
 OUT = APP / "assets/heroes"

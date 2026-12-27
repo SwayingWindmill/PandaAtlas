@@ -210,7 +210,7 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     photo: require("../../../assets/heroes/tai-shan.webp"),
     front: require("../../../assets/heroes/tai-shan-front.webp"),
     ground: "#374130",
-    face: [0.5, 0.601, 0.33],
+    face: [0.5, 0.682, 0.33],
     by: "Pandora_60，Wikimedia Commons，CC BY-SA 2.0，背景改过",
   },
   "tian-tian": {
