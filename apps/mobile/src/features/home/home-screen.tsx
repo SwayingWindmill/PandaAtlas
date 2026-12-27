@@ -1,33 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+import { View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
-import { IconButton, Page } from "@/components/page";
+import { IconButton, OnPhoto, Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
-import { Note, Title } from "@/components/words";
+import { Band, Note, Words } from "@/components/words";
+import { ON_PHOTO } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
-import { facesOf } from "@/features/faces/round";
-import type { MyPanda } from "@/features/my-panda/my-panda";
-import { useMyPanda, useNow } from "@/features/my-panda/store";
+import { facesOf, shuffled } from "@/features/faces/round";
 import { Choose } from "@/features/my-panda/choose";
-import { Actions, type Action } from "@/features/pandas/actions";
-import { Family } from "@/features/pandas/family";
-import { Figures } from "@/features/pandas/figures";
-import { profileQueryOptions } from "@/features/pandas/profile";
-import { AfterReveal, HERO_FLOOR, Hero } from "@/features/portraits/hero";
-import { Photo } from "@/features/portraits/photo";
-import { clockLine } from "@/features/roster/places";
-import { type Panda, hasPicture, rosterQueryOptions } from "@/features/roster/roster";
+import type { MyPanda } from "@/features/my-panda/my-panda";
+import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
+import { Facts } from "@/features/pandas/facts";
+import { PandaCover } from "@/features/portraits/cover";
+import { HEROES } from "@/features/portraits/heroes";
+import { type Panda, hasFace, rosterQueryOptions } from "@/features/roster/roster";
+import { successHaptic } from "@/lib/haptics";
 
+import { Birthdays } from "./birthdays";
+import { Meet } from "./meet";
+import { RightNow } from "./right-now";
 import { Today } from "./today-list";
-
-/** The panda comes out of its drawn face when the app opens and when it is chosen, not each time the page comes back. */
-let greeted: string | null = null;
-/** Asked once, as a part of the page appears: the answer changes as soon as the panda has greeted. */
-const useGreets = (mine: Panda | undefined) => useState(() => mine !== undefined && hasPicture(mine) && greeted !== mine.id)[0];
 
 const SIGNS = (
   <>
@@ -36,101 +32,88 @@ const SIGNS = (
   </>
 );
 
-function actionsFor({ slug, home }: Panda): Action[] {
-  const params = { slug };
-  return [
-    ...(home?.stream ? [{ icon: "live", label: "看直播", url: home.stream } as const] : []),
-    { icon: "book", label: "它的故事", href: { pathname: "/pandas/[slug]", params } },
-    { icon: "send", label: "发给朋友", href: { pathname: "/pandas/[slug]/share", params } },
-  ];
-}
-
-function FamilyOf({ panda }: { panda: Panda }) {
-  const { data: profile } = useQuery(profileQueryOptions(panda.slug));
-  if (!profile || profile.relatives.length === 0) return null;
+/** The fan's own panda, and what is true of it today. */
+function Mine({ mine, now }: { mine: Panda; now: Date }) {
+  const { slug, name, home } = mine;
+  const stream = home?.stream;
   return (
-    <View className="pt-9">
-      <Title icon="twig" className="px-gutter pb-4">{`${panda.name}的家人`}</Title>
-      <Family relatives={profile.relatives} />
-    </View>
+    <PandaCover panda={mine} whole>
+      <Facts panda={mine} now={now} />
+      <View className="-mr-2 flex-row items-center gap-1 pt-5">
+        <View className="flex-1 pr-3"><Words main wide label="它的故事" href={{ pathname: "/pandas/[slug]", params: { slug } }} /></View>
+        <OnPhoto value>
+          {stream ? <IconButton icon="live" label="看直播" onPress={() => void WebBrowser.openBrowserAsync(stream)} /> : null}
+          <IconButton icon="send" label={`把${name}发给朋友`} href={{ pathname: "/pandas/[slug]/share", params: { slug } }} />
+        </OnPhoto>
+      </View>
+    </PandaCover>
   );
 }
 
-/** One nobody has painted yet is shown on a real photo. */
-function CoverOf({ panda }: { panda: Panda }) {
-  const { data: profile } = useQuery(profileQueryOptions(panda.slug));
-  const cover = profile?.photos[0];
-  return cover ? <Photo url={cover.url} label={`${panda.name}的照片`} credit={cover.credit} /> : null;
-}
-
-function Home({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: Panda | undefined; chosen: MyPanda | null; now: Date }) {
-  const fromFace = useGreets(mine);
-  const pictured = roster.filter(hasPicture);
+/** Who has no panda yet is met by one, another every day. */
+function Stranger({ panda, now }: { panda: Panda; now: Date }) {
   return (
-    <View className="-mx-gutter">
-      {/* It died, or no more is heard of it. Its page says which. */}
-      {!mine && chosen ? (
-        <View className="px-gutter pb-8">
-          <Note action="看它的故事" onAction={() => router.push({ pathname: "/pandas/[slug]", params: { slug: chosen.slug } })}>{`${chosen.name}的近况有了变化。`}</Note>
-        </View>
-      ) : null}
-      {mine ? null : <Choose pandas={pictured} />}
-      <AfterReveal plays={fromFace}>
-        {mine && !hasPicture(mine) ? <CoverOf panda={mine} /> : null}
-        <FacesBand faces={facesOf(localToday(now), 0, pictured)} />
-        {mine ? <View className="pt-3"><Actions items={actionsFor(mine)} /></View> : null}
-        {mine ? <FamilyOf panda={mine} /> : null}
-        <Today roster={roster} now={now} />
-      </AfterReveal>
-    </View>
+    <PandaCover panda={panda} whole>
+      <Text variant="headline" style={{ color: ON_PHOTO.ink }}>今天来见你的，是它。</Text>
+      <View className="pt-4"><Facts panda={panda} now={now} /></View>
+      <View className="pt-5">
+        <Words
+          main
+          wide
+          icon="paw"
+          label="做我的熊猫"
+          accessibilityLabel={`选${panda.name}做我的熊猫`}
+          onPress={() => {
+            successHaptic();
+            chooseMyPanda(panda);
+          }}
+        />
+      </View>
+    </PandaCover>
   );
 }
 
-/** The fan's own panda in the light of its hour, and how long it has been here. */
-function Greeting({ mine, now }: { mine: Panda; now: Date }) {
-  const fromFace = useGreets(mine);
+const MET = 6;
+
+function Parts({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: Panda | undefined; chosen: MyPanda | null; now: Date }) {
+  const faces = roster.filter(hasFace);
+  const today = localToday(now);
+  // Whoever is asked for today is not named next to the question.
+  const asked = facesOf(today, 0, faces);
+  const others = roster.filter((panda) => panda.id !== mine?.id && !asked.includes(panda));
+  // Others every day, of those with a home to tell of and a photo that can be shown large.
+  const [beside, ...met] = shuffled(others.filter((panda) => hasFace(panda) && panda.home && panda.hasFullBleedCover), today).slice(0, MET + 1);
   return (
     <>
-      <Hero slug={mine.slug} name={mine.name} fromFace={fromFace} />
-      <AfterReveal plays={fromFace}>
-        <View className="pt-3.5 pb-4"><Figures panda={mine} now={now} /></View>
-      </AfterReveal>
+      {mine ? null : (
+        <Band>
+          {/* It died, or no more is heard of it. Its page says which. */}
+          {chosen ? <View className="pb-10"><Note action="看它的故事" onAction={() => router.push({ pathname: "/pandas/[slug]", params: { slug: chosen.slug } })}>{`${chosen.name}的近况有了变化。`}</Note></View> : null}
+          <Choose pandas={faces} />
+        </Band>
+      )}
+      {mine ? <RightNow roster={others} now={now} day={today} /> : null}
+      <FacesBand key={today} pandas={faces} day={today} />
+      <Meet pandas={met} now={now} />
+      <Birthdays roster={roster} now={now} />
+      <Today roster={roster} beside={beside} now={now} />
     </>
   );
 }
-/** From its feet to the sheet. */
-const GREETING_FLOOR = HERO_FLOOR + 74;
 
 export function HomeScreen() {
   const stored = useMyPanda();
   const now = useNow();
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const mine = roster?.find((panda) => panda.id === stored?.panda?.id);
-  useEffect(() => {
-    if (mine) greeted = mine.id;
-  }, [mine]);
-  const home = mine?.home;
-  const line = home ? (home.timeZone ? `${home.name} ${clockLine(now.getTime(), home.timeZone)}` : home.name) : null;
+  const ready = roster && stored;
+  const stranger = ready && !mine && !stored.panda ? shuffled(roster.filter(({ slug, home }) => home && slug in HEROES), localToday(now))[0] : undefined;
   return (
-    <Page
-      key={mine?.id}
-      tab
-      line={
-        line ? (
-          <Pressable role="link" disabled={!home?.venue} accessibilityLabel={line} onPress={() => home?.venue && router.push({ pathname: "/institutions/[slug]", params: { slug: home.venue } })} className="min-h-11 justify-center self-start active:opacity-60">
-            <Text variant="footnote" numberOfLines={1} className="tabular-nums">{line}</Text>
-          </Pressable>
-        ) : null
-      }
-      signs={SIGNS}
-      cover={mine ? { floor: GREETING_FLOOR, content: <Greeting key={mine.id} mine={mine} now={now} /> } : undefined}
-    >
-      {roster && stored ? (
-        <Home roster={roster} mine={mine} chosen={stored.panda} now={now} />
-      ) : isError ? (
-        <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} />
+    <Page key={mine?.id} tab bands signs={SIGNS} cover={mine ? <Mine mine={mine} now={now} /> : stranger ? <Stranger panda={stranger} now={now} /> : undefined}>
+      {ready ? (
+        <Parts roster={roster} mine={mine} chosen={stored.panda} now={now} />
       ) : (
-        <Text variant="headline" className="pt-6">熊猫正在过来</Text>
+        <Band>{isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">熊猫正在过来</Text>}</Band>
       )}
     </Page>
   );

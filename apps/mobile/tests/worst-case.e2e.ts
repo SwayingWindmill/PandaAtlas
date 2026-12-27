@@ -64,3 +64,29 @@ test("a place with a very long name and 120 pandas stays inside the screen", asy
   await expect(screen.getByText(/^\d+ 只熊猫住在这里$/)).toBeVisible();
   expect(await overflowing(browser)).toEqual([]);
 });
+
+test("the wall of all pandas goes on to its very last one", async ({ app, screen, browser }) => {
+  const COUNT = 400;
+  await browser.route(/\/api\/v2\/pandas(\?|$)/, async (route) => {
+    const upstream = await route.fetch();
+    const list = JSON.parse(await upstream.text()) as components["schemas"]["PublicPandaListDto"];
+    const { slug } = fixture().panda;
+    const one = list.items.find((panda) => panda.canonicalSlug === slug)!;
+    // From the oldest to the youngest, so that the first of them stands at the end of the wall.
+    const items = Array.from({ length: COUNT }, (_, index) => ({
+      ...one,
+      pandaId: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+      canonicalSlug: `many-${index}`,
+      names: [{ value: `第${index + 1}只`, nameKind: "official", isPrimary: true, languageTag: "zh-Hans" }],
+      facts: one.facts.map((fact) => (fact.fieldKey === "birth_date" ? { ...fact, value: `${1990 + Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}-01` } : fact)),
+    }));
+    await route.fulfill({ status: 200, headers: { "content-type": "application/json", "access-control-allow-origin": "*" }, body: JSON.stringify({ ...list, items }) });
+  });
+  await app.open("/pandas");
+  await expect(screen.getByRole("link", new RegExp(`^第${COUNT}只`))).toBeVisible();
+  await browser.mouse.move(195, 400);
+  await browser.mouse.wheel(0, 1_000_000);
+  await expect(screen.getByRole("link", /^第1只/)).toBeVisible();
+  // Only what is near is drawn.
+  await expect(screen.getByRole("link", new RegExp(`^第${COUNT}只`))).toHaveCount(0);
+});

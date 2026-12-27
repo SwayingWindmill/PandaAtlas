@@ -6,7 +6,7 @@ import { test } from "./support/test.ts";
 
 async function chooseHeHua(app: App, screen: Screen): Promise<void> {
   await app.open("/");
-  await screen.getByRole("link", /^和花，/).tap();
+  await screen.getByRole("button", /^和花，/).tap();
   await expect(screen.getByRole("heading", "和花")).toBeVisible();
 }
 
@@ -26,7 +26,7 @@ test("a fan changes over to another panda, from 我的 and from its own page", a
   await chooseHeHua(app, screen);
   await screen.getByRole("tab", "我的").tap();
   await screen.getByRole("link", "我的熊猫，和花").tap();
-  await screen.getByRole("link", /^萌兰，/).tap();
+  await screen.getByRole("button", /^萌兰，/).tap();
   await expect(screen.getByRole("heading", "萌兰")).toBeVisible();
 
   await app.open("/pandas/qing-bao");
@@ -50,12 +50,13 @@ test("a fan finds a panda by name, with or without a picture", async ({ app, scr
 test("the pandas can be seen by home, and by who the fan knows", async ({ app, screen }) => {
   const { zoo } = fixture();
   await app.open("/pandas");
-  await expect(screen.getByRole("link", /^萌兰，/)).toBeVisible();
+  // The youngest of them stands first; those farther down are not drawn yet.
+  await expect(screen.getByRole("link", /^青宝，/)).toBeVisible();
   await screen.getByRole("radio", "按住处").tap();
   await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5))).first()).toBeVisible();
   await screen.getByRole("radio", "认识的").tap();
   await screen.getByRole("button", "去认脸").tap();
-  await expect(screen.getByRole("heading", "这是谁？")).toBeVisible();
+  await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
 });
 
 test("the homes can be narrowed down, and lead to their pages", async ({ app, screen }) => {
@@ -73,10 +74,16 @@ test("the homes can be narrowed down, and lead to their pages", async ({ app, sc
 test("three faces are told apart, and stay known", async ({ app, screen }) => {
   await app.open("/faces");
   for (const next of ["下一只", "下一只", "看看这三只"]) {
-    await expect(screen.getByRole("heading", "这是谁？")).toBeVisible();
+    await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
     // Whoever it is, it is one of these; a wrong one says so and can not be pressed again.
-    for (const name of ["和花", "萌兰", "青宝"]) {
-      if ((await screen.getByText(/^猜对了/).count()) === 0) await screen.getByRole("button", name).tap();
+    for (const name of ["萌兰", "青宝", "和花"]) {
+      if ((await screen.getByText(/^猜对了/).count()) > 0) break;
+      if (name === "和花") {
+        // It has no photo here, and the letter that stands for it elsewhere would give it away.
+        await expect(screen.getByText("照片没读出来")).toBeVisible();
+        await expect(screen.getByText("和", { exact: true })).toHaveCount(0);
+      }
+      await screen.getByRole("button", name).tap();
     }
     await screen.getByRole("button", next).tap();
   }

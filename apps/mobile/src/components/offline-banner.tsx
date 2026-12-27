@@ -10,8 +10,8 @@ export function OfflineBanner() {
   const insets = useSafeAreaInsets();
   if (network.isConnected !== false && network.isInternetReachable !== false) return null;
   return (
-    <View pointerEvents="none" className="absolute inset-x-0 z-10 items-center" style={{ bottom: insets.bottom + 78 }}>
-      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="bg-ink px-3 py-1 text-page">
+    <View pointerEvents="none" className="absolute inset-x-0 z-10 items-center" style={{ bottom: insets.bottom + 98 }}>
+      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="overflow-hidden rounded-pill bg-ink px-4 py-2 text-page">
         没连上网，先看已经读到的。
       </Text>
     </View>

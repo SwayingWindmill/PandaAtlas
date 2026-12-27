@@ -1,5 +1,5 @@
-Glow Sans: Copyright (c) 2020, Celestial Phineas; (c) 2021 Project Welai (https://github.com/welai/glow-sans)
-The files here are subsets of it.
+Chiron GoRound TC: Copyright 2025 The Chiron GoRound TC Project Authors (https://github.com/chiron-fonts/chiron-go-round-tc)
+The files here are subsets of it, with the Chinese stops moved to the foot of the line.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

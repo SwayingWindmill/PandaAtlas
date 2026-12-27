@@ -1,16 +1,18 @@
 import { queryOptions } from "@tanstack/react-query";
 import { daysUntilBirthday, fullDate, localDay, placeTimeZone, yearsOld } from "@zhipanda/my-panda";
 
-import { CHENGDU, type Spot } from "@/design/sun";
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { streamOf } from "@/features/institutions/streams";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
-import { PICTURES } from "@/features/portraits/pictures";
+import { FACES } from "@/features/portraits/faces";
+import { HEROES } from "@/features/portraits/heroes";
 
 import { shortPlace } from "./places";
 
-export interface Home extends Spot {
+export interface Home {
   slug: string;
+  lat: number;
+  lng: number;
   /** The page of the place, by the slug of who runs it. */
   venue: string | null;
   /** Where its pandas can be watched live. */
@@ -27,6 +29,8 @@ export interface Panda {
   name: string;
   birthDate: string | null;
   home: Home | null;
+  /** Its cover photo was found fit to be shown large to whoever comes by: clear, and without a stamp on it. */
+  hasFullBleedCover: boolean;
 }
 
 type Places = Awaited<ReturnType<typeof loadPlaces>>;
@@ -34,7 +38,8 @@ type Venues = ReadonlyMap<string, { slug: string; stream: string | null }>;
 
 const HOME_TIME = "Asia/Shanghai";
 
-export const hasPicture = ({ slug }: { slug: string }) => slug in PICTURES;
+/** Its face shows well enough in its photo to be told from others. */
+export const hasFace = ({ slug }: { slug: string }) => slug in HEROES || FACES[slug]?.clear === true;
 
 function homeOf(panda: PandaListItem, places: Places, venues: Venues): Home | null {
   const place = panda.placeId ? places.get(panda.placeId) : undefined;
@@ -57,7 +62,7 @@ function homeOf(panda: PandaListItem, places: Places, venues: Venues): Home | nu
 export function toRoster(pandas: readonly PandaListItem[], places: Places, venues: Venues = new Map()): Panda[] {
   return pandas
     .filter((panda) => panda.alive)
-    .map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, birthDate: panda.birthDate, home: homeOf(panda, places, venues) }));
+    .map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, birthDate: panda.birthDate, home: homeOf(panda, places, venues), hasFullBleedCover: panda.hasFullBleedCover }));
 }
 
 export function rosterQueryOptions() {
@@ -73,8 +78,6 @@ export function rosterQueryOptions() {
     retry: false,
   });
 }
-
-export const spotOf = (panda: Panda | undefined): Spot => panda?.home ?? CHENGDU;
 
 const todayAt = (panda: Pick<Panda, "home">, now: Date) => localDay(now, panda.home?.timeZone ?? HOME_TIME);
 
@@ -100,21 +103,24 @@ export function byHome(pandas: readonly Panda[]): HomeGroup[] {
     group.pandas.push(panda);
     groups.set(panda.home.slug, group);
   }
-  const drawn = ({ pandas: here }: HomeGroup) => here.filter(hasPicture).length;
-  return [...groups.values()].sort((a, b) => drawn(b) - drawn(a) || b.pandas.length - a.pandas.length || a.home.slug.localeCompare(b.home.slug));
+  const known = ({ pandas: here }: HomeGroup) => here.filter(hasFace).length;
+  return [...groups.values()].sort((a, b) => known(b) - known(a) || b.pandas.length - a.pandas.length || a.home.slug.localeCompare(b.home.slug));
 }
 
 /** The youngest first; those whose year of birth is not known last. */
 export const byAge = (pandas: readonly Panda[]): Panda[] =>
   [...pandas].sort((a, b) => (b.birthDate ?? "").localeCompare(a.birthDate ?? "") || a.slug.localeCompare(b.slug));
 
-/** Whose birthday it is today where they live, and how old they are. */
-export function birthdaysOn(pandas: readonly Panda[], now: Date): { panda: Panda; age: number }[] {
-  return pandas.flatMap((panda) => {
-    const born = fullDate(panda.birthDate);
-    const today = todayAt(panda, now);
-    if (!born || daysUntilBirthday(born, today) !== 0) return [];
-    const age = yearsOld(born, today);
-    return age > 0 ? [{ panda, age }] : [];
-  });
+/** Every panda with a known day of birth, the next birthday first. */
+export function comingBirthdays(pandas: readonly Panda[], now: Date): { panda: Panda; age: number; left: number }[] {
+  return pandas
+    .flatMap((panda) => {
+      const born = fullDate(panda.birthDate);
+      if (!born) return [];
+      const today = todayAt(panda, now);
+      const left = daysUntilBirthday(born, today);
+      const age = yearsOld(born, today + left * 86_400_000);
+      return age > 0 ? [{ panda, age, left }] : [];
+    })
+    .sort((a, b) => a.left - b.left || a.panda.slug.localeCompare(b.panda.slug));
 }

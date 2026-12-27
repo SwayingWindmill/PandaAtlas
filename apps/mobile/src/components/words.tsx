@@ -1,12 +1,12 @@
 import { type Href, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import type { ReactNode } from "react";
-import { Pressable, type Role, View } from "react-native";
+import { Pressable, type Role, View, type ViewStyle } from "react-native";
 
 import { Icon, type IconName } from "@/components/icons";
+import { useGround } from "@/components/page";
 import { Text } from "@/components/ui/text";
-import { LIFT } from "@/design/colors";
-import { useColors } from "@/lib/theme";
+import { LIFT, PINK } from "@/design/colors";
 import { cn } from "@/lib/utils";
 
 interface WordsProps {
@@ -18,7 +18,7 @@ interface WordsProps {
   url?: string;
   /** What stands under the words. */
   detail?: string | null;
-  /** The main thing to do on the page, filled. */
+  /** The main thing to do on the page: the one pink thing on it. */
   main?: boolean;
   /** As wide as the page, where it stands alone. */
   wide?: boolean;
@@ -30,7 +30,6 @@ interface WordsProps {
 
 /** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
 export function Words({ label, icon, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
-  const { page } = useColors();
   const role: Role = href || url ? "link" : chosen === undefined ? "button" : "radio";
   return (
     <Pressable
@@ -40,12 +39,12 @@ export function Words({ label, icon, onPress, href, url, detail, main = false, w
       aria-checked={chosen}
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       hitSlop={4}
-      style={main ? { boxShadow: LIFT.button } : undefined}
-      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-13 rounded-pill bg-ink px-6", wide && "items-center self-stretch", disabled && "opacity-50")}
+      style={main ? { boxShadow: LIFT.button, backgroundImage: PINK.lit } : undefined}
+      className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-15 rounded-pill bg-pink px-7", wide && "items-center self-stretch", disabled && "opacity-50")}
     >
       <View className="flex-row items-center gap-2.5">
-        {icon ? <Icon name={icon} size={24} color={main ? page : undefined} /> : null}
-        <Text variant="headline" className={cn(main && "text-page", chosen === false && "text-soft")}>
+        {icon ? <Icon name={icon} size={24} color={main ? PINK.ink : undefined} /> : null}
+        <Text variant="headline" className={cn(chosen === false && "text-soft")} style={main ? { color: PINK.ink } : undefined}>
           {label}
         </Text>
       </View>
@@ -93,6 +92,16 @@ export function OnOff({ label, said = label, on, onChange }: {
         {on ? "开着" : "关着"}
       </Text>
     </Pressable>
+  );
+}
+
+/** A part of a page that goes from side to side on its own colour. */
+export function Band({ children, className, style }: { children: ReactNode; className?: string; style?: ViewStyle }) {
+  const onLayout = useGround(typeof style?.backgroundColor === "string" ? style.backgroundColor : undefined);
+  return (
+    <View className={cn("py-12", className)} style={style} onLayout={onLayout}>
+      <View className="w-full max-w-120 self-center px-gutter">{children}</View>
+    </View>
   );
 }
 

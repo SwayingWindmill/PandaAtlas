@@ -12,9 +12,8 @@ import { Choices, Note, Words } from "@/components/words";
 import { shortDay } from "@/features/engagement/seen";
 import { type InstitutionDetail, institutionQueryOptions } from "@/features/institutions/institutions";
 import { useToday } from "@/features/my-panda/store";
-import { Shelf } from "@/features/portraits/shelf";
+import { PhotoWall } from "@/features/portraits/photo-wall";
 import { shortPlace } from "@/features/roster/places";
-import { hasPicture } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { type Kept, useVisitKeeper } from "@/features/visits/keep-visit";
 import { shiftVisitDate } from "@/features/visits/visit-diary";
@@ -47,8 +46,6 @@ function Outing({ place }: { place: InstitutionDetail }) {
   const [photosFailed, setPhotosFailed] = useState(false);
 
   const here = place.residents.filter((panda) => panda.placeId === facilityId || place.facilities.length === 1);
-  const pictured = here.filter(hasPicture);
-  const others = here.filter((panda) => !hasPicture(panda));
   const facility = place.facilities.find(({ id }) => id === facilityId)!;
 
   const nameOf = ({ id, name, birthDate }: (typeof here)[number]) =>
@@ -121,23 +118,8 @@ function Outing({ place }: { place: InstitutionDetail }) {
       </View>
 
       <Text className="pt-4 text-soft">点一下见到的熊猫。</Text>
-      <View className="-mx-gutter">
-        <Shelf pandas={pictured.map(({ id, slug, name }) => ({ id, slug, name }))} chosen={met} onPress={({ id }) => meet(id)} />
-      </View>
-      <View className="flex-row flex-wrap gap-x-6">
-        {others.map((panda) => (
-          <Pressable
-            key={panda.id}
-            role="checkbox"
-            aria-checked={met.has(panda.id)}
-            onPress={() => meet(panda.id)}
-            className="min-h-12 justify-center active:opacity-60"
-          >
-            <Text variant="headline" className={met.has(panda.id) ? "underline" : "text-soft"}>
-              {nameOf(panda)}
-            </Text>
-          </Pressable>
-        ))}
+      <View className="pt-3">
+        <PhotoWall across={3} pandas={here.map((panda) => ({ id: panda.id, slug: panda.slug, name: nameOf(panda) }))} chosen={met} onChoose={meet} />
       </View>
 
       <View className="pt-8">

@@ -228,7 +228,7 @@ describe("loadProfile", () => {
   });
 
   it("still opens when lineage, institutions and covers fail", async () => {
-    await saveOfflineCovers(new Map([["p-mom", "https://www.zhipanda.com/media/offline-mom.jpg"]]));
+    await saveOfflineCovers(new Map([["p-mom", { url: "https://www.zhipanda.com/media/offline-mom.jpg", credit: null }]]));
     answer({ "/api/v2/institutions": failed("institutions"), "/api/v2/panda-covers": failed("covers") });
     const profile = await loadProfile("he-hua");
     expect(profile.venues).toEqual({});

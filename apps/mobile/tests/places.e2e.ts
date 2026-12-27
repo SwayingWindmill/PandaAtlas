@@ -34,7 +34,7 @@ test("an outing of yesterday is written down with who was seen, and taken out ag
 
   await screen.getByRole("button", "我去过的地方").tap();
   await expect(screen.getByText("在月亮产房看到吃竹笋", { exact: false, visible: true })).toBeVisible();
-  await expect(screen.getByText(new RegExp(`见到了${panda.name}。$`)).last()).toBeVisible();
+  await expect(screen.getByRole("link", panda.name)).toBeVisible();
   await screen.getByRole("button", /^删掉.*的记录$/).tap();
   await screen.getByRole("button", "真的删掉").tap();
   await expect(screen.getByText("还没有。", { exact: false })).toBeVisible();
