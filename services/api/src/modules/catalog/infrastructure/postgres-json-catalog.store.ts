@@ -2,6 +2,7 @@ import type { DatabaseService } from "../../../platform/database/database.servic
 
 export type JsonCatalogTable =
   | "learning.catalog"
+  | "panda.news_catalog"
   | "place.comparison_catalog"
   | "place.overseas_status_catalog"
   | "place.venue_news_catalog";

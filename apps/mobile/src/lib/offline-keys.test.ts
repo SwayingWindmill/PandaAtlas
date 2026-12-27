@@ -20,6 +20,10 @@ describe("offlineEntry", () => {
       key: "offline:/api/v2/venue-news?institution=chengdu-research-base",
       page: false,
     });
+    expect(offlineEntry("https://api.zhipanda.com/api/v2/panda-news")).toEqual({
+      key: "offline:/api/v2/panda-news",
+      page: false,
+    });
     expect(offlineEntry("https://api.zhipanda.com/api/v2/comparisons")).toEqual({
       key: "offline:/api/v2/comparisons",
       page: false,

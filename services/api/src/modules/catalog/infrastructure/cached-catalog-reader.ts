@@ -1,6 +1,7 @@
 import { publishedComparisons, type PublicComparisons } from "../application/comparison-catalog.js";
 import { publishedCatalog, type PublicLearningCatalog } from "../application/learning-catalog.js";
 import { publishedOverseasStatus, type PublicOverseasStatus } from "../application/overseas-status-catalog.js";
+import { publishedPandaNews, type PublicPandaNews } from "../application/panda-news-catalog.js";
 import { publishedVenueNews, type PublicVenueNews } from "../application/venue-news-catalog.js";
 import type { JsonCatalogRow, JsonCatalogTable } from "./postgres-json-catalog.store.js";
 
@@ -52,6 +53,10 @@ export class CachedCatalogReader {
 
   public venueNews(): Promise<PublicVenueNews> {
     return this.load("place.venue_news_catalog", (row) => publishedVenueNews(row));
+  }
+
+  public pandaNews(): Promise<PublicPandaNews> {
+    return this.load("panda.news_catalog", publishedPandaNews);
   }
 
   public invalidate(): void {

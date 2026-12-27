@@ -92,6 +92,13 @@ export interface PandaNameSources {
   source_id: string;
 }
 
+export interface PandaNewsCatalog {
+  catalog_id: Generated<number>;
+  document: Json;
+  updated_at: Generated<Timestamp>;
+  version: string;
+}
+
 export interface PandaPandas {
   created_at: Generated<Timestamp>;
   panda_id: Generated<string>;
@@ -125,6 +132,7 @@ export interface DB {
   "panda.fact_conclusions": PandaFactConclusions;
   "panda.name_sources": PandaNameSources;
   "panda.names": PandaNames;
+  "panda.news_catalog": PandaNewsCatalog;
   "panda.pandas": PandaPandas;
   "panda.pipeline_identity_export_v1": PandaPipelineIdentityExportV1;
   "panda.slugs": PandaSlugs;

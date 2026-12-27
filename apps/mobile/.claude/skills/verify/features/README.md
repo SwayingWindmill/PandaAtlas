@@ -33,4 +33,4 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 - [A panda's page](./panda.md): story, family, photos, follow, share, correct.
 - [Places and outings](./places.md): a home's page, 我去了这里, 我去过的地方, offline.
 - [Account, notices and consent](./account.md): sign-in, export and deletion, notifications, usage data.
-- [Things to read and hear](./reading.md): 认识大熊猫, 那年今天, 听熊猫叫, a link that leads nowhere.
+- [Things to read and hear](./reading.md): 近况, 认识大熊猫, 那年今天, 听熊猫叫, a link that leads nowhere.

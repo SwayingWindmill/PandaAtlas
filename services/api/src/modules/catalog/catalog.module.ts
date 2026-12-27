@@ -10,6 +10,7 @@ import {
   ComparisonsController,
   LearningController,
   OverseasStatusController,
+  PandaNewsController,
   VenueNewsController,
 } from "./http/catalog.controllers.js";
 import { CachedCatalogReader } from "./infrastructure/cached-catalog-reader.js";
@@ -17,7 +18,7 @@ import { PostgresJsonCatalogStore } from "./infrastructure/postgres-json-catalog
 
 @Module({
   imports: [ConfigModule, DatabaseModule, NewsModule, PublicReadModule],
-  controllers: [LearningController, OverseasStatusController, VenueNewsController, ComparisonsController],
+  controllers: [LearningController, OverseasStatusController, VenueNewsController, PandaNewsController, ComparisonsController],
   providers: [
     {
       provide: PostgresJsonCatalogStore,

@@ -20,7 +20,7 @@ Glossaries and decisions: [`docs/architecture/GLOSSARY.md`](docs/architecture/GL
 
 ## Learning & Curated Catalogs
 
-Owns published 科普 articles, terms, face guides, and reference datasets (`learning`, `comparisons`, `overseas-status`, `venue-news`) under the unified `catalog` module.
+Owns published 科普 articles, terms, face guides, and reference datasets (`learning`, `comparisons`, `overseas-status`, `venue-news`, `panda-news`) under the unified `catalog` module.
 
 ## Ask Panda
 

@@ -2465,6 +2465,31 @@
         ]
       }
     },
+    "/api/v2/panda-news": {
+      "get": {
+        "operationId": "listPandaNews",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PandaNewsDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The stored panda news catalog is invalid."
+          }
+        },
+        "summary": "Published 熊猫近况: what happened to pandas lately, each with its source, the latest first",
+        "tags": [
+          "Panda news"
+        ]
+      }
+    },
     "/api/v2/comparisons": {
       "get": {
         "operationId": "listComparisons",
@@ -7198,6 +7223,148 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VenueNewsItemDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "items"
+        ]
+      },
+      "PandaNewsCountDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What is counted, as in 回国第 13 天."
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the count."
+          },
+          "days": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "How many days it takes at least, where that was announced."
+          }
+        },
+        "required": [
+          "label",
+          "since",
+          "days"
+        ]
+      },
+      "PandaNewsPhotoDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "pandaSlug": {
+            "type": "string",
+            "description": "Who is in it."
+          },
+          "credit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "pandaSlug",
+          "credit"
+        ]
+      },
+      "PandaNewsItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "pandaSlugs": {
+            "minItems": 1,
+            "description": "Who it happened to; the first one stands for all.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "happenedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "title": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string",
+            "description": "What happened, in one or two sentences that stay true once it is over."
+          },
+          "ongoing": {
+            "type": "boolean",
+            "description": "It goes on for a while."
+          },
+          "count": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PandaNewsCountDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PandaNewsPhotoDto"
+            }
+          },
+          "sourceUrl": {
+            "type": "string",
+            "description": "Where it was read (https)."
+          },
+          "sourcePublisher": {
+            "type": "string"
+          },
+          "publishedOn": {
+            "type": "string",
+            "format": "date",
+            "description": "When the source was published."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this entry was last checked against the source."
+          }
+        },
+        "required": [
+          "id",
+          "pandaSlugs",
+          "happenedOn",
+          "title",
+          "line",
+          "ongoing",
+          "count",
+          "photos",
+          "sourceUrl",
+          "sourcePublisher",
+          "publishedOn",
+          "updatedAt"
+        ]
+      },
+      "PandaNewsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PandaNewsItemDto"
             }
           }
         },

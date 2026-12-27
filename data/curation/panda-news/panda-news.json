@@ -1,0 +1,154 @@
+{
+  "version": "2026.12.27.1",
+  "items": [
+    {
+      "id": "2026-12-22-he-hua-he-ye-new-home",
+      "status": "published",
+      "pandaSlugs": [
+        "he-hua-chengdu",
+        "he-ye-chengdu"
+      ],
+      "happenedOn": "2026-12-22",
+      "title": "在新家重新见客",
+      "line": "搬到云日馆以后安顿好了，重新见客。",
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.sina.cn/news/detail/5378666708340892.html",
+      "sourcePublisher": "人民日报",
+      "publishedOn": "2026-12-21",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-12-21-chen-xing-ill",
+      "status": "published",
+      "pandaSlugs": [
+        "chen-xing-malaysia"
+      ],
+      "happenedOn": "2026-12-21",
+      "title": "肠胃不适，接受治疗",
+      "line": "肠胃不舒服，吃得少，还流鼻涕。中国专家到了马来西亚，一起治疗。",
+      "ongoing": true,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://m.gmw.cn/2026-12/21/content_1304597257.htm",
+      "sourcePublisher": "光明网",
+      "publishedOn": "2026-12-21",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-12-18-huanlili-yuandudu-return",
+      "status": "published",
+      "pandaSlugs": [
+        "huanlili",
+        "yuandudu"
+      ],
+      "happenedOn": "2026-12-18",
+      "title": "从法国回到成都",
+      "line": "住进成都熊猫基地隔离检疫，至少 1 个月。",
+      "ongoing": true,
+      "count": {
+        "label": "回国",
+        "since": "2026-12-18",
+        "days": 30
+      },
+      "photos": [],
+      "sourceUrl": "https://www.chinanews.com.cn/sh/2026/12-18/10750982.shtml",
+      "sourcePublisher": "中国新闻网",
+      "publishedOn": "2026-12-18",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-12-15-rui-bao-hui-bao-return",
+      "status": "published",
+      "pandaSlugs": [
+        "rui-bao",
+        "hui-bao"
+      ],
+      "happenedOn": "2026-12-15",
+      "title": "从韩国回到四川",
+      "line": "住进绵阳基地的隔离圈舍，至少 30 天。",
+      "ongoing": true,
+      "count": {
+        "label": "回国",
+        "since": "2026-12-15",
+        "days": 30
+      },
+      "photos": [
+        {
+          "url": "https://www.zhipanda.com/panda-news/2026-12-16-hui-bao.webp",
+          "pandaSlug": "hui-bao",
+          "credit": "中国大熊猫保护研究中心"
+        },
+        {
+          "url": "https://www.zhipanda.com/panda-news/2026-12-16-rui-bao.webp",
+          "pandaSlug": "rui-bao",
+          "credit": "中国大熊猫保护研究中心"
+        }
+      ],
+      "sourceUrl": "https://www.forestry.gov.cn/c/dxm/xxdt/701204.jhtml",
+      "sourcePublisher": "中国大熊猫保护研究中心",
+      "publishedOn": "2026-12-16",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-12-06-meng-lan-first-snow",
+      "status": "published",
+      "pandaSlugs": [
+        "meng-lan",
+        "meng-da-beijing-2013",
+        "ji-nian"
+      ],
+      "happenedOn": "2026-12-06",
+      "title": "在初雪里打滚",
+      "line": "北京下了今冬第一场雪，在雪地里玩耍、打滚。",
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.chinanews.com.cn/sh/shipin/cns-d/2026/12-07/news1077108.shtml",
+      "sourcePublisher": "中国新闻网",
+      "publishedOn": "2026-12-07",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-11-28-ran-ran-to-belgium",
+      "status": "published",
+      "pandaSlugs": [
+        "ran-ran-1062"
+      ],
+      "happenedOn": "2026-11-28",
+      "title": "出发去比利时",
+      "line": "从成都坐飞机去天堂公园，接替已经回国的好好。",
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.forestry.gov.cn/c/dxm/tpbd/699780.jhtml",
+      "sourcePublisher": "中国大熊猫保护研究中心",
+      "publishedOn": "2026-11-28",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-10-30-shubao-debut",
+      "status": "published",
+      "pandaSlugs": [
+        "everland-cub-2026"
+      ],
+      "happenedOn": "2026-10-30",
+      "title": "第一次见客",
+      "line": "跟着妈妈爱宝出来见客，体重已经过了 9 公斤。",
+      "ongoing": false,
+      "count": null,
+      "photos": [
+        {
+          "url": "https://www.zhipanda.com/panda-news/2026-10-30-shubao.webp",
+          "pandaSlug": "everland-cub-2026",
+          "credit": "Samsung C&T / Everland"
+        }
+      ],
+      "sourceUrl": "https://news.samsungcnt.com/en/features/resort/2026-11-everlands-youngest-panda-shubao-makes-her-public-debut-at-panda-world/",
+      "sourcePublisher": "爱宝乐园",
+      "publishedOn": "2026-11-03",
+      "updatedAt": "2026-12-27T21:30:00+08:00"
+    }
+  ]
+}

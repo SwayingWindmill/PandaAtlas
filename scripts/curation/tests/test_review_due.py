@@ -43,6 +43,17 @@ class ReviewDueTests(unittest.TestCase):
         news = {"items": [{"status": "published", "headline": "闭馆", "publishedOn": "2026-09-01"}]}
         self.assertEqual(len(REVIEW.news_items(news, TODAY)), 1)
 
+    def test_asks_how_it_ended_once_the_days_are_over(self) -> None:
+        def due(count: dict | None, happened: str, ongoing: bool = True) -> int:
+            item = {"status": "published", "pandaSlugs": ["a"], "title": "回国", "happenedOn": happened, "ongoing": ongoing, "count": count}
+            return len(REVIEW.panda_news_items({"items": [item]}, TODAY))
+
+        self.assertEqual(due({"label": "回国", "since": "2026-11-16", "days": 10}, "2026-11-16"), 0)
+        self.assertEqual(due({"label": "回国", "since": "2026-11-15", "days": 10}, "2026-11-15"), 1)
+        self.assertEqual(due(None, "2026-10-27"), 0)
+        self.assertEqual(due(None, "2026-10-26"), 1)
+        self.assertEqual(due(None, "2026-01-01", ongoing=False), 0)
+
     def test_reminds_about_next_month_theme_near_month_end(self) -> None:
         self.assertEqual(len(REVIEW.theme_items({"monthThemes": []}, TODAY)), 1)
         published = {"monthThemes": [{"month": "2026-12", "status": "published"}]}

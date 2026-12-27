@@ -128,6 +128,7 @@ function baseRowsFor(statement: CompiledQuery): unknown[] | undefined {
 describe("curation.content", () => {
   it("picks what to write from the manifest path and refuses any other file", () => {
     expect(contentKind("data/curation/venue-news/venue-news.json")).toBe("venue-news");
+    expect(contentKind("data/curation/panda-news/panda-news.json")).toBe("panda-news");
     expect(contentKind("./data/curation/overseas-status/overseas-status.json")).toBe("overseas-status");
     expect(contentKind(String.raw`data\curation\institutions\institutions.json`)).toBe("institutions");
     expect(contentKind(String.raw`data\curation\panda-enrichment\top-pandas.json`)).toBe("panda-enrichment");

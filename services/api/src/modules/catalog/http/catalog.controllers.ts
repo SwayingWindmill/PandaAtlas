@@ -6,11 +6,13 @@ import { NEWS_PORT, type NewsPort } from "../../news/application/news.applicatio
 import { ComparisonCatalogError } from "../application/comparison-catalog.js";
 import { LearningCatalogError } from "../application/learning-catalog.js";
 import { OverseasStatusCatalogError } from "../application/overseas-status-catalog.js";
+import { PandaNewsCatalogError } from "../application/panda-news-catalog.js";
 import { VenueNewsCatalogError } from "../application/venue-news-catalog.js";
 import { CachedCatalogReader } from "../infrastructure/cached-catalog-reader.js";
 import { ComparisonsDto } from "./comparisons.dto.js";
 import { LearningCatalogDto } from "./learning.dto.js";
 import { OverseasStatusDto } from "./overseas-status.dto.js";
+import { PandaNewsDto } from "./panda-news.dto.js";
 import { VenueNewsDto } from "./venue-news.dto.js";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -84,6 +86,31 @@ export class OverseasStatusController {
     } catch (error) {
       if (error instanceof OverseasStatusCatalogError) {
         throw new ProblemException(503, "overseas_status.unavailable", "Overseas status is not available.");
+      }
+      throw error;
+    }
+  }
+}
+
+@ApiTags("Panda news")
+@Controller("panda-news")
+export class PandaNewsController {
+  public constructor(@Inject(CachedCatalogReader) private readonly catalogs: CachedCatalogReader) {}
+
+  @Get()
+  @Public()
+  @ApiOperation({
+    operationId: "listPandaNews",
+    summary: "Published 熊猫近况: what happened to pandas lately, each with its source, the latest first",
+  })
+  @ApiOkResponse({ type: PandaNewsDto })
+  @ApiServiceUnavailableResponse({ description: "The stored panda news catalog is invalid." })
+  public async list() {
+    try {
+      return await this.catalogs.pandaNews();
+    } catch (error) {
+      if (error instanceof PandaNewsCatalogError) {
+        throw new ProblemException(503, "panda_news.unavailable", "Panda news is not available.");
       }
       throw error;
     }

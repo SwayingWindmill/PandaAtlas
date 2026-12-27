@@ -13,6 +13,9 @@ import { Band, Title, Words } from "@/components/words";
 import { ON_PHOTO } from "@/design/colors";
 import { useFollowPanda } from "@/features/engagement/favorites";
 import { chooseMyPanda, useMyPanda, useNow, useToday } from "@/features/my-panda/store";
+import { newsQueryOptions } from "@/features/news/load";
+import { isAbout } from "@/features/news/news";
+import { NewsTold } from "@/features/news/told";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { PandaCover, useHero } from "@/features/portraits/cover";
 import { Photo } from "@/features/portraits/photo";
@@ -72,6 +75,20 @@ function Doing({ profile, living }: { profile: Profile; living: Panda | undefine
   );
 }
 
+/** What happened to it lately. */
+function Lately({ slug }: { slug: string }) {
+  const today = useToday();
+  const { data } = useQuery(newsQueryOptions());
+  const news = data?.filter((one) => isAbout(one, slug)) ?? [];
+  if (news.length === 0) return null;
+  return (
+    <Band className="pb-4">
+      <Title className="pb-4">近况</Title>
+      {news.map((one) => <NewsTold key={one.id} news={one} slug={slug} today={today} />)}
+    </Band>
+  );
+}
+
 /** What happened to it, year by year, with its other photos in between. */
 function Life({ profile }: { profile: Profile }) {
   const { name } = profile;
@@ -112,6 +129,7 @@ function Story({ profile }: { profile: Profile }) {
   const correct: Href = { pathname: "/pandas/[slug]/correct", params: { slug: profile.slug } };
   return (
     <>
+      <Lately slug={profile.slug} />
       {profile.relatives.length > 0 ? (
         <Band>
           <Title className="pb-6">一家人</Title>

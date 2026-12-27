@@ -3,6 +3,7 @@ import {
   ComparisonsController,
   LearningController,
   OverseasStatusController,
+  PandaNewsController,
   VenueNewsController,
 } from "../src/modules/catalog/http/catalog.controllers.js";
 import {
@@ -96,6 +97,33 @@ function overseasRow(version = "v1", onValidate?: () => void): JsonCatalogRow {
   );
 }
 
+function pandaNewsRow(version = "v1", onValidate?: () => void): JsonCatalogRow {
+  return trackedRow(
+    version,
+    {
+      version,
+      items: [
+        {
+          id: "return",
+          status: "published",
+          pandaSlugs: ["p-a"],
+          happenedOn: "2026-10-01",
+          title: "回国",
+          line: "住进隔离圈舍，至少 30 天。",
+          ongoing: true,
+          count: { label: "回国", since: "2026-10-01", days: 30 },
+          photos: [],
+          sourceUrl: "https://example.org/return",
+          sourcePublisher: "基地",
+          publishedOn: "2026-10-02",
+          updatedAt: "2026-10-02T09:00:00+08:00",
+        },
+      ],
+    },
+    onValidate,
+  );
+}
+
 function venueNewsRow(version = "v1", onValidate?: () => void): JsonCatalogRow {
   return trackedRow(
     version,
@@ -160,12 +188,14 @@ describe("CachedCatalogReader", () => {
   it("caches repeated and concurrent loads per table within the TTL and validates once", async () => {
     const dbCalls: Record<JsonCatalogTable, number> = {
       "learning.catalog": 0,
+      "panda.news_catalog": 0,
       "place.comparison_catalog": 0,
       "place.overseas_status_catalog": 0,
       "place.venue_news_catalog": 0,
     };
     const validatorCalls: Record<JsonCatalogTable, number> = {
       "learning.catalog": 0,
+      "panda.news_catalog": 0,
       "place.comparison_catalog": 0,
       "place.overseas_status_catalog": 0,
       "place.venue_news_catalog": 0,
@@ -182,6 +212,7 @@ describe("CachedCatalogReader", () => {
         dbCalls[table] += 1;
         await gate();
         if (table === "learning.catalog") return learningRow("v1", () => (validatorCalls[table] += 1));
+        if (table === "panda.news_catalog") return pandaNewsRow("v1", () => (validatorCalls[table] += 1));
         if (table === "place.comparison_catalog") return comparisonsRow("v1", () => (validatorCalls[table] += 1));
         if (table === "place.overseas_status_catalog") return overseasRow("v1", () => (validatorCalls[table] += 1));
         return venueNewsRow("v1", () => (validatorCalls[table] += 1));
@@ -195,6 +226,7 @@ describe("CachedCatalogReader", () => {
     const comparisonsController = new ComparisonsController(reader);
     const overseasController = new OverseasStatusController(reader);
     const venueNewsController = new VenueNewsController(reader);
+    const pandaNewsController = new PandaNewsController(reader);
 
     const concurrent = Promise.all([
       learningController.getCatalog(),
@@ -205,17 +237,20 @@ describe("CachedCatalogReader", () => {
       overseasController.list(),
       venueNewsController.list(),
       venueNewsController.list(),
+      pandaNewsController.list(),
+      pandaNewsController.list(),
     ]);
 
     // Exactly one in-flight DB query per table
-    expect(releases).toHaveLength(4);
+    expect(releases).toHaveLength(5);
     for (const release of releases) release();
 
-    const [l1, l2, c1, c2, o1, o2, v1, v2] = await concurrent;
+    const [l1, l2, c1, c2, o1, o2, v1, v2, p1, p2] = await concurrent;
     expect(l1).toBe(l2);
     expect(c1).toBe(c2);
     expect(o1).toBe(o2);
     expect(v1).toBe(v2);
+    expect(p1).toBe(p2);
 
     // Subsequent warm hits within TTL
     now += 59_999;
@@ -223,15 +258,18 @@ describe("CachedCatalogReader", () => {
     expect(await comparisonsController.list()).toBe(c1);
     expect(await overseasController.list()).toBe(o1);
     expect(await venueNewsController.list()).toBe(v1);
+    expect(await pandaNewsController.list()).toBe(p1);
 
     expect(dbCalls).toEqual({
       "learning.catalog": 1,
+      "panda.news_catalog": 1,
       "place.comparison_catalog": 1,
       "place.overseas_status_catalog": 1,
       "place.venue_news_catalog": 1,
     });
     expect(validatorCalls).toEqual({
       "learning.catalog": 1,
+      "panda.news_catalog": 1,
       "place.comparison_catalog": 1,
       "place.overseas_status_catalog": 1,
       "place.venue_news_catalog": 1,

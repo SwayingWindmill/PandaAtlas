@@ -7,13 +7,15 @@ import { LoadFailed } from "@/components/load-failed";
 import { IconButton, OnPhoto, Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Band, Note, Words } from "@/components/words";
-import { ON_PHOTO } from "@/design/colors";
+import { ON_PHOTO, PINK } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
 import { facesOf, shuffled } from "@/features/faces/round";
 import { Choose } from "@/features/my-panda/choose";
 import type { MyPanda } from "@/features/my-panda/my-panda";
 import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
+import { newsQueryOptions } from "@/features/news/load";
+import { dayTold, inTwo, isAbout, isRecent, tallyOf } from "@/features/news/news";
 import { Facts } from "@/features/pandas/facts";
 import { PandaCover } from "@/features/portraits/cover";
 import { HEROES } from "@/features/portraits/heroes";
@@ -22,6 +24,7 @@ import { successHaptic } from "@/lib/haptics";
 
 import { Birthdays } from "./birthdays";
 import { Meet } from "./meet";
+import { NewsBand } from "./news-band";
 import { RightNow } from "./right-now";
 import { Today } from "./today-list";
 
@@ -36,9 +39,18 @@ const SIGNS = (
 function Mine({ mine, now }: { mine: Panda; now: Date }) {
   const { slug, name, home } = mine;
   const stream = home?.stream;
+  const today = localToday(now);
+  const { data } = useQuery(newsQueryOptions());
+  const news = data?.find((one) => isAbout(one, slug) && isRecent(one, today));
   return (
-    <PandaCover panda={mine} whole>
-      <Facts panda={mine} now={now} />
+    <PandaCover panda={mine} whole high={news !== undefined}>
+      {news ? (
+        <View className="pb-4" accessible>
+          <Text variant="footnote" className="font-strong tabular-nums" style={{ color: PINK.flat }}>{tallyOf(news, today)?.said ?? dayTold(news.happenedOn, today)}</Text>
+          <Text variant="figure" style={{ color: ON_PHOTO.ink }}>{inTwo(news.line, 15)}</Text>
+        </View>
+      ) : null}
+      <Facts panda={mine} now={now} brief={news !== undefined} />
       <View className="-mr-2 flex-row items-center gap-1 pt-5">
         <View className="flex-1 pr-3"><Words main wide label="它的故事" href={{ pathname: "/pandas/[slug]", params: { slug } }} /></View>
         <OnPhoto value>
@@ -92,6 +104,7 @@ function Parts({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: 
           <Choose pandas={faces} />
         </Band>
       )}
+      <NewsBand mine={mine?.slug} today={today} />
       {mine ? <RightNow roster={others} now={now} day={today} /> : null}
       <FacesBand key={today} pandas={faces} day={today} />
       <Meet pandas={met} now={now} />
