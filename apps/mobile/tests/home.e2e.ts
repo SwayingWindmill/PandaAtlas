@@ -26,8 +26,8 @@ test("a fan changes over to another panda, from 我的 and from its own page", a
   await chooseHeHua(app, screen);
   await screen.getByRole("tab", "我的").tap();
   await screen.getByRole("link", "我的熊猫，和花").tap();
-  await screen.getByRole("button", /^萌兰，/).tap();
-  await expect(screen.getByRole("heading", "萌兰")).toBeVisible();
+  await screen.getByRole("button", /^梦圆，/).tap();
+  await expect(screen.getByRole("heading", "梦圆")).toBeVisible();
 
   await app.open("/pandas/qing-bao");
   await screen.getByRole("button", "选它做我的熊猫").tap();
@@ -76,12 +76,12 @@ test("three faces are told apart, and stay known", async ({ app, screen }) => {
   for (const next of ["下一只", "下一只", "看看这三只"]) {
     await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
     // Whoever it is, it is one of these; a wrong one says so and can not be pressed again.
-    for (const name of ["萌兰", "青宝", "和花"]) {
+    for (const name of ["和花", "青宝", "梦圆"]) {
       if ((await screen.getByText(/^猜对了/).count()) > 0) break;
-      if (name === "和花") {
+      if (name === "梦圆") {
         // It has no photo here, and the letter that stands for it elsewhere would give it away.
         await expect(screen.getByText("照片没读出来")).toBeVisible();
-        await expect(screen.getByText("和", { exact: true })).toHaveCount(0);
+        await expect(screen.getByText("梦", { exact: true })).toHaveCount(0);
       }
       await screen.getByRole("button", name).tap();
     }

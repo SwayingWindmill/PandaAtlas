@@ -24,10 +24,10 @@ import { RecentAuthCutoffStore } from "./recent-auth-cutoff.store.js";
 
 const E2E_TIME_ZONE = "Asia/Shanghai";
 
-/** Real pandas the app has a picture of. Their slugs outlive a run. */
+/** Real pandas whose faces the app can ask for; it brings no photo of 梦圆 along. Their slugs outlive a run. */
 const PICTURED_PANDAS = [
   { slug: "he-hua-chengdu", name: "和花", bornOn: "2020-07-04" },
-  { slug: "meng-lan", name: "萌兰", bornOn: "2015-07-04" },
+  { slug: "meng-yuan", name: "梦圆", bornOn: "2019-08-31" },
   { slug: "qing-bao", name: "青宝", bornOn: "2021-09-12" },
 ] as const;
 

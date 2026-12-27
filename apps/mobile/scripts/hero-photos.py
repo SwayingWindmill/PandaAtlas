@@ -26,24 +26,34 @@ WIDTH, HEIGHT, CROWN, FRONT = 1170, 1740, 690, 960
 # height, width), half the width it gets here, and who took it: with the licence, and that it was changed, where that is
 # asked for.
 PHOTOS = {
+    "bai-yun": ("new/bai-yun.png", 0.44, 0.195, 0.232, 0.378, "mliu92，Wikimedia Commons，CC BY-SA 2.0，背景改过"),
     "bao-bao": ("hio/0.jpg", 0.57, 0.2, 0.3, 0.378, "Amaury Laporte，Wikimedia Commons，CC BY 2.0，背景改过"),
     "bao-li": ("gal3/e187c2602bf588ab2f42d09a4d29079cee943930457fa23e452943a649d9351f.webp", 0.7, 0.125, 0.172, 0.378, "Smithsonian's National Zoo and Conservation Biology Institute"),
     "bei-bei": ("hio/154.jpg", 0.485, 0.17, 0.19, 0.378, "Ron Cogswell，Wikimedia Commons，CC BY 2.0，背景改过"),
     "fu-bao": ("gal3/ccd785573084c6601e409dd7e80198711c5111d7b952afc294c742e5f3f6316b.webp", 0.46, 0.235, 0.11, 0.27, "Xue Chen / Xinhua"),
     "he-feng-shanghai-1028": ("big/he-feng-shanghai-1028.webp", 0.475, 0.11, 0.235, 0.378, "《看熊猫》/ 读者报"),
+    "he-hua-chengdu": ("new/he-hua.png", 0.735, 0.226, 0.19, 0.378, "iPanda via Caixin Global"),
     "huanlili": ("big/huanlili.webp", 0.38, 0.215, 0.24, 0.378, "ZooParc de Beauval"),
+    "hui-bao": ("new/hui-bao.png", 0.345, 0.07, 0.165, 0.36, "Samsung C&T / Everland"),
+    "kai-kai-singapore": ("new/kai-kai-singapore.png", 0.59, 0.08, 0.16, 0.29, "Actuall7，Wikimedia Commons，CC BY 4.0，背景改过"),
     "katyusha": ("pop/katyusha.webp", 0.6, 0.26, 0.17, 0.36, "Xinhua"),
+    "lan-yun-vienna": ("new/lan-yun-vienna.png", 0.5, 0.03, 0.148, 0.28, "CCRCGP via ORF"),
     "le-bao": ("gal3/ae523efb9b776d5382cb809ab80fa04afb29f59398726298d3e1d75c104557a2.webp", 0.46, 0.28, 0.165, 0.28, "Samsung C&T / Everland"),
     "lei-lei": ("big/lei-lei.webp", 0.655, 0.09, 0.18, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
     "lun-lun": ("big/lun-lun.webp", 0.4, 0.04, 0.2, 0.378, "O01326，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
     "mei-lan": ("big/mei-lan.webp", 0.67, 0.09, 0.21, 0.378, "Rob，Wikimedia Commons，CC BY 2.0，背景改过"),
     "mei-xiang": ("hio/143.jpg", 0.645, 0.2, 0.085, 0.27, "angela n.，Wikimedia Commons，CC BY 2.0，背景改过"),
-    "meng-lan": ("pop/meng-lan.webp", 0.485, 0.225, 0.078, 0.23, "Ju Huanzong / Xinhua"),
+    "meng-lan": ("new/meng-lan-b.png", 0.7, 0.215, 0.135, 0.3, "Han Haidan / China News Service"),
     "nian-nian-yangzhou-expo-2018": ("big/nian-nian-yangzhou-expo-2018.webp", 0.555, 0.13, 0.22, 0.378, "仪征市融媒体中心 / 看熊猫杂志"),
     "qi-cheng-fuzhou": ("pop/qi-cheng-fuzhou.webp", 0.545, 0.14, 0.1, 0.26, "Fuzhou Panda World via Fuzhou News"),
     "qing-bao": ("gal3/6f12104ffa2b01ab1977cdba692f91307683fdfd57b0716a21b257e9d0685aa1.webp", 0.485, 0.17, 0.195, 0.378, "CCRCGP via Xinhua"),
+    "qizai-qinling": ("new/qizai-qinling.png", 0.4, 0.13, 0.29, 0.378, "Xinhua"),
+    "rauhin-shirahama": ("new/rauhin-shirahama.png", 0.505, 0.177, 0.1, 0.26, "Adventure World via るるぶ"),
     "ri-ri": ("big/ri-ri.webp", 0.405, 0.15, 0.2, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
+    "rui-bao": ("new/rui-bao.png", 0.592, 0.14, 0.113, 0.378, "Samsung C&T / Everland"),
+    "saihin-shirahama": ("new/saihin-shirahama.png", 0.5, 0.1, 0.145, 0.34, "Adventure World via るるぶ"),
     "shin-shin": ("hio/129.jpg", 0.47, 0.115, 0.25, 0.378, "江戸村のとくぞう，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
+    "tai-shan": ("new/tai-shan.png", 0.61, 0.068, 0.17, 0.33, "Pandora_60，Wikimedia Commons，CC BY-SA 2.0，背景改过"),
     "tian-tian": ("hio/163.jpg", 0.495, 0.225, 0.11, 0.33, "O01326，Wikimedia Commons，CC BY-SA 4.0，背景改过"),
     "wang-wang": ("big/wang-wang.webp", 0.51, 0.08, 0.31, 0.378, "Manyman，Wikimedia Commons，CC BY-SA 3.0，背景改过"),
     "xiang-xiang": ("big/xiang-xiang.webp", 0.51, 0.095, 0.18, 0.378, "Tokyo Zoological Park Society / Ueno Zoo"),
@@ -57,7 +67,10 @@ PHOTOS = {
     "yuan-yuan-1294": ("big/yuan-yuan-1294.webp", 0.555, 0.22, 0.165, 0.378, "华声在线 / 新湖南"),
     "yun-zi": ("hio/42.jpg", 0.545, 0.15, 0.165, 0.378, "Mike Lee，Wikimedia Commons，CC BY 3.0，背景改过"),
     "zhen-zhen": ("big/zhen-zhen.webp", 0.39, 0.14, 0.205, 0.378, "San Diego Zoo Wildlife Alliance"),
+    "zhu-yu-madrid": ("new/zhu-yu.png", 0.53, 0.073, 0.17, 0.378, "CMG"),
 }
+# The middle of the face, down the photo, where the back stands higher than the head: the top is that of the back there.
+LOW_FACES = {"kai-kai-singapore": 0.31, "lan-yun-vienna": 0.42}
 
 APP = Path(__file__).resolve().parent.parent
 OUT = APP / "assets/heroes"
@@ -152,12 +165,12 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
 """
 
 
-def entry(slug, ground, face, big, by):
+def entry(slug, ground, face, down, big, by):
     lines = [
         f'photo: require("../../../assets/heroes/{slug}.webp")',
         f'front: require("../../../assets/heroes/{slug}-front.webp")',
         f'ground: "{ground}"',
-        f"face: [{round(face, 3)}, {round((CROWN + big * WIDTH * 0.92) / HEIGHT, 3)}, {big}]",
+        f"face: [{round(face, 3)}, {round(down / HEIGHT, 3)}, {big}]",
         f"by: {json.dumps(by, ensure_ascii=False)}",
     ]
     return f'  "{slug}": {{\n' + "".join(f"    {line},\n" for line in lines) + "  },\n"
@@ -182,7 +195,9 @@ def main(originals, model, *only):
         front = np.dstack([photo, (mask * 255).astype("u1")])[:FRONT].copy()
         front[front[..., 3] < 3] = 0
         Image.fromarray(front).save(OUT / f"{slug}-front.webp", quality=84, alpha_quality=92, method=4)
-        entries.append(entry(slug, ground_of(photo, mask), face, big, by))
+        height = big * WIDTH / half * image.shape[0] / image.shape[1]
+        down = CROWN + ((LOW_FACES[slug] - crown) * height if slug in LOW_FACES else big * WIDTH * 0.92)
+        entries.append(entry(slug, ground_of(photo, mask), face, down, big, by))
         print(slug, flush=True)
     # With some of them picked out, heroes.ts stays as it is and only their pictures are made again.
     if not only:
