@@ -1,3 +1,5 @@
+import type { Browser } from "@e2e-dev/web";
+import type { components } from "@zhipanda/api-client";
 import { expect } from "e2e";
 
 import { openedTabs, recordOpenedTabs } from "./support/opened-tabs.ts";
@@ -6,6 +8,17 @@ import { test } from "./support/test.ts";
 // The fixture tells of 青宝, three days into thirty of rest, and of 和花 and 梦圆, who played in the snow yesterday.
 const RESTING = /^青宝，第 4 天，住进隔离圈舍/;
 const SNOW = /^和花和梦圆，.*下了第一场雪/;
+
+const PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/** The news with a photo of 青宝. */
+async function servePhoto(browser: Browser, url: string): Promise<void> {
+  await browser.route("**/api/v2/panda-news", async (route) => {
+    const news = JSON.parse(await (await route.fetch()).text()) as components["schemas"]["PandaNewsDto"];
+    const items = news.items.map((item) => (item.pandaSlugs.includes("qing-bao") ? { ...item, photos: [{ url, pandaSlug: "qing-bao", credit: "E2E 摄影" }] } : item));
+    await route.fulfill({ status: 200, headers: { "content-type": "application/json", "access-control-allow-origin": "*" }, body: JSON.stringify({ ...news, items }) });
+  });
+}
 
 test("the home page tells the news of the fan's own panda on its photo, and of others below", async ({ app, screen }) => {
   await app.open("/");
@@ -45,4 +58,17 @@ test("news can be narrowed down to the pandas a fan follows", async ({ app, scre
   await screen.getByRole("radio", "我关注的").tap();
   await expect(screen.getByRole("link", RESTING)).toBeVisible();
   await expect(screen.getByRole("link", SNOW)).toHaveCount(0);
+});
+
+test("news with a photo leads the home page, as a plain line when the photo does not load", async ({ app, screen, browser }) => {
+  await servePhoto(browser, PIXEL);
+  await app.open("/");
+  await expect(screen.getByRole("link", /^青宝，回国第 4 天，住进隔离圈舍/)).toBeVisible();
+  await expect(screen.getByText("照片 E2E 摄影")).toBeVisible();
+
+  await browser.unroute("**/api/v2/panda-news");
+  await servePhoto(browser, "data:image/gif;base64,AAAA");
+  await app.open("/");
+  await expect(screen.getByRole("link", RESTING)).toBeVisible();
+  await expect(screen.getByText("照片 E2E 摄影")).toHaveCount(0);
 });

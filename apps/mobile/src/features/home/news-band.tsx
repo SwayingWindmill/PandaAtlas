@@ -21,7 +21,7 @@ export function NewsBand({ mine, today }: { mine: string | undefined; today: str
   return (
     <Band>
       <Title className="pb-4">熊猫近况</Title>
-      {lead ? <NewsLead news={lead} today={today} /> : null}
+      {lead ? <NewsLead key={lead.id} news={lead} today={today} /> : null}
       {news.filter((one) => one !== lead).slice(0, ROWS).map((one) => <NewsRow key={one.id} news={one} today={today} />)}
       <Pressable role="link" accessibilityLabel="看全部近况" onPress={() => router.push("/news")} className="min-h-12 flex-row items-center gap-1 self-start pt-1 active:opacity-60">
         <Text variant="headline">看全部近况</Text>

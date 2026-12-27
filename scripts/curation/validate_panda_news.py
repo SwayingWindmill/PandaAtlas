@@ -29,7 +29,7 @@ DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LIMITS = {"title": 12, "line": 40}
 LABEL_MAX = 6
 # What a line may not say: it would be wrong once the thing is over, or it speaks of one panda where there may be two.
-STALE = ("正在", "目前", "现在", "今天", "它")
+STALE = ("正在", "目前", "现在", "今天", "暂时", "它")
 
 
 def day(value: object) -> date | None:
