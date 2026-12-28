@@ -5,7 +5,6 @@ import type {
 } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
 import { placeTimeZone } from "@zhipanda/my-panda";
-import type { PandaDetail } from "@/lib/types";
 
 type LocalizedText = { zh?: string; en?: string } | undefined;
 type VisitGuide = NonNullable<V2InstitutionPlace["visitGuide"]>;
@@ -18,8 +17,6 @@ export interface InstitutionPandaItem {
   name: string;
   /** The name in the other language, when it differs. */
   alternateName: string | null;
-  /** For example "雌性　2016 年出生". */
-  detail: string;
   /** When the panda lived here, for example "2000 – 2023" or "2016 年至今". */
   stay: string | null;
   /** Sorts residents and the history list: the first day the panda lived here. */
@@ -91,22 +88,6 @@ function stayLabel(start: string, end: string | null, locale: PublicLocale): str
   return `${from} – ${to}`;
 }
 
-function pandaDetail(panda: PandaDetail, locale: PublicLocale): string {
-  const sex = {
-    zh: { male: "雄性", female: "雌性", unknown: null },
-    en: { male: "Male", female: "Female", unknown: null },
-  }[locale][panda.gender];
-  const born = panda.birth_date
-    ? locale === "zh" ? `${year(panda.birth_date)} 年出生` : `Born ${year(panda.birth_date)}`
-    : null;
-  return [sex, born].filter(Boolean).join(listSeparator(locale));
-}
-
-/** Joins short facts on one line: a full-width space in Chinese, a comma in English; never a middle dot. */
-export function listSeparator(locale: PublicLocale): string {
-  return locale === "zh" ? "　" : ", ";
-}
-
 function facilityItem(place: V2InstitutionPlace, locale: PublicLocale): InstitutionFacilityItem {
   const guide = place.visitGuide;
   const basics = (["address", "openingHours", "admission", "pandaArea"] as const).flatMap((key) => {
@@ -165,7 +146,6 @@ export function buildInstitutionPageViewModel(
       slug: panda.slug,
       name: name.display || panda.slug,
       alternateName: name.alternate,
-      detail: pandaDetail(panda, locale),
       stay: first && last ? stayLabel(first.start_date, current ? null : last.end_date ?? last.start_date, locale) : null,
       since: first?.start_date ?? "9999",
     };

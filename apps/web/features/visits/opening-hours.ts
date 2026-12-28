@@ -12,7 +12,7 @@ export function seasonOn({ seasons }: VisitHours, day: number): VisitSeason | nu
   return seasons.find(({ from, to }) => (from <= to ? from <= on && on <= to : from <= on || on <= to)) ?? null;
 }
 
-function isClosedOn({ closedOn }: VisitHours, day: number): boolean {
+export function isClosedOn({ closedOn }: VisitHours, day: number): boolean {
   const on = isoDay(day);
   return Boolean(closedOn?.some((closed) => closed === on || closed === on.slice(5)));
 }

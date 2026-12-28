@@ -104,6 +104,8 @@ class ValidateContentTests(unittest.TestCase):
             taxis=[{"from": {"zh": "春熙路"}, "yuan": 40, "minutes": [25, 35]}],
         )
         self.assertEqual(BUILDER.validate_content(content), [])
+        self.assert_error(lambda c: guide(c).update(hours=None), "hours: leave it out")
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": [winter], "restWeekday": None}), "restWeekday: leave it out")
         self.assert_error(lambda c: guide(c).update(hours={"seasons": []}), "1 to 6 seasons")
         self.assert_error(lambda c: guide(c).update(hours={"seasons": [{**winter, "to": "2-29"}]}), "MM-DD")
         self.assert_error(lambda c: guide(c).update(hours={"seasons": [{**winter, "lastEntry": "18:00"}]}), "follow one another")

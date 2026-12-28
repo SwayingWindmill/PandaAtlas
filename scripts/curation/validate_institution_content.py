@@ -260,6 +260,17 @@ def validate_guide(guide: object, label: str, errors: list[str]) -> None:
     validate_sourced(guide, label, errors)
 
 
+def nulls(value: object, label: str) -> list[str]:
+    """The API reads null as a value of the wrong type, so what is not known is left out."""
+    if value is None:
+        return [f"{label}: leave it out instead of null"]
+    if isinstance(value, dict):
+        return [error for key, item in value.items() for error in nulls(item, f"{label}.{key}")]
+    if isinstance(value, list):
+        return [error for index, item in enumerate(value) for error in nulls(item, f"{label}[{index}]")]
+    return []
+
+
 def validate_content(content: object) -> list[str]:
     errors: list[str] = []
     institutions = content.get("institutions") if isinstance(content, dict) else None
@@ -316,6 +327,7 @@ def validate_content(content: object) -> list[str]:
                 if not isinstance(lat, (int, float)) or not -90 <= lat <= 90:
                     errors.append(f"{place_label}.latitude: must be between -90 and 90")
             if "visitGuide" in place:
+                errors += nulls(place["visitGuide"], f"{place_label}.visitGuide")
                 validate_guide(place["visitGuide"], f"{place_label}.visitGuide", errors)
     errors += validate_merges(institutions, place_slugs)
     return errors

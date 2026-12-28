@@ -1,9 +1,8 @@
+import { enNames, zhNames } from "@/features/news/news-copy";
 import type { PublicLocale } from "@/lib/locales";
 
 import type { Door } from "./opening-hours";
 
-const zhList = (names: readonly string[]) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join("、")}和${names.at(-1)}`);
-const enList = (names: readonly string[]) => new Intl.ListFormat("en").format(names);
 const zhDay = (day: string) => `${Number(day.slice(0, 4))} 年 ${Number(day.slice(5, 7))} 月 ${Number(day.slice(8, 10))} 日`;
 const enDay = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 const enMonth = (month: number) => new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, month - 1, 1)));
@@ -36,7 +35,7 @@ export const visitCopy = {
   zh: {
     door: doorZh,
     invite: (name: string) => `去${name}看熊猫`,
-    here: (names: readonly string[], count: number) => (count > names.length ? `${names.join("、")}，还有另外 ${count - names.length} 只住在这里。` : `${zhList(names)}住在这里。`),
+    here: (names: readonly string[], count: number) => (count > names.length ? `${names.join("、")}，还有另外 ${count - names.length} 只住在这里。` : `${zhNames(names)}住在这里。`),
     nobody: "现在没有熊猫住在这里。",
     bases: (name: string, count: number) => `${name}有 ${count} 个能看到熊猫的地方，选一个看看怎么去。`,
     inPhoto: (name: string) => `照片里是${name}。`,
@@ -71,7 +70,7 @@ export const visitCopy = {
     unsure: "近况待确认",
     sex: { female: "女孩", male: "男孩", unknown: null },
     born: (day: string) => (day.length === 10 ? `${zhDay(day)}出生` : `${day.slice(0, 4)} 年出生`),
-    twin: (names: readonly string[]) => `和${zhList(names)}是${names.length === 1 ? "双胞胎" : "一胎的"}`,
+    twin: (names: readonly string[]) => `和${zhNames(names)}是${names.length === 1 ? "双胞胎" : "一胎的"}`,
     parents: (mother: string | null, father: string | null) => [mother && `妈妈是${mother}`, father && `爸爸是${father}`].filter(Boolean).join("，"),
     join: (parts: readonly string[]) => parts.join("，"),
     open: "看资料",
@@ -94,16 +93,16 @@ export const visitCopy = {
     count: (count: number) => `${count} 只`,
     away: (count: string, kilometres: number | null) => (kilometres === null ? count : `${count}，离这里 ${kilometres.toLocaleString("zh-CN")} 公里`),
     area: (place: string) => `熊猫在${place}`,
-    about: (names: readonly string[], title: string) => `${zhList(names)}${title}`,
+    about: (names: readonly string[], title: string) => `${zhNames(names)}${title}`,
     on: (day: string) => `${zhDay(day)}。`,
     allNews: "看近况",
-    checked: (day: string) => `参观信息 ${zhDay(day)}核对，出发前再看一眼官网。住在这里的熊猫是最后一次核实的记录，不是实时位置。`,
+    checked: (day: string) => `参观信息 ${zhDay(day)}核对，出发前再看一眼官网。住在这里的熊猫是最后一次核实的记录，不是实时位置。是否在世还待确认的，资料页里有标明。`,
     sources: "出处",
   },
   en: {
     door: doorEn,
     invite: (name: string) => `See the pandas at ${name}`,
-    here: (names: readonly string[], count: number) => (count > names.length ? `${names.join(", ")} and ${count - names.length} more live here.` : `${enList(names)} ${names.length === 1 ? "lives" : "live"} here.`),
+    here: (names: readonly string[], count: number) => (count > names.length ? `${names.join(", ")} and ${count - names.length} more live here.` : `${enNames(names)} ${names.length === 1 ? "lives" : "live"} here.`),
     nobody: "No giant pandas live here right now.",
     bases: (name: string, count: number) => `${name} has ${count} places to see pandas. Pick one to see how to get there.`,
     inPhoto: (name: string) => `The photo shows ${name}. `,
@@ -138,7 +137,7 @@ export const visitCopy = {
     unsure: "Not confirmed lately",
     sex: { female: "Female", male: "Male", unknown: null },
     born: (day: string) => (day.length === 10 ? `born ${enDay(day)}` : `born in ${day.slice(0, 4)}`),
-    twin: (names: readonly string[]) => (names.length === 1 ? `twin of ${names[0]}` : `born with ${enList(names)}`),
+    twin: (names: readonly string[]) => (names.length === 1 ? `twin of ${names[0]}` : `born with ${enNames(names)}`),
     parents: (mother: string | null, father: string | null) => (mother && father ? `cub of ${mother} and ${father}` : mother || father ? `cub of ${mother ?? father}` : ""),
     join: (parts: readonly string[]) => parts.join(", ").replace(/^./u, (letter) => letter.toUpperCase()),
     open: "Profile",
@@ -161,10 +160,10 @@ export const visitCopy = {
     count: (count: number) => `${count} ${count === 1 ? "panda" : "pandas"}`,
     away: (count: string, kilometres: number | null) => (kilometres === null ? count : `${count}, ${kilometres.toLocaleString("en")} km from here`),
     area: (place: string) => `The pandas are at ${place}`,
-    about: (names: readonly string[], title: string) => `${enList(names)}: ${title}`,
+    about: (names: readonly string[], title: string) => `${enNames(names)}: ${title}`,
     on: (day: string) => `${enDay(day)}. `,
     allNews: "More news",
-    checked: (day: string) => `Visitor information checked on ${enDay(day)}. Look at the official site before you leave. Where pandas live is the last verified record, not a live position.`,
+    checked: (day: string) => `Visitor information checked on ${enDay(day)}. Look at the official site before you leave. Where pandas live is the last verified record, not a live position. If it is not confirmed that a panda is still alive, its profile says so.`,
     sources: "Sources",
   },
 } as const;

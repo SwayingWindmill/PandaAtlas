@@ -49,6 +49,7 @@ class ValidatePandaNewsTests(unittest.TestCase):
             {"photos": [{**photo, "url": "https://example.org/a.webp"}]},
             {"publishedOn": "2026-12-32"},
             {"en": {"title": "Back in Sichuan"}},
+            {"en": None},
         ):
             with self.subTest(changes=changes):
                 self.assertEqual(len(self.errors(**changes)), 1)

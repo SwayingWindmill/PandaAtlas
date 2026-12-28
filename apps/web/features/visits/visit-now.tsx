@@ -37,7 +37,7 @@ export function WantButton({ place, locale }: { place: WantedPlace; locale: Publ
   const t = visitCopy[locale];
   const wanted = useWantedPlaces().some((item) => item.slug === place.slug);
   return (
-    <button type="button" className={page.primary} aria-pressed={wanted} onClick={() => toggleWantedPlace(place)}>
+    <button type="button" className={page.primary} onClick={() => toggleWantedPlace(place)}>
       <PandaIcon name={wanted ? "check" : "heart"} />{wanted ? t.wanted : t.want}
     </button>
   );

@@ -91,7 +91,6 @@ export default async function PlacePage({ params, searchParams }: PlacePageProps
           <PlaceCheckinControl
             placeId={entity.stableId}
             slug={entity.canonicalSlug}
-            name={entity.displayName}
             locale={locale}
           />
         )}

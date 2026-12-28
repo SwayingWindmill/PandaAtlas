@@ -34,7 +34,7 @@ test("a place somebody wants to go to is kept on the page of their own things", 
   // The state of the gate is worked out in the browser, so once it shows, the page answers clicks.
   await expect(page.getByText("现在开着，15:00 停止入园")).toBeVisible();
   await want.click();
-  await expect(page.getByRole("button", { name: "已经记下了" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "已经记下了" })).toBeVisible();
   await page.goto("/zh/me");
   await expect(page.getByRole("region", { name: "想去的地方" }).getByRole("link", { name: "华盛顿国家动物园" })).toHaveAttribute("href", "/zh/places/smithsonian-national-zoo");
 });

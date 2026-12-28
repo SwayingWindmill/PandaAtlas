@@ -127,7 +127,7 @@ export function VisitPage({ locale, visit, path }: { locale: PublicLocale; visit
           {admission || pandaArea || known.length ? (
             <ul className={styles.tips}>
               {admission ? <Notes icon="ticket" tips={[{ text: admission }]} /> : null}
-              {pandaArea ? <Notes icon="pin" tips={[{ text: t.area(pandaArea) }]} /> : null}
+              {pandaArea ? <Notes icon="pin" tips={[{ text: residents.length ? t.area(pandaArea) : pandaArea }]} /> : null}
               {KNOWN_TOPICS.map(({ topic, icon }) => <Notes key={topic} icon={icon} tips={tips.filter((tip) => tip.topic === topic)} />)}
             </ul>
           ) : null}
@@ -172,7 +172,7 @@ export function VisitPage({ locale, visit, path }: { locale: PublicLocale; visit
         </section>
       ) : null}
 
-      {view.formerResidents.length ? (
+      {facility && view.formerResidents.length ? (
         <section className={`${section.section} ${section.mist}`} aria-labelledby="visit-former">
           <h2 id="visit-former">{t.former(view.formerResidents.length)}</h2>
           <ul className={styles.former}>

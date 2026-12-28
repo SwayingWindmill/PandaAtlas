@@ -3,7 +3,7 @@
 import section from "@/components/ui/page-section.module.css";
 import type { PublicLocale } from "@/lib/locales";
 
-import { useCheckin } from "./use-checkin";
+import { useCheckin } from "@/features/places/use-checkin";
 import { visitCopy } from "./visit-copy";
 import styles from "./visit-page.module.css";
 
@@ -18,7 +18,7 @@ export function VisitBeen({ placeId, path, name, locale }: { placeId: string; pa
         <h2 id="visit-been">{checked ? t.beenDone(name) : t.been}</h2>
         <p>{failed ? t.beenFailed : checked ? t.beenDoneText(today) : t.beenText}</p>
       </div>
-      <button type="button" disabled={busy} aria-pressed={checked} onClick={toggle}>{checked ? t.beenUndo : t.beenButton}</button>
+      <button type="button" disabled={busy} onClick={toggle}>{checked ? t.beenUndo : t.beenButton}</button>
     </section>
   );
 }

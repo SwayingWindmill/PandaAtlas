@@ -7,7 +7,7 @@ import section from "@/components/ui/page-section.module.css";
 import type { PublicLocale } from "@/lib/locales";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 
-import { clockTime, minutesOf, seasonOn, type VisitHours } from "./opening-hours";
+import { clockTime, isClosedOn, minutesOf, seasonOn, type VisitHours } from "./opening-hours";
 import { visitCopy } from "./visit-copy";
 import styles from "./visit-page.module.css";
 
@@ -16,14 +16,15 @@ export function VisitDay({ hours, timeZone, locale }: { hours: VisitHours; timeZ
   const t = visitCopy[locale];
   const now = useNow();
   const [chosen, setChosen] = useState<string | null>(null);
-  const current = now ? seasonOn(hours, localDay(now, timeZone)) : null;
+  const today = now ? localDay(now, timeZone) : null;
+  const current = today === null ? null : seasonOn(hours, today);
   const season = hours.seasons.find(({ from }) => from === chosen) ?? current ?? hours.seasons[0]!;
   const { open, afternoonFrom, lastEntry, close } = season;
   const last = lastEntry ?? close;
   const [start, end] = [minutesOf(open), minutesOf(close)];
   const at = (time: string) => `${((minutesOf(time) - start) / (end - start)) * 100}%`;
   const time = now ? localTime(now, timeZone) : null;
-  const nowInside = season === current && time !== null && time > open && time < close;
+  const nowInside = today !== null && season === current && !isClosedOn(hours, today) && time !== null && time > open && time < close;
   const parts = afternoonFrom
     ? [{ key: "morning", name: t.morning, from: open, to: afternoonFrom }, { key: "afternoon", name: t.afternoon, from: afternoonFrom, to: last }]
     : [{ key: "morning", name: t.enter, from: open, to: last }];

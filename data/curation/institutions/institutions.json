@@ -429,8 +429,8 @@
               "en": "3001 Connecticut Ave. NW, Washington, DC 20008"
             },
             "openingHours": {
-              "zh": "常规开放 8:00 至 16:00，15:00 停止入园。",
-              "en": "Usually 8 a.m. to 4 p.m., last entry 3 p.m."
+              "zh": "3 月 15 日至 9 月 14 日 8:00 至 18:00，17:00 停止入园；其余时间 8:00 至 16:00，15:00 停止入园。",
+              "en": "8:00 to 18:00 from 15 March to 14 September, last entry 17:00. 8:00 to 16:00 for the rest of the year, last entry 15:00."
             },
             "admission": {
               "zh": "免费。出发前在官网确认是否需要预约入园通行证。",
@@ -465,8 +465,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "除 12 月 25 日外每天开放。3 月 15 日至 9 月 14 日园区 8:00 至 18:00，其余时间 8:00 至 16:00。",
-                  "en": "Open every day except 25 December. The grounds are open 8:00 to 18:00 from 15 March to 14 September, and 8:00 to 16:00 for the rest of the year."
+                  "zh": "除 12 月 25 日外每天开放。",
+                  "en": "Open every day except 25 December."
                 }
               },
               {
@@ -514,8 +514,8 @@
       "profile": {
         "kind": "zoo",
         "summary": {
-          "zh": "位于美国佐治亚州亚特兰大格兰特公园。大熊猫平平和福双已经抵达，新馆 Arthur M. Blank Panda Grove 于 11 月 6 日开放。",
-          "en": "In Grant Park, Atlanta, Georgia. The giant pandas Ping Ping and Fu Shuang have arrived, and their new home, the Arthur M. Blank Panda Grove, opens on November 6."
+          "zh": "位于美国佐治亚州亚特兰大格兰特公园。大熊猫平平和福双住在 Arthur M. Blank Panda Grove，这座新馆于 2026 年 11 月 6 日开放。",
+          "en": "In Grant Park, Atlanta, Georgia. The giant pandas Ping Ping and Fu Shuang live in the Arthur M. Blank Panda Grove, which opened on 6 November 2026."
         },
         "websiteUrl": "https://zooatlanta.org/",
         "liveCamUrl": "https://zooatlanta.org/panda-cam/",
@@ -1368,8 +1368,8 @@
       "profile": {
         "kind": "zoo",
         "summary": {
-          "zh": "位于韩国京畿道龙仁市，园内“熊猫世界（Panda World）”是爱宝、乐宝以及双胞胎睿宝和辉宝的家园。",
-          "en": "Located in Yongin, Gyeonggi-do, South Korea, Everland's Panda World is home to Ai Bao, Le Bao and twin cubs Rui Bao and Hui Bao."
+          "zh": "位于韩国京畿道龙仁市，园内“熊猫世界（Panda World）”是爱宝和乐宝的家。它们的双胞胎睿宝和辉宝已于 2026 年 12 月 15 日回到四川。",
+          "en": "Located in Yongin, Gyeonggi-do, South Korea, Everland's Panda World is home to Ai Bao and Le Bao. Their twins Rui Bao and Hui Bao went back to Sichuan on 15 December 2026."
         },
         "websiteUrl": "https://www.everland.com/",
         "verifiedOn": "2026-11-22",
@@ -2228,18 +2228,18 @@
             },
             "openingHours": {
               "zh": "4 月至 9 月 7:00 至 17:30（窗口售票 8:00 至 17:00）；10 月至次年 3 月 7:00 至 17:00（窗口售票 8:00 至 16:30）。大熊猫馆自 2026 年 2 月 28 日起闭馆整改，出行前请核实最新公告。",
-              "en": "Apr-Sep: 07:00 to 17:30 (ticket window 08:00-17:00); Oct-Mar: 07:00 to 17:00 (ticket window 08:00-16:30). Giant Panda House closed for rectification since Feb 28, 2026; check official notices before visiting."
+              "en": "Apr-Sep: 07:00 to 17:30 (ticket window 08:00-17:00); Oct-Mar: 07:00 to 17:00 (ticket window 08:00-16:30). Giant Panda House closed since Feb 28, 2026 to put problems right; check official notices before visiting."
             },
             "pandaArea": {
               "zh": "大熊猫馆（2026 年 2 月 28 日起闭馆整改）",
-              "en": "Giant Panda House (closed for rectification since Feb 28, 2026)"
+              "en": "Giant Panda House (closed since Feb 28, 2026 to put problems right)"
             },
             "tips": [
               {
                 "topic": "good_to_know",
                 "text": {
                   "zh": "大熊猫“香果”于 2026 年 2 月 10 日去世，“春生”已返回成都大熊猫繁育研究基地；杭州动物园大熊猫馆于 2026 年 2 月 28 日起闭馆整改，当前无常驻展出大熊猫。",
-                  "en": "Xiang Guo died on 10 February 2026 and Chun Sheng is back at the Chengdu Research Base. The panda house has been closed for rebuilding since 28 February 2026, and no giant pandas live here now."
+                  "en": "Xiang Guo died on 10 February 2026 and Chun Sheng is back at the Chengdu Research Base. The panda house has been closed since 28 February 2026 to put problems right, and no giant pandas live here now."
                 }
               },
               {

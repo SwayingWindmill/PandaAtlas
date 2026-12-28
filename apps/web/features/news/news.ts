@@ -66,11 +66,32 @@ const KIND_OF: Readonly<Record<string, NewsKind>> = { return: "home", transfer: 
 export const kindsOf = (events: readonly Pick<LifeEvent, "eventType">[]): NewsKind[] =>
   NEWS_KINDS.filter((kind) => events.some((event) => KIND_OF[event.eventType] === kind));
 
-/** The events that tell the same story as an entry: one of its pandas, at most a few days away. */
-export function eventsBehind(entry: { pandaIds: readonly string[]; on: string }, events: readonly LifeEvent[]): LifeEvent[] {
-  return events.filter((event) => event.occurredOn
-    && Math.abs(daysBetween(entry.on, event.occurredOn)) <= SAME_THING
-    && event.participantIds.some((id) => entry.pandaIds.includes(id)));
+/** Neither goes on, so an entry about something that does is about something else. */
+const ONCE = new Set(["birth", "death"]);
+
+export interface Telling {
+  pandaIds: readonly string[];
+  on: string;
+  ongoing: boolean;
+}
+
+/** The events that tell the same story as an entry about one of its pandas. */
+export function eventsBehind(entry: Telling, events: readonly LifeEvent[]): LifeEvent[] {
+  return events.filter(({ occurredOn, eventType, participantIds }) => occurredOn
+    && Math.abs(daysBetween(entry.on, occurredOn)) <= (MOVES.has(eventType) ? SAME_THING : 0)
+    && !(entry.ongoing && ONCE.has(eventType))
+    && participantIds.some((id) => entry.pandaIds.includes(id)));
+}
+
+/** What no entry tells, with only the pandas that no entry names. */
+export function untoldEvents(entries: readonly Telling[], events: readonly LifeEvent[]): LifeEvent[] {
+  const told = new Map<LifeEvent, Set<string>>();
+  for (const entry of entries) {
+    for (const event of eventsBehind(entry, events)) told.set(event, new Set([...(told.get(event) ?? []), ...entry.pandaIds]));
+  }
+  return events
+    .map((event) => ({ ...event, participantIds: event.participantIds.filter((id) => !told.get(event)?.has(id)) }))
+    .filter((event) => event.participantIds.length > 0);
 }
 
 const TOLD = new Set(["birth", "arrival", "transfer", "return", "public_debut", "naming", "death"]);

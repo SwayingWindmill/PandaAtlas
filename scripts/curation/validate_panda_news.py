@@ -96,7 +96,7 @@ def item_errors(item: object, at: str, published: set[str] | None, photos: Path)
         elif stale := [word for word in STALE if word in item[key]]:
             errors.append(f"{at}.{key} may not say {stale}: see SCHEMA.md")
     english = item.get("en")
-    if english is not None and not (
+    if "en" in item and not (
         isinstance(english, dict)
         and set(english) == set(ENGLISH_LIMITS)
         and all(words(english[key], limit) for key, limit in ENGLISH_LIMITS.items())

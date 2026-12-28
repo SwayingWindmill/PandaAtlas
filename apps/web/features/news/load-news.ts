@@ -10,7 +10,7 @@ import type { PublicLocale } from "@/lib/locales";
 import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
 import { createServerV2Client } from "@/lib/server/v2-api";
 
-import { daysBetween, eventsBehind, groupEvents, kindsOf, typeAmong, type LifeEvent, type News, type NewsEntry } from "./news";
+import { daysBetween, eventsBehind, groupEvents, kindsOf, typeAmong, untoldEvents, type LifeEvent, type News, type NewsEntry } from "./news";
 import { newsCopy } from "./news-copy";
 
 /** How far back the bare facts of life go. */
@@ -57,7 +57,7 @@ export async function loadWrittenNews(locale: PublicLocale): Promise<News[]> {
       inChinese: locale === "en" && !entry.en,
       ongoing: entry.ongoing,
       count: entry.count,
-      kinds: kindsOf(eventsBehind({ pandaIds: about[index]!.map((panda) => panda.id), on: entry.happenedOn }, events)),
+      kinds: kindsOf(eventsBehind({ pandaIds: about[index]!.map((panda) => panda.id), on: entry.happenedOn, ongoing: entry.ongoing }, events)),
       pandas: told,
       photos: entry.photos.map((photo) => {
         const panda = bySlug.get(photo.pandaSlug);
@@ -79,10 +79,11 @@ export async function loadNews(locale: PublicLocale, now: Date): Promise<News[]>
   const t = newsCopy[locale];
   const byId = new Map(pandas.map((panda) => [panda.id, panda]));
   const idOf = new Map(pandas.map((panda) => [panda.slug, panda.id]));
-  const told = new Set(entries.flatMap((entry) =>
-    eventsBehind({ pandaIds: entry.pandaSlugs.flatMap((slug) => idOf.get(slug) ?? []), on: entry.happenedOn }, events)));
+  const untold = untoldEvents(entries.map((entry) => ({
+    pandaIds: entry.pandaSlugs.flatMap((slug) => idOf.get(slug) ?? []), on: entry.happenedOn, ongoing: entry.ongoing,
+  })), events);
   const typeOf = typeAmong(new Set(places.flatMap((place) => (place.country_code === "CN" ? [place.id] : []))));
-  const groups = groupEvents(events.filter((event) => !told.has(event)), from, today, typeOf).map((group) => ({
+  const groups = groupEvents(untold, from, today, typeOf).map((group) => ({
     ...group,
     // A birth names the mother too; it is the news of the cub.
     pandas: group.pandaIds.flatMap((id) => byId.get(id) ?? []).filter((panda) => group.type !== "birth" || panda.birth_date === group.on),
