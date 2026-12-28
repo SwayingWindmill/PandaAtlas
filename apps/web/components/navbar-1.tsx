@@ -58,6 +58,8 @@ export function Navbar1({
   // Flat destinations, no dropdowns. Personal pages live behind "My Pandas".
   const sections: NavSection[] = [
     { label: zh ? "熊猫" : "Pandas", href: `/${locale}/pandas` },
+    { label: zh ? "近况" : "News", href: `/${locale}/news` },
+    { label: zh ? "直播" : "Live", href: `/${locale}/live` },
     {
       label: zh ? "地图" : "Map",
       href: `/${locale}/map`,
@@ -65,7 +67,11 @@ export function Navbar1({
     },
     { label: zh ? "家谱" : "Family tree", href: `/${locale}/families` },
     { label: zh ? "认脸" : "Faces", href: `/${locale}/games/guess`, matches: [`/${locale}/games`] },
-    { label: zh ? "生日" : "Birthdays", href: `/${locale}/birthdays`, matches: [`/${locale}/moments`] },
+  ];
+  // On a wide screen these are in the footer only.
+  const menuSections: NavSection[] = [
+    ...sections,
+    { label: zh ? "生日" : "Birthdays", href: `/${locale}/birthdays` },
     { label: zh ? "科普" : "Learn", href: `/${locale}/learn` },
   ];
 
@@ -177,7 +183,7 @@ export function Navbar1({
               </SheetHeader>
 
               <nav className="px-5 pt-3" aria-label={zh ? "移动导航" : "Mobile navigation"}>
-                {sections.map((section) => (
+                {menuSections.map((section) => (
                   <SheetClose key={section.href} asChild>
                     <Link
                       href={section.href as Route}

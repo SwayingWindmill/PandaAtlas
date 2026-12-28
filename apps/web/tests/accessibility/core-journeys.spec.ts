@@ -51,13 +51,15 @@ const coreJourneys = [
     path: "/en/families?focus=tai-shan",
   },
   {
-    name: "Chinese Panda Moments with derived anniversaries",
-    path: "/zh/moments?year=2026&anniversaries=1&panda=xi-lun",
+    name: "Chinese panda news",
+    path: "/zh/news",
   },
   {
-    name: "English Panda Moments empty state",
-    path: "/en/moments?year=1800&panda=mei-xiang",
+    name: "English panda news",
+    path: "/en/news",
   },
+  { name: "Chinese live cams", path: "/zh/live" },
+  { name: "English live cams", path: "/en/live" },
   {
     name: "Chinese Smithsonian Family Story",
     path: "/zh/families/smithsonian-generations",
@@ -867,8 +869,6 @@ test("inline content links keep a resting underline while navigation and action 
   await expect(page.locator("main").first()).toBeVisible();
 
   const sourceLink = page.locator("main a.pa-inline-link");
-  const institutionBreadcrumb = page.locator("main nav a");
-  const heroAction = page.locator("main header a");
 
   expect(await readDecoration(sourceLink)).toEqual({
     line: "underline",
@@ -876,8 +876,6 @@ test("inline content links keep a resting underline while navigation and action 
     offset: "3px",
     skipInk: "auto",
   });
-  expect((await readDecoration(institutionBreadcrumb)).line).toBe("none");
-  expect((await readDecoration(heroAction)).line).toBe("none");
 });
 
 const STRUCTURAL_AXE_RULES = ["region", "page-has-heading-one", "heading-order", "html-has-lang"];
@@ -982,12 +980,11 @@ test("FooterMinimal uses named nav landmarks without h3 headings and avoids head
   }
 });
 
-test("single-facility institution page renders h1 -> h2 -> h3 without skipping to h4", async ({ page }, testInfo) => {
+test("an institution page renders its headings in order", async ({ page }, testInfo) => {
   testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
   await page.goto("/zh/institutions/smithsonian-national-zoo");
   const guide = page.getByTestId("institution-visit-guide");
-  await expect(guide.locator("h4")).toHaveCount(0);
-  await expect(guide.locator("h3").first()).toBeVisible();
+  await expect(guide.locator("h2")).toBeVisible();
   await scanStructuralAndWcag(page, testInfo, "axe-institution-heading-order");
 });
 

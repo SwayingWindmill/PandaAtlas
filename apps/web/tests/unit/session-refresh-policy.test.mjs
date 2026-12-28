@@ -13,7 +13,7 @@ test("requiresSupabaseSessionRefresh skips anonymous public pages", () => {
     "/zh/institutions/tokyo-ueno-zoo",
     "/en/places/wolong",
     "/zh/families",
-    "/en/moments",
+    "/en/news",
     "/zh/games",
     "/zh/search",
     "/en/terms",

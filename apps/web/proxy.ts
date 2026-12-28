@@ -12,6 +12,8 @@ const UNLOCALIZED_ROUTES = new Map([
   ["/me/passport", "/me"],
   ["/my-pandas", "/me"],
   ["/map", "/map"],
+  ["/news", "/news"],
+  ["/live", "/live"],
   ["/global-distribution", "/map"],
   ["/contribute", "/contribute"],
   ["/me/submissions", "/me/submissions"],
@@ -45,6 +47,10 @@ function redirectToCanonicalRoute(request: NextRequest): NextResponse | null {
   // The games menu was retired; the face game leads on to the daily panda.
   const retiredGames = pathname.match(/^\/(zh|en)\/games$/);
   if (retiredGames) return redirect(`/${retiredGames[1]}/games/guess`);
+
+  // The timeline and calendar of events became the news page.
+  const retiredMoments = pathname.match(/^\/(zh|en)\/moments$/);
+  if (retiredMoments) return redirect(`/${retiredMoments[1]}/news`);
 
   // The panda book and the face game history became part of the "my pandas" page.
   const retiredMine = pathname.match(/^\/(zh|en)\/(?:my-pandas|me\/(?:passport|panda-book|game-history))$/);

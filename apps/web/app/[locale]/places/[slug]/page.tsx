@@ -4,7 +4,10 @@ import { StructuredDataScript } from "@/components/structured-data-script";
 import { PublicEntityPage } from "@/features/places/public-entity-page";
 import { PlaceCheckinControl } from "@/features/places/place-checkin-control";
 import { buildPlacePageViewModel } from "@/features/places/place-page-view-model";
+import { loadVisit } from "@/features/visits/load-visit";
+import { VisitPage } from "@/features/visits/visit-page";
 import {
+  loadV2InstitutionOfPlace,
   loadV2PublicPlace,
   resolveV2InstitutionSlugForPlace,
   resolveV2PublicPlaceReference,
@@ -45,7 +48,7 @@ export default async function PlacePage({ params, searchParams }: PlacePageProps
   if (!locale) notFound();
   const reference = await resolveV2PublicPlaceReference(slug);
   if (!reference) notFound();
-  // Zoos and breeding centers are presented on their institution page; place pages are for wild areas.
+  // A zoo is presented on the page of its institution. Each base of a larger institution has its own page here.
   const institutionSlug = await resolveV2InstitutionSlugForPlace(reference.id);
   if (institutionSlug) {
     permanentRedirect(localizedPublicDestination(locale, `/institutions/${institutionSlug}`, query) as Route);
@@ -55,10 +58,14 @@ export default async function PlacePage({ params, searchParams }: PlacePageProps
       localizedPublicDestination(locale, `/places/${reference.slug}`, query) as Route,
     );
   }
-  const envelope = await loadV2PublicPlace(reference.slug, locale);
+  const [envelope, institution] = await Promise.all([
+    loadV2PublicPlace(reference.slug, locale),
+    loadV2InstitutionOfPlace(reference.id, locale),
+  ]);
   if (!envelope) notFound();
   const entity = buildPlacePageViewModel(envelope, locale);
   const { place } = envelope.data;
+  const visit = institution && await loadVisit(institution.data, reference.slug, locale);
   return (
     <>
       <StructuredDataScript
@@ -73,7 +80,7 @@ export default async function PlacePage({ params, searchParams }: PlacePageProps
           locality: place.locality,
         })}
       />
-      <PublicEntityPage
+      {visit ? <VisitPage locale={locale} visit={visit} path={`/${locale}/places/${entity.canonicalSlug}`} /> : <PublicEntityPage
         locale={locale}
         entity={entity}
         release={envelope.release}
@@ -88,7 +95,7 @@ export default async function PlacePage({ params, searchParams }: PlacePageProps
             locale={locale}
           />
         )}
-      />
+      />}
     </>
   );
 }

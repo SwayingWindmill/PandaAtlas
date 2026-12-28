@@ -25,6 +25,8 @@ export interface PublicPandaNewsItem {
   title: string;
   /** What happened, in one or two sentences that stay true once it is over. */
   line: string;
+  /** The same in English, for the English website. */
+  en?: { title: string; line: string };
   /** It goes on for a while. */
   ongoing: boolean;
   count: PandaNewsCount | null;
@@ -59,6 +61,7 @@ const ITEM_KEYS = [
   "happenedOn",
   "title",
   "line",
+  "en",
   "ongoing",
   "count",
   "photos",
@@ -70,6 +73,8 @@ const ITEM_KEYS = [
 const TITLE_MAX = 12;
 const LINE_MAX = 40;
 const LABEL_MAX = 6;
+const EN_TITLE_MAX = 48;
+const EN_LINE_MAX = 160;
 
 function fail(message: string): never {
   throw new PandaNewsCatalogError(message);
@@ -114,6 +119,12 @@ function countOf(value: unknown, at: string): PandaNewsCount | null {
   return { label: text(count.label, `${at}.label`, LABEL_MAX), since: day(count.since, `${at}.since`), days };
 }
 
+function englishOf(value: unknown, at: string): { en?: { title: string; line: string } } {
+  if (value === undefined) return {};
+  const english = record(value, at, ["title", "line"]);
+  return { en: { title: text(english.title, `${at}.title`, EN_TITLE_MAX), line: text(english.line, `${at}.line`, EN_LINE_MAX) } };
+}
+
 export function validatePandaNewsItem(value: unknown, at: string): PublicPandaNewsItem & { status: "draft" | "published" } {
   const item = record(value, at, ITEM_KEYS);
   if (item.status !== "draft" && item.status !== "published") fail(`${at}.status must be draft or published`);
@@ -131,6 +142,7 @@ export function validatePandaNewsItem(value: unknown, at: string): PublicPandaNe
     happenedOn: day(item.happenedOn, `${at}.happenedOn`),
     title: text(item.title, `${at}.title`, TITLE_MAX),
     line: text(item.line, `${at}.line`, LINE_MAX),
+    ...englishOf(item.en, `${at}.en`),
     ongoing: item.ongoing,
     count: countOf(item.count, `${at}.count`),
     photos: item.photos.map((entry, index) => {

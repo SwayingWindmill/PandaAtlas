@@ -180,6 +180,11 @@ const places = [
         { topic: "best_time", text: { zh: "开园后的第一个小时熊猫最活跃。", en: "Pandas are most active in the first hour after opening." } },
         { topic: "getting_there", text: { zh: "地铁红线 Woodley Park 站步行约 10 分钟。", en: "About a 10-minute walk from Woodley Park on the Red Line." } },
       ],
+      hours: { seasons: [{ from: "01-01", to: "12-31", open: "08:00", lastEntry: "15:00", close: "16:00" }], closedOn: ["12-25"] },
+      routes: [{ to: { zh: "大门", en: "Main gate" }, stops: [
+        { name: { zh: "市区", en: "Downtown" }, by: "metro", onward: { zh: "地铁红线", en: "Metro Red Line" } },
+        { name: { zh: "大门", en: "Main gate" } },
+      ] }],
       verifiedOn: "2026-10-23",
       sourceUrls: ["https://nationalzoo.si.edu/animals/giant-panda"],
     },
@@ -300,6 +305,25 @@ const lifeEvents = [
     sourceIds: ["src_smithsonian_history"],
   },
 ];
+
+const daysAgo = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
+/** One thing that is going on, and one that was written in Chinese only. */
+const pandaNews = {
+  version: "2026.08.12.1",
+  items: [
+    {
+      id: "xi-lun-quarantine", pandaSlugs: ["xi-lun"], happenedOn: daysAgo(3),
+      title: "搬了新家", line: "正在隔离检疫，至少 30 天。", en: { title: "In a new home", line: "In quarantine for at least 30 days." },
+      ongoing: true, count: { label: "隔离", since: daysAgo(3), days: 30 }, photos: [],
+      sourceUrl: "https://zooatlanta.org/", sourcePublisher: "亚特兰大动物园", publishedOn: daysAgo(3), updatedAt: "2026-08-12T00:00:00Z",
+    },
+    {
+      id: "ri-ri-snow", pandaSlugs: ["ri-ri"], happenedOn: daysAgo(40), title: "在雪地里打滚", line: "园里下了第一场雪。",
+      ongoing: false, count: null, photos: [], sourceUrl: "https://www.ueno-panda.jp/", sourcePublisher: "上野动物园", publishedOn: daysAgo(40), updatedAt: "2026-08-12T00:00:00Z",
+    },
+  ],
+};
 
 const lineage = [
   { childId: ids.taiShan, parentId: ids.meiXiang, parentRole: "mother", status: "tentative", sourceIds: ["src_smithsonian_history"] },
@@ -517,6 +541,10 @@ const server = http.createServer((request, response) => {
   }
   if (url.pathname === "/api/v2/life-events") {
     sendJson(response, 200, { release, items: lifeEvents });
+    return;
+  }
+  if (url.pathname === "/api/v2/panda-news") {
+    sendJson(response, 200, pandaNews);
     return;
   }
   if (url.pathname === "/api/v2/lineage") {

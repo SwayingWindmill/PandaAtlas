@@ -1,6 +1,6 @@
 # 熊猫近况 curation
 
-`panda-news.json` is the editable source for 近况 in the app: what happened to a panda lately. CI validates
+`panda-news.json` is the editable source for 近况 in the app and on the website: what happened to a panda lately. CI validates
 it on every pull request; after merge the `curation.content` batch writes it into the database
 ([content entry](../../../docs/runbooks/content-entry.md)).
 
@@ -12,6 +12,7 @@ it on every pull request; after merge the `curation.content` batch writes it int
   "happenedOn": "YYYY-MM-DD",
   "title": "<12 characters or fewer>",
   "line": "<40 characters or fewer>",
+  "en": { "title": "<48 characters or fewer>", "line": "<160 characters or fewer>" },
   "ongoing": true,
   "count": { "label": "回国", "since": "YYYY-MM-DD", "days": 30 },
   "photos": [{ "url": "https://www.zhipanda.com/panda-news/<file>.webp", "pandaSlug": "<who is in it>", "credit": "<who took it>" }],
@@ -27,6 +28,7 @@ Rules:
 - The source is the panda's zoo or base, its verified account, or a news organisation that names the panda. No fan posts and no reposts by strangers.
 - `title` and `line` are our own words and say only what the source says. Nobody corrects them when it is over, so they must stay true: "住进隔离圈舍，至少 30 天", never "正在隔离".
 - `line` stands under the name of the panda. It does not name it again or call it 它: the entry may be about two.
+- `en` says the same for the English website. Without it that page shows the Chinese words.
 - `ongoing` is for what goes on for a while. The app shows it first for `count.days`, or 30 days without them.
 - `count` counts the days, as in 回国第 13 天; `days` is how long it takes at least, where that was announced, else `null`. Without anything to count `count` is `null`.
 - `photos` are of that day and of a panda the entry names, made 1000 to 1400 px wide and put into `apps/web/public/panda-news/`. Without such a photo the list is empty: the app does not show an older one as news.

@@ -1,10 +1,15 @@
-import { ApiExtraModels, ApiProperty, getSchemaPath } from "@nestjs/swagger";
+import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from "@nestjs/swagger";
 
 export class PandaNewsCountDto {
   @ApiProperty({ description: "What is counted, as in 回国第 13 天." }) public label!: string;
   @ApiProperty({ format: "date", description: "The first day of the count." }) public since!: string;
   @ApiProperty({ type: Number, nullable: true, description: "How many days it takes at least, where that was announced." })
   public days!: number | null;
+}
+
+export class PandaNewsEnglishDto {
+  @ApiProperty() public title!: string;
+  @ApiProperty() public line!: string;
 }
 
 export class PandaNewsPhotoDto {
@@ -21,6 +26,7 @@ export class PandaNewsItemDto {
   @ApiProperty({ format: "date" }) public happenedOn!: string;
   @ApiProperty() public title!: string;
   @ApiProperty({ description: "What happened, in one or two sentences that stay true once it is over." }) public line!: string;
+  @ApiPropertyOptional({ type: PandaNewsEnglishDto, description: "The same in English." }) public en?: PandaNewsEnglishDto;
   @ApiProperty({ description: "It goes on for a while." }) public ongoing!: boolean;
   // `type` with `nullable` loses the null in the generated client.
   @ApiProperty({ oneOf: [{ $ref: getSchemaPath(PandaNewsCountDto) }, { type: "null" }] })

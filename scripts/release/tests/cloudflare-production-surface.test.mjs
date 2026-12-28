@@ -38,7 +38,7 @@ test("robots.txt is a static asset that allows search, forbids AI training and h
     assert.ok(disallowed.has(path), path);
   }
   // Filter query variants are crawl traps; the faceted pages themselves stay crawlable.
-  for (const page of ["/zh/moments", "/en/moments", "/zh/pandas", "/en/pandas"]) {
+  for (const page of ["/zh/pandas", "/en/pandas"]) {
     assert.ok(disallowed.has(`${page}?`), `${page}?`);
     assert.ok(!disallowed.has(page), page);
   }

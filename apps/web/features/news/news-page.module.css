@@ -1,0 +1,339 @@
+/* The page of what happened to pandas lately. */
+
+/* The latest, under the first screen */
+
+.latest {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.latest a {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.875rem var(--gutter);
+  color: inherit;
+  text-decoration: none;
+}
+
+.latest li + li a {
+  border-left: 1px solid rgb(255 255 255 / 20%);
+}
+
+.latestFace {
+  width: 5.25rem;
+  flex: none;
+  background: var(--pa-color-canvas);
+}
+
+.latest b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 1.7vw, 1.5625rem);
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.latest small {
+  color: var(--pa-color-on-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.latest a:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--pa-color-highlight);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.25em;
+}
+
+/* Those whose days are counted */
+
+.rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.rings a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ring {
+  position: relative;
+  display: block;
+  width: min(100%, 15.625rem);
+  margin: auto;
+  aspect-ratio: 1;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke: var(--pa-color-line);
+  stroke-width: 5;
+}
+
+.ring circle[data-open] {
+  stroke-dasharray: 1.6 2.4;
+}
+
+.ring circle[data-passed] {
+  stroke: var(--pa-color-highlight);
+  stroke-dasharray: var(--passed) 100;
+  transition: stroke-dasharray 1s var(--pa-ease);
+}
+
+.ringFace {
+  position: absolute;
+  inset: 8.5%;
+  background: var(--pa-color-surface-subtle);
+}
+
+.rings b {
+  display: block;
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.rings a:hover b,
+.birthdays a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.rings small {
+  color: var(--pa-color-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* The months */
+
+.flowTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.filters button {
+  background: var(--pa-color-canvas);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  align-items: start;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  margin-top: clamp(2.75rem, 6vw, 5rem);
+}
+
+.month > div:first-child {
+  position: sticky;
+  top: 6rem;
+}
+
+.month h3 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.month figure {
+  margin-top: 1.375rem;
+}
+
+.month figure img {
+  width: 100%;
+  border-radius: 1.75rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.month figcaption {
+  margin-top: 0.5rem;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.month li {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 1.375rem;
+  padding: 1.25rem 0;
+  border-top: 2px solid var(--pa-color-surface-strong);
+  scroll-margin-top: 6rem;
+}
+
+.month li:first-child {
+  padding-top: 0.25rem;
+  border-top: 0;
+}
+
+.faces {
+  display: flex;
+}
+
+.faces a {
+  width: 4.75rem;
+  flex: none;
+  border-radius: 50%;
+}
+
+.faces a + a {
+  margin-left: -1.5rem;
+}
+
+.faces a:nth-child(3) {
+  display: none;
+}
+
+.face {
+  background: var(--pa-color-canvas);
+  box-shadow: 0 0 0 4px var(--pa-color-surface-subtle);
+}
+
+.month h4 {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.month li p {
+  color: var(--pa-color-ink-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.month li p a {
+  color: var(--pa-color-ink);
+  text-decoration: underline;
+  text-underline-offset: var(--pa-link-underline-offset);
+}
+
+.none {
+  padding: 2rem 0;
+  font-size: 1.125rem;
+}
+
+/* The next birthdays */
+
+.birthdays {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.75rem;
+  text-align: center;
+}
+
+.birthdays a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.birthdayFace {
+  width: 100%;
+  max-width: 10.625rem;
+  margin: auto;
+  background: var(--pa-color-surface-subtle);
+}
+
+.birthdays time {
+  display: block;
+  margin-top: 0.875rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.birthdays b {
+  font-size: 1.0625rem;
+}
+
+.birthdays small {
+  display: block;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.allBirthdays {
+  margin-top: 2.5rem;
+}
+
+@media (width <= 1000px) {
+  .latest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .latest a {
+    padding: 1.25rem var(--gutter);
+  }
+
+  .latest li + li a {
+    border-top: 1px solid rgb(255 255 255 / 20%);
+    border-left: 0;
+  }
+
+  .latestFace {
+    width: 4.25rem;
+  }
+}
+
+@media (width <= 760px) {
+  .rings {
+    grid-template-columns: 1fr 1fr;
+    gap: 2.125rem 1rem;
+  }
+
+  .month {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .month > div:first-child {
+    position: static;
+  }
+
+  .month li {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    gap: 0.875rem;
+  }
+
+  .faces a {
+    width: 3.75rem;
+  }
+
+  .birthdays {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring circle[data-passed] {
+    transition: none;
+  }
+}

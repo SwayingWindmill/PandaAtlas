@@ -35,7 +35,13 @@ describe("publishedPandaNews", () => {
     expect(list.items[1]).toEqual(Object.fromEntries(Object.entries(item()).filter(([key]) => key !== "status")));
   });
 
+  it("keeps the English words of an entry", () => {
+    const en = { title: "Back in Sichuan", line: "In quarantine for at least 30 days." };
+    expect(publishedPandaNews(row([item({ en })])).items[0]!.en).toEqual(en);
+  });
+
   it.each([
+    ["English without a line", { en: { title: "Back in Sichuan" } }],
     ["no panda", { pandaSlugs: [] }],
     ["a day that does not exist", { happenedOn: "2026-13-01" }],
     ["a line over 40 characters", { line: "长".repeat(41) }],

@@ -27,6 +27,7 @@ KEYS = {
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 LIMITS = {"title": 12, "line": 40}
+ENGLISH_LIMITS = {"title": 48, "line": 160}
 LABEL_MAX = 6
 # What a line may not say: it would be wrong once the thing is over, or it speaks of one panda where there may be two.
 STALE = ("正在", "目前", "现在", "今天", "暂时", "它")
@@ -77,8 +78,8 @@ def photo_errors(photo: object, slugs: list, at: str, photos: Path) -> list[str]
 def item_errors(item: object, at: str, published: set[str] | None, photos: Path) -> list[str]:
     if not isinstance(item, dict):
         return [f"{at} must be an object"]
-    if set(item) != KEYS:
-        return [f"{at} keys must be exactly {sorted(KEYS)}"]
+    if set(item) - {"en"} != KEYS:
+        return [f"{at} keys must be exactly {sorted(KEYS)}, and may have en"]
     errors: list[str] = []
     if item["status"] not in {"draft", "published"}:
         errors.append(f"{at}.status must be draft or published")
@@ -94,6 +95,13 @@ def item_errors(item: object, at: str, published: set[str] | None, photos: Path)
             errors.append(f"{at}.{key} must be 1 to {limit} characters")
         elif stale := [word for word in STALE if word in item[key]]:
             errors.append(f"{at}.{key} may not say {stale}: see SCHEMA.md")
+    english = item.get("en")
+    if english is not None and not (
+        isinstance(english, dict)
+        and set(english) == set(ENGLISH_LIMITS)
+        and all(words(english[key], limit) for key, limit in ENGLISH_LIMITS.items())
+    ):
+        errors.append(f"{at}.en must have a title of 1 to 48 and a line of 1 to 160 characters")
     happened, told = day(item["happenedOn"]), day(item["publishedOn"])
     if happened is None or told is None:
         errors.append(f"{at}.happenedOn and publishedOn must be YYYY-MM-DD")

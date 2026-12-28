@@ -155,11 +155,88 @@ def validate_photo_spots(spots: object, label: str, errors: list[str]) -> None:
         validate_window(spot.get("window"), f"{label}[{index}].window", errors)
 
 
+CLOSED_DAY = re.compile(r"^(20\d\d-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+MONTH_DAY = re.compile(r"^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
+SEASON_TIMES = ("open", "afternoonFrom", "lastEntry", "close")
+
+
+def validate_hours(hours: object, label: str, errors: list[str]) -> None:
+    if hours is None:
+        return
+    if not isinstance(hours, dict) or set(hours) - {"seasons", "closedOn", "restWeekday"}:
+        errors.append(f"{label}: unknown fields")
+        return
+    seasons = hours.get("seasons")
+    if not isinstance(seasons, list) or not 1 <= len(seasons) <= 6:
+        errors.append(f"{label}.seasons: needs 1 to 6 seasons")
+        return
+    for index, season in enumerate(seasons):
+        at = f"{label}.seasons[{index}]"
+        if not isinstance(season, dict) or set(season) - {"from", "to", *SEASON_TIMES} or not {"from", "to", "open", "close"} <= set(season):
+            errors.append(f"{at}: needs from, to, open and close, and may have lastEntry and afternoonFrom")
+            continue
+        if not all(isinstance(season[key], str) and MONTH_DAY.match(season[key]) for key in ("from", "to")):
+            errors.append(f"{at}: from and to must be MM-DD")
+        times = [season[key] for key in SEASON_TIMES if key in season]
+        if not all(isinstance(time, str) and HHMM.match(time) for time in times):
+            errors.append(f"{at}: times must be HH:MM")
+        elif any(later <= earlier for earlier, later in zip(times, times[1:])):
+            errors.append(f"{at}: times must follow one another")
+    closed = hours.get("closedOn", [])
+    if not isinstance(closed, list) or not all(isinstance(day, str) and CLOSED_DAY.match(day) for day in closed):
+        errors.append(f"{label}.closedOn: days must be MM-DD or YYYY-MM-DD")
+    rest = hours.get("restWeekday")
+    if rest is not None and (isinstance(rest, bool) or not isinstance(rest, int) or not 1 <= rest <= 7):
+        errors.append(f"{label}.restWeekday: must be 1 (Monday) to 7")
+
+
+def validate_routes(routes: object, label: str, errors: list[str]) -> None:
+    if routes is None:
+        return
+    if not isinstance(routes, list) or len(routes) > 6:
+        errors.append(f"{label}: must be a list of at most 6")
+        return
+    for index, route in enumerate(routes):
+        at = f"{label}[{index}]"
+        stops = route.get("stops") if isinstance(route, dict) else None
+        if not isinstance(stops, list) or len(stops) < 2 or route.get("to") is None or set(route) != {"to", "stops"}:
+            errors.append(f"{at}: needs to and at least two stops")
+            continue
+        validate_text(route["to"], f"{at}.to", errors)
+        for number, stop in enumerate(stops):
+            if not isinstance(stop, dict) or stop.get("name") is None or set(stop) - {"name", "onward", "by"}:
+                errors.append(f"{at}.stops[{number}]: needs a name")
+                continue
+            validate_text(stop["name"], f"{at}.stops[{number}].name", errors)
+            validate_text(stop.get("onward"), f"{at}.stops[{number}].onward", errors)
+            if stop.get("by") not in (None, "metro", "bus", "walk"):
+                errors.append(f"{at}.stops[{number}].by: must be metro, bus or walk")
+
+
+def validate_taxis(taxis: object, label: str, errors: list[str]) -> None:
+    if taxis is None:
+        return
+    if not isinstance(taxis, list):
+        errors.append(f"{label}: must be a list")
+        return
+    for index, taxi in enumerate(taxis):
+        at = f"{label}[{index}]"
+        if not isinstance(taxi, dict) or set(taxi) != {"from", "yuan", "minutes"}:
+            errors.append(f"{at}: needs from, yuan and minutes")
+            continue
+        validate_text(taxi["from"], f"{at}.from", errors)
+        minutes = taxi["minutes"]
+        if not isinstance(taxi["yuan"], (int, float)) or taxi["yuan"] <= 0:
+            errors.append(f"{at}.yuan: must be more than 0")
+        if not isinstance(minutes, list) or len(minutes) != 2 or not all(isinstance(m, int) for m in minutes) or not 0 < minutes[0] <= minutes[1]:
+            errors.append(f"{at}.minutes: must be [least, most]")
+
+
 def validate_guide(guide: object, label: str, errors: list[str]) -> None:
     if not isinstance(guide, dict):
         errors.append(f"{label}: must be an object")
         return
-    unknown = set(guide) - {*GUIDE_TEXT_FIELDS, "tips", "viewing", "photoSpots", "verifiedOn", "sourceUrls"}
+    unknown = set(guide) - {*GUIDE_TEXT_FIELDS, "tips", "viewing", "photoSpots", "hours", "routes", "taxis", "verifiedOn", "sourceUrls"}
     if unknown:
         errors.append(f"{label}: unknown fields {sorted(unknown)}")
     for field in GUIDE_TEXT_FIELDS:
@@ -177,6 +254,9 @@ def validate_guide(guide: object, label: str, errors: list[str]) -> None:
             validate_text(tip.get("text"), f"{label}.tips[{index}].text", errors)
     validate_viewing(guide.get("viewing"), f"{label}.viewing", errors)
     validate_photo_spots(guide.get("photoSpots"), f"{label}.photoSpots", errors)
+    validate_hours(guide.get("hours"), f"{label}.hours", errors)
+    validate_routes(guide.get("routes"), f"{label}.routes", errors)
+    validate_taxis(guide.get("taxis"), f"{label}.taxis", errors)
     validate_sourced(guide, label, errors)
 
 

@@ -66,4 +66,18 @@ describe("visitor content", () => {
     ).toBe("places.visitorViewing");
     expect(codeOf(() => assertFacilityVisitGuide({ ...guide, photoSpots: [{ name: {} }] }))).toBe("places.visitorTextEmpty");
   });
+
+  it("checks hours, routes and taxis", () => {
+    const winter = { from: "11-01", to: "02-29", open: "08:00", afternoonFrom: "12:00", lastEntry: "16:30", close: "17:30" };
+    const routes = [{ to: { zh: "南门" }, stops: [{ name: { zh: "市区" }, by: "metro" as const }, { name: { zh: "南门" } }] }];
+    const taxis = [{ from: { zh: "春熙路" }, yuan: 40, minutes: [25, 35] as [number, number] }];
+    expect(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [winter], closedOn: ["12-25", "2027-11-25"], restWeekday: 1 }, routes, taxis })).not.toThrow();
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [] } }))).toBe("places.visitorHours");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [{ ...winter, from: "11/01" }] } }))).toBe("places.visitorHours");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [{ ...winter, lastEntry: "18:00" }] } }))).toBe("places.visitorTime");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [winter], closedOn: ["Christmas"] } }))).toBe("places.visitorHours");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, hours: { seasons: [winter], restWeekday: 0 } }))).toBe("places.visitorHours");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, routes: [{ to: { zh: "南门" }, stops: [] }] }))).toBe("places.visitorRoutes");
+    expect(codeOf(() => assertFacilityVisitGuide({ ...guide, taxis: [{ ...taxis[0]!, minutes: [35, 25] }] }))).toBe("places.visitorTaxi");
+  });
 });

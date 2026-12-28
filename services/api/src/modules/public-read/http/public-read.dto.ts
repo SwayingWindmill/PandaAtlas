@@ -3,8 +3,10 @@ import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsUUID } from "class-validator";
 import {
   INSTITUTION_KINDS,
+  ROUTE_MODES,
   VISIT_TIP_TOPICS,
   type InstitutionKind,
+  type RouteMode,
   type VisitTipTopic,
 } from "../../places/application/visitor-content.js";
 
@@ -162,6 +164,67 @@ export class PhotoSpotDto {
   public declare window?: TimeWindowDto;
 }
 
+export class VisitSeasonDto {
+  @ApiProperty({ example: "11-01", description: "First day of the season, MM-DD." })
+  public declare from: string;
+
+  @ApiProperty({ example: "02-29", description: "Last day of the season, MM-DD; before `from` when it runs over New Year." })
+  public declare to: string;
+
+  @ApiProperty({ example: "08:00" })
+  public declare open: string;
+
+  @ApiPropertyOptional({ example: "16:30" })
+  public declare lastEntry?: string;
+
+  @ApiProperty({ example: "17:30" })
+  public declare close: string;
+
+  @ApiPropertyOptional({ example: "12:00", description: "Morning tickets are taken before this, afternoon tickets after it." })
+  public declare afternoonFrom?: string;
+}
+
+export class VisitHoursDto {
+  @ApiProperty({ type: () => VisitSeasonDto, isArray: true })
+  public declare seasons: VisitSeasonDto[];
+
+  @ApiPropertyOptional({ type: String, isArray: true, description: "Days nobody is let in: MM-DD every year, or YYYY-MM-DD for a day that moves." })
+  public declare closedOn?: string[];
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 7, description: "The weekday some panda yards rest on; 1 is Monday." })
+  public declare restWeekday?: number;
+}
+
+export class VisitRouteStopDto {
+  @ApiProperty({ type: () => LocalizedTextDto })
+  public declare name: LocalizedTextDto;
+
+  @ApiPropertyOptional({ type: () => LocalizedTextDto })
+  public declare onward?: LocalizedTextDto;
+
+  @ApiPropertyOptional({ enum: ROUTE_MODES })
+  public declare by?: RouteMode;
+}
+
+export class VisitRouteDto {
+  @ApiProperty({ type: () => LocalizedTextDto })
+  public declare to: LocalizedTextDto;
+
+  @ApiProperty({ type: () => VisitRouteStopDto, isArray: true })
+  public declare stops: VisitRouteStopDto[];
+}
+
+export class TaxiEstimateDto {
+  @ApiProperty({ type: () => LocalizedTextDto })
+  public declare from: LocalizedTextDto;
+
+  @ApiProperty()
+  public declare yuan: number;
+
+  @ApiProperty({ type: Number, isArray: true, minItems: 2, maxItems: 2 })
+  public declare minutes: number[];
+}
+
 export class FacilityVisitGuideDto {
   @ApiPropertyOptional({ type: () => LocalizedTextDto })
   public declare address?: LocalizedTextDto;
@@ -183,6 +246,15 @@ export class FacilityVisitGuideDto {
 
   @ApiPropertyOptional({ type: () => PhotoSpotDto, isArray: true })
   public declare photoSpots?: PhotoSpotDto[];
+
+  @ApiPropertyOptional({ type: () => VisitHoursDto })
+  public declare hours?: VisitHoursDto;
+
+  @ApiPropertyOptional({ type: () => VisitRouteDto, isArray: true })
+  public declare routes?: VisitRouteDto[];
+
+  @ApiPropertyOptional({ type: () => TaxiEstimateDto, isArray: true })
+  public declare taxis?: TaxiEstimateDto[];
 
   @ApiProperty({ format: "date", description: "Opening hours and prices change; this is the day they were last checked." })
   public declare verifiedOn: string;

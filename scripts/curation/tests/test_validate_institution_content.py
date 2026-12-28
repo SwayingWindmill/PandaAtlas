@@ -94,6 +94,24 @@ class ValidateContentTests(unittest.TestCase):
         )
         self.assert_error(lambda c: guide(c).update(photoSpots=[{"window": {"start": "09:00", "end": "10:00"}}]), "needs a name")
 
+    def test_checks_hours_routes_and_taxis(self) -> None:
+        guide = lambda c: c["institutions"][0]["places"][0]["visitGuide"]
+        winter = {"from": "11-01", "to": "02-29", "open": "08:00", "afternoonFrom": "12:00", "lastEntry": "16:30", "close": "17:30"}
+        content = copy.deepcopy(VALID)
+        guide(content).update(
+            hours={"seasons": [winter], "closedOn": ["12-25", "2027-11-25"], "restWeekday": 1},
+            routes=[{"to": {"zh": "南门"}, "stops": [{"name": {"zh": "市区"}, "by": "metro"}, {"name": {"zh": "南门"}}]}],
+            taxis=[{"from": {"zh": "春熙路"}, "yuan": 40, "minutes": [25, 35]}],
+        )
+        self.assertEqual(BUILDER.validate_content(content), [])
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": []}), "1 to 6 seasons")
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": [{**winter, "to": "2-29"}]}), "MM-DD")
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": [{**winter, "lastEntry": "18:00"}]}), "follow one another")
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": [winter], "closedOn": ["Christmas"]}), "closedOn")
+        self.assert_error(lambda c: guide(c).update(hours={"seasons": [winter], "restWeekday": 8}), "restWeekday")
+        self.assert_error(lambda c: guide(c).update(routes=[{"to": {"zh": "南门"}, "stops": []}]), "two stops")
+        self.assert_error(lambda c: guide(c).update(taxis=[{"from": {"zh": "春熙路"}, "yuan": 40, "minutes": [35, 25]}]), "least, most")
+
     def test_rejects_half_a_coordinate_and_duplicate_places(self) -> None:
         self.assert_error(lambda c: c["institutions"][0]["places"][0].pop("latitude"), "go together")
         self.assert_error(
