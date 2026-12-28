@@ -116,10 +116,10 @@ def panda_in(session, slug, image):
         reach = half * width
         left, right = max(0, int(across * width - 1.5 * reach)), int(across * width + 1.5 * reach)
         top, foot = max(0, int(crown * height - 0.7 * reach)), int(crown * height + 1.9 * reach)
-        # Lower down, the closer photo cuts through the body.
-        head = slice(top, int(crown * height + 0.6 * reach)), slice(left, right)
-        closer = cut_out(session, image[top:foot, left:right])
-        panda[head] = np.maximum(panda[head], closer[: head[0].stop - top])
+        # Lower down, the closer photo cuts through the body: it counts for less and less there.
+        less = np.interp(np.arange(top, foot), [crown * height + 0.5 * reach, crown * height + reach], [1, 0])[:, None]
+        closer = cut_out(session, image[top:foot, left:right]) * less
+        panda[top:foot, left:right] = np.maximum(panda[top:foot, left:right], closer.astype("f4"))
     for ear in EARS.get(slug, []):
         outline = np.zeros((height, width), "f4")
         cv2.fillPoly(outline, [np.round(np.array(ear) * (width, height)).astype("i4")], 1)
