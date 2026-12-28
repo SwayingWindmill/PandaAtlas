@@ -17,6 +17,13 @@ export const HERO_FRONT = 960;
 
 /** Made by scripts/hero-photos.py. */
 export const HEROES: Readonly<Record<string, HeroPhoto>> = {
+  "an-an-hk-2019": {
+    photo: require("../../../assets/heroes/an-an-hk-2019.webp"),
+    front: require("../../../assets/heroes/an-an-hk-2019-front.webp"),
+    ground: "#423a41",
+    face: [0.5, 0.619, 0.36],
+    by: "Eugene Lee / SCMP",
+  },
   "bai-yun": {
     photo: require("../../../assets/heroes/bai-yun.webp"),
     front: require("../../../assets/heroes/bai-yun-front.webp"),
@@ -38,6 +45,13 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "Smithsonian's National Zoo and Conservation Biology Institute",
   },
+  "bao-yuan-urumqi": {
+    photo: require("../../../assets/heroes/bao-yuan-urumqi.webp"),
+    front: require("../../../assets/heroes/bao-yuan-urumqi-front.webp"),
+    ground: "#413d32",
+    face: [0.5, 0.557, 0.26],
+    by: "China Daily",
+  },
   "bei-bei": {
     photo: require("../../../assets/heroes/bei-bei.webp"),
     front: require("../../../assets/heroes/bei-bei-front.webp"),
@@ -45,12 +59,26 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "Ron Cogswell，Wikimedia Commons，CC BY 2.0，背景改过",
   },
+  "chen-xing-malaysia": {
+    photo: require("../../../assets/heroes/chen-xing-malaysia.webp"),
+    front: require("../../../assets/heroes/chen-xing-malaysia-front.webp"),
+    ground: "#32422f",
+    face: [0.5, 0.619, 0.36],
+    by: "Chong Voon Chung / Xinhua",
+  },
   "fu-bao": {
     photo: require("../../../assets/heroes/fu-bao.webp"),
     front: require("../../../assets/heroes/fu-bao-front.webp"),
     ground: "#3f3e2e",
     face: [0.5, 0.564, 0.27],
     by: "Xue Chen / Xinhua",
+  },
+  "fu-shuang-atlanta": {
+    photo: require("../../../assets/heroes/fu-shuang-atlanta.webp"),
+    front: require("../../../assets/heroes/fu-shuang-atlanta-front.webp"),
+    ground: "#344321",
+    face: [0.5, 0.619, 0.36],
+    by: "AP",
   },
   "he-feng-shanghai-1028": {
     photo: require("../../../assets/heroes/he-feng-shanghai-1028.webp"),
@@ -65,6 +93,13 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     ground: "#463b31",
     face: [0.5, 0.63, 0.378],
     by: "iPanda via Caixin Global",
+  },
+  "hua-meng-meng-wuhan-2019": {
+    photo: require("../../../assets/heroes/hua-meng-meng-wuhan-2019.webp"),
+    front: require("../../../assets/heroes/hua-meng-meng-wuhan-2019-front.webp"),
+    ground: "#2f4045",
+    face: [0.5, 0.607, 0.34],
+    by: "Du Zixuan / Xinhua",
   },
   "huanlili": {
     photo: require("../../../assets/heroes/huanlili.webp"),
@@ -283,6 +318,13 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     face: [0.5, 0.63, 0.378],
     by: "Edinburgh Zoo / RZSS",
   },
+  "you-you-madrid": {
+    photo: require("../../../assets/heroes/you-you-madrid.webp"),
+    front: require("../../../assets/heroes/you-you-madrid-front.webp"),
+    ground: "#314232",
+    face: [0.5, 0.619, 0.36],
+    by: "Guangzhou Zoo via Newsgd",
+  },
   "yuan-yuan-1294": {
     photo: require("../../../assets/heroes/yuan-yuan-1294.webp"),
     front: require("../../../assets/heroes/yuan-yuan-1294-front.webp"),
@@ -303,6 +345,13 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     ground: "#344322",
     face: [0.5, 0.63, 0.378],
     by: "San Diego Zoo Wildlife Alliance",
+  },
+  "zhi-shi": {
+    photo: require("../../../assets/heroes/zhi-shi.webp"),
+    front: require("../../../assets/heroes/zhi-shi-front.webp"),
+    ground: "#3c3e35",
+    face: [0.5, 0.564, 0.27],
+    by: "赵宇航 / 中新社",
   },
   "zhu-yu-madrid": {
     photo: require("../../../assets/heroes/zhu-yu-madrid.webp"),
