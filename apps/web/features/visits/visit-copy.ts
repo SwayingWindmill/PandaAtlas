@@ -70,7 +70,7 @@ export const visitCopy = {
     unsure: "近况待确认",
     sex: { female: "女孩", male: "男孩", unknown: null },
     born: (day: string) => (day.length === 10 ? `${zhDay(day)}出生` : `${day.slice(0, 4)} 年出生`),
-    twin: (names: readonly string[]) => `和${zhNames(names)}是${names.length === 1 ? "双胞胎" : "一胎的"}`,
+    twin: (names: readonly string[]) => `${names[0]?.startsWith("和") ? "与" : "和"}${zhNames(names)}是${names.length === 1 ? "双胞胎" : "一胎的"}`,
     parents: (mother: string | null, father: string | null) => [mother && `妈妈是${mother}`, father && `爸爸是${father}`].filter(Boolean).join("，"),
     join: (parts: readonly string[]) => parts.join("，"),
     open: "看资料",
