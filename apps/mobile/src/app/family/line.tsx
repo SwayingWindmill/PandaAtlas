@@ -6,8 +6,8 @@ import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Chain, Ends } from "@/features/family/chain";
 import { toldLine } from "@/features/family/finder";
-import { familyQueryOptions, yearOf } from "@/features/family/tree";
-import { inWords, kinWord } from "@/features/family/words";
+import { familyQueryOptions } from "@/features/family/tree";
+import { inWords, kinWord, yearOf } from "@/features/family/words";
 
 /** Generation after generation, from one panda down to the youngest. */
 export default function LineScreen() {

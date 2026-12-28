@@ -1,6 +1,8 @@
 import { type Family, KIN_WORDS, type KinWord, type Step, wellKnownHalf } from "@zhipanda/my-panda/family";
 
-import { type PandaTree, yearOf } from "./tree";
+import type { PandaTree, Relative } from "./tree";
+
+export const yearOf = ({ born }: Relative) => born?.slice(0, 4) ?? null;
 
 export const kinWord = (word: KinWord): string => KIN_WORDS.zh[word];
 

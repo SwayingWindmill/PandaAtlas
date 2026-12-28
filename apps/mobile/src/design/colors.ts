@@ -50,6 +50,10 @@ export const MAP = {
   foot: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.73) 45%, rgba(0,0,0,0.93) 100%)",
   card: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 100%)",
   track: "rgba(255,255,255,0.4)",
+  /** Behind a white line. */
+  behind: "rgba(0,0,0,0.5)",
+  lift: "0px 5px 14px rgba(0,0,0,0.6)",
+  halo: "rgba(255,156,148,0.34)",
 } as const;
 
 /** The bar that floats over a page. */

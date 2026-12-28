@@ -37,8 +37,13 @@ export function placeTimeZone(countryCode: string | null | undefined, longitude:
   return longitude < -87 ? "America/Chicago" : "America/New_York";
 }
 
-function localParts(now: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", {
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/** Making one takes a phone longer than reading it, and the map reads forty at once. */
+function clockOf(timeZone: string): Intl.DateTimeFormat {
+  const known = clocks.get(timeZone);
+  if (known) return known;
+  const clock = new Intl.DateTimeFormat("en-GB", {
     timeZone,
     year: "numeric",
     month: "2-digit",
@@ -46,7 +51,13 @@ function localParts(now: Date, timeZone: string) {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(now);
+  });
+  clocks.set(timeZone, clock);
+  return clock;
+}
+
+function localParts(now: Date, timeZone: string) {
+  const parts = clockOf(timeZone).formatToParts(now);
   const read = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "00";
   return { year: Number(read("year")), month: Number(read("month")), day: Number(read("day")), hour: read("hour"), minute: read("minute") };
 }

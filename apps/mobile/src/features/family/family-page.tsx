@@ -18,8 +18,8 @@ import { useBackToClose } from "@/lib/use-back-to-close";
 import { Drawing, FaceRow } from "./drawing";
 import { Finder } from "./finder";
 import { layoutFamily, twinsOf } from "./layout";
-import { type PandaTree, familyQueryOptions, yearOf } from "./tree";
-import { familySentence, kinWord } from "./words";
+import { type PandaTree, familyQueryOptions } from "./tree";
+import { familySentence, kinWord, yearOf } from "./words";
 
 /** The two that are shown first, for a fan without a panda of their own. */
 export const FAMOUS = ["he-hua-chengdu", "fu-bao"] as const;

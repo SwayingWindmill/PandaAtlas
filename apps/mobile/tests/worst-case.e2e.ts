@@ -57,6 +57,20 @@ test("a panda with a very long name, no birth date and 30 cubs stays inside the 
   expect(await overflowing(browser)).toEqual([]);
 });
 
+test("a family with 30 cubs and the map stay inside the screen", async ({ app, screen, browser }) => {
+  const { panda } = fixture();
+  await serveWorstCase(browser);
+  await app.open(`/family/${panda.slug}`);
+  await expect(screen.getByRole("heading", `${LONG_ZH}一家`)).toBeVisible();
+  expect(await overflowing(browser)).toEqual([]);
+  await app.open("/places");
+  await expect(screen.getByRole("heading", "熊猫在哪里")).toBeVisible();
+  expect(await overflowing(browser)).toEqual([]);
+  await screen.getByRole("button", "排成一列").tap();
+  await expect(screen.getByRole("heading", /个地方$/)).toBeVisible();
+  expect(await overflowing(browser)).toEqual([]);
+});
+
 test("a place with a very long name and 120 pandas stays inside the screen", async ({ app, screen, browser }) => {
   const { zoo } = fixture();
   await serveWorstCase(browser);

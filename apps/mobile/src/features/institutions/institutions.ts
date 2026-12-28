@@ -4,6 +4,7 @@ import { placeTimeZone } from "@zhipanda/my-panda";
 
 import { comparePandas } from "@/features/pandas/order";
 import { type PandaListItem, toPandaListItem } from "@/features/pandas/pandas";
+import { COUNTRY } from "@/features/roster/places";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query-client";
 
@@ -27,8 +28,6 @@ const KIND: Record<NonNullable<Institution["profile"]>["kind"], string> = {
   wildlife_park: "野生动物园",
 };
 
-const COUNTRY: Record<string, string> = { CN: "中国", US: "美国", JP: "日本", KR: "韩国", GB: "英国", DE: "德国", FR: "法国" };
-
 const TIP: Record<Tip["topic"], string> = {
   best_time: "什么时候去",
   finding_pandas: "怎么找到熊猫",
@@ -38,6 +37,7 @@ const TIP: Record<Tip["topic"], string> = {
 
 export interface Facility {
   id: string;
+  slug: string;
   name: string;
   /** Opening hours, tickets, panda area and address, in the order a visitor checks them. */
   guide: { label: string; value: string }[];
@@ -109,6 +109,7 @@ function facilityOf(place: Place): Facility {
   ];
   return {
     id: place.placeId,
+    slug: place.slug,
     name: place.nameZh ?? place.nameEn ?? place.slug,
     guide: rows.flatMap(([label, text]) => (text?.zh ? [{ label, value: text.zh }] : [])),
     tips: (guide?.tips ?? []).flatMap((tip) => (tip.text.zh ? [{ label: TIP[tip.topic], text: tip.text.zh }] : [])),

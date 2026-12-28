@@ -7,7 +7,7 @@ vi.mock("@/features/portraits/heroes", () => ({ HEROES: {} }));
 vi.mock("@/lib/api", () => ({ api: {} }));
 vi.mock("@/lib/query-client", () => ({ queryClient: {} }));
 
-const home = (slug: string, timeZone: string | null = null): Home => ({ slug, name: slug, lat: 30, lng: 104, timeZone, venue: null, stream: null, abroad: false });
+const home = (slug: string, timeZone: string | null = null): Home => ({ slug, name: slug, mark: slug, lat: 30, lng: 104, timeZone, venue: null, stream: null, abroad: false });
 const panda = (id: string, at: Home | null, birthDate: string | null = null, slug = id): Panda => ({ id, slug, name: id, birthDate, home: at, hasFullBleedCover: false });
 const CHENGDU = home("chengdu", "Asia/Shanghai");
 const TOKYO = home("tokyo", "Asia/Tokyo");

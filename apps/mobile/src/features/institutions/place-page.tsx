@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { placeWords } from "@zhipanda/my-panda/places";
+import * as WebBrowser from "expo-web-browser";
 import { View } from "react-native";
 
 import { Line } from "@/components/line";
 import { LoadFailed } from "@/components/load-failed";
-import { Page } from "@/components/page";
+import { IconButton, Page } from "@/components/page";
 import { Sources } from "@/components/sources";
 import { Text } from "@/components/ui/text";
 import { Part, Title, Words } from "@/components/words";
@@ -11,7 +13,6 @@ import { ON_PHOTO } from "@/design/colors";
 import { useFollowVenue } from "@/features/engagement/followed-venues";
 import { shortDay } from "@/features/engagement/seen";
 import { useNow } from "@/features/my-panda/store";
-import { type Action, Actions } from "@/features/pandas/actions";
 import { aboutOf } from "@/features/pandas/pandas";
 import { PhotoCover } from "@/features/portraits/cover";
 import { PhotoWall } from "@/features/portraits/photo-wall";
@@ -38,55 +39,70 @@ function Guide({ facility, named }: { facility: Facility; named: boolean }) {
           </View>
         ))}
         {tips.map((tip) => <Text key={tip.text} selectable>{tip.text}</Text>)}
-        {coordinates ? <Words main wide icon="pin" label="在地图上看" onPress={() => showOnMap(name, { lat: coordinates.latitude, lng: coordinates.longitude })} /> : null}
+        {coordinates && named ? <Words icon="pin" label="在地图上看" onPress={() => showOnMap(name, { lat: coordinates.latitude, lng: coordinates.longitude })} /> : null}
       </View>
     </Part>
   );
 }
 
-/** The other site a panda lives at, where the place runs several and one of them goes by its own name. */
-function elsewhereOf(place: InstitutionDetail, panda: { place?: string | null }): string | null {
-  const [name, home] = [shortPlace(place.name), panda.place ? shortPlace(panda.place) : null];
-  const sites = place.facilities.map((facility) => shortPlace(facility.name));
-  return home && home !== name && sites.includes(name) && sites.includes(home) ? home : null;
+/** One gate a visitor goes through. Who runs several has a page for each of them. */
+interface Site {
+  name: string;
+  /** None on the page of somebody with several gates and none under their own name. */
+  facility: Facility | null;
+  timeZone: string | null;
+  /** Where some of its pandas live, if that is another site with a name of its own. */
+  elsewhereOf: (panda: { placeId: string | null }) => Facility | null;
 }
 
-const isHere = (place: InstitutionDetail, panda: InstitutionDetail["residents"][number]) => panda.alive && !elsewhereOf(place, panda);
+function siteOf(place: InstitutionDetail, asked: string | undefined): Site {
+  const nameOf = (facility: Facility) => placeWords(facility.slug, facility.name, "zh").name;
+  const chosen = place.facilities.find(({ slug }) => slug === asked);
+  const own = place.facilities.find((facility) => nameOf(facility) === shortPlace(place.name));
+  const located = place.facilities.filter(({ coordinates }) => coordinates);
+  const facility = chosen ?? own ?? (located.length === 1 ? located[0]! : null);
+  return {
+    name: chosen ? nameOf(chosen) : shortPlace(place.name),
+    facility,
+    timeZone: (facility ?? located[0])?.timeZone ?? null,
+    elsewhereOf: ({ placeId }) => (facility && place.facilities.find(({ id }) => id === placeId && id !== facility.id)) || null,
+  };
+}
 
 /** The place under its own name, on the photo of one who lives there. */
-function Cover({ place, face, now }: { place: InstitutionDetail; face: Shown; now: Date }) {
-  const located = place.facilities.find(({ coordinates }) => coordinates);
+function Cover({ site: { name, timeZone }, face, now }: { site: Site; face: Shown; now: Date }) {
   const white = { color: ON_PHOTO.ink };
   return (
     <PhotoCover panda={face}>
-      <Text variant="display" accessibilityRole="header" style={white}>{shortPlace(place.name)}</Text>
-      {located?.timeZone ? <Text className="tabular-nums" style={white}>{clockLine(now.getTime(), located.timeZone)}</Text> : null}
+      <Text variant="display" accessibilityRole="header" style={white}>{name}</Text>
+      {timeZone ? <Text className="tabular-nums" style={white}>{clockLine(now.getTime(), timeZone)}</Text> : null}
     </PhotoCover>
   );
 }
 
-function Place({ place }: { place: InstitutionDetail }) {
+function Place({ place, site, alone }: { place: InstitutionDetail; site: Site; alone: boolean }) {
   const now = useNow();
   const { slug } = place;
   const { data: news } = useQuery(venueNewsQueryOptions(slug));
   const { following, toggle } = useFollowVenue(slug);
-  const name = shortPlace(place.name);
+  const { name, facility, elsewhereOf } = site;
   // The place itself first, then the others it runs.
   const guides = place.facilities
-    .filter(({ guide, tips, coordinates }) => guide.length > 0 || tips.length > 0 || coordinates)
-    .sort((a, b) => Number(shortPlace(b.name) === name) - Number(shortPlace(a.name) === name));
-  const actions: Action[] = [
-    ...(place.liveCamUrl ? [{ icon: "live", label: "看直播", url: place.liveCamUrl } as const] : []),
-    ...(place.residents.length > 0 ? [{ icon: "ticket", label: "我去了这里", href: { pathname: "/institutions/[slug]/checkin", params: { slug } } } as const] : []),
-    { icon: "heart", label: following ? "已关注" : "关注", said: following ? `不再关注${name}` : `关注${name}的消息`, on: following, onPress: toggle },
-  ];
+    .filter((one) => (one.guide.length > 0 || one.tips.length > 0 || (one.coordinates && one !== facility)) && (!alone || one === facility))
+    .sort((a, b) => Number(b === facility) - Number(a === facility));
+  const gate = facility?.coordinates;
   const living = place.residents.filter(({ alive }) => alive);
-  const elsewhere = [...new Set(living.flatMap((panda) => elsewhereOf(place, panda) ?? []))];
-  const here = living.filter((panda) => !elsewhereOf(place, panda));
-  const untold = place.residents.filter(({ alive }) => !alive);
+  const elsewhere = alone ? [] : [...new Set(living.flatMap((panda) => elsewhereOf(panda) ?? []))];
+  const here = living.filter((panda) => !elsewhereOf(panda));
+  const untold = place.residents.filter((panda) => !panda.alive && !(alone && elsewhereOf(panda)));
   return (
     <>
-      <View className="-mx-gutter pt-2"><Actions items={actions} /></View>
+      <View className="-mr-2.5 flex-row items-center gap-1 pt-6 pb-8">
+        {gate ? <View className="mr-1.5 flex-1"><Words main wide icon="pin" label="怎么去" accessibilityLabel={`怎么去${name}`} onPress={() => showOnMap(name, { lat: gate.latitude, lng: gate.longitude })} /></View> : null}
+        <IconButton icon="heart" label={following ? `不再关注${name}` : `关注${name}的消息`} on={following} onPress={toggle} />
+        {place.liveCamUrl ? <IconButton icon="live" label="看直播" onPress={() => void WebBrowser.openBrowserAsync(place.liveCamUrl!)} /> : null}
+        {place.residents.length > 0 ? <IconButton icon="ticket" label="我去了这里" href={{ pathname: "/institutions/[slug]/checkin", params: { slug } }} /> : null}
+      </View>
       {place.summary ? <Text variant="readingBody" className="pb-8">{place.summary}</Text> : null}
       {here.length > 0 ? (
         <>
@@ -95,10 +111,10 @@ function Place({ place }: { place: InstitutionDetail }) {
         </>
       ) : null}
       {elsewhere.map((other) => (
-        <Part key={other} title={`还有住在${other}的`}><PhotoWall across={3} pandas={living.filter((panda) => elsewhereOf(place, panda) === other)} /></Part>
+        <Part key={other.id} title={`还有住在${shortPlace(other.name)}的`}><PhotoWall across={3} pandas={living.filter((panda) => elsewhereOf(panda) === other)} /></Part>
       ))}
       {untold.length > 0 ? <Part title="近况还没有记录的"><PhotoWall across={3} pandas={untold} /></Part> : null}
-      {guides.map((facility) => <Guide key={facility.id} facility={facility} named={guides.length > 1} />)}
+      {guides.map((one) => <Guide key={one.id} facility={one} named={guides.length > 1} />)}
       {news && news.length > 0 ? (
         <Part icon="paper" title="最近的事">
           {news.slice(0, NEWS_SHOWN).map((item, index) => <Line key={item.id} first={index === 0} label={item.headline} detail={`${shortDay(item.publishedOn)}，${item.sourcePublisher}`} url={item.sourceUrl} />)}
@@ -114,14 +130,15 @@ function Place({ place }: { place: InstitutionDetail }) {
 }
 
 /** A home of pandas: the time there, who lives there, and how to go. */
-export function PlacePage({ slug }: { slug: string }) {
+export function PlacePage({ slug, site: asked }: { slug: string; site?: string }) {
   const now = useNow();
   const { data: place, isError, refetch } = useQuery(institutionQueryOptions(slug));
-  const here = place?.residents.filter((panda) => isHere(place, panda)) ?? [];
+  const site = place && siteOf(place, asked);
+  const here = place?.residents.filter((panda) => panda.alive && !site?.elsewhereOf(panda)) ?? [];
   const face = here.find((panda) => panda.hasFullBleedCover) ?? here[0];
   return (
-    <Page cover={place && face ? <Cover place={place} face={face} now={now} /> : undefined} title={place && !face ? shortPlace(place.name) : undefined}>
-      {place ? <Place place={place} /> : isError ? <LoadFailed message="这个地方暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">正在过去</Text>}
+    <Page cover={site && face ? <Cover site={site} face={face} now={now} /> : undefined} title={site && !face ? site.name : undefined}>
+      {place && site ? <Place place={place} site={site} alone={asked !== undefined && site.facility?.slug === asked} /> : isError ? <LoadFailed message="这个地方暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">正在过去</Text>}
     </Page>
   );
 }

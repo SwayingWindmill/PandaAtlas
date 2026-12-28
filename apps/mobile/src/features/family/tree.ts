@@ -27,5 +27,3 @@ export function familyQueryOptions() {
     retry: false,
   });
 }
-
-export const yearOf = ({ born }: Relative) => born?.slice(0, 4) ?? null;

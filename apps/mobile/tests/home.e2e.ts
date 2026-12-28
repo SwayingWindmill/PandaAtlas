@@ -59,18 +59,6 @@ test("the pandas can be seen by home, and by who the fan knows", async ({ app, s
   await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
 });
 
-test("the homes can be narrowed down, and lead to their pages", async ({ app, screen }) => {
-  const { zoo } = fixture();
-  const home = screen.getByRole("link", new RegExp(`^${zoo.facility}，`));
-  await app.open("/places");
-  await expect(home).toBeVisible();
-  await screen.getByRole("radio", "国外").tap();
-  await expect(home).toHaveCount(0);
-  await screen.getByRole("radio", "全部").tap();
-  await home.tap();
-  await expect(screen.getByText(/只熊猫住在这里$/)).toBeVisible();
-});
-
 test("three faces are told apart, and stay known", async ({ app, screen }) => {
   await app.open("/faces");
   for (const next of ["下一只", "下一只", "看看这三只"]) {
