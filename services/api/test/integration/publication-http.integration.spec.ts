@@ -496,15 +496,25 @@ describe("V2 publication and release-scoped public reads", () => {
     const cub = await create("cub-panda");
     const others = [await create("option-one"), await create("option-two")];
 
-    for (const [pandaId, sourceId, fieldKey, value] of [
-      [kept.pandaId, keptSource, "birth_date", "2010-08-11"],
-      [copy.pandaId, copySource, "birth_date", "2010-08-12"],
-      [copy.pandaId, copySource, "birthplace", "Copy Town"],
-    ] as const) {
-      const assertionId = `${sourceId}:${fieldKey}`;
-      await pandas.recordFactAssertion({ assertionId, pandaId, fieldKey, value, certainty: "confirmed", lastVerifiedOn: "2026-12-28", sourceIds: [sourceId] });
-      await pandas.setFactConclusion({ pandaId, fieldKey, value, status: "confirmed", lastVerifiedOn: "2026-12-28", assertionIds: [assertionId] });
-    }
+    const record = async (pandaId: string, sourceId: string, fieldKey: string, value: string, status: "confirmed" | "provisional" = "confirmed") => {
+      const assertionId = `${pandaId}:${fieldKey}`;
+      await pandas.recordFactAssertion({ assertionId, pandaId, fieldKey, value, certainty: status, lastVerifiedOn: "2026-12-28", sourceIds: [sourceId] });
+      await pandas.setFactConclusion({ pandaId, fieldKey, value, status, lastVerifiedOn: "2026-12-28", assertionIds: [assertionId] });
+    };
+    await record(kept.pandaId, keptSource, "birth_date", "2010-08-11");
+    await record(copy.pandaId, copySource, "birth_date", "2010-08-12");
+    await record(copy.pandaId, copySource, "birthplace", "Copy Town");
+    await record(kept.pandaId, keptSource, "sex", "female", "provisional");
+    await record(copy.pandaId, copySource, "sex", "female");
+    // A death date the kept record took back must not hide what the duplicate says now.
+    await record(kept.pandaId, keptSource, "death_date", "2016-05-10");
+    await sql`
+      update panda.fact_conclusions set is_current = false where panda_id = ${kept.pandaId}::uuid and field_key = 'death_date'
+    `.execute(database.db);
+    await record(copy.pandaId, copySource, "death_date", "2024-02-03");
+    // Twins: two studbook numbers.
+    await record(others[0]!.pandaId, keptSource, "local.studbook_number", "1230");
+    await record(others[1]!.pandaId, keptSource, "local.international_studbook_number", "1231");
     const place = await places.createPlace({ slug: `panda-merge-${suffix}`, placeType: "facility", nameEn: "Merge Base" });
     for (const [pandaId, id, startOn, endOn] of [
       [kept.pandaId, "now", "2020-01-01", undefined],
@@ -523,12 +533,13 @@ describe("V2 publication and release-scoped public reads", () => {
         sourceIds: [keptSource],
       });
     }
-    const link = (id: string, childId: string, parentId: string, parentRole: "father" | "mother", status: "confirmed" | "tentative", sourceId: string) =>
+    const link = (id: string, childId: string, parentId: string, parentRole: "father" | "mother", status: "confirmed" | "tentative" | "disputed", sourceId: string) =>
       lineage.createAssertion({ assertionId: `panda-merge-${id}:${suffix}`, childId, parentId, parentRole, status, sourceIds: [sourceId] });
     await link("mother-kept", kept.pandaId, mother.pandaId, "mother", "tentative", keptSource);
     await link("mother-copy", copy.pandaId, mother.pandaId, "mother", "confirmed", copySource);
     await link("father-copy", copy.pandaId, father.pandaId, "father", "tentative", copySource);
     await link("cub-copy", cub.pandaId, copy.pandaId, "mother", "confirmed", copySource);
+    await link("cub-kept", cub.pandaId, kept.pandaId, "mother", "disputed", keptSource);
     const covers: string[] = [];
     for (const [index, pandaId] of [kept.pandaId, copy.pandaId].entries()) {
       const asset = await media.createAsset({
@@ -546,6 +557,15 @@ describe("V2 publication and release-scoped public reads", () => {
       await media.attachToPanda(pandaId, asset.assetId, "cover", 0);
       covers.push(asset.assetId);
     }
+    // The mother is stored twice as well: the photo that is the cover of one copy is in the gallery of the other.
+    const motherCopy = await create("mother-copy", copySource);
+    await media.attachToPanda(mother.pandaId, covers[0]!, "gallery", 3);
+    await media.attachToPanda(motherCopy.pandaId, covers[0]!, "cover", 0);
+    await sql`select panda.merge_panda(${motherCopy.canonicalSlug}, ${mother.canonicalSlug})`.execute(database.db);
+    const motherPhotos = await sql<{ asset_id: string; usage_role: string }>`
+      select asset_id, usage_role from media.panda_assets where panda_id = ${mother.pandaId}::uuid
+    `.execute(database.db);
+    expect(motherPhotos.rows).toEqual([{ asset_id: covers[0], usage_role: "cover" }]);
 
     // One fan saved both copies, another only the duplicate.
     const [collectionId, questionId, bothCopiesId] = [randomUUID(), randomUUID(), randomUUID()];
@@ -581,6 +601,9 @@ describe("V2 publication and release-scoped public reads", () => {
     `.execute(database.db);
 
     await sql`select panda.merge_panda(${copy.canonicalSlug}, ${kept.canonicalSlug})`.execute(database.db);
+    await expect(
+      sql`select panda.merge_panda(${others[0]!.canonicalSlug}, ${others[1]!.canonicalSlug})`.execute(database.db),
+    ).rejects.toThrow(/are two pandas/u);
     // A content migration may run the same merge again.
     await sql`select panda.merge_panda(${copy.canonicalSlug}, ${kept.canonicalSlug})`.execute(database.db);
 
@@ -621,8 +644,9 @@ describe("V2 publication and release-scoped public reads", () => {
     const detail = read.json<PublicPandaDetail>();
     expect(detail.panda).toMatchObject({ pandaId: kept.pandaId, canonicalSlug: kept.canonicalSlug, legacySlugs: [copy.canonicalSlug] });
     expect(detail.panda.names.filter((name) => name.isPrimary)).toHaveLength(1);
-    const fact = (key: string) => detail.panda.facts.find((item) => item.fieldKey === key)?.value;
-    expect([fact("birth_date"), fact("birthplace")]).toEqual(["2010-08-11", "Copy Town"]);
+    const fact = (key: string) => detail.panda.facts.find((item) => item.fieldKey === key);
+    expect(["birth_date", "birthplace", "sex", "death_date"].map((key) => fact(key)?.value)).toEqual(["2010-08-11", "Copy Town", "female", "2024-02-03"]);
+    expect(fact("sex")?.status).toBe("confirmed");
     expect(detail.residencies.map((item) => item.startOn).sort()).toEqual(["2010-08-11", "2020-01-01"]);
     expect(detail.media.map((item) => [item.assetId, item.usageRole])).toEqual([[covers[0], "cover"], [covers[1], "gallery"]]);
     const links = detail.lineage.filter((item) => item.childId === kept.pandaId || item.parentId === kept.pandaId);
