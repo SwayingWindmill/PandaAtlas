@@ -20,7 +20,7 @@ test("a panda page shows the panda today, its life, its photos and where the fac
   await expect(page.getByRole("link", { name: "看这一天" })).toHaveAttribute("href", "/zh/birthdays#07-22");
 });
 
-test("a mother only the panda's own record names is shown as unconfirmed and leads to her page", async ({ page }) => {
+test("a mother nobody has confirmed yet is marked and leads to her page", async ({ page }) => {
   await page.goto("/zh/pandas/tai-shan");
 
   const mother = page.getByTestId("panda-family").getByRole("listitem");

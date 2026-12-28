@@ -2,7 +2,7 @@
 
 网站和 App 共用。这里只写代码里看不出来的判断。
 
-- 网站：数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫、找熊猫、家谱。
+- 网站：数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫、找熊猫、家谱、地图。
 - App：和网站是一家，见下面「App 的样子」。颜色在 `apps/mobile/src/design/colors.ts`，字号在 `tokens.ts`（改完运行 `npm run design:tokens`），照片和分层大图在 `apps/mobile/src/features/portraits/`。
 - 封面照片里脸的位置（`face-spots.ts`，逐只看过）和照片的底色（`photo-looks.ts`，由脚本取）两边共用，在 `packages/my-panda/src/photos/`。
 

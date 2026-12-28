@@ -41,6 +41,7 @@ export const familyCopy = {
     quick: "先看这几家",
     born: (year: string) => `${year} 年出生`,
     gone: "已离世",
+    hasDied: (name: string) => `${name}已离世`,
     profile: (name: string) => `看${name}的资料`,
     sameFather: "同一个爸爸",
     sameMother: "同一个妈妈",
@@ -73,7 +74,7 @@ export const familyCopy = {
   },
   en: {
     nodes: enNodes,
-    title: (name: string) => [`${name}’s`, " family"],
+    title: (name: string) => [`${name}'s`, " family"],
     unsure: "unconfirmed",
     father: (name: string, sure: boolean) => `Father: ${name}${sure ? "" : " (unconfirmed)"}`,
     mother: (name: string, sure: boolean) => `Mother: ${name}${sure ? "" : " (unconfirmed)"}`,
@@ -84,10 +85,11 @@ export const familyCopy = {
     comma: ". ",
     stop: ". ",
     find: "Choose another panda",
-    familyOf: (name: string) => `${name}’s family`,
+    familyOf: (name: string) => `${name}'s family`,
     quick: "Start with these families",
     born: (year: string) => `Born ${year}`,
     gone: "Deceased",
+    hasDied: (name: string) => `${name} has died`,
     profile: (name: string) => `Meet ${name}`,
     sameFather: "Same father",
     sameMother: "Same mother",
@@ -97,7 +99,7 @@ export const familyCopy = {
     dashed: "Dashed line: named by a source, not confirmed yet.",
     grey: "Grey photo: deceased.",
     between: (from: string, to: string, count: number) => `From ${from} to ${to}, by way of ${count} ${count === 1 ? "panda" : "pandas"}`,
-    direct: (from: string, to: string, word: string) => `${to} is ${from}’s ${word}`,
+    direct: (from: string, to: string, word: string) => `${to} is ${from}'s ${word}`,
     same: (name: string) => `Both are ${name}`,
     apart: (from: string, to: string) => `Nothing connects ${from} and ${to} yet`,
     way: "One panda at a time, over fathers, mothers and cubs, this is the shortest way. They need not be related by blood: some steps go through a pair of parents.",
@@ -107,7 +109,7 @@ export const familyCopy = {
     first: "First panda",
     second: "Second panda",
     random: "Pick two at random",
-    step: (name: string, word: string) => `${name}’s ${word}`,
+    step: (name: string, word: string) => `${name}'s ${word}`,
     noMatch: "Nobody by this name in the tree",
     eimei: (name: string) => [`${name} has `, (count: number) => `${count} cubs`] as const,
     eimeiText: (groups: ReadonlyArray<readonly [name: string, count: number]>) =>
@@ -116,7 +118,7 @@ export const familyCopy = {
     generations: (count: number) => `${EN_NUMBERS[count] ?? count} generations`,
     generationsText: (first: string, firstYear: string, last: string, lastYear: string, count: number) =>
       `From ${first}, born in ${firstYear}, to ${last}, born in ${lastYear}: one line, ${(EN_NUMBERS[count] ?? String(count)).toLowerCase()} generations.`,
-    foot: "Family ties come from zoo and base announcements, news reports and studbook records. Each panda’s own page lists the sources. Where nothing was found the place stays empty; it does not mean there is no family.",
+    foot: "Family ties come from zoo and base announcements, news reports and studbook records. Each panda's own page lists the sources. Where nothing was found the place stays empty; it does not mean there is no family.",
   },
 } as const;
 

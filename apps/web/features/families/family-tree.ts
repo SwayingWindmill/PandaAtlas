@@ -30,7 +30,7 @@ export type StepWord = ParentRole | ChildWord;
 export interface Family {
   father: ParentLink | null;
   mother: ParentLink | null;
-  /** Father's father, father's mother, mother's father, mother's mother. */
+  /** Father's father, father's mother, mother's father, mother's mother. A panda that is more than one thing is only the closest. */
   grandparents: Array<{ at: number; sure: boolean; side: ParentRole; role: ParentRole }>;
   /** Same father and same mother. */
   full: Kin[];
@@ -76,16 +76,20 @@ export class FamilyTree {
 
   familyOf(at: number): Family {
     const { father, mother } = this.pandas[at]!;
+    const near = new Set([at, father?.at, mother?.at]);
     const family: Family = { father, mother, grandparents: [], full: [], sameFather: [], sameMother: [], children: this.childrenOf(at) };
+    for (const child of family.children) near.add(child.at);
     for (const [side, parent] of [["father", father], ["mother", mother]] as const) {
       if (!parent) continue;
       for (const role of ["father", "mother"] as const) {
         const link = this.pandas[parent.at]![role];
-        if (link) family.grandparents.push({ ...link, side, role });
+        if (!link || near.has(link.at)) continue;
+        near.add(link.at);
+        family.grandparents.push({ ...link, side, role });
       }
     }
     const siblings = [...new Set([father, mother].flatMap((parent) => (parent ? this.children[parent.at]! : [])))]
-      .filter((sibling) => sibling !== at)
+      .filter((sibling) => !near.has(sibling))
       .sort((left, right) => this.byBirth(left, right));
     for (const sibling of siblings) {
       const other = this.pandas[sibling]!;

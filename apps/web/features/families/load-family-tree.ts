@@ -30,9 +30,12 @@ export async function loadFamilyTree(locale: PublicLocale): Promise<FamilyTreeDa
   const faces = await loadIndexFaces(members);
   const at = new Map(members.map((panda, index) => [panda.id, index]));
   const parents = new Map<string, ParentLink>();
+  // Being somebody's father says it too.
+  const sexOf = new Map<string, "male" | "female">();
   for (const link of links) {
     const parent = at.get(link.parentId);
     if (parent !== undefined) parents.set(`${link.childId}:${link.parentRole}`, { at: parent, sure: link.status !== "tentative" });
+    if (link.status !== "tentative") sexOf.set(link.parentId, link.parentRole === "father" ? "male" : "female");
   }
 
   return {
@@ -44,7 +47,7 @@ export async function loadFamilyTree(locale: PublicLocale): Promise<FamilyTreeDa
         slug: panda.slug,
         name,
         alias: alias === name ? null : alias,
-        sex: panda.gender,
+        sex: panda.gender === "unknown" ? sexOf.get(panda.id) ?? panda.gender : panda.gender,
         born: panda.birth_date,
         gone: panda.status === "deceased",
         photo,

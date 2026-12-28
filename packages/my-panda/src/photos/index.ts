@@ -13,7 +13,7 @@ export function photoKey(url: string): string {
 /** How much wider than the head a round window is. */
 const ROOM = 1.32;
 /** A window cut from fewer pixels than this looks blurred. */
-const SHARP = 60;
+const SHARP = 90;
 
 const percent = (value: number) => Math.round(value * 1000) / 10;
 

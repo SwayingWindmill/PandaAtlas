@@ -243,7 +243,7 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
                 <details>
                   <summary>{locale === "zh" ? "继续探索" : "Continue exploring"}</summary>
                   <div className={styles.directory}>
-                    <Link href={`/${locale}/families?view=lineage&focus=${members[0]?.slug ?? ""}` as Route}>{t.lineage}</Link>
+                    <Link href={`/${locale}/families?focus=${members[0]?.slug ?? ""}` as Route}>{t.lineage}</Link>
                     <Link href={`/${locale}/moments?panda=${members[0]?.slug ?? ""}` as Route}>{t.moments}</Link>
                   </div>
                 </details>

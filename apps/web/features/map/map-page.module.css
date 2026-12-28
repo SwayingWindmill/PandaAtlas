@@ -1,0 +1,810 @@
+:where(.map) :is(h1, h2) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+:where(.map) :where(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.map) :where(p) {
+  margin: 0;
+}
+
+.face {
+  width: var(--size);
+  background: var(--pa-color-surface-subtle);
+}
+
+/* 1. The map, in the light the earth has now */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  height: calc(100svh - 4.5rem);
+  min-height: 40rem;
+  max-height: 56rem;
+  background: #0b0d0e;
+  color: #fff;
+}
+
+.pan {
+  position: absolute;
+  inset: 0;
+}
+
+.ground {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+
+.relief,
+.lines,
+.veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.veil {
+  background: radial-gradient(ellipse 62% 60% at 0 0, rgb(0 0 0 / 80%), transparent), linear-gradient(transparent 74%, rgb(0 0 0 / 80%));
+}
+
+.stage[data-lit] .veil {
+  background: linear-gradient(transparent 74%, rgb(0 0 0 / 80%));
+}
+
+.lines line {
+  stroke: #000;
+  stroke-width: 2.5;
+}
+
+.lines circle {
+  fill: #000;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--pa-color-highlight);
+  stroke-linecap: round;
+  stroke-opacity: 0.4;
+  stroke-width: 3;
+}
+
+.lines path[data-on] {
+  stroke-opacity: 1;
+  stroke-width: 6;
+}
+
+.head {
+  position: absolute;
+  z-index: 4;
+  top: clamp(1.5rem, 3vw, 2.75rem);
+  left: var(--gutter);
+  max-width: 31rem;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 55%);
+  transition: color 0.4s var(--pa-ease);
+}
+
+.stage[data-lit] .head {
+  color: #000;
+  text-shadow: none;
+}
+
+.head h1 {
+  font-size: clamp(2.75rem, 6.3vw, 5.75rem);
+  line-height: 1.05;
+}
+
+.head > p {
+  margin-top: 0.75rem;
+  font-size: clamp(1rem, 1.35vw, 1.1875rem);
+  line-height: 1.6;
+}
+
+.views {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 1.375rem;
+}
+
+.views button {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 1.5rem;
+  background: rgb(0 0 0 / 55%);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.views button:hover {
+  background: rgb(0 0 0 / 80%);
+}
+
+.views button[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+}
+
+.stage[data-lit] .views button {
+  background: rgb(255 255 255 / 80%);
+}
+
+.stage[data-lit] .views button:hover {
+  background: #fff;
+}
+
+.stage[data-lit] .views button[aria-pressed="true"] {
+  background: #000;
+  color: #fff;
+}
+
+.mark {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  cursor: pointer;
+  font: inherit;
+  transform: translate(-50%, -50%);
+  transition: left 0.4s var(--pa-ease), top 0.4s var(--pa-ease);
+}
+
+/* Easier to hit than it looks on a phone. */
+.mark::before {
+  position: absolute;
+  inset: -0.25rem;
+  content: "";
+}
+
+.mark .face {
+  flex: none;
+  box-shadow: 0 0 0 3px #fff, 0 6px 20px rgb(0 0 0 / 60%);
+  transition: transform 0.25s var(--pa-ease), box-shadow 0.25s var(--pa-ease);
+}
+
+.mark .face + .face {
+  margin-left: -1.25rem;
+}
+
+.mark .face > * {
+  transition: filter 0.4s;
+}
+
+.mark[data-night] .face > * {
+  filter: brightness(0.62);
+}
+
+.mark:hover {
+  z-index: 3;
+}
+
+.mark:hover .face {
+  transform: scale(1.12);
+}
+
+.mark[aria-pressed="true"] {
+  z-index: 3;
+}
+
+.mark[aria-pressed="true"] .face {
+  box-shadow: 0 0 0 6px var(--pa-color-highlight), 0 6px 20px rgb(0 0 0 / 60%);
+}
+
+.mark[aria-pressed="true"] .face > * {
+  filter: none;
+}
+
+.mark b {
+  position: absolute;
+  top: -0.4375rem;
+  right: -0.5625rem;
+  min-width: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 0.75rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+.mark > span:last-child {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  left: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff, 0 0 2px #fff;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.mark[data-night] > span:last-child {
+  color: #fff;
+  text-shadow: 0 0 5px #000, 0 0 5px #000, 0 0 3px #000;
+}
+
+.time {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: clamp(1rem, 2vw, 1.75rem);
+  left: var(--gutter);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.clock b {
+  display: block;
+  min-width: 3.1em;
+  font-family: var(--font-display);
+  font-size: 2.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.clock small {
+  display: block;
+  margin-top: 0.3125rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.time input {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.time input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 45%);
+}
+
+.time input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 45%);
+}
+
+.time input::-webkit-slider-thumb {
+  width: 34px;
+  height: 34px;
+  margin-top: -14px;
+  border: 5px solid #000;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--pa-color-highlight);
+}
+
+.time input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 5px solid #000;
+  border-radius: 50%;
+  background: var(--pa-color-highlight);
+}
+
+.time button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.time button[data-idle] {
+  visibility: hidden;
+}
+
+.card {
+  position: absolute;
+  z-index: 5;
+  top: clamp(1.5rem, 3vw, 2.75rem);
+  right: var(--gutter);
+  overflow: hidden;
+  width: 22.5rem;
+  border-radius: 1.75rem;
+  background: var(--pa-color-canvas);
+  box-shadow: 0 1.5rem 4.5rem -1.25rem #000;
+  color: var(--pa-color-ink);
+}
+
+.photo {
+  position: relative;
+  color: #fff;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.photo > div {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 4.5rem 1.375rem 1rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 75%));
+}
+
+.photo[data-empty] {
+  background: #2b3134;
+}
+
+.photo[data-empty] > div {
+  position: static;
+  background: none;
+}
+
+.photo h2 {
+  font-size: 1.875rem;
+}
+
+.photo p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.photo button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.photo button:hover {
+  background: #000;
+}
+
+.about {
+  padding: 1.125rem 1.375rem 1.375rem;
+}
+
+.about > p {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.about ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem 0.625rem;
+  margin: 1rem 0 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.about .face {
+  --size: 100%;
+
+  margin-bottom: 0.3125rem;
+}
+
+.about li a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.about li a:hover {
+  text-decoration: underline;
+}
+
+.more {
+  width: 100%;
+  background: var(--pa-color-surface-subtle);
+  display: grid;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1rem;
+  place-items: center;
+}
+
+.about > div {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* 2. The nearest homes */
+
+.section {
+  padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
+}
+
+.section h2 {
+  max-width: 16em;
+  font-size: clamp(2.125rem, 5vw, 4.5rem);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 46em;
+  margin-top: 0.875rem;
+  color: var(--pa-color-ink-muted);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+
+.cities button {
+  cursor: pointer;
+}
+
+.cities button:not(:first-child) {
+  min-height: 3.5rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-surface-subtle);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.cities button:not(:first-child):hover {
+  background: var(--pa-color-surface-hover);
+}
+
+.cities button:not(:first-child)[aria-pressed="true"] {
+  background: var(--pa-color-ink);
+  color: var(--pa-color-canvas);
+}
+
+.nearest {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
+
+.nearest a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 100%;
+  min-height: 27.5rem;
+  border-radius: 1.75rem;
+  background: #2b3134;
+  color: #fff;
+  text-decoration: none;
+}
+
+.nearest a > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--pa-ease);
+}
+
+.nearest a:hover > img {
+  transform: scale(1.03);
+}
+
+.nearest .faces {
+  --size: min(36%, 13rem);
+
+  position: absolute;
+  inset: 0 0 6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nearest .faces .face + .face {
+  margin-left: -4%;
+}
+
+.nearest a > span:last-child {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 5.625rem 1.5rem 1.375rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 82%));
+}
+
+.nearest small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.nearest small:first-child {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.nearest .credit {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.nearest b {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.nearest li:first-child b {
+  font-size: clamp(1.75rem, 3.4vw, 3.125rem);
+}
+
+.all {
+  margin-top: 1.75rem;
+}
+
+.all summary {
+  width: fit-content;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.all ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.all a {
+  display: block;
+  padding: 0.625rem 0;
+  color: inherit;
+}
+
+/* 3. Who moved */
+
+.moves {
+  background: #000;
+  color: #fff;
+}
+
+.moves .lede {
+  color: #b8bec1;
+}
+
+.moves ol {
+  margin-top: 2.25rem;
+}
+
+.moves li {
+  display: grid;
+  grid-template-columns: 7.2em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.125rem 0;
+  border-top: 1px solid rgb(255 255 255 / 20%);
+}
+
+.map[data-locale="en"] .moves li {
+  grid-template-columns: 11em minmax(0, 1fr) auto;
+}
+
+.moves time {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.moves li p {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.moves li p > span:not(:global(.sr-only)) {
+  display: inline-block;
+}
+
+.moves li p svg {
+  margin: 0 0.35em;
+  color: var(--pa-color-highlight);
+  vertical-align: -0.27em;
+}
+
+.moves li p > svg:first-child {
+  margin-left: 0;
+}
+
+.moves li small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.moves li a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.travellers {
+  --size: 4.75rem;
+
+  display: flex;
+}
+
+.travellers .face + .face {
+  margin-left: -0.875rem;
+}
+
+.foot {
+  max-width: 78em;
+  padding: 1.75rem var(--gutter) 3.5rem;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+  .stage {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .pan {
+    position: relative;
+    height: 35rem;
+    overflow: auto hidden;
+    scrollbar-color: rgb(255 255 255 / 55%) transparent;
+    scrollbar-width: thin;
+  }
+
+  .pan:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -3px;
+  }
+
+  .ground {
+    width: max(100%, 56.25rem);
+  }
+
+  .ground[data-map="china"] {
+    width: max(100%, 47.5rem);
+  }
+
+  .veil {
+    background: none;
+  }
+
+  .head {
+    position: static;
+    max-width: none;
+    padding: 1.375rem var(--gutter) 1.125rem;
+  }
+
+  .views button {
+    padding: 0 1rem;
+  }
+
+  .time {
+    position: static;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 1rem;
+    padding: 0.875rem var(--gutter) 1.375rem;
+  }
+
+  .time input {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .card {
+    position: static;
+    width: auto;
+    border-radius: 1.75rem 1.75rem 0 0;
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .nearest {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .pan {
+    height: 27.5rem;
+  }
+
+  .nearest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nearest a {
+    min-height: 18.75rem;
+  }
+
+  .moves li,
+  .map[data-locale="en"] .moves li {
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem 0.875rem;
+  }
+
+  .moves time {
+    grid-column: 1 / -1;
+    color: var(--pa-color-highlight);
+    font-size: 1.0625rem;
+  }
+
+  .travellers {
+    --size: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .mark .face,
+  .nearest a > img {
+    transition: none;
+  }
+}

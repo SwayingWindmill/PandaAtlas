@@ -29,7 +29,7 @@ export interface TreeLayout {
 
 const NARROW = 700;
 const SMALL = 42;
-const STEP = 100;
+const STEP = 98;
 const ROW = 148;
 /** From the middle of a small photo to the end of the words under it. */
 const BELOW_SMALL = SMALL + 68;
@@ -97,11 +97,13 @@ export function layoutTree(tree: FamilyTree, at: number, family: Family, width: 
       });
 
     const side = (whole: readonly Kin[], half: readonly Kin[], direction: number, key: "sameFather" | "sameMother") => {
-      const wholeColumns = Math.min(columns, whole.length > 3 ? Math.ceil(whole.length / 2) : whole.length);
+      // Half-siblings keep at least one column.
+      const wholeColumns = Math.min(half.length ? columns - 1 : columns, whole.length > 3 ? Math.ceil(whole.length / 2) : whole.length);
       place(whole, direction * beside, direction, Math.max(1, wholeColumns), (x, top) => hook(0, rail, x, top));
       if (!half.length) return;
-      const gap = whole.length ? 30 : 0;
-      const halfColumns = Math.max(1, Math.min(half.length, Math.floor((width / 2 - beside - wholeColumns * STEP - gap) / STEP)));
+      const room = width / 2 - beside - wholeColumns * STEP;
+      const gap = whole.length ? Math.min(30, room - STEP) : 0;
+      const halfColumns = Math.min(half.length, Math.floor((room - gap) / STEP));
       const parentX = direction * apart;
       const halfRail = rail - 24;
       const xs = place(half, direction * (beside + wholeColumns * STEP + gap), direction, halfColumns, (x, top) =>

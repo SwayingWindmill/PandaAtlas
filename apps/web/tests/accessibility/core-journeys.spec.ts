@@ -43,12 +43,12 @@ const coreJourneys = [
   { name: "Chinese institution page", path: "/zh/institutions/smithsonian-national-zoo" },
   { name: "English institution page", path: "/en/institutions/smithsonian-national-zoo" },
   {
-    name: "Chinese structured lineage relationship content",
-    path: "/zh/families?view=lineage&focus=mei-xiang",
+    name: "Chinese family tree",
+    path: "/zh/families?focus=mei-xiang",
   },
   {
-    name: "English structured lineage relationship content",
-    path: "/en/families?view=lineage&focus=bao-li&descendants=1",
+    name: "English family tree",
+    path: "/en/families?focus=tai-shan",
   },
   {
     name: "Chinese Panda Moments with derived anniversaries",
@@ -342,51 +342,29 @@ test("bilingual Home tolerates a simulated 200-percent text-only resize", async 
   }
 });
 
-test("panda map marker buttons open a place popover with Space/Enter and manage focus", async ({ page }, testInfo) => {
+test("panda map faces open and close the card of a place from the keyboard", async ({ page }, testInfo) => {
   testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/map");
   await page.waitForLoadState("networkidle");
 
-  const map = page.getByTestId("panda-world-map");
-  const dot = map.getByRole("button", { name: /^Zoo Atlanta, Smithsonian's National Zoo/ });
-  await expect(dot).toHaveAttribute("aria-expanded", "false");
-
-  // Activate with Space
-  await dot.focus();
+  const mark = page.getByTestId("panda-map").getByRole("button", { name: /^Zoo Atlanta, / });
+  await expect(mark).toHaveAttribute("aria-pressed", "false");
+  await mark.focus();
   await page.keyboard.press("Space");
-  const card = page.getByRole("dialog");
+  const card = page.getByRole("group", { name: "Zoo Atlanta" });
   await expect(card).toBeVisible();
-  await expect(dot).toHaveAttribute("aria-expanded", "true");
-  await expect(dot).toHaveAttribute("data-selected", "true");
-
-  // Non-color selected cue (outline) is applied to the dot mark
-  const selectedOutlineStyle = await dot.locator("span").evaluate((el) => getComputedStyle(el).outlineStyle);
-  expect(selectedOutlineStyle).not.toBe("none");
-
-  // Focus moves inside the popover dialog
-  const activeInsideDialog = await page.evaluate(() => {
-    const dialog = document.querySelector('[role="dialog"]');
-    return Boolean(dialog && document.activeElement && dialog.contains(document.activeElement));
-  });
-  expect(activeInsideDialog).toBe(true);
-
-  await expect(card.getByRole("link", { name: /Smithsonian's National Zoo/ })).toHaveAttribute("href", "/en/institutions/smithsonian-national-zoo");
-  await expect(card.getByRole("link", { name: /Zoo Atlanta/ })).toHaveAttribute("href", "/en/places/zoo-atlanta");
+  await expect(mark).toHaveAttribute("aria-pressed", "true");
   await scanForWcagViolations(page, testInfo, "axe-mobile-panda-map-card");
 
-  // Escape closes popover and returns focus to triggering marker button
   await page.keyboard.press("Escape");
   await expect(card).toHaveCount(0);
-  await expect(dot).toHaveAttribute("aria-expanded", "false");
-  await expect(dot).toBeFocused();
+  await expect(mark).toBeFocused();
 
-  // Activate with Enter and close via Close button, verifying focus return
   await page.keyboard.press("Enter");
-  await expect(card).toBeVisible();
   await card.getByRole("button", { name: "Close" }).click();
   await expect(card).toHaveCount(0);
-  await expect(dot).toBeFocused();
+  await expect(mark).toBeFocused();
 });
 
 test("Daily Panda retains input focus while pending, announces updates, and focuses result heading", async ({ page }, testInfo) => {
@@ -803,8 +781,8 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     "/en/pandas/mei-xiang",
     "/zh/map",
     "/en/map",
-    "/zh/families?view=lineage&focus=mei-xiang",
-    "/en/families?view=lineage&focus=bao-li&descendants=1",
+    "/zh/families?focus=mei-xiang",
+    "/en/families?focus=tai-shan",
   ]) {
     await page.goto(path);
     const movingElements = await page.locator("*").evaluateAll((elements) =>

@@ -81,8 +81,8 @@ function Eimei({ tree, t, credit, familyHref, onOpen }: {
   return (
     <section className={`${styles.section} ${styles.eimei}`} aria-labelledby="family-eimei-title">
       <figure>
-        <Face panda={eimei} lazy />
-        {credit ? <figcaption>{t.credit(credit)}</figcaption> : null}
+        <Face panda={eimei} lazy inColour />
+        <figcaption>{[eimei.gone ? t.hasDied(eimei.name) : null, credit ? t.credit(credit) : null].filter(Boolean).join(t.stop)}</figcaption>
       </figure>
       <div>
         <h2 id="family-eimei-title">{title}<span>{count(children.length)}</span></h2>
@@ -126,12 +126,11 @@ function Generations({ tree, t }: { tree: FamilyTree; t: (typeof familyCopy)[Pub
       <ol>
         {line.map((panda, index) => (
           <li key={panda.slug} style={{ "--size": `${LINE_SIZES[index] ?? 100}px` } as CSSProperties}>
-            <Face panda={panda} lazy />
+            <Face panda={panda} lazy inColour />
             <div>
               <b lang={nameLang(panda.name)}>{panda.name}</b>
-              {panda.born ? <small>{t.born(panda.born.slice(0, 4))}</small> : null}
+              <small>{[panda.born ? t.born(panda.born.slice(0, 4)) : null, panda.gone ? t.gone : null].filter(Boolean).join(t.comma)}</small>
               {index ? <small>{t.step(line[index - 1]!.name, t.nodes[tree.childWord(tree.find(panda.slug))])}</small> : null}
-              {panda.gone ? <span className="sr-only">{t.gone}</span> : null}
             </div>
           </li>
         ))}

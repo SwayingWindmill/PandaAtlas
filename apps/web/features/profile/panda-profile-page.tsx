@@ -222,7 +222,7 @@ export function PandaProfilePage({ locale, profile, activity, activityUnavailabl
             <div>
               <h2 id="panda-family-title">{t.family(name)}</h2>
               {profile.inFamilyTree ? (
-                <Link href={`/${locale}/families?view=lineage&focus=${profile.slug}` as Route} className={page.solid}>{t.tree}</Link>
+                <Link href={`/${locale}/families?focus=${profile.slug}` as Route} className={page.solid}>{t.tree}</Link>
               ) : null}
               {stories.map((story) => (
                 <Link key={story.id} href={`/${locale}/families/${story.slug}` as Route} className={styles.story}>

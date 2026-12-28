@@ -1,4 +1,4 @@
-.family :is(h1, h2) {
+:where(.family) :is(h1, h2) {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 900;
@@ -6,13 +6,13 @@
   line-height: 1.15;
 }
 
-.family :is(ul, ol) {
+:where(.family) :where(ul, ol) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.family :is(p, figure) {
+:where(.family) :where(p, figure) {
   margin: 0;
 }
 
@@ -67,13 +67,13 @@
   z-index: 3;
 }
 
-.family .stage h1 {
+.stage h1 {
   font-size: clamp(3.25rem, 6.3vw, 5.75rem);
   line-height: 1.05;
 }
 
 .whole {
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .sentence {
@@ -118,7 +118,7 @@
   outline-offset: 3px;
 }
 
-.family :is(.find, .pick) input {
+:is(.find, .pick) input {
   min-width: 0;
   flex: 1;
   border: 0;
@@ -154,7 +154,7 @@
   color: var(--pa-color-ink);
 }
 
-.family .noHit {
+.noHit {
   padding: 1rem 1.25rem;
 }
 
@@ -361,7 +361,7 @@
   margin-top: 2.125rem;
 }
 
-.family .group h2 {
+.group h2 {
   margin-bottom: 0.875rem;
   font-family: var(--font-body);
   font-size: 1rem;
@@ -387,7 +387,7 @@
   padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
 }
 
-.family .section h2 {
+.section h2 {
   font-size: clamp(2.125rem, 5vw, 4.5rem);
   text-wrap: balance;
 }
@@ -570,7 +570,7 @@
   font-size: 0.875rem;
 }
 
-.family .foot {
+.foot {
   max-width: 78em;
   padding: 0 var(--gutter) 3.5rem;
   color: var(--pa-color-ink-muted);

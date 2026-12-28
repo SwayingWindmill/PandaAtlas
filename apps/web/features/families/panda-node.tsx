@@ -1,6 +1,5 @@
 import type { CSSProperties, MouseEvent } from "react";
 
-import { ZhiPandaMark } from "@/components/brand/zhipanda-logo";
 import { PandaFace } from "@/components/ui/panda-face";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +11,17 @@ const HAN = /[\u3400-\u9fff]/u;
 /** A Chinese name keeps its language on the English page. */
 export const nameLang = (name: string) => (HAN.test(name) ? "zh-CN" : undefined);
 
-export function Face({ panda, lazy = false }: { panda: FamilyPanda; lazy?: boolean }) {
-  return panda.photo
-    ? <PandaFace key={panda.photo} src={panda.photo} focus={panda.focus} lazy={lazy} className={cn(styles.face, panda.gone && styles.gone)} />
-    : <span className={cn(styles.face, styles.noFace)} aria-hidden="true"><ZhiPandaMark className="w-3/5" /></span>;
+/** Grey for a panda that has died. In colour only where the words beside it say so. */
+export function Face({ panda, lazy = false, inColour = false }: { panda: FamilyPanda; lazy?: boolean; inColour?: boolean }) {
+  return (
+    <PandaFace
+      key={panda.photo}
+      src={panda.photo}
+      focus={panda.focus}
+      lazy={lazy}
+      className={cn(styles.face, panda.photo ? panda.gone && !inColour && styles.gone : styles.noFace)}
+    />
+  );
 }
 
 /** A round photo with a name and what this panda is to the one it is drawn with. */

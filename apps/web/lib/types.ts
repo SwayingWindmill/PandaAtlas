@@ -278,41 +278,6 @@ export interface PublicProfileCohortRecord {
   state: "rich" | "sparse" | "historic" | "standard";
 }
 
-export interface PandaLineageNode extends PandaListItem {
-  intro: string | null;
-  tags: string[];
-  father_id: string | null;
-  mother_id: string | null;
-}
-
-export interface PandaLineageNode {
-  record_tier?: string | null;
-  profile_available?: boolean;
-}
-
-export interface PandaLineageEdge {
-  parent_id: string;
-  child_id: string;
-}
-
-export interface PandaLineageRelationship {
-  subject_id: string;
-  related_id: string;
-  kind: "parent" | "child" | "sibling" | "grandparent";
-  path: string[];
-}
-
-export interface PandaLineageResponse {
-  focus_id: string;
-  nodes: PandaLineageNode[];
-  edges: PandaLineageEdge[];
-  relationships: PandaLineageRelationship[];
-  meta: {
-    ancestor_depth: number;
-    descendant_depth: number;
-  };
-}
-
 export interface GeoJsonGeometry {
   type: string;
   coordinates: unknown;

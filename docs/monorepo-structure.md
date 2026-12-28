@@ -9,7 +9,7 @@ PandaAtlas/
     api/                    # NestJS (Express) API, Cloudflare Worker
   packages/
     api-client/             # generated, typed API client
-    world-map/              # Natural Earth outline and projection shared by the website and the app
+    world-map/              # Projection and mark layout of the panda map
   tools/
     panda-data/             # offline Python acquisition/curation/media tooling (uv)
   infra/
