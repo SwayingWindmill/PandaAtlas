@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { type Home, type Panda, ageOf, byAge, byHome, comingBirthdays } from "./roster";
 
-vi.mock("@/features/portraits/faces", () => ({ FACES: { seen: { photo: "", at: [0.5, 0.5, 0.2], clear: true } } }));
+vi.mock("@zhipanda/my-panda/photos", () => ({ FACES: { seen: { photo: "", at: [0.5, 0.5, 0.2], clear: true } } }));
 vi.mock("@/features/portraits/heroes", () => ({ HEROES: {} }));
 vi.mock("@/lib/api", () => ({ api: {} }));
 vi.mock("@/lib/query-client", () => ({ queryClient: {} }));

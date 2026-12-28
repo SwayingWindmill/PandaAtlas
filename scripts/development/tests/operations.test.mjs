@@ -89,7 +89,7 @@ test("changed-path routing stays centralized in the development scope classifier
   );
   assert.deepEqual(classifyDevelopmentScopes(["apps/web/app/page.tsx"]), ["web"]);
   assert.deepEqual(classifyDevelopmentScopes(["apps/mobile/src/app/daily.tsx"]), ["mobile"]);
-  assert.deepEqual(classifyDevelopmentScopes(["packages/world-map/src/world-land.generated.ts"]), ["web", "mobile"]);
+  assert.deepEqual(classifyDevelopmentScopes(["packages/world-map/src/projection.ts"]), ["web", "mobile"]);
   assert.deepEqual(classifyDevelopmentScopes(["packages/my-panda/src/picks.ts"]), ["web", "mobile"]);
   assert.deepEqual(classifyDevelopmentScopes(["services/api/src/main.ts"]), ["api"]);
   assert.deepEqual(classifyDevelopmentScopes(["scripts/development/production-staff-admin.mjs"]), ["release", "api"]);

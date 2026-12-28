@@ -1,9 +1,7 @@
 import type {
   PandaDetail,
-  PandaLineageResponse,
   PublicFacilitySummary,
   PublicInstitutionSummary,
-  PublicParentageAssertionSummary,
   PublicPlaceSummary,
   PublicSourceSummary,
 } from "@/lib/types";
@@ -49,11 +47,6 @@ export interface PublicAtlasDataset {
   facilities: PublicFacilitySummary[];
   institutions: PublicInstitutionSummary[];
   places: PublicPlaceSummary[];
-}
-
-export interface PublicLineageDataset {
-  nodes: PandaLineageResponse["nodes"];
-  parentageAssertions: PublicParentageAssertionSummary[];
 }
 
 export interface PublicPlaceRecord {

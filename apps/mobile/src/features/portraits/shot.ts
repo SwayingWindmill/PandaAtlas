@@ -1,12 +1,11 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
+import { FACES, LOOKS, photoKey, type FaceAt } from "@zhipanda/my-panda/photos";
 
 import { ON_PHOTO } from "@/design/colors";
 import type { Panda } from "@/features/roster/roster";
 import { coverCreditQueryKey, pandaCoverQueryOptions } from "@/lib/covers";
 
-import { FACES, type FaceAt } from "./faces";
 import { HEROES, HERO_SIZE } from "./heroes";
-import { LOOKS } from "./looks";
 
 /** Whose photo is shown. */
 export type Shown = Pick<Panda, "id" | "slug" | "name">;
@@ -21,10 +20,8 @@ export interface Shot {
   face: FaceAt | null;
 }
 
-const keyOf = (url: string) => url.slice(url.lastIndexOf("/") + 1).slice(0, 10);
-
 function coverShot(slug: string, url: string): Shot {
-  const key = keyOf(url);
+  const key = photoKey(url);
   const look = LOOKS[key];
   const known = FACES[slug];
   return {

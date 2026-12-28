@@ -301,7 +301,9 @@ const lifeEvents = [
   },
 ];
 
-const lineage = [];
+const lineage = [
+  { childId: ids.taiShan, parentId: ids.meiXiang, parentRole: "mother", status: "tentative", sourceIds: ["src_smithsonian_history"] },
+];
 
 const evidence = [
   {

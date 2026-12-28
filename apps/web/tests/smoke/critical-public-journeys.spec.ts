@@ -29,7 +29,7 @@ test("redirects the legacy global distribution route to the panda map", async ({
   await page.goto("/global-distribution");
 
   await expect(page).toHaveURL(/\/(zh|en)\/map$/);
-  await expect(page.getByTestId("panda-map-page")).toBeVisible();
+  await expect(page.getByTestId("panda-map")).toBeVisible();
 });
 
 test("returns 404 for retired staff console and admin API paths", async ({ request }) => {

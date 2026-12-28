@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { MapCover } from "@/features/map/panda-world-map";
-import { PandaMapPage } from "@/features/map/panda-map-page";
-import { buildPandaMapViewModel } from "@/features/map/panda-map-view-model";
-import { WORLD_HEIGHT, WORLD_WIDTH } from "@zhipanda/world-map";
-import {
-  loadV2PandaCovers,
-  loadV2PublicMapOverview,
-  pandaCoverMedia,
-} from "@/features/public-content/public-v2";
+
+import { loadPandaMap } from "@/features/map/load-panda-map";
+import { MapPage } from "@/features/map/map-page";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -16,38 +10,29 @@ interface LocalizedMapPageProps {
   params: Promise<{ locale: string }>;
 }
 
-const metadataCopy = {
+const copy = {
   zh: {
     title: "熊猫地图 | 吱熊猫",
-    description: "世界上哪些动物园和基地住着大熊猫，现在住着哪几只。",
+    description: "在白天黑夜的地图上看熊猫都住在哪里，今年谁搬了家，离你最近的熊猫有多远。",
   },
   en: {
     title: "Panda map | ZhiPanda",
-    description: "The zoos and breeding centers around the world where giant pandas live, and which pandas live there now.",
+    description: "See where giant pandas live on a map of day and night, which of them moved this year, and how far the nearest one is.",
   },
 } as const;
 
 export async function generateMetadata({ params }: LocalizedMapPageProps): Promise<Metadata> {
-  const { locale: rawLocale } = await params;
-  const locale = parsePublicLocale(rawLocale);
+  const locale = parsePublicLocale((await params).locale);
   if (!locale) return {};
-  const t = metadataCopy[locale];
-  return buildPublicMetadata({ locale, title: t.title, description: t.description, path: "/map" });
+  return buildPublicMetadata({ locale, ...copy[locale], path: "/map" });
 }
 
 export default async function LocalizedMapPage({ params }: LocalizedMapPageProps) {
-  const { locale: rawLocale } = await params;
-  const locale = parsePublicLocale(rawLocale);
+  const locale = parsePublicLocale((await params).locale);
   if (!locale) notFound();
-  const envelope = await loadV2PublicMapOverview(locale);
-  const view = buildPandaMapViewModel(envelope.data.entries, locale, { width: WORLD_WIDTH, height: WORLD_HEIGHT });
-  const coverIds = view.items.flatMap((item) => (item.coverPandaId ? [item.coverPandaId] : []));
-  const assets = await loadV2PandaCovers(coverIds);
-  const covers: Record<string, MapCover> = {};
-  for (const item of view.items) {
-    const asset = item.coverPandaId ? assets.get(item.coverPandaId) : undefined;
-    const media = asset ? pandaCoverMedia(asset, item.name, locale) : null;
-    if (media && item.coverPandaId) covers[item.coverPandaId] = { src: media.src, alt: media.alt };
-  }
-  return <PandaMapPage locale={locale} view={view} covers={covers} />;
+  return (
+    <main id="main-content">
+      <MapPage locale={locale} data={await loadPandaMap(locale, new Date())} />
+    </main>
+  );
 }

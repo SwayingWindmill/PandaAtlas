@@ -20,7 +20,6 @@ import type {
   PublicAtlasDataset,
   PublicContentEnvelope,
   PublicCoverage,
-  PublicLineageDataset,
   PublicPlaceRecord,
 } from "@/features/public-content/public-release";
 import { findPlaceByReference } from "@/features/public-content/place-reference";
@@ -345,18 +344,6 @@ export function pandaCoverMedia(
   };
 }
 
-export const loadV2PublicLineageDataset = cache(async (locale: PublicLocale): Promise<PublicContentEnvelope<PublicLineageDataset>> => {
-  const core = await loadCore();
-  const pandas = buildCorePandas(core);
-  return v2Envelope(
-    { nodes: pandas, parentageAssertions: parentageAssertions(core.lineage) },
-    core.release,
-    core.pandas,
-    { state: "complete", scope: "canonical V2 public lineage assertions and panda identities" },
-    locale,
-  );
-});
-
 export const resolveV2PublicPlaceReference = cache(async (input: string): Promise<{ id: string; slug: string } | null> => {
   const places = requirePublicCollection(await settlePublicRead(createServerV2Client().GET("/api/v2/places")));
   // A merged duplicate's old slug finds the place it was merged into; the page then redirects.
@@ -447,84 +434,6 @@ export const loadV2PublicInstitution = cache(async (
     detail.release,
     allPandas,
     { state: "complete", scope: "canonical V2 institution profile, facility visit guides, and panda residencies" },
-    locale,
-  );
-});
-
-export interface PublicMapEntry {
-  /** An institution, or a place that belongs to none. */
-  kind: "institution" | "place";
-  id: string;
-  slug: string;
-  nameZh: string | null;
-  nameEn: string | null;
-  countryCode: string | null;
-  region: string | null;
-  /** Map points of the entry's places that publish coordinates. */
-  points: Array<{ longitude: number; latitude: number }>;
-  /** Pandas living here now, oldest stay first. */
-  residents: PandaDetail[];
-}
-
-/**
- * Every institution and every other mappable place, for the panda map. Coarse locations are left
- * out: they mark a country or region a record could not narrow down, not somewhere to visit.
- */
-export const loadV2PublicMapOverview = cache(async (
-  locale: PublicLocale,
-): Promise<PublicContentEnvelope<{ entries: PublicMapEntry[] }>> => {
-  const [core, institutionsResult] = await Promise.all([
-    loadCore(),
-    settlePublicRead(createServerV2Client().GET("/api/v2/institutions")),
-  ]);
-  const institutions = requirePublicCollection(institutionsResult);
-  const pandas = buildCorePandas(core);
-  const residentsAt = (placeIds: ReadonlySet<string>) => pandas
-    .filter((panda) => panda.current_place?.facility_id && placeIds.has(panda.current_place.facility_id))
-    .sort((left, right) => {
-      const since = (panda: PandaDetail) => panda.residencies.find((item) => item.end_date === null)?.start_date ?? "";
-      return since(left).localeCompare(since(right));
-    });
-  const pointsOf = (places: V2Place[]) => places.flatMap((place) =>
-    typeof place.longitude === "number" && typeof place.latitude === "number"
-      ? [{ longitude: place.longitude, latitude: place.latitude }]
-      : []);
-  const places = core.places.filter((place) => place.placeType !== "coarse_location");
-  const knownInstitutions = new Set(institutions.items.map((item) => item.institutionId));
-  const entries: PublicMapEntry[] = institutions.items.map((institution) => {
-    const own = places.filter((place) => place.institutionId === institution.institutionId);
-    const regions = [...new Set(own.map((place) => place.region).filter((region): region is string => Boolean(region)))];
-    return {
-      kind: "institution" as const,
-      id: institution.institutionId,
-      slug: institution.slug,
-      nameZh: institution.nameZh ?? null,
-      nameEn: institution.nameEn ?? null,
-      countryCode: institution.countryCode ?? own[0]?.countryCode ?? null,
-      region: regions.length === 1 ? regions[0] ?? null : null,
-      points: pointsOf(own),
-      residents: residentsAt(new Set(own.map((place) => place.placeId))),
-    };
-  });
-  for (const place of places) {
-    if (place.institutionId && knownInstitutions.has(place.institutionId)) continue;
-    entries.push({
-      kind: "place",
-      id: place.placeId,
-      slug: place.slug,
-      nameZh: place.nameZh ?? null,
-      nameEn: place.nameEn ?? null,
-      countryCode: place.countryCode ?? null,
-      region: place.region ?? null,
-      points: pointsOf([place]),
-      residents: residentsAt(new Set([place.placeId])),
-    });
-  }
-  return v2Envelope(
-    { entries },
-    core.release,
-    core.pandas,
-    { state: "complete", scope: "canonical V2 institutions, places with published coordinates, and current residencies" },
     locale,
   );
 });
@@ -625,21 +534,6 @@ export interface V2FamilyStoryRecord {
   sources: PublicSourceSummary[];
 }
 
-// Curated family stories reference V2 pandas, events, parentage assertions and evidence by ID;
-// a reference the active release does not publish is left out.
-export async function loadV2FamilyStoryMembers(
-  stories: PublicFamilyStoryRecord[],
-): Promise<Map<string, PandaDetail[]>> {
-  const core = await loadCore();
-  const pandasById = new Map(
-    buildCorePandas(core, new Set(stories.flatMap((story) => story.member_ids))).map((panda) => [panda.id, panda]),
-  );
-  return new Map(stories.map((story) => [
-    story.id,
-    story.member_ids.flatMap((id) => pandasById.get(id) ?? []),
-  ]));
-}
-
 export interface V2PublicSearchDataset {
   pandas: PandaDetail[];
   facilities: PublicFacilitySummary[];
@@ -663,6 +557,8 @@ export async function loadV2PublicSearchDataset(
   };
 }
 
+// Curated family stories reference V2 pandas, events, parentage assertions and evidence by ID;
+// a reference the active release does not publish is left out.
 export async function loadV2FamilyStory(story: PublicFamilyStoryRecord): Promise<V2FamilyStoryRecord | null> {
   const client = createServerV2Client();
   const [core, evidence] = await Promise.all([
