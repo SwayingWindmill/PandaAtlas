@@ -48,7 +48,7 @@ export const familyCopy = {
     full: "同爸爸同妈妈",
     otherChildren: (name: string) => `${name}的其他孩子`,
     ownChildren: "它的孩子",
-    dashed: "虚线：有资料提到，还没有确认。",
+    dashed: "虚线和虚线圈：有资料提到，还没有确认。",
     grey: "灰色照片：已经离世。",
     between: (from: string, to: string, count: number) => `从${from}走到${to}，中间隔着 ${count} 只`,
     direct: (from: string, to: string, word: string) => `${to}是${from}的${word}`,
@@ -67,9 +67,9 @@ export const familyCopy = {
     eimeiText: (groups: ReadonlyArray<readonly [name: string, count: number]>) =>
       `它们都生在日本白浜，名字里都有一个“浜”字。${groups.map(([name, count]) => `${count} 个是和${name}生的`).join("，")}。`,
     credit: (name: string) => `照片来自 ${name}`,
-    generations: (count: number) => `${ZH_NUMBERS[count] ?? count}代同堂`,
+    generations: (count: number) => `${ZH_NUMBERS[count] ?? count}代，一条线`,
     generationsText: (first: string, firstYear: string, last: string, lastYear: string, count: number) =>
-      `从 ${firstYear} 年的${first}，到 ${lastYear} 年的${last}，一条线数下来正好${ZH_NUMBERS[count] ?? count}代。`,
+      `从 ${firstYear} 年的${first}，到 ${lastYear} 年的${last}，爸妈传给孩子，正好${ZH_NUMBERS[count] ?? count}代。`,
     foot: "家人关系来自动物园和基地的公告、新闻报道和谱系资料，出处在每只熊猫自己的资料页里。没查到的就空着，不代表它没有家人。",
   },
   en: {
@@ -96,7 +96,7 @@ export const familyCopy = {
     full: "Same father and mother",
     otherChildren: (name: string) => `Other cubs of ${name}`,
     ownChildren: "Cubs",
-    dashed: "Dashed line: named by a source, not confirmed yet.",
+    dashed: "Dotted line or ring: named by a source, not confirmed yet.",
     grey: "Grey photo: deceased.",
     between: (from: string, to: string, count: number) => `From ${from} to ${to}, by way of ${count} ${count === 1 ? "panda" : "pandas"}`,
     direct: (from: string, to: string, word: string) => `${to} is ${from}'s ${word}`,

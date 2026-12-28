@@ -375,8 +375,8 @@
   gap: 1.125rem 0.625rem;
 }
 
-/* The same dashes as a line that is not confirmed. */
-.group li[data-unsure] .face {
+/* The same dots as a line that is not confirmed. */
+.node[data-unsure] .face {
   outline: 3px dotted #fff;
   outline-offset: 3px;
 }
@@ -602,10 +602,21 @@
     width: 2.75rem;
   }
 
-  /* The server draws for a wide screen. */
+  /* The server draws for a wide screen. Without JavaScript that drawing stays, and scrolls sideways. */
   .tree:not([data-measured]),
   .thread:not([data-measured]) {
-    visibility: hidden;
+    overflow-x: auto;
+  }
+
+  :is(.tree, .thread):not([data-measured]) > div {
+    width: 80rem;
+  }
+
+  @media (scripting: enabled) {
+    .tree:not([data-measured]),
+    .thread:not([data-measured]) {
+      visibility: hidden;
+    }
   }
 
   .pick {

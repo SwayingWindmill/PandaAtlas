@@ -4,7 +4,7 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
@@ -43,17 +43,30 @@ export function NearestHomes({ locale, homes }: { locale: PublicLocale; homes: r
   const cities = CITIES[locale];
   const [from, setFrom] = useState<EarthPoint & { name: string | null }>(cities[0]!);
   const [failed, setFailed] = useState(false);
+  const asked = useRef(0);
   const nearest = homes
     .map((home) => ({ home, away: kilometresBetween(from, home.position) }))
     .sort((left, right) => left.away - right.away)
     .slice(0, SHOWN);
 
+  /** A later choice of city stands when the position comes in after it. */
+  function choose(place: EarthPoint & { name: string | null }) {
+    asked.current += 1;
+    setFailed(false);
+    setFrom(place);
+  }
   function locate() {
+    asked.current += 1;
+    const request = asked.current;
     setFailed(false);
     // The position stays in this browser.
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => setFrom({ name: null, latitude: coords.latitude, longitude: coords.longitude }),
-      () => setFailed(true),
+      ({ coords }) => {
+        if (asked.current === request) choose({ name: null, latitude: coords.latitude, longitude: coords.longitude });
+      },
+      () => {
+        if (asked.current === request) setFailed(true);
+      },
       { maximumAge: 600_000, timeout: 10_000 },
     );
   }
@@ -66,10 +79,7 @@ export function NearestHomes({ locale, homes }: { locale: PublicLocale; homes: r
       <div className={styles.cities}>
         <button type="button" className={page.primary} aria-pressed={from.name === null} onClick={locate}><PandaIcon name="pin" />{t.locate}</button>
         {cities.map((city) => (
-          <button key={city.name} type="button" aria-pressed={city.name === from.name} onClick={() => {
-            setFailed(false);
-            setFrom(city);
-          }}>{city.name}</button>
+          <button key={city.name} type="button" aria-pressed={city.name === from.name} onClick={() => choose(city)}>{city.name}</button>
         ))}
       </div>
       {failed ? <p className={styles.lede} role="status">{t.noLocation}</p> : null}

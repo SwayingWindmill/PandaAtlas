@@ -5,7 +5,8 @@
 --    the record's own takes its place.
 -- 2. 友友 is alive. The death date in her record is that of her younger twin; her own record says so.
 -- 3. Where the published field is empty, the record's own value is published with its certainty and sources.
---    Birth dates only when confirmed: birthday pages and reminders have no way to say that a date is uncertain.
+--    Birth dates only when confirmed and no source gives another day: birthday pages and reminders have no way
+--    to say that a date is uncertain.
 -- A second run changes nothing.
 
 begin;
@@ -48,6 +49,11 @@ where case field.field_key
     when 'sex' then own.status in ('confirmed', 'provisional') and own.value_json #>> '{}' in ('male', 'female')
     when 'life_status' then own.status in ('confirmed', 'provisional') and own.value_json #>> '{}' in ('alive', 'deceased')
     else own.status = 'confirmed' and own.value_json #>> '{}' ~ '^\d{4}-\d{2}-\d{2}$'
+      and not exists (
+        select 1 from panda.fact_conclusions doubt
+        where doubt.panda_id = own.panda_id and doubt.is_current
+          and doubt.field_key ~ '^local\..*birth_date.*(conflict|variant)'
+      )
   end
   and not exists (
     select 1 from panda.fact_conclusions published

@@ -199,7 +199,7 @@ export function MapStage({ locale, data }: { locale: PublicLocale; data: PandaMa
         </p>
         <div className={styles.views} role="group" aria-label={t.viewsLabel}>
           {(["world", "china", "moves"] as const).filter((item) => item !== "moves" || moves.length).map((item) => (
-            <button key={item} type="button" aria-pressed={item === view} onClick={() => show(item)}>{t.views[item]}</button>
+            <button key={item} type="button" data-view={item} aria-pressed={item === view} onClick={() => show(item)}>{t.views[item]}</button>
           ))}
         </div>
       </div>
@@ -218,7 +218,7 @@ export function MapStage({ locale, data }: { locale: PublicLocale; data: PandaMa
                 const lift = Math.min(190, Math.abs(from.x - to.x) * 0.32 + 30);
                 return (
                   <path
-                    key={item.on + item.to.name}
+                    key={`${item.on}-${item.pandas[0]!.slug}`}
                     data-on={index === moveAt ? "" : undefined}
                     d={`M${from.x} ${from.y}Q${(from.x + to.x) / 2} ${Math.min(from.y, to.y) - lift} ${to.x} ${to.y}`}
                   />
@@ -241,7 +241,11 @@ export function MapStage({ locale, data }: { locale: PublicLocale; data: PandaMa
               data-night={now && isDark(now, mark.position) ? "" : undefined}
               aria-label={mark.label}
               aria-pressed={mark.pressed ?? undefined}
-              onClick={mark.open}
+              onClick={() => {
+                mark.open();
+                // This mark is not on the map that comes next.
+                if (mark.key === "china") root.current?.querySelector<HTMLElement>("[data-view='china']")?.focus({ preventScroll: true });
+              }}
               style={{ left: mark.x, top: mark.y, "--size": `${mark.key === "china" ? mark.radius : (stacked ? 20 : 29) * 2}px` } as CSSProperties}
             >
               {mark.faces.map((face) => <PandaFace key={face.slug} src={face.photo} focus={face.focus} className={styles.face} />)}

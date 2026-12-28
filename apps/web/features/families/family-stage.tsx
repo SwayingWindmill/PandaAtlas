@@ -63,6 +63,7 @@ export function FamilyStage({ locale, tree, t, at, familyHref, onOpen }: {
         panda={other}
         note={t.nodes[word]}
         spoken={[kin.sure ? null : t.unsure, other.gone ? t.gone : null].filter(Boolean).join(t.comma)}
+        unsure={!kin.sure}
         href={familyHref(kin.at)}
         onOpen={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -77,7 +78,7 @@ export function FamilyStage({ locale, tree, t, at, familyHref, onOpen }: {
   const list = (heading: string, kin: readonly Kin[], word: (other: number) => NodeWord) => (kin.length ? (
     <section className={styles.group}>
       <h2>{heading}</h2>
-      <ul>{kin.map((item) => <li key={item.at} data-unsure={item.sure ? undefined : ""}>{node(item, word(item.at), { size: LIST_PHOTO })}</li>)}</ul>
+      <ul>{kin.map((item) => <li key={item.at}>{node(item, word(item.at), { size: LIST_PHOTO })}</li>)}</ul>
     </section>
   ) : null);
   const sibling = (other: number) => tree.siblingWord(at, other);

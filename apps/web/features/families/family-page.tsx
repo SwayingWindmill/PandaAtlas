@@ -14,8 +14,8 @@ import styles from "./family-page.module.css";
 import { Face, nameLang } from "./panda-node";
 
 const EIMEI = "eimei-shirahama";
-const FIRST_OF_FIVE = "cheng-cheng-chengdu-matriarch-1985";
-const LINE_SIZES = [200, 176, 154, 134, 116];
+const FIRST_OF_LINE = "meimei-shirahama";
+const LINE_SIZES = [200, 172, 144, 116];
 
 export function FamilyPage({ locale, pandas, start, eimeiCredit }: {
   locale: PublicLocale;
@@ -29,12 +29,14 @@ export function FamilyPage({ locale, pandas, start, eimeiCredit }: {
   const [at, setAt] = useState(() => tree.find(start));
 
   useEffect(() => {
-    const back = () => {
+    const read = () => {
       const asked = tree.find(new URLSearchParams(window.location.search).get("focus"));
       setAt(asked < 0 ? tree.find(start) : asked);
     };
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
+    // Coming back from another page can bring the family this page was first opened with, not the one in the address.
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
   }, [tree, start]);
 
   const familyHref = (index: number) => `/${locale}/families?focus=${tree.pandas[index]!.slug}`;
@@ -115,7 +117,7 @@ function Eimei({ tree, t, credit, familyHref, onOpen }: {
 }
 
 function Generations({ tree, t }: { tree: FamilyTree; t: (typeof familyCopy)[PublicLocale] }) {
-  const first = tree.find(FIRST_OF_FIVE);
+  const first = tree.find(FIRST_OF_LINE);
   const line = first < 0 ? [] : tree.lineFrom(first).map((at) => tree.pandas[at]!);
   const [oldest, youngest] = [line[0], line.at(-1)];
   if (line.length < 4 || !oldest?.born || !youngest?.born) return null;

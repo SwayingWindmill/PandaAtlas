@@ -25,11 +25,13 @@ export function Face({ panda, lazy = false, inColour = false }: { panda: FamilyP
 }
 
 /** A round photo with a name and what this panda is to the one it is drawn with. */
-export function PandaNode({ panda, note, spoken, href, onOpen, size, spot, variant, moves = false }: {
+export function PandaNode({ panda, note, spoken, unsure = false, href, onOpen, size, spot, variant, moves = false }: {
   panda: FamilyPanda;
   note: string;
   /** What the drawing shows without words. */
   spoken?: string;
+  /** Not confirmed yet: a dotted ring around the photo. */
+  unsure?: boolean;
   href: string;
   onOpen?: (event: MouseEvent<HTMLAnchorElement>) => void;
   size?: number;
@@ -44,6 +46,7 @@ export function PandaNode({ panda, note, spoken, href, onOpen, size, spot, varia
       onClick={onOpen}
       className={cn(styles.node, spot && styles.placed)}
       data-variant={variant}
+      data-unsure={unsure ? "" : undefined}
       style={{
         "--size": size ? `${size}px` : undefined,
         viewTransitionName: moves ? `panda-${panda.slug}` : undefined,

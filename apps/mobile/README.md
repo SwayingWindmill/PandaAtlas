@@ -26,7 +26,7 @@ Five tabs (`src/app/(tabs)/`, bar in `src/components/tab-bar.tsx`): home, pandas
 
 Pandas are shown on photos only (`src/features/portraits/`). `cover.tsx` is the top of a panda's page: some pandas stand in front of
 their own name, on photos that ship with the app (`heroes.ts` and `assets/heroes/`, both made by `apps/mobile/scripts/hero-photos.py`), the others on
-their published cover photo. `faces.ts` says where the face is in a cover photo, looked for by hand; it does not hold for another cover.
+their published cover photo. `packages/my-panda/src/photos/face-spots.ts` says where the face is in a cover photo, looked for by hand; it does not hold for another cover.
 `apps/mobile/scripts/photo-looks.mjs` writes `packages/my-panda/src/photos/photo-looks.ts`: what is seen while a cover loads, the dark colour its page goes on in, and its size. Run it
 again after covers were published.
 `src/features/roster/roster.ts` is who lives where, and most pages start from it.

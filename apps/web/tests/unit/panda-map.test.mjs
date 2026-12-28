@@ -44,7 +44,7 @@ test("a place comes back from the screen to where it was", () => {
 
 test("a frame never asks for more than its relief picture shows", () => {
   const sizes = { world: [2600, 1421], china: [2700, 1513] };
-  for (const [width, height, narrow] of [[1440, 828, false], [1101, 640, false], [2560, 896, false], [900, 440, true], [760, 440, true], [1024, 560, true]]) {
+  for (const [width, height, narrow] of [[1440, 828, false], [1101, 640, false], [2560, 896, false], [1366, 896, false], [1112, 762, false], [900, 440, true], [760, 440, true], [1024, 560, true]]) {
     for (const [name, [wide, tall]] of Object.entries(sizes)) {
       const crop = pictureCrop(name, frameMap(name, width, height, narrow), wide);
       assert.ok(crop.x >= -1 && crop.y >= -1 && crop.x + crop.width <= wide + 1 && crop.y + crop.height <= tall + 1, `${name} ${width}x${height}: ${JSON.stringify(crop)}`);

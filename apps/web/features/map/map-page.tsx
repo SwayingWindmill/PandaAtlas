@@ -26,7 +26,7 @@ export function MapPage({ locale, data }: { locale: PublicLocale; data: PandaMap
           <p className={styles.lede}>{t.movedText}</p>
           <ol>
             {data.moves.map((move) => (
-              <li key={move.on + move.to.name}>
+              <li key={`${move.on}-${move.pandas[0]!.slug}`}>
                 <time dateTime={move.on}>{t.day(move.on)}</time>
                 <div>
                   <p>

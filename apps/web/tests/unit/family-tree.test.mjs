@@ -85,6 +85,16 @@ test("draws every relative once and inside the page", () => {
   assert.equal(layoutTree(large, at, large.familyOf(at), 390).nodes.length, 3, "siblings and children are lists on a phone");
 });
 
+test("a grandparent is as uncertain as the parent it comes through", () => {
+  const doubt = treeOf({ grandpa: {}, dad: { father: "grandpa" }, me: { father: "dad?" } });
+  assert.deepEqual(doubt.familyOf(2).grandparents, [{ at: 0, sure: false, side: "father", role: "father" }]);
+});
+
+test("a line of generations is confirmed all along, and ends when a record goes in a circle", () => {
+  const line = treeOf({ a: { father: "c" }, b: { father: "a" }, c: { mother: "b" }, d: { mother: "c?" } });
+  assert.deepEqual(line.lineFrom(0), [0, 1, 2]);
+});
+
 test("a thread keeps the order of its steps", () => {
   const { points, lines } = layoutThread(9, 356);
   assert.equal(lines.length, 8);

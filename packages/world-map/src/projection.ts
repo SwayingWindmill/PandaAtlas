@@ -44,7 +44,8 @@ export function frameMap(name: MapName, width: number, height: number, narrow: b
     return { width, height, scale, left: west * RAD, top: miller(north) - (tall - height / scale) * 0.35 };
   }
   if (narrow) return { width, height, scale: Math.min(width / (52 * RAD), height / 0.6), left: 81 * RAD, top: 0.94 };
-  return { width, height, scale: Math.max(width / (66 * RAD), height / tall), left: 83 * RAD, top: 0.95 };
+  const top = 0.95;
+  return { width, height, scale: Math.max(width / (66 * RAD), height / (top - miller(south))), left: 83 * RAD, top };
 }
 
 export function toScreen(frame: MapFrame, { latitude, longitude }: EarthPoint): { x: number; y: number } {

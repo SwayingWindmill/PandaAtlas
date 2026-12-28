@@ -85,7 +85,7 @@ export class FamilyTree {
         const link = this.pandas[parent.at]![role];
         if (!link || near.has(link.at)) continue;
         near.add(link.at);
-        family.grandparents.push({ ...link, side, role });
+        family.grandparents.push({ at: link.at, sure: parent.sure && link.sure, side, role });
       }
     }
     const siblings = [...new Set([father, mother].flatMap((parent) => (parent ? this.children[parent.at]! : [])))]
@@ -148,11 +148,13 @@ export class FamilyTree {
     return steps;
   }
 
-  /** The longest line of parent and child that starts here. */
-  lineFrom(at: number): number[] {
+  /** The longest line of confirmed parents and children that starts here. */
+  lineFrom(at: number, above: readonly number[] = []): number[] {
     let longest: number[] = [];
-    for (const child of this.children[at]!) {
-      const line = this.lineFrom(child);
+    for (const { at: child, sure } of this.childrenOf(at)) {
+      // A wrong record can make a panda its own ancestor.
+      if (!sure || child === at || above.includes(child)) continue;
+      const line = this.lineFrom(child, [...above, at]);
       if (line.length > longest.length) longest = line;
     }
     return [at, ...longest];

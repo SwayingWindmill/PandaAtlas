@@ -45,7 +45,7 @@ export const mapCopy = {
     kilometres: (count: number) => `${count.toLocaleString("zh-CN")} 公里`,
     live: (names: readonly string[], count: number) => `${names.join("、")}${count > names.length ? `等 ${count} 只` : ""}住在这里`,
     movedCount: (count: number, thisYear: boolean) => `${thisYear ? "今年" : "过去一年"}，${count} 只熊猫搬了家`,
-    movedText: "到家的日子和去了哪里，都来自动物园和基地的公告。先后住过两个地方，不代表运输走的就是这条线。",
+    movedText: "到家的日子和去了哪里，来自动物园和基地的公告，以及新闻报道。先后住过两个地方，不代表运输走的就是这条线。",
     day: zhDay,
     names: zhList,
     to: "到",
@@ -87,7 +87,7 @@ export const mapCopy = {
     live: (names: readonly string[], count: number) =>
       `Home of ${count > names.length ? `${names.join(", ")} and ${count - names.length} more` : enList(names)}`,
     movedCount: (count: number, thisYear: boolean) => `${enPandas(count)} moved ${thisYear ? "this year" : "in the past year"}`,
-    movedText: "Dates and places come from announcements by zoos and bases. Two homes in a row do not say which way the pandas travelled.",
+    movedText: "Dates and places come from zoo and base announcements and from news reports. Two homes in a row do not say which way the pandas travelled.",
     day: enDay,
     names: enList,
     to: "to",
