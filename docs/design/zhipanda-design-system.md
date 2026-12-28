@@ -2,8 +2,9 @@
 
 网站和 App 共用。这里只写代码里看不出来的判断。
 
-- 网站：数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫、找熊猫。
-- App：和网站是一家，见下面「App 的样子」。颜色在 `apps/mobile/src/design/colors.ts`，字号在 `tokens.ts`（改完运行 `npm run design:tokens`），照片、脸的位置和分层大图在 `apps/mobile/src/features/portraits/`。
+- 网站：数值在 `apps/web/styles/tokens.css`，字体在 `apps/web/styles/typography.css`，图标在 `apps/web/components/ui/panda-icon.tsx`。样板页面：首页、认脸、生日、熊猫资料页、我的熊猫、找熊猫、家谱。
+- App：和网站是一家，见下面「App 的样子」。颜色在 `apps/mobile/src/design/colors.ts`，字号在 `tokens.ts`（改完运行 `npm run design:tokens`），照片和分层大图在 `apps/mobile/src/features/portraits/`。
+- 封面照片里脸的位置（`face-spots.ts`，逐只看过）和照片的底色（`photo-looks.ts`，由脚本取）两边共用，在 `packages/my-panda/src/photos/`。
 
 ## 真实
 
@@ -33,9 +34,9 @@
 
 ## App 的样子
 
-- 颜色只有黑、白、雾灰和网站那一种粉，其余都来自照片：资料页和首页往下，接着照片自己的深色（`looks.ts`、`heroes.ts`，由脚本从照片里取）。
+- 颜色只有黑、白、雾灰和网站那一种粉，其余都来自照片：资料页和首页往下，接着照片自己的深色（`photo-looks.ts`、`heroes.ts`，由脚本从照片里取）。
 - 招牌是名字藏在熊猫的头后面。做得出来的只有正脸清楚、头顶有余地的照片（`apps/mobile/scripts/hero-photos.py`）；做不出来的，名字写在照片下沿。
-- 脸放在圆窗里，句子里也放得进去。圆窗按脸的位置裁（`faces.ts`，逐只看过）。粉圈只给要认的那张脸和「我的熊猫」；近况里没画满的一圈是另一回事，画的是天数过了多少。
+- 脸放在圆窗里，句子里也放得进去。圆窗按脸的位置裁。粉圈只给要认的那张脸和「我的熊猫」；近况里没画满的一圈是另一回事，画的是天数过了多少。
 - 认脸永远在黑屋子里，白天也一样。生日永远是粉的。
 - 照片不放大到糊：圆窗里宁可多露一点身子。
 - 图标是一套粗线的，直接放，不加底色；当前所在的更粗，打开了的填实。主要的那件事用粉色按钮，一屏最多一个。

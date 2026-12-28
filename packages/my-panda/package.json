@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./photos": {
+      "types": "./src/photos/index.ts",
+      "default": "./src/photos/index.ts"
     }
   },
   "dependencies": {

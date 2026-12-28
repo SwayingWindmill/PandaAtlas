@@ -1,10 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { daysUntilBirthday, fullDate, localDay, placeTimeZone, yearsOld } from "@zhipanda/my-panda";
+import { FACES } from "@zhipanda/my-panda/photos";
 
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { streamOf } from "@/features/institutions/streams";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
-import { FACES } from "@/features/portraits/faces";
 import { HEROES } from "@/features/portraits/heroes";
 
 import { shortPlace } from "./places";

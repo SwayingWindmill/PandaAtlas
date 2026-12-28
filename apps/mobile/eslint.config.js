@@ -54,8 +54,8 @@ module.exports = defineConfig([
     // Design-system governance. Errors since v2.8: every screen is on the
     // tokens, so a hardcoded value or a deprecated style fails `npm run lint` and CI.
     files: ["src/**/*.{ts,tsx}"],
-    // The colours in looks.ts and heroes.ts are read off photos by scripts.
-    ignores: ["src/design/**", "src/features/portraits/{looks,heroes}.ts", "src/lib/theme.ts", "src/global.css", "**/*.test.ts"],
+    // The colours in heroes.ts are read off photos by a script.
+    ignores: ["src/design/**", "src/features/portraits/heroes.ts", "src/lib/theme.ts", "src/global.css", "**/*.test.ts"],
     rules: { "no-restricted-syntax": ["error", ...TOKEN_RULES, ...DEPRECATED_CLASS_RULES] },
   },
   {

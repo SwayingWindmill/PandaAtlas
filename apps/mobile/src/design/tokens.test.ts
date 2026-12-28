@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { applyCssBlock } from "./generate";
-import { LOOKS } from "@/features/portraits/looks";
+import { LOOKS } from "@zhipanda/my-panda/photos";
 
 import { ON_PHOTO, PALETTE, PINK, contrastRatio } from "./colors";
 
