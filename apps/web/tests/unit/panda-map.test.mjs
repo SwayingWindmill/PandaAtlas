@@ -3,7 +3,7 @@ import test from "node:test";
 
 import { isDark, sunAt, sunHeight } from "@zhipanda/my-panda";
 import { frameMap, kilometresBetween, pictureCrop, spreadMarks, toEarth, toScreen } from "@zhipanda/world-map";
-import { findMoves } from "../../features/map/panda-map.ts";
+import { findMoves } from "@zhipanda/my-panda/places";
 
 const event = (more) => ({ eventType: "return", eventStatus: "completed", occurredOn: "2026-12-15", fromPlaceId: "everland", toPlaceId: "mianyang", participantIds: ["rui-bao"], ...more });
 

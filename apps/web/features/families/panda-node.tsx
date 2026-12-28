@@ -4,7 +4,7 @@ import { PandaFace } from "@/components/ui/panda-face";
 import { cn } from "@/lib/utils";
 
 import styles from "./family-page.module.css";
-import type { FamilyPanda } from "./family-tree";
+import type { FamilyPanda } from "./family-panda";
 
 const HAN = /[\u3400-\u9fff]/u;
 

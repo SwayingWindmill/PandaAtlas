@@ -1,9 +1,7 @@
-import type { PublicLocale } from "@/lib/locales";
-
 /** What fans call a place, and the one word that marks it on a map. */
 type PlaceWords = readonly [name: string, mark: string];
 
-const WORDS: Readonly<Record<string, Record<PublicLocale, PlaceWords>>> = {
+const WORDS: Readonly<Record<string, Record<"zh" | "en", PlaceWords>>> = {
   "adelaide-zoo": { zh: ["阿德莱德动物园", "阿德莱德"], en: ["Adelaide Zoo", "Adelaide"] },
   "beijing-zoo": { zh: ["北京动物园", "北京"], en: ["Beijing Zoo", "Beijing"] },
   "berlin-zoo": { zh: ["柏林动物园", "柏林"], en: ["Zoo Berlin", "Berlin"] },
@@ -46,7 +44,7 @@ const WORDS: Readonly<Record<string, Record<PublicLocale, PlaceWords>>> = {
 };
 
 /** A place without words of its own goes by its published name. */
-export function placeWords(slug: string, published: string, locale: PublicLocale): { name: string; mark: string } {
+export function placeWords(slug: string, published: string, locale: "zh" | "en"): { name: string; mark: string } {
   const [name, mark] = WORDS[slug]?.[locale] ?? [published, published];
   return { name, mark };
 }

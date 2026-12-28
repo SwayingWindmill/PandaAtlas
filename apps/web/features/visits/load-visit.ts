@@ -1,9 +1,9 @@
 import "server-only";
 
+import { placeWords } from "@zhipanda/my-panda/places";
 import { kilometresBetween } from "@zhipanda/world-map";
 
 import { buildInstitutionPageViewModel, type InstitutionFacilityItem, type InstitutionPageViewModel } from "@/features/institutions/institution-page-view-model";
-import { placeWords } from "@/features/map/place-names";
 import { loadWrittenNews } from "@/features/news/load-news";
 import type { News } from "@/features/news/news";
 import { fame, loadNamedFaces, plainFace, type CreditedFace, type NamedFace, type NamedPanda } from "@/features/panda-index/named-faces";

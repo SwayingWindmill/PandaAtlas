@@ -1,22 +1,4 @@
-import type { NodeWord } from "./tree-layout";
-
-const zhNodes: Record<NodeWord, string> = {
-  self: "", father: "爸爸", mother: "妈妈",
-  "fathers-father": "爷爷", "fathers-mother": "奶奶", "mothers-father": "外公", "mothers-mother": "外婆",
-  "twin-sister": "双胞胎姐妹", "twin-brother": "双胞胎兄弟", twin: "双胞胎",
-  "elder-sister": "姐姐", "younger-sister": "妹妹", sister: "姐妹",
-  "elder-brother": "哥哥", "younger-brother": "弟弟", brother: "兄弟", sibling: "兄弟姐妹",
-  son: "儿子", daughter: "女儿", child: "孩子",
-};
-
-const enNodes: Record<NodeWord, string> = {
-  self: "", father: "father", mother: "mother",
-  "fathers-father": "grandfather", "fathers-mother": "grandmother", "mothers-father": "grandfather", "mothers-mother": "grandmother",
-  "twin-sister": "twin sister", "twin-brother": "twin brother", twin: "twin",
-  "elder-sister": "older sister", "younger-sister": "younger sister", sister: "sister",
-  "elder-brother": "older brother", "younger-brother": "younger brother", brother: "brother", sibling: "sibling",
-  son: "son", daughter: "daughter", child: "cub",
-};
+import { KIN_WORDS } from "@zhipanda/my-panda/family";
 
 const zhList = (names: readonly string[]) => (names.length < 3 ? names.join("和") : `${names.slice(0, -1).join("、")}和${names.at(-1)}`);
 const enList = (names: readonly string[]) => new Intl.ListFormat("en").format(names);
@@ -25,7 +7,7 @@ const EN_NUMBERS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "
 
 export const familyCopy = {
   zh: {
-    nodes: zhNodes,
+    nodes: KIN_WORDS.zh,
     title: (name: string) => [name, "一家"],
     unsure: "未确认",
     father: (name: string, sure: boolean) => `爸爸是${name}${sure ? "" : "（未确认）"}`,
@@ -73,7 +55,7 @@ export const familyCopy = {
     foot: "家人关系来自动物园和基地的公告、新闻报道和谱系资料，出处在每只熊猫自己的资料页里。没查到的就空着，不代表它没有家人。",
   },
   en: {
-    nodes: enNodes,
+    nodes: KIN_WORDS.en,
     title: (name: string) => [`${name}'s`, " family"],
     unsure: "unconfirmed",
     father: (name: string, sure: boolean) => `Father: ${name}${sure ? "" : " (unconfirmed)"}`,

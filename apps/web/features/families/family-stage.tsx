@@ -4,24 +4,24 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
 
+import { wellKnownHalf, type Family, type Kin, type KinWord } from "@zhipanda/my-panda/family";
+
 import type { PublicLocale } from "@/lib/locales";
 
 import type { FamilyCopy } from "./family-copy";
-import type { Family, FamilyTree, Kin } from "./family-tree";
+import type { PandaTree } from "./family-panda";
 import styles from "./family-page.module.css";
 import { PandaPicker } from "./panda-picker";
 import { Face, PandaNode, nameLang } from "./panda-node";
-import { layoutTree, type NodeWord } from "./tree-layout";
+import { layoutTree } from "./tree-layout";
 import { useWidth } from "./use-width";
 
 /** The width the server draws for, until the browser says how wide the page is. */
 const DESKTOP = 1280;
 const LIST_PHOTO = 68;
 const QUICK = ["he-hua-chengdu", "fu-bao", "xiang-xiang", "eimei-shirahama", "qing-bao", "meng-lan"];
-/** Half-siblings a fan is most likely to know, best known first. */
-const WELL_KNOWN = ["meng-lan", "he-hua-chengdu", "fu-bao", "xiang-xiang", "xi-lun", "rui-bao"];
 
-function sentence(tree: FamilyTree, at: number, family: Family, t: FamilyCopy): string {
+function sentence(tree: PandaTree, at: number, family: Family, t: FamilyCopy): string {
   const name = (index: number) => tree.pandas[index]!.name;
   const parts: string[] = [];
   const parents = [
@@ -31,8 +31,7 @@ function sentence(tree: FamilyTree, at: number, family: Family, t: FamilyCopy): 
   if (parents.length) parts.push(parents.join(t.comma));
   const twins = family.full.filter((kin) => tree.siblingWord(at, kin.at).startsWith("twin"));
   if (twins.length) parts.push(t.twins(twins.map((kin) => name(kin.at)), t.nodes[tree.siblingWord(at, twins[0]!.at)]));
-  const half = [...family.sameFather, ...family.sameMother].filter((kin) => kin.sure);
-  const known = WELL_KNOWN.map((slug) => half.find((kin) => tree.pandas[kin.at]!.slug === slug)).find(Boolean) ?? half[0];
+  const known = wellKnownHalf(tree, family);
   if (known) parts.push(family.sameFather.includes(known) ? t.sameFatherAs(name(known.at)) : t.sameMotherAs(name(known.at)));
   if (family.children.length) parts.push(t.children(family.children.length));
   return `${parts.join(t.stop)}${t.stop}`.trim();
@@ -40,7 +39,7 @@ function sentence(tree: FamilyTree, at: number, family: Family, t: FamilyCopy): 
 
 export function FamilyStage({ locale, tree, t, at, familyHref, onOpen }: {
   locale: PublicLocale;
-  tree: FamilyTree;
+  tree: PandaTree;
   t: FamilyCopy;
   at: number;
   familyHref: (at: number) => string;
@@ -55,7 +54,7 @@ export function FamilyStage({ locale, tree, t, at, familyHref, onOpen }: {
   const shown = [family.father, family.mother, ...family.grandparents, ...family.full, ...family.sameFather, ...family.sameMother, ...family.children]
     .filter((kin) => kin !== null);
 
-  const node = (kin: Kin, word: NodeWord, place: { size: number; spot?: { x: number; y: number } }) => {
+  const node = (kin: Kin, word: KinWord, place: { size: number; spot?: { x: number; y: number } }) => {
     const other = tree.pandas[kin.at]!;
     return (
       <PandaNode
@@ -75,7 +74,7 @@ export function FamilyStage({ locale, tree, t, at, familyHref, onOpen }: {
       />
     );
   };
-  const list = (heading: string, kin: readonly Kin[], word: (other: number) => NodeWord) => (kin.length ? (
+  const list = (heading: string, kin: readonly Kin[], word: (other: number) => KinWord) => (kin.length ? (
     <section className={styles.group}>
       <h2>{heading}</h2>
       <ul>{kin.map((item) => <li key={item.at}>{node(item, word(item.at), { size: LIST_PHOTO })}</li>)}</ul>

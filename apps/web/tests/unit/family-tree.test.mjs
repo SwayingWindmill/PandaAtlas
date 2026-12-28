@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { faceFocus, FACES, LOOKS } from "../../../../packages/my-panda/src/photos/index.ts";
-import { FamilyTree } from "../../features/families/family-tree.ts";
+import { FamilyTree } from "../../../../packages/my-panda/src/family-tree.ts";
 import { layoutThread, layoutTree } from "../../features/families/tree-layout.ts";
 
 /** Names stand for places in the list; "?" after a parent marks it as not confirmed. */

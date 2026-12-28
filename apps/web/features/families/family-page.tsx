@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 
+import { FamilyTree } from "@zhipanda/my-panda/family";
+
 import page from "@/components/ui/full-page.module.css";
 import type { PublicLocale } from "@/lib/locales";
 
 import { familyCopy } from "./family-copy";
-import { FamilyTree, type FamilyPanda } from "./family-tree";
+import type { FamilyPanda, PandaTree } from "./family-panda";
 import { FamilyStage } from "./family-stage";
 import { FamilyThread } from "./family-thread";
 import styles from "./family-page.module.css";
@@ -64,7 +66,7 @@ export function FamilyPage({ locale, pandas, start, eimeiCredit }: {
 }
 
 function Eimei({ tree, t, credit, familyHref, onOpen }: {
-  tree: FamilyTree;
+  tree: PandaTree;
   t: (typeof familyCopy)[PublicLocale];
   credit: string | null;
   familyHref: (at: number) => string;
@@ -116,7 +118,7 @@ function Eimei({ tree, t, credit, familyHref, onOpen }: {
   );
 }
 
-function Generations({ tree, t }: { tree: FamilyTree; t: (typeof familyCopy)[PublicLocale] }) {
+function Generations({ tree, t }: { tree: PandaTree; t: (typeof familyCopy)[PublicLocale] }) {
   const first = tree.find(FIRST_OF_LINE);
   const line = first < 0 ? [] : tree.lineFrom(first).map((at) => tree.pandas[at]!);
   const [oldest, youngest] = [line[0], line.at(-1)];

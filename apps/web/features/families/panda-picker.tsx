@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { PandaIcon } from "@/components/ui/panda-icon";
 
 import type { FamilyCopy } from "./family-copy";
-import type { FamilyTree } from "./family-tree";
+import type { PandaTree } from "./family-panda";
 import styles from "./family-page.module.css";
 import { Face, nameLang } from "./panda-node";
 
@@ -13,7 +13,7 @@ const SHOWN = 6;
 
 /** A field that finds a panda of the tree by name. Shows the chosen one, or asks for one. */
 export function PandaPicker({ tree, t, label, chosen, onPick }: {
-  tree: FamilyTree;
+  tree: PandaTree;
   t: FamilyCopy;
   label: string;
   chosen?: number;
