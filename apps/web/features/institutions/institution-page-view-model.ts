@@ -4,10 +4,11 @@ import type {
   V2InstitutionPlace,
 } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
-import type { PandaDetail } from "@/lib/types";
+import { placeTimeZone } from "@zhipanda/my-panda";
 
 type LocalizedText = { zh?: string; en?: string } | undefined;
 type VisitGuide = NonNullable<V2InstitutionPlace["visitGuide"]>;
+type RouteMode = NonNullable<NonNullable<VisitGuide["routes"]>[number]["stops"][number]["by"]>;
 export type VisitTipTopic = VisitGuide["tips"][number]["topic"];
 
 export interface InstitutionPandaItem {
@@ -16,8 +17,6 @@ export interface InstitutionPandaItem {
   name: string;
   /** The name in the other language, when it differs. */
   alternateName: string | null;
-  /** For example "雌性　2016 年出生". */
-  detail: string;
   /** When the panda lived here, for example "2000 – 2023" or "2016 年至今". */
   stay: string | null;
   /** Sorts residents and the history list: the first day the panda lived here. */
@@ -32,6 +31,11 @@ export interface InstitutionFacilityItem {
   tips: Array<{ topic: VisitTipTopic; text: string }>;
   verifiedOn: string | null;
   sourceUrls: string[];
+  hours: NonNullable<VisitGuide["hours"]> | null;
+  routes: Array<{ to: string; stops: Array<{ name: string; onward: string | null; by: RouteMode | null }> }>;
+  taxis: Array<{ from: string; yuan: number; minutes: readonly number[] }>;
+  position: { latitude: number; longitude: number } | null;
+  timeZone: string | null;
 }
 
 export interface InstitutionPageViewModel {
@@ -84,22 +88,6 @@ function stayLabel(start: string, end: string | null, locale: PublicLocale): str
   return `${from} – ${to}`;
 }
 
-function pandaDetail(panda: PandaDetail, locale: PublicLocale): string {
-  const sex = {
-    zh: { male: "雄性", female: "雌性", unknown: null },
-    en: { male: "Male", female: "Female", unknown: null },
-  }[locale][panda.gender];
-  const born = panda.birth_date
-    ? locale === "zh" ? `${year(panda.birth_date)} 年出生` : `Born ${year(panda.birth_date)}`
-    : null;
-  return [sex, born].filter(Boolean).join(listSeparator(locale));
-}
-
-/** Joins short facts on one line: a full-width space in Chinese, a comma in English; never a middle dot. */
-export function listSeparator(locale: PublicLocale): string {
-  return locale === "zh" ? "　" : ", ";
-}
-
 function facilityItem(place: V2InstitutionPlace, locale: PublicLocale): InstitutionFacilityItem {
   const guide = place.visitGuide;
   const basics = (["address", "openingHours", "admission", "pandaArea"] as const).flatMap((key) => {
@@ -118,6 +106,18 @@ function facilityItem(place: V2InstitutionPlace, locale: PublicLocale): Institut
     tips,
     verifiedOn: guide?.verifiedOn ?? null,
     sourceUrls: guide?.sourceUrls ?? [],
+    hours: guide?.hours ?? null,
+    routes: (guide?.routes ?? []).map((route) => ({
+      to: localizedText(route.to, locale) ?? "",
+      stops: route.stops.map((stop) => ({
+        name: localizedText(stop.name, locale) ?? "",
+        onward: localizedText(stop.onward, locale),
+        by: stop.by ?? null,
+      })),
+    })),
+    taxis: (guide?.taxis ?? []).map((taxi) => ({ ...taxi, from: localizedText(taxi.from, locale) ?? "" })),
+    position: place.latitude === undefined || place.longitude === undefined ? null : { latitude: place.latitude, longitude: place.longitude },
+    timeZone: placeTimeZone(place.countryCode, place.longitude),
   };
 }
 
@@ -138,7 +138,7 @@ export function buildInstitutionPageViewModel(
     const first = stays[0];
     const last = stays.at(-1);
     // A panda can live here since a day nobody wrote down.
-    const current = here(panda.current_place?.facility_id ?? null) && !last?.end_date;
+    const current = here(panda.current_place?.facility_id ?? null) && !last?.end_date && panda.status !== "deceased";
     if (!first && !current) continue;
     const name = localizedPair(panda.name_zh, panda.name_en ?? undefined, locale);
     const item: InstitutionPandaItem = {
@@ -146,7 +146,6 @@ export function buildInstitutionPageViewModel(
       slug: panda.slug,
       name: name.display || panda.slug,
       alternateName: name.alternate,
-      detail: pandaDetail(panda, locale),
       stay: first && last ? stayLabel(first.start_date, current ? null : last.end_date ?? last.start_date, locale) : null,
       since: first?.start_date ?? "9999",
     };

@@ -37,6 +37,7 @@ class ValidatePandaNewsTests(unittest.TestCase):
     def test_accepts_a_checked_entry(self) -> None:
         self.assertEqual(self.errors(), [])
         self.assertEqual(self.errors(count=None, photos=[], ongoing=False), [])
+        self.assertEqual(self.errors(en={"title": "Back in Sichuan", "line": "In quarantine for at least 30 days."}), [])
 
     def test_refuses_what_the_app_could_not_show(self) -> None:
         photo = ENTRY["photos"][0]
@@ -47,6 +48,8 @@ class ValidatePandaNewsTests(unittest.TestCase):
             {"photos": [{**photo, "url": NEWS.PHOTO_URL + "missing.webp"}]},
             {"photos": [{**photo, "url": "https://example.org/a.webp"}]},
             {"publishedOn": "2026-12-32"},
+            {"en": {"title": "Back in Sichuan"}},
+            {"en": None},
         ):
             with self.subTest(changes=changes):
                 self.assertEqual(len(self.errors(**changes)), 1)

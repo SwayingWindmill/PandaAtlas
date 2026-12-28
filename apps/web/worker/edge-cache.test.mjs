@@ -14,7 +14,7 @@ function apply(path, { method = "GET", requestHeaders = {}, status = 200, header
 const page = { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": VINEXT_DYNAMIC } };
 
 test("public page renders are cached at the edge and revalidated by browsers", async () => {
-  for (const path of ["/zh", "/en/pandas", "/zh/pandas/mei-xiang", "/zh/families/ueno-twins", "/zh/birthdays", "/zh/moments?year=2026", "/en/map?mode=wild", "/zh/places/ueno-zoo", "/zh/institutions/chengdu-research-base", "/zh/games/guess", "/en/search?q=mei", "/zh/terms", "/en/privacy", "/zh/about", "/en/learn", "/zh/learn/articles/cubs", "/en/learn/terms/eye-patch", "/zh/app"]) {
+  for (const path of ["/zh", "/en/pandas", "/zh/pandas/mei-xiang", "/zh/families/ueno-twins", "/zh/birthdays", "/en/map?mode=wild", "/zh/places/ueno-zoo", "/zh/institutions/chengdu-research-base", "/zh/games/guess", "/zh/news", "/en/live", "/en/search?q=mei", "/zh/terms", "/en/privacy", "/zh/about", "/en/learn", "/zh/learn/articles/cubs", "/en/learn/terms/eye-patch", "/zh/app"]) {
     const response = apply(path, page);
     assert.equal(response.headers.get("Cloudflare-CDN-Cache-Control"), PUBLIC_EDGE_CACHE_CONTROL, path);
     assert.equal(response.headers.get("Cache-Control"), "public, max-age=0, must-revalidate", path);
@@ -33,8 +33,8 @@ test("tracking and probe parameters share the canonical page cache key", () => {
   const canonical = publicPageCacheKey(new Request("https://www.zhipanda.com/zh"));
   assert.equal(publicPageCacheKey(new Request("https://zhipanda.com/zh?probe=99&utm_source=newsletter")), canonical);
   assert.equal(
-    publicPageCacheKey(new Request("https://www.zhipanda.com/zh/moments?utm_medium=email&year=2026&utm_source=x")),
-    "/zh/moments?year=2026",
+    publicPageCacheKey(new Request("https://www.zhipanda.com/zh/families?utm_medium=email&focus=mei-xiang&utm_source=x")),
+    "/zh/families?focus=mei-xiang",
   );
   assert.equal(
     publicPageCacheKey(new Request("https://zhipanda.com/zh/pandas/not-a-panda?utm_source=crawler&probe=1")),

@@ -23,6 +23,7 @@ import { focusHeading } from "@/lib/focus-heading";
 import type { PublicLocale } from "@/lib/locales";
 import { visitorDay } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
+import { useWantedPlaces } from "@/lib/my-panda/wanted-places";
 
 import styles from "./me-page.module.css";
 
@@ -54,6 +55,8 @@ const copy = {
     seen: "见过的熊猫",
     seenNone: "亲眼见过哪只，就在它的页面上记下来。",
     seenAll: "去过的地方和见面的日子",
+    wanted: "想去的地方",
+    wantedLead: "点一个，看看它现在开着没有，怎么去。",
     recent: "最近看过",
     clear: "清空",
     browse: "看看全部熊猫",
@@ -95,6 +98,8 @@ const copy = {
     seen: "Pandas I have seen",
     seenNone: "When you have seen a panda in person, note it on that panda's page.",
     seenAll: "Places I visited and days we met",
+    wanted: "Places to go",
+    wantedLead: "Pick one to see whether it is open now, and how to get there.",
     recent: "Looked at lately",
     clear: "Clear",
     browse: "See all pandas",
@@ -390,6 +395,20 @@ function Recent({ locale, t }: { locale: PublicLocale; t: Copy }) {
   );
 }
 
+function Wanted({ locale, t }: { locale: PublicLocale; t: Copy }) {
+  const places = useWantedPlaces();
+  if (!places.length) return null;
+  return (
+    <Section id="wanted" title={t.wanted} lead={t.wantedLead}>
+      <ul className={styles.places}>
+        {places.map((place) => (
+          <li key={place.slug}><Link href={`/${locale}/places/${place.slug}` as Route}><PandaIcon name="pin" />{locale === "zh" ? place.nameZh : place.nameEn}</Link></li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 export function MePage({ locale, links }: { locale: PublicLocale; links: Array<{ href: string; label: string }> }) {
   const t = copy[locale];
   const engagement = isEngagementUiEnabled();
@@ -423,6 +442,7 @@ export function MePage({ locale, links }: { locale: PublicLocale; links: Array<{
           t={t}
         />
       ) : null}
+      <Wanted locale={locale} t={t} />
       <Recent locale={locale} t={t} />
       <nav className={styles.links} aria-label={t.links}>
         {links.map((link) => <Link key={link.href} href={link.href as Route} className={page.quiet}>{link.label}</Link>)}

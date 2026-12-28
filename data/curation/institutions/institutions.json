@@ -13,6 +13,7 @@
           "en": "Founded by the Chengdu city government in 1987, the base combines ex-situ conservation, breeding research, education and tourism on about 3.07 square kilometres, and also breeds red pandas and other endangered species native to China."
         },
         "websiteUrl": "https://www.panda.org.cn/",
+        "liveCamUrl": "https://live.ipanda.com/xmcd/index.shtml",
         "verifiedOn": "2026-10-23",
         "sourceUrls": [
           "https://www.panda.org.cn/",
@@ -32,31 +33,186 @@
             },
             "tips": [
               {
-                "topic": "getting_there",
-                "text": {
-                  "zh": "距市中心天府广场约 10 公里。坐地铁 3 号线到熊猫大道站 A 口，换乘 408 路接驳车到南门。"
-                }
-              },
-              {
-                "topic": "good_to_know",
-                "text": {
-                  "zh": "所有游客须提前实名预约，最早提前 14 天；60 岁以上和 6 岁以下或身高不到 1.3 米的儿童免票，也要预约。门票不含都江堰熊猫谷。"
-                }
-              },
-              {
                 "topic": "best_time",
                 "text": {
-                  "zh": "大熊猫上午更活跃。3 月至 10 月 7:30 起入园，11 月至 2 月 8:00 起入园；买下午票的游客别提前到。"
+                  "zh": "大熊猫上午更活跃。买下午票的话，12 点前到了也进不去。",
+                  "en": "Giant pandas are more active in the morning. Afternoon tickets are not taken before 12:00."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "大熊猫六号别墅区每周一闭馆（法定节假日除外）。禁止闪光拍照和投喂，部分区域可能因天气或动物护理临时关闭。"
+                  "zh": "每个人都要提前实名预约，最早提前 14 天。60 岁以上、6 岁以下和身高不到 1.3 米的儿童免票，也要预约。门票不含都江堰的熊猫谷。",
+                  "en": "Everyone books ahead under their own name, up to 14 days before. People over 60, children under 6 and children under 1.3 m get in free but still need a booking. The ticket does not cover Panda Valley in Dujiangyan."
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "每周一有几处游客多的活动场轮休，熊猫美术馆也闭馆，法定节假日除外。",
+                  "en": "Some of the popular yards rest on Mondays and the panda art museum is closed, except on public holidays."
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "熊猫塔 9:00 至 17:00 开放，16:30 停止入场。",
+                  "en": "The Panda Tower is open from 9:00 to 17:00, last entry 16:30."
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "拍照别开闪光灯，也不能投喂。",
+                  "en": "No flash and no feeding."
                 }
               }
             ],
-            "verifiedOn": "2026-11-04",
+            "openingHours": {
+              "zh": "3 月至 10 月 7:30 至 18:00（17:00 停止入园）；11 月至次年 2 月 8:00 至 17:30（16:30 停止入园）。中午 12 点以后换下午票。",
+              "en": "March to October: 7:30 to 18:00, last entry 17:00. November to February: 8:00 to 17:30, last entry 16:30. Afternoon tickets start at 12:00."
+            },
+            "hours": {
+              "seasons": [
+                {
+                  "from": "03-01",
+                  "to": "10-31",
+                  "open": "07:30",
+                  "afternoonFrom": "12:00",
+                  "lastEntry": "17:00",
+                  "close": "18:00"
+                },
+                {
+                  "from": "11-01",
+                  "to": "02-29",
+                  "open": "08:00",
+                  "afternoonFrom": "12:00",
+                  "lastEntry": "16:30",
+                  "close": "17:30"
+                }
+              ],
+              "restWeekday": 1
+            },
+            "routes": [
+              {
+                "to": {
+                  "zh": "南门",
+                  "en": "South Gate"
+                },
+                "stops": [
+                  {
+                    "name": {
+                      "zh": "市区",
+                      "en": "Downtown"
+                    },
+                    "onward": {
+                      "zh": "地铁 3 号线",
+                      "en": "Metro Line 3"
+                    },
+                    "by": "metro"
+                  },
+                  {
+                    "name": {
+                      "zh": "熊猫大道站",
+                      "en": "Panda Avenue Station"
+                    },
+                    "onward": {
+                      "zh": "A 口出站，换 408 路摆渡车",
+                      "en": "Exit A, then shuttle bus 408"
+                    },
+                    "by": "bus"
+                  },
+                  {
+                    "name": {
+                      "zh": "南门",
+                      "en": "South Gate"
+                    }
+                  }
+                ]
+              },
+              {
+                "to": {
+                  "zh": "西门",
+                  "en": "West Gate"
+                },
+                "stops": [
+                  {
+                    "name": {
+                      "zh": "市区",
+                      "en": "Downtown"
+                    },
+                    "onward": {
+                      "zh": "地铁 3 号线",
+                      "en": "Metro Line 3"
+                    },
+                    "by": "metro"
+                  },
+                  {
+                    "name": {
+                      "zh": "军区总医院站",
+                      "en": "Military General Hospital Station"
+                    },
+                    "onward": {
+                      "zh": "B 口出站，走 20 米到公交站",
+                      "en": "Exit B, 20 m to the bus stop"
+                    },
+                    "by": "walk"
+                  },
+                  {
+                    "name": {
+                      "zh": "409 路摆渡车",
+                      "en": "Shuttle bus 409"
+                    },
+                    "onward": {
+                      "zh": "坐 10 分钟左右",
+                      "en": "About 10 minutes"
+                    },
+                    "by": "bus"
+                  },
+                  {
+                    "name": {
+                      "zh": "西门",
+                      "en": "West Gate"
+                    }
+                  }
+                ]
+              }
+            ],
+            "taxis": [
+              {
+                "from": {
+                  "zh": "春熙路",
+                  "en": "Chunxi Road"
+                },
+                "yuan": 40,
+                "minutes": [25, 35]
+              },
+              {
+                "from": {
+                  "zh": "成都东站",
+                  "en": "Chengdu East Station"
+                },
+                "yuan": 40,
+                "minutes": [25, 30]
+              },
+              {
+                "from": {
+                  "zh": "双流机场",
+                  "en": "Shuangliu Airport"
+                },
+                "yuan": 100,
+                "minutes": [40, 50]
+              },
+              {
+                "from": {
+                  "zh": "天府机场",
+                  "en": "Tianfu Airport"
+                },
+                "yuan": 200,
+                "minutes": [60, 70]
+              }
+            ],
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
               "https://www.panda.org.cn/",
               "https://m.panda.org.cn/cn/service/opentime/",
@@ -87,13 +243,15 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "隶属成都大熊猫繁育研究基地，主打大熊猫野化放归研究与半散放小熊猫展区，门票与成都主基地分开预约。"
+                  "zh": "隶属成都大熊猫繁育研究基地，主打大熊猫野化放归研究与半散放小熊猫展区，门票与成都主基地分开预约。",
+                  "en": "Part of the Chengdu Research Base. It works on returning giant pandas to the wild and has red pandas roaming half free. Tickets are booked separately from the main base."
                 }
               },
               {
                 "topic": "best_time",
                 "text": {
-                  "zh": "分上午场与下午场实名预约入园，上午时段大熊猫户外活动更集中。"
+                  "zh": "分上午场与下午场实名预约入园，上午时段大熊猫户外活动更集中。",
+                  "en": "Book a morning or an afternoon slot under your own name. More pandas are outdoors in the morning."
                 }
               }
             ],
@@ -114,6 +272,7 @@
           "zh": "国家级大熊猫保护研究机构，起源于卧龙。2008 年汶川地震后，部分大熊猫转移到雅安碧峰峡基地；2012 年起陆续迁入卧龙神树坪基地。",
           "en": "China's national giant panda conservation and research centre, which began in Wolong. After the 2008 Wenchuan earthquake some pandas moved to the Bifengxia base in Ya'an, and from 2012 pandas moved into the new Shenshuping base in Wolong."
         },
+        "liveCamUrl": "https://live.ipanda.com/xmwl/index.shtml",
         "verifiedOn": "2026-10-23",
         "sourceUrls": [
           "https://en.wikipedia.org/wiki/China_Conservation_and_Research_Centre_for_the_Giant_Panda",
@@ -135,7 +294,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "2003 年 12 月 28 日正式开园，基地位于碧峰峡景区内。开放时间和门票以中心和景区公告为准。"
+                  "zh": "2003 年 12 月 28 日正式开园，基地位于碧峰峡景区内。开放时间和门票以中心和景区公告为准。",
+                  "en": "Open since 28 December 2003, inside the Bifengxia scenic area. The centre and the scenic area announce opening hours and tickets."
                 }
               }
             ],
@@ -154,19 +314,22 @@
           "latitude": 31.1032,
           "visitGuide": {
             "address": {
-              "zh": "四川省卧龙自然保护区耿达镇神树坪"
+              "zh": "四川省卧龙自然保护区耿达镇神树坪",
+              "en": "Shenshuping, Gengda, Wolong National Nature Reserve, Sichuan"
             },
             "tips": [
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "2016 年 5 月 11 日开园，由香港特区援建，设有大熊猫圈舍、熊猫幼儿园、繁育中心、大熊猫医院、野化培训区、科普教育中心和游客接待中心。开放时间和门票以中心公告为准。"
+                  "zh": "2016 年 5 月 11 日开园，由香港特区援建，设有大熊猫圈舍、熊猫幼儿园、繁育中心、大熊猫医院、野化培训区、科普教育中心和游客接待中心。开放时间和门票以中心公告为准。",
+                  "en": "Open since 11 May 2016 and built with help from Hong Kong. It has panda yards, a nursery, a breeding centre, a panda hospital, a training area for life in the wild and a visitor centre. The centre announces opening hours and tickets."
                 }
               },
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "基地在耿达镇神树坪。从映秀沿省道 303 映秀至卧龙段前往，途经耿达镇。"
+                  "zh": "基地在耿达镇神树坪。从映秀沿省道 303 映秀至卧龙段前往，途经耿达镇。",
+                  "en": "The base is at Shenshuping in Gengda. From Yingxiu, take provincial road 303 towards Wolong; it passes through Gengda."
                 }
               }
             ],
@@ -188,13 +351,15 @@
               "en": "Shiqiao Village, Qingchengshan Town, Dujiangyan, Sichuan"
             },
             "openingHours": {
-              "zh": "常规参考 8:30 至 17:00（16:30 停止入园），出行前以中心及景区实时开放公告为准。"
+              "zh": "常规参考 8:30 至 17:00（16:30 停止入园），出行前以中心及景区实时开放公告为准。",
+              "en": "Usually 8:30 to 17:00, last entry 16:30. Check the notices of the centre and the scenic area before you go."
             },
             "tips": [
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "位于青城山镇石桥村，由香港特区政府援建，承担大熊猫救护、科研繁育及归国大熊猫隔离检疫等工作；与成都基地管理的熊猫谷分属不同园区。"
+                  "zh": "位于青城山镇石桥村，由香港特区政府援建，承担大熊猫救护、科研繁育及归国大熊猫隔离检疫等工作；与成都基地管理的熊猫谷分属不同园区。",
+                  "en": "In Shiqiao village, Qingchengshan, built with help from the Hong Kong government. It rescues pandas, does research and breeding, and quarantines pandas that return from abroad. Panda Valley, run by the Chengdu Research Base, is a different place."
                 }
               }
             ],
@@ -222,7 +387,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "国家林草局和绵阳市共建，用地约 120 公顷，有 54 套大熊猫圈舍。2025 年 11 月 4 日首批大熊猫从卧龙神树坪和都江堰基地迁入，12 月 29 日面向公众试运营。开放时间和门票以中心公告为准。"
+                  "zh": "国家林草局和绵阳市共建，用地约 120 公顷，有 54 套大熊猫圈舍。2025 年 11 月 4 日首批大熊猫从卧龙神树坪和都江堰基地迁入，12 月 29 日面向公众试运营。开放时间和门票以中心公告为准。",
+                  "en": "Built by the National Forestry and Grassland Administration and the city of Mianyang, on about 120 hectares with 54 panda enclosures. The first pandas moved in from Shenshuping and Dujiangyan on 4 November 2025, and trial opening to visitors began on 29 December. The centre announces opening hours and tickets."
                 }
               }
             ],
@@ -263,8 +429,8 @@
               "en": "3001 Connecticut Ave. NW, Washington, DC 20008"
             },
             "openingHours": {
-              "zh": "常规开放 8:00 至 16:00，15:00 停止入园。",
-              "en": "Usually 8 a.m. to 4 p.m., last entry 3 p.m."
+              "zh": "3 月 15 日至 9 月 14 日 8:00 至 18:00，17:00 停止入园；其余时间 8:00 至 16:00，15:00 停止入园。",
+              "en": "8:00 to 18:00 from 15 March to 14 September, last entry 17:00. 8:00 to 16:00 for the rest of the year, last entry 15:00."
             },
             "admission": {
               "zh": "免费。出发前在官网确认是否需要预约入园通行证。",
@@ -278,35 +444,59 @@
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "宝力和青宝住在亚洲步道尽头的大卫·鲁宾斯坦家族大熊猫馆。"
+                  "zh": "宝力和青宝住在亚洲步道尽头的大卫·鲁宾斯坦家族大熊猫馆。",
+                  "en": "Bao Li and Qing Bao live in the David M. Rubenstein Family Giant Panda Habitat at the end of Asia Trail."
                 }
               },
               {
                 "topic": "best_time",
                 "text": {
-                  "zh": "大熊猫清晨最活跃，上午来看最好。闭园前排队可能提前截止，每次参观限时约 10 分钟。"
+                  "zh": "大熊猫清晨最活跃，上午来看最好。闭园前排队可能提前截止，每次参观限时约 10 分钟。",
+                  "en": "Pandas are most active early in the morning, so come before noon. The queue may close before the zoo does, and each visit is limited to about 10 minutes."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "入园免费，但每人都需要预约入园通行证；看大熊猫不另收费。室内展馆比园区晚一小时开门。"
+                  "zh": "入园免费，但每人都需要预约入园通行证；看大熊猫不另收费。室内展馆比园区晚一小时开门。",
+                  "en": "Entry is free, but everybody needs an entry pass booked ahead. Seeing the pandas costs nothing extra. The indoor exhibits open an hour after the grounds."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "除 12 月 25 日外每天开放。3 月 15 日至 9 月 14 日园区 8:00 至 18:00，其余时间 8:00 至 16:00。"
+                  "zh": "除 12 月 25 日外每天开放。",
+                  "en": "Open every day except 25 December."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "来不了也能看：动物园官网的熊猫直播每天美东时间 7:00 至 19:00 播出。"
+                  "zh": "来不了也能看：动物园官网的熊猫直播每天美东时间 7:00 至 19:00 播出。",
+                  "en": "You can watch from home too. The panda cam on the zoo's site is live from 7:00 to 19:00 Eastern time every day."
                 }
               }
             ],
-            "verifiedOn": "2026-11-04",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "03-15",
+                  "to": "09-14",
+                  "open": "08:00",
+                  "lastEntry": "17:00",
+                  "close": "18:00"
+                },
+                {
+                  "from": "09-15",
+                  "to": "03-14",
+                  "open": "08:00",
+                  "lastEntry": "15:00",
+                  "close": "16:00"
+                }
+              ],
+              "closedOn": ["12-25"]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
               "https://nationalzoo.si.edu/animals/giant-panda",
               "https://nationalzoo.si.edu/animals/giant-panda-faqs",
@@ -324,8 +514,8 @@
       "profile": {
         "kind": "zoo",
         "summary": {
-          "zh": "位于美国佐治亚州亚特兰大格兰特公园。大熊猫平平和福双已经抵达，新馆 Arthur M. Blank Panda Grove 于 11 月 6 日开放。",
-          "en": "In Grant Park, Atlanta, Georgia. The giant pandas Ping Ping and Fu Shuang have arrived, and their new home, the Arthur M. Blank Panda Grove, opens on November 6."
+          "zh": "位于美国佐治亚州亚特兰大格兰特公园。大熊猫平平和福双住在 Arthur M. Blank Panda Grove，这座新馆于 2026 年 11 月 6 日开放。",
+          "en": "In Grant Park, Atlanta, Georgia. The giant pandas Ping Ping and Fu Shuang live in the Arthur M. Blank Panda Grove, which opened on 6 November 2026."
         },
         "websiteUrl": "https://zooatlanta.org/",
         "liveCamUrl": "https://zooatlanta.org/panda-cam/",
@@ -343,41 +533,51 @@
               "en": "800 Cherokee Avenue SE, Atlanta, GA 30315"
             },
             "openingHours": {
-              "zh": "9:00 至 17:00，15:30 停止入园。",
-              "en": "9 a.m. to 5 p.m., last admission 3:30 p.m."
+              "zh": "每天 10:00 至 17:00，15:30 停止入园。感恩节和圣诞节闭园。",
+              "en": "Daily 10:00 to 17:00, last entry 15:30. Closed on Thanksgiving and Christmas."
             },
             "pandaArea": {
-              "zh": "Arthur M. Blank Panda Grove（11 月 6 日开放）",
-              "en": "Arthur M. Blank Panda Grove (opens November 6)"
+              "zh": "阿瑟·布兰克大熊猫林（Arthur M. Blank Panda Grove）",
+              "en": "Arthur M. Blank Panda Grove"
             },
             "tips": [
               {
-                "topic": "good_to_know",
-                "text": {
-                  "zh": "平平和福双 2026 年 9 月 27 日从成都大熊猫繁育研究基地抵达，目前在检疫，11 月 6 日起对公众开放。"
-                }
-              },
-              {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "大熊猫住在阿瑟·布兰克大熊猫林，翻新后的室内馆各有攀爬架和水池。"
-                }
-              },
-              {
-                "topic": "best_time",
-                "text": {
-                  "zh": "平日 9:00 至 17:00 开放，15:30 停止入园；11 月 6 日开馆当天 10:30 开园。"
+                  "zh": "室内馆翻新过，里面有攀爬架和水池。",
+                  "en": "The renovated indoor habitats have climbing frames and pools."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "门票按日期动态定价，现场购买最贵，提前网上买更划算；3 岁以下免费。"
+                  "zh": "门票按日期定价，现场买最贵，提前在网上买更划算。3 岁以下免费。",
+                  "en": "Tickets are priced by date. They cost most at the gate, so buy online ahead. Children under 3 are free."
+                }
+              },
+              {
+                "topic": "good_to_know",
+                "text": {
+                  "zh": "闭园前半小时，有些动物会先被带回屋里。",
+                  "en": "Some animals are brought in half an hour before the grounds close."
                 }
               }
             ],
-            "verifiedOn": "2026-11-04",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "01-01",
+                  "to": "12-31",
+                  "open": "10:00",
+                  "lastEntry": "15:30",
+                  "close": "17:00"
+                }
+              ],
+              "closedOn": ["12-25", "2027-11-25"]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
+              "https://zooatlanta.org/visit/",
               "https://zooatlanta.org/",
               "https://zooatlanta.org/panda-cam/faqs-giant-panda/",
               "https://zooatlanta.org/tickets/"
@@ -426,25 +626,29 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "园内的大熊猫已于 2026 年 1 月 27 日启程回国，目前没有大熊猫。"
+                  "zh": "园内的大熊猫已于 2026 年 1 月 27 日启程回国，目前没有大熊猫。",
+                  "en": "The zoo's giant pandas left for China on 27 January 2026. There are none here now."
                 }
               },
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "原大熊猫馆“熊猫之森”2020 年开放，现在还养着小熊猫，馆内有大熊猫的介绍展板。"
+                  "zh": "原大熊猫馆“熊猫之森”2020 年开放，现在还养着小熊猫，馆内有大熊猫的介绍展板。",
+                  "en": "The former panda house, Panda Forest, opened in 2020. Red pandas still live there, and panels tell about giant pandas."
                 }
               },
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "有正门、弁天门、池之端门三个门。JR 上野站公园口步行约 5 分钟，京成上野站约 4 分钟。"
+                  "zh": "有正门、弁天门、池之端门三个门。JR 上野站公园口步行约 5 分钟，京成上野站约 4 分钟。",
+                  "en": "There are three gates: the main gate, Benten gate and Ikenohata gate. It is about 5 minutes on foot from the park exit of JR Ueno station and about 4 minutes from Keisei Ueno station."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "园内没有停车场，周末人多，建议坐电车前往。"
+                  "zh": "园内没有停车场，周末人多，建议坐电车前往。",
+                  "en": "There is no car park, and weekends are busy. Come by train."
                 }
               }
             ],
@@ -507,17 +711,37 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "地铁 4 号线“北京动物园站”出站即达正门附近。"
+                  "zh": "地铁 4 号线“北京动物园站”出站即达正门附近。",
+                  "en": "Take metro line 4 to Beijing Zoo station, which is next to the main gate."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "参观大熊猫馆需购买包含熊猫馆的联票或单独购馆票。"
+                  "zh": "参观大熊猫馆需购买包含熊猫馆的联票或单独购馆票。",
+                  "en": "To see the pandas you need a combined ticket that includes the Panda House, or a separate ticket for it."
                 }
               }
             ],
-            "verifiedOn": "2026-11-22",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "04-01",
+                  "to": "10-31",
+                  "open": "07:30",
+                  "lastEntry": "18:00",
+                  "close": "19:00"
+                },
+                {
+                  "from": "11-01",
+                  "to": "03-31",
+                  "open": "07:30",
+                  "lastEntry": "17:00",
+                  "close": "18:00"
+                }
+              ]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
               "https://www.bjzoo.com/",
               "https://en.wikipedia.org/wiki/Beijing_Zoo"
@@ -568,13 +792,15 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "可乘重庆轨道交通 2 号线至“动物园站”下车步行入园。"
+                  "zh": "可乘重庆轨道交通 2 号线至“动物园站”下车步行入园。",
+                  "en": "Take Chongqing Rail Transit line 2 to the Zoo station and walk in."
                 }
               },
               {
                 "topic": "best_time",
                 "text": {
-                  "zh": "上午 9:00 前后进馆最容易同时看到多位熊猫家族成员在户外啃竹活动。"
+                  "zh": "上午 9:00 前后进馆最容易同时看到多位熊猫家族成员在户外啃竹活动。",
+                  "en": "Come in around 9:00 for the best chance to see several of the panda family outdoors eating bamboo."
                 }
               }
             ],
@@ -630,7 +856,8 @@
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "大熊猫集中在步行游览区的“熊猫乐园”，含室内空调展馆与户外庭院。"
+                  "zh": "大熊猫集中在步行游览区的“熊猫乐园”，含室内空调展馆与户外庭院。",
+                  "en": "The pandas are in Panda Park in the walking area, with air-conditioned halls and outdoor yards."
                 }
               }
             ],
@@ -676,8 +903,8 @@
               "en": "178 Nanliu Highway, Pudong New Area, Shanghai"
             },
             "openingHours": {
-              "zh": "常规参考 9:00 至 17:00，季节或夜场活动期间有调整，以官网为准。",
-              "en": "Typically 09:00 to 17:00, subject to seasonal adjustments."
+              "zh": "2 月至 6 月、9 月平日、国庆节后至 11 月 30 日 9:00 至 17:00；7 月、8 月、9 月双休日和节假日 9:00 至 21:00；12 月和 1 月 9:00 至 16:30。以现场公告为准。",
+              "en": "February to June, September weekdays and after the October holiday to 30 November: 9:00 to 17:00. July, August, September weekends and public holidays: 9:00 to 21:00. December and January: 9:00 to 16:30. Notices on site come first."
             },
             "pandaArea": {
               "zh": "大熊猫馆（步行区）",
@@ -687,12 +914,42 @@
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "大熊猫馆位于步行游览区内，建议按入园导览标识前往。"
+                  "zh": "大熊猫馆位于步行游览区内，建议按入园导览标识前往。",
+                  "en": "The panda house is in the walking area. Follow the signs from the entrance."
                 }
               }
             ],
-            "verifiedOn": "2026-11-22",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "12-01",
+                  "to": "01-31",
+                  "open": "09:00",
+                  "close": "16:30"
+                },
+                {
+                  "from": "02-01",
+                  "to": "06-30",
+                  "open": "09:00",
+                  "close": "17:00"
+                },
+                {
+                  "from": "07-01",
+                  "to": "08-31",
+                  "open": "09:00",
+                  "close": "21:00"
+                },
+                {
+                  "from": "10-08",
+                  "to": "11-30",
+                  "open": "09:00",
+                  "close": "17:00"
+                }
+              ]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
+              "https://www.shwzoo.com/",
               "https://www.swap-shendi.com/",
               "https://zh.wikipedia.org/wiki/%E4%B8%8A%E6%B5%B7%E9%87%8E%E7%94%9F%E5%8A%A8%E7%89%A9%E5%9B%AD"
             ]
@@ -744,7 +1001,8 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "地铁 1 号线“红山动物园站”1 号口出步行可达北门，地铁 3 号线至南京站可步行前往东门/南门。"
+                  "zh": "地铁 1 号线“红山动物园站”1 号口出步行可达北门，地铁 3 号线至南京站可步行前往东门/南门。",
+                  "en": "Metro line 1 to Hongshan Zoo station, exit 1, is a walk from the north gate. From Nanjing station on line 3 you can walk to the east or south gate."
                 }
               }
             ],
@@ -791,7 +1049,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "位于福州西湖公园与大梦山风景区旁，开闭馆与购票信息以当地官方发布为准。"
+                  "zh": "位于福州西湖公园与大梦山风景区旁，开闭馆与购票信息以当地官方发布为准。",
+                  "en": "Next to West Lake Park and the Dameng Hill scenic area in Fuzhou. Local official notices give opening hours and tickets."
                 }
               }
             ],
@@ -845,7 +1104,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "注意每周一例行闭园休整（法定节假日正常开放），出行前记得核实当天预约。"
+                  "zh": "注意每周一例行闭园休整（法定节假日正常开放），出行前记得核实当天预约。",
+                  "en": "The park is closed on Mondays except on public holidays. Check the day's booking before you leave."
                 }
               }
             ],
@@ -897,7 +1157,8 @@
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "大熊猫馆位于圈养区内，具体开闭园及停售票时间随季节调整，出行前可查官网。"
+                  "zh": "大熊猫馆位于圈养区内，具体开闭园及停售票时间随季节调整，出行前可查官网。",
+                  "en": "The panda house is in the enclosure area of the zoo. Opening and ticket hours change with the season, so check the official site."
                 }
               }
             ],
@@ -954,7 +1215,8 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "乘港铁南港岛线至“海洋公园站”B 出口直达正门。"
+                  "zh": "乘港铁南港岛线至“海洋公园站”B 出口直达正门。",
+                  "en": "Take the MTR South Island line to Ocean Park station. Exit B leads to the main entrance."
                 }
               }
             ],
@@ -1012,12 +1274,26 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "乘台北捷运文湖线至终点“动物园站”即达。"
+                  "zh": "乘台北捷运文湖线至终点“动物园站”即达。",
+                  "en": "Take the Taipei Metro Wenhu line to its last stop, Taipei Zoo."
                 }
               }
             ],
-            "verifiedOn": "2026-11-22",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "01-01",
+                  "to": "12-31",
+                  "open": "09:00",
+                  "lastEntry": "16:00",
+                  "close": "17:00"
+                }
+              ],
+              "closedOn": ["2027-02-05"]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
+              "https://english.zoo.gov.taipei/cp.aspx?n=4AC205302039EC51",
               "https://www.zoo.gov.taipei/",
               "https://english.zoo.gov.taipei/"
             ]
@@ -1037,6 +1313,7 @@
           "en": "Located in Balboa Park, San Diego, California. Its Denny Sanford Panda Ridge habitat has been home to giant pandas Yun Chuan and Xin Bao since 2024."
         },
         "websiteUrl": "https://zoo.sandiegozoo.org/giant-pandas",
+        "liveCamUrl": "https://zoo.sandiegozoo.org/cams/giant-panda-cam",
         "verifiedOn": "2026-11-22",
         "sourceUrls": [
           "https://zoo.sandiegozoo.org/giant-pandas",
@@ -1069,7 +1346,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "参观 Panda Ridge 可在入园后扫码领免费当日定时票或走现场等候队列，无需另购加价票。"
+                  "zh": "参观 Panda Ridge 可在入园后扫码领免费当日定时票或走现场等候队列，无需另购加价票。",
+                  "en": "For Panda Ridge, scan a code inside the zoo for a free timed ticket for the same day, or join the queue. There is no extra charge."
                 }
               }
             ],
@@ -1090,8 +1368,8 @@
       "profile": {
         "kind": "zoo",
         "summary": {
-          "zh": "位于韩国京畿道龙仁市，园内“熊猫世界（Panda World）”是爱宝、乐宝以及双胞胎睿宝和辉宝的家园。",
-          "en": "Located in Yongin, Gyeonggi-do, South Korea, Everland's Panda World is home to Ai Bao, Le Bao and twin cubs Rui Bao and Hui Bao."
+          "zh": "位于韩国京畿道龙仁市，园内“熊猫世界（Panda World）”是爱宝和乐宝的家。它们的双胞胎睿宝和辉宝已于 2026 年 12 月 15 日回到四川。",
+          "en": "Located in Yongin, Gyeonggi-do, South Korea, Everland's Panda World is home to Ai Bao and Le Bao. Their twins Rui Bao and Hui Bao went back to Sichuan on 15 December 2026."
         },
         "websiteUrl": "https://www.everland.com/",
         "verifiedOn": "2026-11-22",
@@ -1126,7 +1404,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "旺季或周末参观 Panda World 常需通过爱宝乐园官方 App 获取 Smart Queue（智能排队时段）。"
+                  "zh": "旺季或周末参观 Panda World 常需通过爱宝乐园官方 App 获取 Smart Queue（智能排队时段）。",
+                  "en": "At weekends and in high season you often need a Smart Queue slot from the official Everland app for Panda World."
                 }
               }
             ],
@@ -1183,11 +1462,23 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "大熊猫竹林位于室内恒温冷气展馆，馆内温度偏凉，游览可随身备一件薄外套。"
+                  "zh": "大熊猫竹林位于室内恒温冷气展馆，馆内温度偏凉，游览可随身备一件薄外套。",
+                  "en": "Giant Panda Forest is indoors and kept cool, so bring a light jacket."
                 }
               }
             ],
-            "verifiedOn": "2026-11-22",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "01-01",
+                  "to": "12-31",
+                  "open": "09:00",
+                  "lastEntry": "17:00",
+                  "close": "18:00"
+                }
+              ]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
               "https://www.mandai.com/en/river-wonders.html",
               "https://en.wikipedia.org/wiki/River_Wonders"
@@ -1240,11 +1531,22 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "购买动物园标准门票通常包含大熊猫保护中心参观，旺季周末入馆可能需要领取分时时段。"
+                  "zh": "购买动物园标准门票通常包含大熊猫保护中心参观，旺季周末入馆可能需要领取分时时段。",
+                  "en": "A standard zoo ticket usually includes the panda centre. On busy weekends you may need a timed slot."
                 }
               }
             ],
-            "verifiedOn": "2026-11-22",
+            "hours": {
+              "seasons": [
+                {
+                  "from": "01-01",
+                  "to": "12-31",
+                  "open": "09:00",
+                  "close": "17:00"
+                }
+              ]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
               "https://www.zoonegara.my/",
               "https://en.wikipedia.org/wiki/Zoo_Negara"
@@ -1293,7 +1595,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "全年每日开放，冬季闭园早、夏季闭园晚，出发前可在官网确认当日开放时段。"
+                  "zh": "全年每日开放，冬季闭园早、夏季闭园晚，出发前可在官网确认当日开放时段。",
+                  "en": "Open every day of the year, closing earlier in winter and later in summer. Check the day's hours on the official site."
                 }
               }
             ],
@@ -1346,7 +1649,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "位于卢瓦尔河谷，距巴黎约 2 小时车程或高铁+接驳车可达，开闭园时间按季节在官网公布。"
+                  "zh": "位于卢瓦尔河谷，距巴黎约 2 小时车程或高铁+接驳车可达，开闭园时间按季节在官网公布。",
+                  "en": "In the Loire valley, about 2 hours from Paris by car, or by high-speed train and shuttle. The official site gives the hours for each season."
                 }
               }
             ],
@@ -1403,7 +1707,8 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "紧邻 Zoologischer Garten 火车/地铁站，交通十分便利。"
+                  "zh": "紧邻 Zoologischer Garten 火车/地铁站，交通十分便利。",
+                  "en": "Right next to the Zoologischer Garten train and metro station."
                 }
               }
             ],
@@ -1456,7 +1761,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "马德里地铁 5 号线 / 10 号线至 Casa de Campo 站后步行可达，开闭园时间按季节在官网查询。"
+                  "zh": "马德里地铁 5 号线 / 10 号线至 Casa de Campo 站后步行可达，开闭园时间按季节在官网查询。",
+                  "en": "A walk from Casa de Campo station on Madrid metro lines 5 and 10. The official site gives the hours for each season."
                 }
               }
             ],
@@ -1504,7 +1810,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "占地约 367 亩，建筑面积约 2 万平方米，以湖山和丛林景观为主。开放时间和门票以园方公告为准。"
+                  "zh": "占地约 367 亩，建筑面积约 2 万平方米，以湖山和丛林景观为主。开放时间和门票以园方公告为准。",
+                  "en": "About 24 hectares of lakes, hills and woods, with some 20,000 square metres of buildings. The garden announces opening hours and tickets."
                 }
               }
             ],
@@ -1555,7 +1862,8 @@
               {
                 "topic": "finding_pandas",
                 "text": {
-                  "zh": "熊猫馆在世博园中心湖的中心岛上，周边种有竹林。熊猫馆周围是熊猫乐园。"
+                  "zh": "熊猫馆在世博园中心湖的中心岛上，周边种有竹林。熊猫馆周围是熊猫乐园。",
+                  "en": "The panda house is on the island in the central lake of the Expo park, among bamboo. Panda Park lies around it."
                 }
               }
             ],
@@ -1602,7 +1910,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "现居大熊猫为“如意”“丁丁”与幼崽“喀秋莎”。开放时间和票务以园方实时公告为准。"
+                  "zh": "现居大熊猫为“如意”“丁丁”与幼崽“喀秋莎”。开放时间和票务以园方实时公告为准。",
+                  "en": "Ru Yi, Ding Ding and their cub Katyusha live here. The zoo announces opening hours and tickets."
                 }
               }
             ],
@@ -1650,7 +1959,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "全年每日开放，需按官网时段预约购票；幼崽“朗月”已于 2026 年 10 月回国，现居大熊猫为“武雯”和“星雅”。"
+                  "zh": "全年每日开放，需按官网时段预约购票；幼崽“朗月”已于 2026 年 10 月回国，现居大熊猫为“武雯”和“星雅”。",
+                  "en": "Open every day of the year, with tickets for a time slot on the official site. The cub Lang Yue went to China in October 2026; Wu Wen and Xing Ya live here now."
                 }
               }
             ],
@@ -1698,7 +2008,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "现居大熊猫为“星秋”（雄性）和“怡兰”（雌性），位于园内竹林苑展区。开放时间及票价以官网公告为准。"
+                  "zh": "现居大熊猫为“星秋”（雄性）和“怡兰”（雌性），位于园内竹林苑展区。开放时间及票价以官网公告为准。",
+                  "en": "Xing Qiu (male) and Yi Lan (female) live in the bamboo garden area of the zoo. The official site gives opening hours and prices."
                 }
               }
             ],
@@ -1746,12 +2057,36 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "“渝宝”和“加悦悦”于 2025 年 4 月 25 日正式亮相无锡动物园，开放时间与票价以官网公告为准。"
+                  "zh": "“渝宝”和“加悦悦”于 2025 年 4 月 25 日正式亮相无锡动物园，开放时间与票价以官网公告为准。",
+                  "en": "Yu Bao and Jia Yueyue first met visitors here on 25 April 2025. The official site gives opening hours and prices."
                 }
               }
             ],
-            "verifiedOn": "2026-12-20",
+            "openingHours": {
+              "zh": "4 月至 10 月 8:30 至 17:00（16:00 停止入园）；11 月至次年 3 月 8:30 至 16:30（15:30 停止入园）。",
+              "en": "April to October: 8:30 to 17:00, last entry 16:00. November to March: 8:30 to 16:30, last entry 15:30."
+            },
+            "hours": {
+              "seasons": [
+                {
+                  "from": "04-01",
+                  "to": "10-31",
+                  "open": "08:30",
+                  "lastEntry": "16:00",
+                  "close": "17:00"
+                },
+                {
+                  "from": "11-01",
+                  "to": "03-31",
+                  "open": "08:30",
+                  "lastEntry": "15:30",
+                  "close": "16:30"
+                }
+              ]
+            },
+            "verifiedOn": "2026-12-28",
             "sourceUrls": [
+              "https://www.wxzoo.com.cn/",
               "https://www.wxzoo.com.cn/News_007_d_26209.html"
             ]
           }
@@ -1793,7 +2128,8 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "可乘哈尔滨地铁 2 号线至太阳岛站 3 号口，经太阳岛风景区正门入园前往。开闭馆时间与票务以景区公告为准。"
+                  "zh": "可乘哈尔滨地铁 2 号线至太阳岛站 3 号口，经太阳岛风景区正门入园前往。开闭馆时间与票务以景区公告为准。",
+                  "en": "Take Harbin metro line 2 to Sun Island station, exit 3, and go in through the main gate of the Sun Island scenic area. The scenic area announces opening hours and tickets."
                 }
               }
             ],
@@ -1841,7 +2177,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "现居大熊猫为“宝元”和“德瑞”，2026 年 2 月试运营开放。具体开放时间与预约要求以景区公告为准。"
+                  "zh": "现居大熊猫为“宝元”和“德瑞”，2026 年 2 月试运营开放。具体开放时间与预约要求以景区公告为准。",
+                  "en": "Bao Yuan and De Rui live here. Trial opening began in February 2026. The scenic area announces opening hours and booking rules."
                 }
               }
             ],
@@ -1891,23 +2228,25 @@
             },
             "openingHours": {
               "zh": "4 月至 9 月 7:00 至 17:30（窗口售票 8:00 至 17:00）；10 月至次年 3 月 7:00 至 17:00（窗口售票 8:00 至 16:30）。大熊猫馆自 2026 年 2 月 28 日起闭馆整改，出行前请核实最新公告。",
-              "en": "Apr-Sep: 07:00 to 17:30 (ticket window 08:00-17:00); Oct-Mar: 07:00 to 17:00 (ticket window 08:00-16:30). Giant Panda House closed for rectification since Feb 28, 2026; check official notices before visiting."
+              "en": "Apr-Sep: 07:00 to 17:30 (ticket window 08:00-17:00); Oct-Mar: 07:00 to 17:00 (ticket window 08:00-16:30). Giant Panda House closed since Feb 28, 2026 to put problems right; check official notices before visiting."
             },
             "pandaArea": {
               "zh": "大熊猫馆（2026 年 2 月 28 日起闭馆整改）",
-              "en": "Giant Panda House (closed for rectification since Feb 28, 2026)"
+              "en": "Giant Panda House (closed since Feb 28, 2026 to put problems right)"
             },
             "tips": [
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "大熊猫“香果”于 2026 年 2 月 10 日去世，“春生”已返回成都大熊猫繁育研究基地；杭州动物园大熊猫馆于 2026 年 2 月 28 日起闭馆整改，当前无常驻展出大熊猫。"
+                  "zh": "大熊猫“香果”于 2026 年 2 月 10 日去世，“春生”已返回成都大熊猫繁育研究基地；杭州动物园大熊猫馆于 2026 年 2 月 28 日起闭馆整改，当前无常驻展出大熊猫。",
+                  "en": "Xiang Guo died on 10 February 2026 and Chun Sheng is back at the Chengdu Research Base. The panda house has been closed since 28 February 2026 to put problems right, and no giant pandas live here now."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "6 周岁（含）以下或身高 1.2 米（含）以下儿童及 70 周岁以上老人凭有效证件免票，6 至 18 周岁未成年人、全日制本科及以下学生与 60 至 69 周岁老人享半价优惠。"
+                  "zh": "6 周岁（含）以下或身高 1.2 米（含）以下儿童及 70 周岁以上老人凭有效证件免票，6 至 18 周岁未成年人、全日制本科及以下学生与 60 至 69 周岁老人享半价优惠。",
+                  "en": "Free with proof of age for children up to 6 or up to 1.2 metres tall and for people over 70. Half price for those aged 6 to 18, full-time students up to bachelor level, and people aged 60 to 69."
                 }
               }
             ],
@@ -1966,7 +2305,8 @@
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "现居大熊猫为“武林”（雄性）和“盟盟”（雌性），2023 年 9 月 9 日抵达武汉。6 周岁（含）或 1.3 米（含）以下儿童在成人带领下免票，65 周岁（含）以上老人凭有效证件免票。"
+                  "zh": "现居大熊猫为“武林”（雄性）和“盟盟”（雌性），2023 年 9 月 9 日抵达武汉。6 周岁（含）或 1.3 米（含）以下儿童在成人带领下免票，65 周岁（含）以上老人凭有效证件免票。",
+                  "en": "Wu Lin (male) and Meng Meng (female) live here and came to Wuhan on 9 September 2023. Children up to 6 or up to 1.3 metres tall get in free with an adult, and people aged 65 or over with proof of age."
                 }
               }
             ],
@@ -2028,13 +2368,15 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "可乘广州地铁 5 号线至动物园站，或乘地铁 6 号线至黄花岗站 A 口步行前往。"
+                  "zh": "可乘广州地铁 5 号线至动物园站，或乘地铁 6 号线至黄花岗站 A 口步行前往。",
+                  "en": "Take Guangzhou metro line 5 to Zoo station, or line 6 to Huanghuagang station, exit A, and walk."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "2025 年 10 月 20 日新大熊猫馆开馆后，“星一”“雅一”与来自马德里动物园的双胞胎兄弟“久久”“友友”四只大熊猫共同展出。"
+                  "zh": "2025 年 10 月 20 日新大熊猫馆开馆后，“星一”“雅一”与来自马德里动物园的双胞胎兄弟“久久”“友友”四只大熊猫共同展出。",
+                  "en": "Four pandas share the new panda house, open since 20 October 2025: Xing Yi, Ya Yi and the twin brothers Jiu Jiu and You You from Zoo Aquarium de Madrid."
                 }
               }
             ],
@@ -2095,13 +2437,15 @@
               {
                 "topic": "getting_there",
                 "text": {
-                  "zh": "乘比利时国铁（SNCB）至 Cambron-Casteau 站，出站后步行约 1.2 公里（约 20 分钟）可达园区入口。"
+                  "zh": "乘比利时国铁（SNCB）至 Cambron-Casteau 站，出站后步行约 1.2 公里（约 20 分钟）可达园区入口。",
+                  "en": "Take a Belgian train (SNCB) to Cambron-Casteau. The entrance is about 1.2 km from the station, some 20 minutes on foot."
                 }
               },
               {
                 "topic": "good_to_know",
                 "text": {
-                  "zh": "现居大熊猫为“星徽”（2014 年抵比）与“冉冉”（2026 年 11 月 28 日抵比）。"
+                  "zh": "现居大熊猫为“星徽”（2014 年抵比）与“冉冉”（2026 年 11 月 28 日抵比）。",
+                  "en": "Xing Hui has lived here since 2014 and Ran Ran since 28 November 2026."
                 }
               }
             ],

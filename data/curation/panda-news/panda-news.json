@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.27.1",
+  "version": "2026.12.28.1",
   "items": [
     {
       "id": "2026-12-22-he-hua-he-ye-new-home",
@@ -11,6 +11,10 @@
       "happenedOn": "2026-12-22",
       "title": "在新家重新见客",
       "line": "搬到云日馆以后安顿好了，重新见客。",
+      "en": {
+        "title": "Meeting visitors in a new home",
+        "line": "Settled in at a new pavilion after the move, and meeting visitors again."
+      },
       "ongoing": false,
       "count": null,
       "photos": [],
@@ -28,6 +32,10 @@
       "happenedOn": "2026-12-21",
       "title": "肠胃不适，接受治疗",
       "line": "肠胃不舒服，吃得少，还流鼻涕。中国专家到了马来西亚，一起治疗。",
+      "en": {
+        "title": "Ill and being treated",
+        "line": "An upset stomach, little appetite and a runny nose. Experts from China came to Malaysia to help."
+      },
       "ongoing": true,
       "count": null,
       "photos": [],
@@ -46,6 +54,10 @@
       "happenedOn": "2026-12-18",
       "title": "从法国回到成都",
       "line": "住进成都熊猫基地隔离检疫，至少 1 个月。",
+      "en": {
+        "title": "Back in Chengdu from France",
+        "line": "In quarantine at the Chengdu panda base for at least a month."
+      },
       "ongoing": true,
       "count": {
         "label": "回国",
@@ -68,6 +80,10 @@
       "happenedOn": "2026-12-15",
       "title": "从韩国回到四川",
       "line": "住进绵阳基地的隔离圈舍，至少 30 天。",
+      "en": {
+        "title": "Back in Sichuan from Korea",
+        "line": "In quarantine at the Mianyang base for at least 30 days."
+      },
       "ongoing": true,
       "count": {
         "label": "回国",
@@ -102,6 +118,10 @@
       "happenedOn": "2026-12-06",
       "title": "在初雪里打滚",
       "line": "北京下了今冬第一场雪，在雪地里玩耍、打滚。",
+      "en": {
+        "title": "Rolling in the first snow",
+        "line": "Beijing had its first snow of the winter, and there was playing and rolling in it."
+      },
       "ongoing": false,
       "count": null,
       "photos": [],
@@ -119,6 +139,10 @@
       "happenedOn": "2026-11-28",
       "title": "出发去比利时",
       "line": "从成都坐飞机去天堂公园，接替已经回国的好好。",
+      "en": {
+        "title": "Off to Belgium",
+        "line": "Flew from Chengdu to Pairi Daiza to take over from Hao Hao, who had gone back to China."
+      },
       "ongoing": false,
       "count": null,
       "photos": [],
@@ -136,6 +160,10 @@
       "happenedOn": "2026-10-30",
       "title": "第一次见客",
       "line": "跟着妈妈爱宝出来见客，体重已经过了 9 公斤。",
+      "en": {
+        "title": "First day with visitors",
+        "line": "Came out with mother Ai Bao. Already over 9 kilograms."
+      },
       "ongoing": false,
       "count": null,
       "photos": [

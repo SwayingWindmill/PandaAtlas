@@ -2069,6 +2069,51 @@ export interface components {
             name: components["schemas"]["LocalizedTextDto"];
             window?: components["schemas"]["TimeWindowDto"];
         };
+        VisitSeasonDto: {
+            /**
+             * @description First day of the season, MM-DD.
+             * @example 11-01
+             */
+            from: string;
+            /**
+             * @description Last day of the season, MM-DD; before `from` when it runs over New Year.
+             * @example 02-29
+             */
+            to: string;
+            /** @example 08:00 */
+            open: string;
+            /** @example 16:30 */
+            lastEntry?: string;
+            /** @example 17:30 */
+            close: string;
+            /**
+             * @description Morning tickets are taken before this, afternoon tickets after it.
+             * @example 12:00
+             */
+            afternoonFrom?: string;
+        };
+        VisitHoursDto: {
+            seasons: components["schemas"]["VisitSeasonDto"][];
+            /** @description Days nobody is let in: MM-DD every year, or YYYY-MM-DD for a day that moves. */
+            closedOn?: string[];
+            /** @description The weekday some panda yards rest on; 1 is Monday. */
+            restWeekday?: number;
+        };
+        VisitRouteStopDto: {
+            name: components["schemas"]["LocalizedTextDto"];
+            onward?: components["schemas"]["LocalizedTextDto"];
+            /** @enum {string} */
+            by?: "metro" | "bus" | "walk";
+        };
+        VisitRouteDto: {
+            to: components["schemas"]["LocalizedTextDto"];
+            stops: components["schemas"]["VisitRouteStopDto"][];
+        };
+        TaxiEstimateDto: {
+            from: components["schemas"]["LocalizedTextDto"];
+            yuan: number;
+            minutes: number[];
+        };
         FacilityVisitGuideDto: {
             address?: components["schemas"]["LocalizedTextDto"];
             openingHours?: components["schemas"]["LocalizedTextDto"];
@@ -2077,6 +2122,9 @@ export interface components {
             tips: components["schemas"]["FacilityVisitTipDto"][];
             viewing?: components["schemas"]["ViewingTimingDto"];
             photoSpots?: components["schemas"]["PhotoSpotDto"][];
+            hours?: components["schemas"]["VisitHoursDto"];
+            routes?: components["schemas"]["VisitRouteDto"][];
+            taxis?: components["schemas"]["TaxiEstimateDto"][];
             /**
              * Format: date
              * @description Opening hours and prices change; this is the day they were last checked.
@@ -2467,6 +2515,10 @@ export interface components {
             /** @description How many days it takes at least, where that was announced. */
             days: number | null;
         };
+        PandaNewsEnglishDto: {
+            title: string;
+            line: string;
+        };
         PandaNewsPhotoDto: {
             url: string;
             /** @description Who is in it. */
@@ -2482,6 +2534,8 @@ export interface components {
             title: string;
             /** @description What happened, in one or two sentences that stay true once it is over. */
             line: string;
+            /** @description The same in English. */
+            en?: components["schemas"]["PandaNewsEnglishDto"];
             /** @description It goes on for a while. */
             ongoing: boolean;
             count: components["schemas"]["PandaNewsCountDto"] | null;

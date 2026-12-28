@@ -34,7 +34,6 @@ const copy = {
     events: "引用事件",
     profile: "打开档案",
     lineage: "在家族谱系中查看",
-    moments: "在熊猫时光中查看",
     otherStories: "其他家族故事",
     partial: "当前故事为明确声明的部分范围，不代表完整生物学家族。",
     complete: "当前故事对其声明范围完整；未声明成员仍不被解释为不存在。",
@@ -55,7 +54,6 @@ const copy = {
     events: "Referenced events",
     profile: "Open profile",
     lineage: "View family lineage",
-    moments: "View in Panda Moments",
     otherStories: "Other family stories",
     partial: "This story has an explicitly partial scope and does not represent a complete biological family.",
     complete: "This story is complete for its declared scope; undeclared members are not treated as absent.",
@@ -169,7 +167,6 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
                   <small>{member.birth_date ?? (locale === "zh" ? "出生日期未公开" : "Birth date unpublished")} · {member.status}</small>
                   <div className={styles.directory}>
                     <Link href={`/${locale}/pandas/${member.slug}` as Route}>{t.profile}</Link>
-                    <Link href={`/${locale}/moments?panda=${member.slug}` as Route}>{t.moments}</Link>
                   </div>
                 </article>
               ))}
@@ -244,7 +241,6 @@ export default async function FamilyStoryPage({ params }: FamilyStoryPageProps) 
                   <summary>{locale === "zh" ? "继续探索" : "Continue exploring"}</summary>
                   <div className={styles.directory}>
                     <Link href={`/${locale}/families?focus=${members[0]?.slug ?? ""}` as Route}>{t.lineage}</Link>
-                    <Link href={`/${locale}/moments?panda=${members[0]?.slug ?? ""}` as Route}>{t.moments}</Link>
                   </div>
                 </details>
                 {relatedStories.length ? (

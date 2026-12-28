@@ -41,6 +41,43 @@ export interface PhotoSpot {
   window?: TimeWindow;
 }
 
+/** The hours of one part of the year. Months and days are "MM-DD", both included; a season may run over New Year. */
+export interface VisitSeason {
+  from: string;
+  to: string;
+  open: string;
+  /** Nobody is let in after this. */
+  lastEntry?: string;
+  close: string;
+  /** Morning tickets are taken before this, afternoon tickets after it. */
+  afternoonFrom?: string;
+}
+
+/** Opening hours that can be drawn and counted with. A part of the year that is not published is left out. */
+export interface VisitHours {
+  seasons: VisitSeason[];
+  /** Days nobody is let in: "MM-DD" every year, or "YYYY-MM-DD" for a day that moves. */
+  closedOn?: string[];
+  /** The weekday on which some of the panda yards rest while the facility is open: 1 is Monday, 7 is Sunday. */
+  restWeekday?: number;
+}
+
+export const ROUTE_MODES = ["metro", "bus", "walk"] as const;
+export type RouteMode = (typeof ROUTE_MODES)[number];
+
+/** One way in by public transport: the places on it, each with how to go on from there. */
+export interface VisitRoute {
+  to: LocalizedText;
+  stops: Array<{ name: LocalizedText; onward?: LocalizedText; by?: RouteMode }>;
+}
+
+/** What the facility says a taxi costs and takes. */
+export interface TaxiEstimate {
+  from: LocalizedText;
+  yuan: number;
+  minutes: [number, number];
+}
+
 /** How to see the pandas at one facility. Opening hours and prices change, so each guide is dated. */
 export interface FacilityVisitGuide {
   address?: LocalizedText;
@@ -50,6 +87,9 @@ export interface FacilityVisitGuide {
   tips: Array<{ topic: VisitTipTopic; text: LocalizedText }>;
   viewing?: ViewingTiming;
   photoSpots?: PhotoSpot[];
+  hours?: VisitHours;
+  routes?: VisitRoute[];
+  taxis?: TaxiEstimate[];
   verifiedOn: string;
   sourceUrls: string[];
 }
@@ -124,6 +164,56 @@ function assertPhotoSpots(spots: PhotoSpot[] | undefined): void {
   });
 }
 
+const CLOSED_DAY = /^(20\d\d-)?(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const MAX_SEASONS = 6;
+const MAX_ROUTES = 6;
+
+function assertHours(hours: VisitHours | undefined): void {
+  if (hours === undefined) return;
+  if (hours.seasons.length === 0 || hours.seasons.length > MAX_SEASONS) {
+    invalid("visitorHours", `visitGuide.hours needs 1 to ${MAX_SEASONS} seasons.`);
+  }
+  hours.seasons.forEach((season, index) => {
+    const field = `visitGuide.hours.seasons[${index}]`;
+    if (!MONTH_DAY.test(season.from) || !MONTH_DAY.test(season.to)) invalid("visitorHours", `${field} days must be MM-DD.`);
+    const times = [season.open, season.afternoonFrom, season.lastEntry, season.close].filter((time): time is string => time !== undefined);
+    if (!times.every((time) => HHMM.test(time))) invalid("visitorTime", `${field} times must be HH:MM.`);
+    if (times.some((time, at) => at > 0 && time <= times[at - 1]!)) invalid("visitorTime", `${field} times must follow one another.`);
+  });
+  if (hours.closedOn?.some((day) => !CLOSED_DAY.test(day))) invalid("visitorHours", "visitGuide.hours.closedOn days must be MM-DD or YYYY-MM-DD.");
+  const { restWeekday } = hours;
+  if (restWeekday !== undefined && !(Number.isInteger(restWeekday) && restWeekday >= 1 && restWeekday <= 7)) {
+    invalid("visitorHours", "visitGuide.hours.restWeekday must be 1 to 7.");
+  }
+}
+
+function assertRoutes(routes: VisitRoute[] | undefined): void {
+  if (routes === undefined) return;
+  if (routes.length > MAX_ROUTES) invalid("visitorRoutes", `visitGuide.routes holds at most ${MAX_ROUTES}.`);
+  routes.forEach((route, index) => {
+    const field = `visitGuide.routes[${index}]`;
+    if (route.to === undefined || route.stops.length < 2) invalid("visitorRoutes", `${field} needs a name and two stops.`);
+    assertText(route.to, `${field}.to`);
+    route.stops.forEach((stop, at) => {
+      if (stop.name === undefined) invalid("visitorTextEmpty", `${field}.stops[${at}] needs a name.`);
+      assertText(stop.name, `${field}.stops[${at}].name`);
+      assertText(stop.onward, `${field}.stops[${at}].onward`);
+      if (stop.by !== undefined && !ROUTE_MODES.includes(stop.by)) invalid("visitorRoutes", `${field}.stops[${at}].by is unknown.`);
+    });
+  });
+}
+
+function assertTaxis(taxis: TaxiEstimate[] | undefined): void {
+  taxis?.forEach((taxi, index) => {
+    const field = `visitGuide.taxis[${index}]`;
+    if (taxi.from === undefined) invalid("visitorTextEmpty", `${field} needs a start.`);
+    assertText(taxi.from, `${field}.from`);
+    const [least, most] = taxi.minutes;
+    if (!(taxi.yuan > 0 && least > 0 && most >= least)) invalid("visitorTaxi", `${field} needs a price and minutes.`);
+  });
+}
+
 export function assertInstitutionProfile(profile: InstitutionProfile | undefined): void {
   if (profile === undefined) return;
   if (!INSTITUTION_KINDS.includes(profile.kind)) invalid("institutionKind", "The institution kind is not supported.");
@@ -146,5 +236,8 @@ export function assertFacilityVisitGuide(guide: FacilityVisitGuide | undefined):
   });
   assertViewing(guide.viewing);
   assertPhotoSpots(guide.photoSpots);
+  assertHours(guide.hours);
+  assertRoutes(guide.routes);
+  assertTaxis(guide.taxis);
   assertSourced(guide.verifiedOn, guide.sourceUrls, "visitGuide");
 }

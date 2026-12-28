@@ -5766,6 +5766,135 @@
           "name"
         ]
       },
+      "VisitSeasonDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "11-01",
+            "description": "First day of the season, MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "example": "02-29",
+            "description": "Last day of the season, MM-DD; before `from` when it runs over New Year."
+          },
+          "open": {
+            "type": "string",
+            "example": "08:00"
+          },
+          "lastEntry": {
+            "type": "string",
+            "example": "16:30"
+          },
+          "close": {
+            "type": "string",
+            "example": "17:30"
+          },
+          "afternoonFrom": {
+            "type": "string",
+            "example": "12:00",
+            "description": "Morning tickets are taken before this, afternoon tickets after it."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "open",
+          "close"
+        ]
+      },
+      "VisitHoursDto": {
+        "type": "object",
+        "properties": {
+          "seasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitSeasonDto"
+            }
+          },
+          "closedOn": {
+            "description": "Days nobody is let in: MM-DD every year, or YYYY-MM-DD for a day that moves.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "restWeekday": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "The weekday some panda yards rest on; 1 is Monday."
+          }
+        },
+        "required": [
+          "seasons"
+        ]
+      },
+      "VisitRouteStopDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "onward": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "metro",
+              "bus",
+              "walk"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "VisitRouteDto": {
+        "type": "object",
+        "properties": {
+          "to": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitRouteStopDto"
+            }
+          }
+        },
+        "required": [
+          "to",
+          "stops"
+        ]
+      },
+      "TaxiEstimateDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "yuan": {
+            "type": "number"
+          },
+          "minutes": {
+            "minItems": 2,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "yuan",
+          "minutes"
+        ]
+      },
       "FacilityVisitGuideDto": {
         "type": "object",
         "properties": {
@@ -5794,6 +5923,21 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PhotoSpotDto"
+            }
+          },
+          "hours": {
+            "$ref": "#/components/schemas/VisitHoursDto"
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitRouteDto"
+            }
+          },
+          "taxis": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TaxiEstimateDto"
             }
           },
           "verifiedOn": {
@@ -7266,6 +7410,21 @@
           "days"
         ]
       },
+      "PandaNewsEnglishDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "line": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "line"
+        ]
+      },
       "PandaNewsPhotoDto": {
         "type": "object",
         "properties": {
@@ -7310,6 +7469,14 @@
           "line": {
             "type": "string",
             "description": "What happened, in one or two sentences that stay true once it is over."
+          },
+          "en": {
+            "description": "The same in English.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PandaNewsEnglishDto"
+              }
+            ]
           },
           "ongoing": {
             "type": "boolean",

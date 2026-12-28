@@ -15,12 +15,3 @@ export interface PublicMomentOccurrence {
   toFacilityId: string | null;
   toCoarseLocation: string | null;
 }
-
-export interface MomentQuery {
-  year?: number;
-  month?: number;
-  panda?: string;
-  eventType?: string;
-  includeAnniversaries?: boolean;
-  sort?: "date_asc" | "date_desc";
-}

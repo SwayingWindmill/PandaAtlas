@@ -1,0 +1,201 @@
+/* The first screen of a page: a panda, and one big word that stands behind its head. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  height: min(calc(100svh - 4.5rem), 55rem);
+  min-height: 40rem;
+  background: var(--ground);
+  color: #fff;
+  transition: background-color 0.5s var(--pa-ease);
+}
+
+.photo {
+  position: absolute;
+  right: max(0px, 3vw);
+  bottom: 0;
+  height: 124%;
+  aspect-ratio: 1170 / 1740;
+  mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  pointer-events: none;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.front {
+  z-index: 3;
+}
+
+.front img {
+  /* Below here the body of the panda covers its own photo, so it can fade out unseen. */
+  mask: linear-gradient(#000 93%, transparent);
+}
+
+/* A photo without a cut-out: it starts beside the word instead of behind it. */
+.plain {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 62%;
+  mask: linear-gradient(90deg, transparent, #000 45%);
+  pointer-events: none;
+}
+
+.plain img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.word {
+  position: absolute;
+  z-index: 2;
+  top: clamp(1.875rem, 5.4vh, 3.75rem);
+  left: var(--gutter);
+  font-family: var(--font-display);
+  font-size: clamp(4rem, min(31vh, 62vw / var(--em)), 16.875rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+
+.text {
+  position: absolute;
+  z-index: 4;
+  bottom: clamp(1.75rem, 5vh, 3.5rem);
+  left: var(--gutter);
+  width: min(44vw, 37.5rem);
+}
+
+.text p {
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.text p.lead {
+  margin-bottom: 0.625rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.7vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.375rem;
+  margin-top: 1.5rem;
+}
+
+.credit {
+  position: absolute;
+  z-index: 4;
+  right: var(--gutter);
+  bottom: 1rem;
+  max-width: 40vw;
+  font-size: var(--pa-text-meta);
+  text-align: right;
+}
+
+@media (width > 760px) {
+  .hero[data-tall] {
+    min-height: 47.5rem;
+  }
+
+  .hero[data-tall] .word {
+    font-size: clamp(4rem, min(24.5vh, 62vw / var(--em)), 15rem);
+  }
+
+  .hero[data-tall] .text {
+    bottom: clamp(1.25rem, 3.6vh, 2.5rem);
+    width: min(47vw, 40rem);
+  }
+}
+
+@media (760px < width <= 1200px) {
+  /* A short word would grow until the head hides it. */
+  .word {
+    font-size: clamp(4rem, min(15.5vw, 62vw / var(--em)), 11.5rem);
+  }
+
+  /* The list is as wide as the space beside the face. */
+  .hero[data-tall] .photo {
+    right: -19vw;
+  }
+}
+
+@media (width <= 760px) {
+  .hero {
+    display: flex;
+    height: auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .photo {
+    inset: 0 0 auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .plain {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 118vw;
+    mask: linear-gradient(transparent, #000 30%);
+  }
+
+  .word {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: grid;
+    height: calc(25vw + 1.625rem);
+    place-items: end center;
+    font-size: min(25vw, 92vw / var(--em));
+    letter-spacing: -0.04em;
+  }
+
+  .text {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    margin-top: 98vw;
+    padding: 5.75rem var(--gutter) 1.875rem;
+    background: linear-gradient(transparent, var(--ground) 5.625rem);
+  }
+
+  .hero[data-empty] .text {
+    margin-top: 0;
+    padding-top: 1.875rem;
+  }
+
+  .credit {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    max-width: none;
+    padding: 0 var(--gutter) 1rem;
+    background: var(--ground);
+    text-align: left;
+  }
+}
+
+.hero[data-empty] {
+  height: auto;
+  min-height: min(calc(100svh - 4.5rem), 32rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    transition: none;
+  }
+}

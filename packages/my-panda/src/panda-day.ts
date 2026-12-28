@@ -118,7 +118,7 @@ export function dayOfLife(birthDate: string, today: number): number {
   return Math.round((today - Date.parse(`${birthDate}T00:00:00Z`)) / DAY_MS) + 1;
 }
 
-/** A panda born on 29 February has its day on the 28th in other years, as on the moments page. */
+/** A panda born on 29 February has its day on the 28th in other years. */
 function birthdayIn(birthDate: string, year: number): number {
   const month = Number(birthDate.slice(5, 7)) - 1;
   return Date.UTC(year, month, Math.min(Number(birthDate.slice(8, 10)), new Date(Date.UTC(year, month + 1, 0)).getUTCDate()));

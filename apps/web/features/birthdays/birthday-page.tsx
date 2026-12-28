@@ -78,7 +78,7 @@ const copy = {
     isToday: "今天",
     daysLeft: (days: number) => `还有 ${days} 天`,
     turning: (age: number) => `${age} 岁`,
-    calendar: "翻翻熊猫日历",
+    news: "看看近况",
   },
   en: {
     title: "Your birthday is",
@@ -109,7 +109,7 @@ const copy = {
     isToday: "Today",
     daysLeft: (days: number) => `in ${days} ${days === 1 ? "day" : "days"}`,
     turning: (age: number) => `turns ${age}`,
-    calendar: "Open the panda calendar",
+    news: "Read the panda news",
   },
 } as const;
 
@@ -276,7 +276,7 @@ export function BirthdayPage({ locale, birthdays }: { locale: PublicLocale; birt
             </li>
           ))}
         </ol>
-        <Link href={`/${locale}/moments` as Route} className={page.solid}><PandaIcon name="days" />{t.calendar}</Link>
+        <Link href={`/${locale}/news` as Route} className={page.solid}><PandaIcon name="days" />{t.news}</Link>
       </section>
     </div>
   );

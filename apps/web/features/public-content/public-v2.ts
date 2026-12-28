@@ -32,7 +32,7 @@ import {
   type V2CoreDataset,
   type V2Release,
 } from "@/features/public-content/public-v2-hydration";
-import type { MomentQuery, PublicMomentOccurrence } from "@/features/public-experiences/moments";
+import type { PublicMomentOccurrence } from "@/features/public-experiences/moments";
 import type { PublicLocale } from "@/lib/locales";
 import { publicMediaUrl } from "@/lib/media/public-media";
 import { readPublicResource, requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
@@ -50,17 +50,6 @@ import type {
 
 export type V2Institution = components["schemas"]["PublicInstitutionSummaryDto"];
 export type V2InstitutionPlace = components["schemas"]["PublicPlaceSummaryDto"];
-
-export interface V2MomentDataset {
-  release: V2Release;
-  pandas: PandaDetail[];
-  places: PublicPlaceSummary[];
-  sourceEvents: PublicMomentOccurrence[];
-}
-
-export interface V2MomentQuery extends MomentQuery {
-  location?: string;
-}
 
 function placeNames(place: V2Place) {
   return [
@@ -455,22 +444,36 @@ const loadV2PlacesAndInstitutions = cache(async () => {
   };
 });
 
-function institutionSlugForPlace(place: V2InstitutionPlace, institutions: readonly V2Institution[]): string | null {
+/**
+ * The institution whose page is the page of this place: its only facility, or the one that goes by its name.
+ * The other bases of a large institution have a page of their own.
+ */
+function institutionSlugForPlace(place: V2InstitutionPlace, places: readonly V2InstitutionPlace[], institutions: readonly V2Institution[]): string | null {
   if (!place.institutionId || place.placeType !== "facility") return null;
-  return institutions.find((item) => item.institutionId === place.institutionId)?.slug ?? null;
+  const slug = institutions.find((item) => item.institutionId === place.institutionId)?.slug;
+  const only = !places.some((other) => other.institutionId === place.institutionId && other.placeId !== place.placeId);
+  return slug && (only || slug === place.slug) ? slug : null;
 }
 
 /** The institution page that replaces a facility's place page, when the facility belongs to one. */
 export const resolveV2InstitutionSlugForPlace = cache(async (placeId: string): Promise<string | null> => {
   const { places, institutions } = await loadV2PlacesAndInstitutions();
   const place = places.find((item) => item.placeId === placeId);
-  return place ? institutionSlugForPlace(place, institutions) : null;
+  return place ? institutionSlugForPlace(place, places, institutions) : null;
+});
+
+/** The institution that a place belongs to, when it is one of its facilities. */
+export const loadV2InstitutionOfPlace = cache(async (placeId: string, locale: PublicLocale) => {
+  const { places, institutions } = await loadV2PlacesAndInstitutions();
+  const institutionId = places.find((item) => item.placeId === placeId && item.placeType === "facility")?.institutionId;
+  const slug = institutions.find((item) => item.institutionId === institutionId)?.slug;
+  return slug ? loadV2PublicInstitution(slug, locale) : null;
 });
 
 /** Slugs of places that render their own page instead of redirecting to an institution. */
 export const loadV2PublicPlaceSlugs = cache(async (): Promise<string[]> => {
   const { places, institutions } = await loadV2PlacesAndInstitutions();
-  return places.filter((place) => !institutionSlugForPlace(place, institutions)).map((place) => place.slug);
+  return places.filter((place) => !institutionSlugForPlace(place, places, institutions)).map((place) => place.slug);
 });
 
 function sourceOccurrence(event: PandaDetail["events"][number], pandasById: Map<string, PandaDetail>): PublicMomentOccurrence {
@@ -488,42 +491,6 @@ function sourceOccurrence(event: PandaDetail["events"][number], pandasById: Map<
     fromCoarseLocation: event.from_coarse_location,
     toFacilityId: event.to_facility_id,
     toCoarseLocation: event.to_coarse_location,
-  };
-}
-
-function anniversaryOccurrence(
-  occurrence: PublicMomentOccurrence,
-  targetYear: number,
-): PublicMomentOccurrence | null {
-  if (occurrence.eventType !== "birth") return null;
-  const sourceDate = new Date(`${occurrence.occurrenceDate}T00:00:00Z`);
-  if (targetYear <= sourceDate.getUTCFullYear()) return null;
-  const month = sourceDate.getUTCMonth();
-  const day = sourceDate.getUTCDate();
-  const candidate = new Date(Date.UTC(targetYear, month, day));
-  const occurrenceDate = candidate.getUTCMonth() === month ? candidate.toISOString().slice(0, 10) : `${targetYear}-02-28`;
-  return {
-    ...occurrence,
-    id: `anniversary:${occurrence.id}:${targetYear}`,
-    occurrenceKind: "derived_anniversary",
-    eventType: "birth_anniversary",
-    eventStatus: "derived",
-    occurrenceDate,
-    anniversaryYear: targetYear,
-  };
-}
-
-export async function loadV2PublicMomentDataset(): Promise<V2MomentDataset> {
-  const core = await loadCore();
-  const pandas = buildCorePandas(core);
-  const pandasById = new Map(pandas.map((panda) => [panda.id, panda]));
-  const eventMap = new Map<string, PandaDetail["events"][number]>();
-  for (const panda of pandas) for (const event of panda.events) eventMap.set(event.id, event);
-  return {
-    release: core.release,
-    pandas,
-    places: core.places.map(mapPlace),
-    sourceEvents: [...eventMap.values()].map((event) => sourceOccurrence(event, pandasById)),
   };
 }
 
@@ -586,50 +553,5 @@ export async function loadV2FamilyStory(story: PublicFamilyStoryRecord): Promise
     assertions: parentageAssertions(core.lineage.filter((item) => assertionIds.has(item.assertionId))),
     sources: evidence.flatMap((result) => (result ? [mapSource(result.source)] : [])),
   };
-}
-
-function matchesMomentLocation(item: PublicMomentOccurrence, location: string): boolean {
-  if (location.startsWith("facility:")) {
-    const facilityId = location.slice("facility:".length);
-    return item.fromFacilityId === facilityId || item.toFacilityId === facilityId;
-  }
-  if (location.startsWith("coarse:")) {
-    const coarseLocation = location.slice("coarse:".length);
-    return item.fromCoarseLocation === coarseLocation || item.toCoarseLocation === coarseLocation;
-  }
-  return item.fromFacilityId === location
-    || item.toFacilityId === location
-    || item.fromCoarseLocation === location
-    || item.toCoarseLocation === location;
-}
-
-export function filterV2PublicMoments(
-  dataset: V2MomentDataset,
-  query: V2MomentQuery = {},
-): PublicMomentOccurrence[] {
-  const targetYear = query.year ?? new Date().getUTCFullYear();
-  let items = [...dataset.sourceEvents];
-  if (query.includeAnniversaries) {
-    items.push(
-      ...dataset.sourceEvents
-        .map((item) => anniversaryOccurrence(item, targetYear))
-        .filter((item): item is PublicMomentOccurrence => Boolean(item)),
-    );
-  }
-  if (query.year) items = items.filter((item) => Number(item.occurrenceDate.slice(0, 4)) === query.year);
-  if (query.month) items = items.filter((item) => Number(item.occurrenceDate.slice(5, 7)) === query.month);
-  if (query.panda) {
-    const selected = dataset.pandas.find(
-      (panda) => panda.id === query.panda || panda.slug === query.panda || panda.search_terms?.includes(query.panda!),
-    );
-    items = selected ? items.filter((item) => item.participants.some((participant) => participant.id === selected.id)) : [];
-  }
-  if (query.eventType) items = items.filter((item) => item.eventType === query.eventType);
-  if (query.location) items = items.filter((item) => matchesMomentLocation(item, query.location!));
-  items.sort((left, right) => {
-    const compared = left.occurrenceDate.localeCompare(right.occurrenceDate) || left.id.localeCompare(right.id);
-    return query.sort === "date_desc" ? -compared : compared;
-  });
-  return items;
 }
 

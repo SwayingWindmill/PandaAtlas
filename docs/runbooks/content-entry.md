@@ -8,12 +8,13 @@
 
 | 内容 | 文件 | 字段说明 | 发布操作 |
 |---|---|---|---|
-| 场馆简介、地图点、参观指南（开放时间、票价、观猫时段、拍照点） | `data/curation/institutions/institutions.json` | 文件里的 `$comment` | `curation.content`，之后再跑 `release.publish` |
+| 场馆简介、地图点、参观指南（开放时间、票价、怎么去、打车） | `data/curation/institutions/institutions.json` | 文件里的 `$comment` | 先部署 API（旧的 API 不认新字段），再跑 `curation.content`，之后跑 `release.publish` |
 | 场馆动态 | `data/curation/venue-news/venue-news.json` | [SCHEMA.md](../../data/curation/venue-news/SCHEMA.md) | `curation.content` |
-| 熊猫近况（App 首页、熊猫页和「近况」页） | `data/curation/panda-news/panda-news.json`，照片放 `apps/web/public/panda-news/` | [SCHEMA.md](../../data/curation/panda-news/SCHEMA.md) | 有新照片时先部署网站，再跑 `curation.content` |
+| 熊猫近况（App 首页、熊猫页和「近况」页） | `data/curation/panda-news/panda-news.json`，照片放 `apps/web/public/panda-news/` | [SCHEMA.md](../../data/curation/panda-news/SCHEMA.md) | 有新照片或新字段时先部署，再跑 `curation.content` |
 | 海外大熊猫状态（归国熊猫） | `data/curation/overseas-status/overseas-status.json` | [SCHEMA.md](../../data/curation/overseas-status/SCHEMA.md) | `curation.content` |
 | 比一比（发现页） | `data/curation/comparisons/comparisons.json` | [SCHEMA.md](../../data/curation/comparisons/SCHEMA.md) | `curation.content` |
 | 头部大熊猫档案补全（事实、当前常驻场馆、确认血统） | `data/curation/panda-enrichment/top-pandas.json` | [SCHEMA.md](../../data/curation/panda-enrichment/SCHEMA.md) | `curation.content`（需先跑 `institutions.json`，之后再跑 `release.publish` 和 `curation.guess-questions`） |
+| 直播什么时候开 | `apps/web/features/live/feeds.ts` | 文件里的注释 | 随网站部署，核对后改 `CHECKED_ON` |
 | 熊猫照片（开放授权照片及其授权台账） | `data/curation/panda-enrichment/photos.json` | [SCHEMA.md](../../data/curation/panda-enrichment/SCHEMA.md) | `media.import-photos`（之后再跑 `release.publish`，并同步 `apps/web/worker/published-photo-keys.json`） |
 | 科普、认脸挑战、月度挑战主题 | `data/curation/learning/learning.json` | [ARTICLE_SCHEMA.md](../../data/curation/learning/ARTICLE_SCHEMA.md) | `curation.learning` |
 | 熊猫档案、照片 | `data/curation/pandas/*.csv` | [README.md](../../data/curation/pandas/README.md) | 研究流水线和 `release.publish` |
@@ -38,6 +39,15 @@
 7. **场馆与头部熊猫补全要按顺序多跑两步。** App 读的是发布版本，所以写完 `institutions.json` 后写 `top-pandas.json`（它会关联场馆 `place_id`），随后运行 `release.publish`（如 [2026.11.22.1 manifest](../../data/release-manifests/2026.11.22.1.json)），再运行 `curation.guess-questions`（如 [2026.11.22.1 manifest](../../data/curation/guess-questions/2026.11.22.1.json)）生成含 `hard` 难度的题目；详见 [production-release.md](production-release.md)。
 
 开发版 App 会直接读工作区里的 `learning.json`，草稿也会显示，方便发布前预览科普和月度挑战。
+
+## 每天看一遍近况
+
+「近况」页是给人天天来看的，隔几天没有新的就没人看了。每天花几分钟：
+
+1. 看这些地方从上一条之后有没有新消息：熊猫中心和国家林草局的大熊猫栏目（`forestry.gov.cn/c/dxm`）、成都基地（`panda.org.cn`）、熊猫频道、新华网和中新网，以及养着熊猫的海外动物园官网。
+2. 只记有名字的熊猫身上发生的一件事：回国、出发、搬家、见客、出生、生病和去世。没有就不写，不凑数。
+3. 按 [SCHEMA.md](../../data/curation/panda-news/SCHEMA.md) 写中文和英文，照「一次录入」开 PR。
+4. 回国、搬家、见客、出生和去世还要写进 `top-pandas.json`，资料页、地图和家谱才跟着变。「近况」页会把同一件事合成一条，不会重复。
 
 ## 定期复核
 
