@@ -1,15 +1,16 @@
--- Four corrections to published panda records, for the family tree. Data only.
+-- Five corrections to published panda records, for the family tree. Data only.
 -- 1. 永明 is not 良浜's father. Adventure World says that he fathered ten cubs with her, and that 梅梅 gave
 --    birth to her two months after coming to Japan, where 永明 already lived
 --    (https://www.aws-s.com/en/panda_breeding_and_research/en/history/individuals.html).
 --    data/curation/panda-enrichment/top-pandas.json no longer says so either.
--- 2. 434 parents that only a panda's own record names become parentage records, with the sources of that
+-- 2. 432 parents that only a panda's own record names become parentage records, with the sources of that
 --    record. A provisional record, or a parent found only by a name that several pandas share, stays
 --    tentative. Records that mark the parentage as disputed are left out.
 -- 3. Three pandas carried the birth date of one of their cubs. 丫丫 and 鸿禧 get the date that their own record
 --    gives with its source. 玲玲 came to Washington in 1972 and her record gives no birth date, so the wrong
 --    one goes and nothing takes its place.
--- 4. 23 pandas were stored twice, under two slugs. Each pair has the same birth date and the same
+-- 4. 爱浜 is alive. The death date in her record is that of the son she lost in May 2016; her own record says so.
+-- 5. 22 pandas were stored twice, under two slugs. Each pair has the same birth date and the same
 --    parents, twin or day of death. panda.merge_panda keeps one and lets the old slug resolve to it.
 -- Pandas, facts and sources that a database does not have are skipped, and a second run changes nothing.
 
@@ -372,8 +373,6 @@ from (
     ('xing-xing-chongqing-2021', 'mother', 'mang-zai-chongqing-2011', 'local.mother', 'mang-zai-chongqing-2011', true),
     ('xing-xing-yanghua-1114', 'mother', 'yang-hua-junzu-offspring-2010', 'local.mother_subject_resolution', 'yang-hua-junzu-offspring-2010', true),
     ('xing-ye-caocao-twin-2019', 'mother', 'cao-cao-hehe-bounded-mother', 'local.mother_subject_resolution', 'cao-cao-hehe-bounded-mother', true),
-    ('xing-yu-yaxing-offspring-2014', 'mother', 'ya-xing-chengdu-555', 'local.mother_name', 'Ya Xing / 娅星', true),
-    ('xing-yuan-yaxing-offspring-2014', 'mother', 'ya-xing-chengdu-555', 'local.mother_name', 'Ya Xing / 娅星', true),
     ('xiong-bang-shirahama-2001', 'father', 'eimei-shirahama', 'local.father', 'Eimei / 永明', true),
     ('xiong-bang-shirahama-2001', 'mother', 'mei-mei-chengdu-qiyuan-mother', 'local.mother', 'Mei Mei / 梅梅', true),
     ('xiu-he-xiuqiu-offspring-2024', 'mother', 'xiu-qiu-youyou-mother', 'local.mother_subject_resolution', 'xiu-qiu-youyou-mother', true),
@@ -550,12 +549,23 @@ insert into panda.fact_conclusion_assertions (conclusion_id, assertion_id)
 select concluded.conclusion_id, 'pa:record:' || b.slug || ':birth_date'
 from concluded join birth_dates b using (panda_id);
 
+update panda.fact_assertions a
+set lifecycle_state = 'superseded'
+from panda.slugs s
+where s.slug = 'ai-bang-shirahama-2006' and a.panda_id = s.panda_id
+  and a.field_key = 'death_date' and a.value_json = to_jsonb('2016-05-10'::text) and a.lifecycle_state = 'active';
+
+update panda.fact_conclusions c
+set is_current = false
+from panda.slugs s
+where s.slug = 'ai-bang-shirahama-2006' and c.panda_id = s.panda_id
+  and c.field_key = 'death_date' and c.value_json = to_jsonb('2016-05-10'::text) and c.is_current;
+
 select panda.merge_panda(retired, survivor)
 from (
   values
     ('cheng-lan', 'cheng-lan-chengda-twin-2017'),
     ('da-mei-changsha', 'da-mei-chengda-twin-2017'),
-    ('dan-hong-gao-chengdu-2020', 'ping-ping-atlanta'),
     ('fu-long', 'fu-long-vienna-2007'),
     ('qi-fu-changsha', 'qi-fu-chengdu-2008'),
     ('jing-liang-fuzhou', 'jing-liang'),

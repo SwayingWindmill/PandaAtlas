@@ -1,8 +1,9 @@
 -- Merge duplicate pandas. One real panda sometimes entered the database twice, under two slugs. A merge
 -- moves every reference to the surviving panda, keeps the retired slug as a legacy slug so old links
 -- still resolve, then removes the duplicate row. Where both say something, the survivor's word stays:
--- the retired panda's facts fill only the fields the survivor has none for, and its other sourced
--- statements are kept as superseded ones. Adds a function only; place.merge_place (0079) is the model.
+-- the retired panda's facts fill only the fields the survivor has none for, a fact both agree on keeps the
+-- sources and the certainty of both, and other sourced statements are kept as superseded ones. Twins are
+-- refused. Adds a function only; place.merge_place (0079) is the model.
 
 begin;
 
@@ -26,6 +27,23 @@ begin
     raise notice 'panda.merge_panda: nothing to merge for % into %', retired_slug, into_slug;
     return;
   end if;
+  -- Twins have the same birthday and the same parents, so they can look like one panda stored twice.
+  if exists (
+    select 1
+    from panda.fact_conclusions a
+    join panda.fact_conclusions b on b.panda_id = survivor and b.is_current
+    where a.panda_id = retired and a.is_current
+      and a.field_key ~ '^(local\.)?(international_)?studbook_number$'
+      and b.field_key ~ '^(local\.)?(international_)?studbook_number$'
+      and a.value_json #>> '{}' <> b.value_json #>> '{}'
+  ) or exists (
+    select 1 from panda.fact_conclusions c
+    where c.is_current and c.field_key ~ 'twin'
+      and ((c.panda_id = retired and position('"' || into_slug || '"' in c.value_json::text) > 0)
+        or (c.panda_id = survivor and position('"' || retired_slug || '"' in c.value_json::text) > 0))
+  ) then
+    raise exception 'panda.merge_panda: % and % are two pandas', retired_slug, into_slug;
+  end if;
 
   -- Names: one the survivor does not have yet becomes an alias.
   update panda.names n
@@ -44,14 +62,39 @@ begin
   update panda.external_identifiers set panda_id = survivor where panda_id = retired;
 
   -- Facts.
-  update panda.fact_conclusions c set panda_id = survivor
+  update panda.fact_conclusions c
+  set panda_id = survivor,
+    conclusion_version = c.conclusion_version + coalesce((
+      select max(past.conclusion_version) from panda.fact_conclusions past
+      where past.panda_id = survivor and past.field_key = c.field_key
+    ), 0)
   where c.panda_id = retired
     and not exists (
-      select 1 from panda.fact_conclusions kept where kept.panda_id = survivor and kept.field_key = c.field_key
+      select 1 from panda.fact_conclusions kept
+      where kept.panda_id = survivor and kept.field_key = c.field_key and kept.is_current
     );
+  insert into panda.fact_conclusion_assertions (conclusion_id, assertion_id)
+  select kept.conclusion_id, said.assertion_id
+  from panda.fact_conclusions old
+  join panda.fact_conclusions kept
+    on kept.panda_id = survivor and kept.is_current and kept.field_key = old.field_key and kept.value_json = old.value_json
+  join panda.fact_conclusion_assertions said on said.conclusion_id = old.conclusion_id
+  where old.panda_id = retired and old.is_current
+  on conflict do nothing;
+  update panda.fact_conclusions kept
+  set status = 'confirmed', last_verified_on = greatest(kept.last_verified_on, old.last_verified_on)
+  from panda.fact_conclusions old
+  where kept.panda_id = survivor and kept.is_current and kept.status = 'provisional'
+    and old.panda_id = retired and old.is_current and old.status = 'confirmed'
+    and old.field_key = kept.field_key and old.value_json = kept.value_json;
   update panda.fact_assertions a set lifecycle_state = 'superseded'
   where a.panda_id = retired
-    and exists (select 1 from panda.fact_conclusions c where c.panda_id = retired and c.field_key = a.field_key);
+    and exists (select 1 from panda.fact_conclusions c where c.panda_id = retired and c.field_key = a.field_key)
+    and not exists (
+      select 1 from panda.fact_conclusion_assertions said
+      join panda.fact_conclusions kept using (conclusion_id)
+      where said.assertion_id = a.assertion_id and kept.panda_id = survivor
+    );
   delete from panda.fact_conclusions where panda_id = retired;
   update panda.fact_assertions set panda_id = survivor where panda_id = retired;
 
@@ -89,7 +132,7 @@ begin
     join lineage.parentage_assertions kept
       on kept.assertion_id <> old.assertion_id
       and kept.parent_role = old.parent_role
-      and kept.status <> 'superseded'
+      and (kept.status in ('confirmed', 'tentative') or kept.status = old.status)
       and case when old.child_id = retired then survivor else old.child_id end = kept.child_id
       and case when old.parent_id = retired then survivor else old.parent_id end = kept.parent_id
     where old.child_id = retired or old.parent_id = retired
@@ -117,6 +160,10 @@ begin
   update lineage.parentage_assertions set parent_id = survivor, updated_at = now() where parent_id = retired;
 
   -- Photos: the survivor keeps its cover, and the others follow its own.
+  if not exists (select 1 from media.panda_assets where panda_id = survivor and usage_role = 'cover') then
+    delete from media.panda_assets own using media.panda_assets cover
+    where own.panda_id = survivor and cover.panda_id = retired and cover.usage_role = 'cover' and own.asset_id = cover.asset_id;
+  end if;
   update media.panda_assets m
   set panda_id = survivor, display_order = m.display_order + 100,
     usage_role = case
