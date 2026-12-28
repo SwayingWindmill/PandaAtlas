@@ -26,13 +26,18 @@ WIDTH, HEIGHT, CROWN, FRONT = 1170, 1740, 690, 960
 # height, width), half the width it gets here, and who took it: with the licence, and that it was changed, where that is
 # asked for.
 PHOTOS = {
+    "an-an-hk-2019": ("place/an-an-hk-2019.png", 0.515, 0.14, 0.128, 0.36, "Eugene Lee / SCMP"),
     "bai-yun": ("new/bai-yun.png", 0.44, 0.195, 0.232, 0.378, "mliu92，Wikimedia Commons，CC BY-SA 2.0，背景改过"),
     "bao-bao": ("hio/0.jpg", 0.57, 0.2, 0.3, 0.378, "Amaury Laporte，Wikimedia Commons，CC BY 2.0，背景改过"),
     "bao-li": ("gal3/e187c2602bf588ab2f42d09a4d29079cee943930457fa23e452943a649d9351f.webp", 0.7, 0.125, 0.172, 0.378, "Smithsonian's National Zoo and Conservation Biology Institute"),
+    "bao-yuan-urumqi": ("place/bao-yuan-urumqi.png", 0.545, 0.175, 0.1, 0.26, "China Daily"),
     "bei-bei": ("hio/154.jpg", 0.485, 0.17, 0.19, 0.378, "Ron Cogswell，Wikimedia Commons，CC BY 2.0，背景改过"),
+    "chen-xing-malaysia": ("place/chen-xing-malaysia.png", 0.33, 0.03, 0.2, 0.36, "Chong Voon Chung / Xinhua"),
     "fu-bao": ("gal3/ccd785573084c6601e409dd7e80198711c5111d7b952afc294c742e5f3f6316b.webp", 0.46, 0.235, 0.11, 0.27, "Xue Chen / Xinhua"),
+    "fu-shuang-atlanta": ("place/fu-shuang-atlanta.png", 0.575, 0.1, 0.17, 0.36, "AP"),
     "he-feng-shanghai-1028": ("big/he-feng-shanghai-1028.webp", 0.475, 0.11, 0.235, 0.378, "《看熊猫》/ 读者报"),
     "he-hua-chengdu": ("new/he-hua.png", 0.735, 0.226, 0.19, 0.378, "iPanda via Caixin Global"),
+    "hua-meng-meng-wuhan-2019": ("place/hua-meng-meng-wuhan-2019.png", 0.555, 0.255, 0.155, 0.34, "Xinhua"),
     "huanlili": ("big/huanlili.webp", 0.38, 0.215, 0.24, 0.378, "ZooParc de Beauval"),
     "hui-bao": ("new/hui-bao.png", 0.345, 0.07, 0.165, 0.36, "Samsung C&T / Everland"),
     "kai-kai-singapore": ("new/kai-kai-singapore.png", 0.59, 0.08, 0.16, 0.29, "Actuall7，Wikimedia Commons，CC BY 4.0，背景改过"),
@@ -64,9 +69,11 @@ PHOTOS = {
     "xing-qiu": ("pop/xing-qiu.webp", 0.53, 0.14, 0.175, 0.31, "Adelaide Zoo / Zoos SA"),
     "xiu-qiu-youyou-mother": ("big/xiu-qiu-youyou-mother.webp", 0.47, 0.32, 0.18, 0.378, "读者报 / 看熊猫"),
     "yang-guang": ("big/yang-guang.webp", 0.46, 0.17, 0.172, 0.378, "Edinburgh Zoo / RZSS"),
+    "you-you-madrid": ("place/you-you-madrid.png", 0.55, 0.115, 0.195, 0.36, "Guangzhou Zoo via Newsgd"),
     "yuan-yuan-1294": ("big/yuan-yuan-1294.webp", 0.555, 0.22, 0.165, 0.378, "华声在线 / 新湖南"),
     "yun-zi": ("hio/42.jpg", 0.545, 0.15, 0.165, 0.378, "Mike Lee，Wikimedia Commons，CC BY 3.0，背景改过"),
     "zhen-zhen": ("big/zhen-zhen.webp", 0.39, 0.14, 0.205, 0.378, "San Diego Zoo Wildlife Alliance"),
+    "zhi-shi": ("place/zhi-shi.png", 0.53, 0.195, 0.105, 0.27, "赵宇航 / 中新社"),
     "zhu-yu-madrid": ("new/zhu-yu.png", 0.53, 0.073, 0.17, 0.378, "CMG"),
 }
 # The middle of the face, down the photo, where it is lower than reckoned from the top: the back stands higher than the

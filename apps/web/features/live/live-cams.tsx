@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 import { PandaFace } from "@/components/ui/panda-face";
-import { heroStyles, PandaHero, type HeroPicture } from "@/components/ui/panda-hero";
+import { heroStyles, PandaHero } from "@/components/ui/panda-hero";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import section from "@/components/ui/page-section.module.css";
 import type { NamedFace } from "@/features/panda-index/named-faces";
@@ -21,9 +21,6 @@ const HOURS = [0, 4, 8, 12, 16, 20, 24];
 const EVENING = 18 * 60;
 /** Late in the day the label of the line would run out of the chart. */
 const LATE = 21 * 60;
-/** The one photo without a cut-out. */
-const ATLANTA: HeroPicture = { kind: "photo", src: "/live/fu-shuang-atlanta.webp", focus: { x: 50, y: 20, zoom: 1 }, ground: "#26301f" };
-const ATLANTA_CREDIT = { zh: "成都大熊猫繁育研究基金会", en: "Chengdu Research Foundation of Giant Panda Breeding" };
 
 interface Showing {
   feed: Feed;
@@ -57,16 +54,14 @@ export function LiveHero({ faces, locale }: { faces: Readonly<Record<string, Nam
   // An American camera that is on right now is the rarer sight.
   const feed = FEEDS.find(({ key }) => key === chosen) ?? live?.showings.find(({ on, feed: { airing } }) => on && airing !== "always")?.feed ?? FEEDS[0]!;
   const panda = faces[feed.face];
-  const cutout = feed.face in HEROES;
-  const picture: HeroPicture = cutout ? { kind: "cutout", slug: feed.face, ground: HEROES[feed.face]!.ground } : ATLANTA;
 
   return (
     <PandaHero
       tall
       heading={t.title}
       word={feed.word[locale]}
-      picture={picture}
-      credit={<>{panda ? t.inPhoto(panda.name, feed.sure) : null}{t.credit(cutout ? heroCredit(feed.face, locale) : ATLANTA_CREDIT[locale])}</>}
+      picture={{ kind: "cutout", slug: feed.face, ground: HEROES[feed.face]!.ground }}
+      credit={<>{panda ? t.inPhoto(panda.name, feed.sure) : null}{t.credit(heroCredit(feed.face, locale))}</>}
     >
       <p className={heroStyles.lead}>{live ? t.count(clock(live.minute), live.showings.filter(({ on }) => on).length) : t.all(FEEDS.length)}</p>
       <div role="group" aria-label={t.list} className={styles.feeds}>

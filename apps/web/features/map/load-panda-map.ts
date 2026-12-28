@@ -1,8 +1,9 @@
 import "server-only";
 
-import { fame, loadNamedFaces, plainFace, showsLarge } from "@/features/panda-index/named-faces";
+import { fame, loadNamedFaces, plainFace } from "@/features/panda-index/named-faces";
 import { pandaHomes, placeName, type IndexPanda } from "@/features/panda-index/panda-index";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
+import { largePhotoAmong } from "@/features/portraits/large-photo";
 import type { PublicLocale } from "@/lib/locales";
 import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
 import { createServerV2Client } from "@/lib/server/v2-api";
@@ -46,8 +47,8 @@ export async function loadPandaMap(locale: PublicLocale, now: Date): Promise<Pan
     homes: homes.flatMap((home): MapHome[] => {
       if (!home.position) return [];
       const known = [...home.pandas].sort((left, right) => rank(left) - rank(right));
-      const lead = known.find((panda) => showsLarge(faces.get(panda.id)));
-      const leadFace = lead && faces.get(lead.id);
+      const lead = largePhotoAmong(known.map((panda) => faces.get(panda.id)), locale);
+      const leading = known.find((panda) => panda.slug === lead?.slug);
       return [{
         slug: home.slug,
         ...placeWords(home.slug, home.name, locale),
@@ -56,8 +57,8 @@ export async function loadPandaMap(locale: PublicLocale, now: Date): Promise<Pan
         near: onChinaMap(placeAt.get(home.slug)?.country_code),
         count: home.pandas.length,
         // The panda of the large photo comes first beside it too.
-        residents: [...new Set(lead ? [lead, ...known] : known)].slice(0, SHOWN).map(faceOf),
-        lead: leadFace?.photo ? { ...leadFace, photo: leadFace.photo } : null,
+        residents: [...new Set(leading ? [leading, ...known] : known)].slice(0, SHOWN).map(faceOf),
+        lead,
       }];
     }),
     moves: moves.flatMap((move) => {

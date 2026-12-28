@@ -6,9 +6,10 @@ import { buildInstitutionPageViewModel, type InstitutionFacilityItem, type Insti
 import { placeWords } from "@/features/map/place-names";
 import { loadWrittenNews } from "@/features/news/load-news";
 import type { News } from "@/features/news/news";
-import { fame, loadNamedFaces, plainFace, showsLarge, type CreditedFace, type NamedFace, type NamedPanda } from "@/features/panda-index/named-faces";
+import { fame, loadNamedFaces, plainFace, type CreditedFace, type NamedFace, type NamedPanda } from "@/features/panda-index/named-faces";
 import { indexName, pandaHomes, type IndexPanda } from "@/features/panda-index/panda-index";
 import { heroAmong } from "@/features/portraits/heroes";
+import { largePhotoAmong } from "@/features/portraits/large-photo";
 import { loadV2PublicPandaList, loadV2PublicPlaceList, type PublicInstitutionRecord } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
 import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
@@ -132,7 +133,7 @@ export async function loadVisit(record: PublicInstitutionRecord, facilitySlug: s
       about: tell(panda, byId, parents, locale),
     })),
     hero: heroPanda ? plainFace(faces.get(heroPanda.id)!) : null,
-    photo: heroPanda ? null : residents.map((panda) => faces.get(panda.id)).find(showsLarge) ?? null,
+    photo: heroPanda ? null : largePhotoAmong(residents.map((panda) => faces.get(panda.id)), locale),
     news: written.filter((news) => news.ongoing && news.pandas.some((panda) => slugs.has(panda.slug))),
     others: others.map(({ home, leads }) => {
       const kilometres = away(home);
@@ -141,7 +142,7 @@ export async function loadVisit(record: PublicInstitutionRecord, facilitySlug: s
         name: placeWords(home.slug, home.name, locale).name,
         count: home.pandas.length,
         kilometres: kilometres === null ? null : Math.round(kilometres),
-        photo: leads.map((panda) => faces.get(panda.id)).find(showsLarge) ?? null,
+        photo: largePhotoAmong(leads.map((panda) => faces.get(panda.id)), locale),
       };
     }),
   };

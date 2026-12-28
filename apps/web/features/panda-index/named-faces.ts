@@ -45,8 +45,3 @@ export function fame(slug: string, hasPhoto: boolean): number {
   if (!hasPhoto) return 4;
   return FACES[slug]?.clear ? 1 : FACES[slug] ? 2 : 3;
 }
-
-/** Commercial use of Pandapia photos is not confirmed yet (issue #961), so none is shown large. */
-export function showsLarge<F extends CreditedFace>(face: F | undefined): face is F & { photo: string } {
-  return Boolean(face?.photo) && !/pandapia/iu.test(face?.credit ?? "");
-}

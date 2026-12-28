@@ -2,9 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 
-import { loadNamedFaces, plainFace, showsLarge, type CreditedFace } from "@/features/panda-index/named-faces";
+import { loadNamedFaces, plainFace, type CreditedFace } from "@/features/panda-index/named-faces";
 import { indexName, placeName } from "@/features/panda-index/panda-index";
 import { placeWords } from "@/features/map/place-names";
+import { largePhotoAmong } from "@/features/portraits/large-photo";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";
 import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
@@ -32,8 +33,8 @@ async function loadSource(sourceId: string): Promise<News["source"]> {
 }
 
 /** The first of them with a photo that can be shown large. */
-function stillOf(faces: ReadonlyArray<CreditedFace | undefined>): News["still"] {
-  const face = faces.find(showsLarge);
+function stillOf(faces: ReadonlyArray<CreditedFace | undefined>, locale: PublicLocale): News["still"] {
+  const face = largePhotoAmong(faces, locale);
   return face ? { url: face.photo, name: face.name, credit: face.credit ?? "", focus: face.focus } : null;
 }
 
@@ -63,7 +64,7 @@ export async function loadWrittenNews(locale: PublicLocale): Promise<News[]> {
         const panda = bySlug.get(photo.pandaSlug);
         return { url: photo.url, name: panda ? indexName(panda, locale) : "", credit: photo.credit };
       }),
-      still: stillOf(about[index]!.map((panda) => faces.get(panda.id))),
+      still: stillOf(about[index]!.map((panda) => faces.get(panda.id)), locale),
       source: { url: entry.sourceUrl, publisher: entry.sourcePublisher },
     }];
   });
@@ -112,7 +113,7 @@ export async function loadNews(locale: PublicLocale, now: Date): Promise<News[]>
       kinds: kindsOf([{ eventType: group.type }]),
       pandas: about,
       photos: [],
-      still: stillOf(group.pandas.map((panda) => faces.get(panda.id))),
+      still: stillOf(group.pandas.map((panda) => faces.get(panda.id)), locale),
       source: sources[index] ?? null,
     }];
   });

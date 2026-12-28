@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import test from "node:test";
 
 import { FEEDS, isOn, minuteIn, PAIRS, spansOf } from "../../features/live/feeds.ts";
+import { HEROES } from "../../features/portraits/heroes.ts";
 
 const BEIJING = "Asia/Shanghai";
 const feed = (key) => FEEDS.find((item) => item.key === key);
@@ -32,6 +33,10 @@ test("whether it is on right now does not depend on where the visitor is", () =>
     assert.deepEqual(FEEDS.map((item) => isOn(spansOf(item, now, zone), minuteIn(now, zone))), [true, true, true, true, true], zone);
   }
   assert.equal(minuteIn(now, BEIJING), 23 * 60 + 30);
+});
+
+test("every camera has a photo to open the page with", () => {
+  for (const { face } of FEEDS) assert.ok(face in HEROES, face);
 });
 
 test("the photos of the pairs are there", () => {
