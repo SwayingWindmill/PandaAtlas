@@ -41,6 +41,17 @@ export const ON_PHOTO = {
 /** The dark room where faces are guessed, by day and by night. */
 export const ROOM = { flat: "#0b0c0d", lit: "radial-gradient(circle at 50% 36%, #303336 0%, #050505 72%)", button: "linear-gradient(to bottom, #ffffff 0%, #eceff0 100%)", white: "#ffffff", ink: "#000000", quiet: "rgba(255,255,255,0.14)", soft: "#b9c0c4" } as const;
 
+export const BLACK = "#000000";
+
+/** The map of where they live, by night. */
+export const MAP = {
+  sea: "#0a0c0d",
+  head: "linear-gradient(to bottom, rgba(0,0,0,0.87) 0%, rgba(0,0,0,0.66) 55%, rgba(0,0,0,0) 100%)",
+  foot: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.73) 45%, rgba(0,0,0,0.93) 100%)",
+  card: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.85) 100%)",
+  track: "rgba(255,255,255,0.4)",
+} as const;
+
 /** The bar that floats over a page. */
 export const BAR = { light: "#fdfefe", dark: "#222528" } as const;
 

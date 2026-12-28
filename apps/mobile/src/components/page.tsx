@@ -6,7 +6,7 @@ import Animated, { type SharedValue, useSharedValue } from "react-native-reanima
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, type IconName } from "@/components/icons";
-import { Text } from "@/components/ui/text";
+import { Text, TextClassContext } from "@/components/ui/text";
 import { ON_PHOTO, contrastRatio, seeThrough } from "@/design/colors";
 import { useMyPanda } from "@/features/my-panda/store";
 import { Round } from "@/features/portraits/panda-photo";
@@ -84,6 +84,12 @@ export interface PageProps extends Omit<ScrollViewProps, "children" | "onScroll"
   alone?: boolean;
   /** Fills the top of the page, up under the clock. */
   cover?: ReactNode;
+  /** One dark colour under all of the page, with everything on it in white. */
+  colour?: string;
+  /** Floats over the foot of the page. */
+  foot?: ReactNode;
+  /** Where the page itself has something to go back to first. */
+  onBack?: () => void;
   /** Signs at the right of the top line. */
   signs?: ReactNode;
   /** How far down it was scrolled, now and then. */
@@ -106,14 +112,15 @@ function partAt(down: number, parts: Parts): string | undefined {
 }
 
 /** A page: a way back or its title at the top, and what it has to say. */
-export function Page({ title, children, tab = false, alone = false, bands = false, cover, signs, onScrolled, ref, ...scroll }: PageProps) {
+export function Page({ title, children, tab = false, alone = false, bands = false, cover, colour, foot, onBack = goBack, signs, onScrolled, ref, ...scroll }: PageProps) {
   const insets = useSafeAreaInsets();
   const refreshControl = usePullToRefresh();
   const focused = useIsFocused();
   const tabBar = useTabBarRoom();
   const scrolled = useSharedValue(0);
   const [away, setAway] = useState(false);
-  const { page } = useColors();
+  const colors = useColors();
+  const page = colour ?? colors.page;
   const [parts, setParts] = useState<Parts>({});
   const [words, setWords] = useState(0);
   const [under, setUnder] = useState<string>();
@@ -122,54 +129,63 @@ export function Page({ title, children, tab = false, alone = false, bands = fals
   const light = covered || contrastRatio(ground, ON_PHOTO.ink) > 4.5;
   const top = tab && title ? null : (
     <View className="min-h-11 w-full max-w-120 flex-row items-center justify-between self-center px-2">
-      {tab ? <View /> : <IconButton icon="back" label="回去" onPress={goBack} />}
+      {tab ? <View /> : <IconButton icon="back" label="回去" onPress={onBack} />}
       <View className="flex-row">{signs}</View>
     </View>
   );
   return (
     <Scrolled value={scrolled}>
       <Grounds value={setParts}>
-        <View className="flex-1 bg-page">
-          {focused && (cover || bands) ? <StatusBar style={light ? "light" : "dark"} /> : null}
-          <Animated.ScrollView
-            ref={ref}
-            className="flex-1"
-            refreshControl={Platform.OS === "web" ? undefined : refreshControl}
-            showsVerticalScrollIndicator={false}
-            scrollEventThrottle={16}
-            onScroll={({ nativeEvent: { contentOffset: { y } } }) => {
-              scrolled.set(y);
-              setUnder(partAt(y + insets.top - words, parts));
-              setAway(y > 320);
-              onScrolled?.(y);
-            }}
-            {...scroll}
-            contentContainerStyle={[{ width: "100%", minHeight: "100%", flexGrow: 1, paddingTop: cover ? 0 : insets.top + 6 }, scroll.contentContainerStyle]}
-          >
-            {cover}
-            {cover ? null : top}
-            <View
-              onLayout={({ nativeEvent: { layout } }) => setWords(layout.y)}
-              className={bands ? "w-full grow" : "w-full max-w-120 grow self-center"}
-              style={{ paddingBottom: tab ? tabBar + 32 : 0 }}
-            >
-              <View className={bands ? undefined : "px-gutter"}>
-                {title ? (
-                  <View className="flex-row items-start justify-between pt-2 pb-5">
-                    <Text variant="display" accessibilityRole="header" className="min-w-0 flex-1">
-                      {title}
-                    </Text>
-                    {tab ? <View className="-mr-3 flex-row">{signs}</View> : null}
+        <OnPhoto value={colour !== undefined}>
+          <TextClassContext value={colour ? "text-white" : undefined}>
+            <View className="flex-1" style={{ backgroundColor: page }}>
+              {focused && (cover || bands || colour) ? <StatusBar style={light ? "light" : "dark"} /> : null}
+              <Animated.ScrollView
+                ref={ref}
+                className="flex-1"
+                refreshControl={Platform.OS === "web" ? undefined : refreshControl}
+                showsVerticalScrollIndicator={false}
+                scrollEventThrottle={16}
+                onScroll={({ nativeEvent: { contentOffset: { y } } }) => {
+                  scrolled.set(y);
+                  setUnder(partAt(y + insets.top - words, parts));
+                  setAway(y > 320);
+                  onScrolled?.(y);
+                }}
+                {...scroll}
+                contentContainerStyle={[{ width: "100%", minHeight: "100%", flexGrow: 1, paddingTop: cover ? 0 : insets.top + 6 }, scroll.contentContainerStyle]}
+              >
+                {cover}
+                {cover ? null : top}
+                <View
+                  onLayout={({ nativeEvent: { layout } }) => setWords(layout.y)}
+                  className={bands ? "w-full grow" : "w-full max-w-120 grow self-center"}
+                  style={{ paddingBottom: tab ? tabBar + 32 : 0 }}
+                >
+                  <View className={bands ? undefined : "px-gutter"}>
+                    {title ? (
+                      <View className="flex-row items-start justify-between pt-2 pb-5">
+                        <Text variant="display" accessibilityRole="header" className="min-w-0 flex-1">
+                          {title}
+                        </Text>
+                        {tab ? <View className="-mr-3 flex-row">{signs}</View> : null}
+                      </View>
+                    ) : null}
+                    {children}
                   </View>
-                ) : null}
-                {children}
-              </View>
-              {tab || alone ? null : <Companion />}
+                  {tab || alone ? null : <Companion />}
+                </View>
+                {cover ? <View className="absolute inset-x-0" style={{ top: insets.top + 6 }}><OnPhoto value>{top}</OnPhoto></View> : null}
+              </Animated.ScrollView>
+              {covered ? null : <UnderClock color={ground} />}
+              {foot ? (
+                <View className="absolute inset-x-0 bottom-0 items-center px-gutter pt-12" style={{ pointerEvents: "box-none", paddingBottom: Math.max(insets.bottom, 18) + 8, backgroundImage: `linear-gradient(to bottom, ${seeThrough(page, 0)} 0%, ${page} 58%)` }}>
+                  <View className="w-full max-w-110">{foot}</View>
+                </View>
+              ) : null}
             </View>
-            {cover ? <View className="absolute inset-x-0" style={{ top: insets.top + 6 }}><OnPhoto value>{top}</OnPhoto></View> : null}
-          </Animated.ScrollView>
-          {covered ? null : <UnderClock color={ground} />}
-        </View>
+          </TextClassContext>
+        </OnPhoto>
       </Grounds>
     </Scrolled>
   );

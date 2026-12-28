@@ -8,6 +8,7 @@ import { track } from "@/features/analytics/analytics";
 import { downloadOnWeb } from "@/lib/download";
 
 const WEBSITE = "https://www.zhipanda.com/zh/pandas";
+const FAMILIES = "https://www.zhipanda.com/zh/families";
 /** The PNG is this wide on every phone, so a QR module is about 5 px whatever the screen's density. */
 const EXPORT_WIDTH = 1080;
 
@@ -47,6 +48,12 @@ function linkMessage(name: string, slug: string): string {
 export async function shareLink(name: string, slug: string): Promise<void> {
   track("share", { kind: "panda_link", slug });
   await Share.share({ message: linkMessage(name, slug) });
+}
+
+/** Hands on a page of the family tree. */
+export async function shareFamily(words: string, slug: string): Promise<void> {
+  track("share", { kind: "panda_link", slug });
+  await Share.share({ message: `${words} ${FAMILIES}?focus=${slug}` });
 }
 
 /** Resolves true on web's `execCommand` fallback and on native, so a refused copy shows only as a throw. */
