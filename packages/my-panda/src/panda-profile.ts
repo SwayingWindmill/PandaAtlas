@@ -368,6 +368,10 @@ function siblingRelation(panda: V2Panda, sibling: V2Panda): Relation {
   return own && other ? `${other < own ? "elder" : "younger"}-${word}` : word;
 }
 
+function linkDoubt(link: V2Lineage): Doubt {
+  return link.status === "tentative" ? "provisional" : null;
+}
+
 function familyOf(
   detail: V2PandaDetail,
   lineage: readonly V2Lineage[],
@@ -395,7 +399,7 @@ function familyOf(
   const parents = parentsOf(panda.pandaId);
   for (const role of ["father", "mother"] as const) {
     const formal = parents.filter((link) => link.parentRole === role);
-    for (const link of formal) add(pandaById.get(link.parentId), () => role);
+    for (const link of formal) add(pandaById.get(link.parentId), () => role, linkDoubt(link));
     if (!formal.length) for (const item of named) if (item.relation === role) add(item.panda, () => role, item.doubt);
   }
   for (const item of named) if (item.relation === "twin") add(item.panda, () => "twin", item.doubt);
@@ -403,15 +407,26 @@ function familyOf(
   const byBirth = (left: V2Panda, right: V2Panda) =>
     (textFact(left, BIRTH_DATE_FIELD_KEYS) ?? "9999").localeCompare(textFact(right, BIRTH_DATE_FIELD_KEYS) ?? "9999");
   const known = (ids: readonly string[]) => ids.flatMap((id) => pandaById.get(id) ?? []).sort(byBirth);
-  for (const sibling of known(parents.flatMap((link) => childrenOf(link.parentId)))) add(sibling, (other) => siblingRelation(panda, other));
+  const doubtThrough = (links: readonly V2Lineage[]) => links.map(linkDoubt).find(Boolean) ?? null;
+  for (const sibling of known(parents.flatMap((link) => childrenOf(link.parentId)))) {
+    // One shared parent that both records confirm is enough to call them siblings.
+    const shared = parents.flatMap((own) => parentsOf(sibling.pandaId)
+      .filter((link) => link.parentId === own.parentId)
+      .map((link) => doubtThrough([own, link])));
+    add(sibling, (other) => siblingRelation(panda, other), shared.includes(null) ? null : "provisional");
+  }
   for (const child of known(childrenOf(panda.pandaId))) {
-    add(child, (other) => ({ male: "son", female: "daughter", unknown: "child" } as const)[pandaSex(other)]);
+    add(
+      child,
+      (other) => ({ male: "son", female: "daughter", unknown: "child" } as const)[pandaSex(other)],
+      doubtThrough(parentsOf(child.pandaId).filter((link) => link.parentId === panda.pandaId)),
+    );
   }
   for (const parent of parents) {
     for (const link of parentsOf(parent.parentId)) {
       if ((parent.parentRole === "father" || parent.parentRole === "mother") && (link.parentRole === "father" || link.parentRole === "mother")) {
         const relation = `${parent.parentRole}s-${link.parentRole}` as const;
-        add(pandaById.get(link.parentId), () => relation);
+        add(pandaById.get(link.parentId), () => relation, doubtThrough([parent, link]));
       }
     }
   }

@@ -95,6 +95,7 @@ interface PublicReadLineageRow {
   child_id: string;
   parent_id: string;
   parent_role: string;
+  status: string;
   source_ids: string[];
 }
 
@@ -773,17 +774,17 @@ export class PostgresPublicReadRepository implements PublicReadPort {
           (
             select json_agg(row_to_json(family) order by family.assertion_id)
             from (
-              select assertion_id, child_id, parent_id, parent_role, source_ids
+              select assertion_id, child_id, parent_id, parent_role, status, source_ids
               from public_read.lineage
               where release_id = ${releaseId} and (child_id = ${pandaId} or parent_id = ${pandaId})
               union
-              select sib.assertion_id, sib.child_id, sib.parent_id, sib.parent_role, sib.source_ids
+              select sib.assertion_id, sib.child_id, sib.parent_id, sib.parent_role, sib.status, sib.source_ids
               from public_read.lineage as me
               join public_read.lineage as sib
                 on sib.release_id = me.release_id and sib.parent_id = me.parent_id
               where me.release_id = ${releaseId} and me.child_id = ${pandaId}
               union
-              select gp.assertion_id, gp.child_id, gp.parent_id, gp.parent_role, gp.source_ids
+              select gp.assertion_id, gp.child_id, gp.parent_id, gp.parent_role, gp.status, gp.source_ids
               from public_read.lineage as me
               join public_read.lineage as gp
                 on gp.release_id = me.release_id and gp.child_id = me.parent_id
@@ -1203,6 +1204,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     child_id: string;
     parent_id: string;
     parent_role: string;
+    status: string;
     source_ids: string[];
   }): PublicLineageSummary {
     return {
@@ -1210,6 +1212,7 @@ export class PostgresPublicReadRepository implements PublicReadPort {
       childId: row.child_id,
       parentId: row.parent_id,
       parentRole: row.parent_role,
+      status: row.status,
       sourceIds: row.source_ids,
     };
   }

@@ -141,6 +141,7 @@ export interface PublicLineageSummary {
   childId: string;
   parentId: string;
   parentRole: string;
+  status: string;
   sourceIds: string[];
 }
 

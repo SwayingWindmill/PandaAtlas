@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.26.1",
-  "updatedAt": "2026-12-26T19:00:00+08:00",
+  "version": "2026.12.28.1",
+  "updatedAt": "2026-12-28T14:00:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -3102,8 +3102,7 @@
         "sourceKeys": ["aws-return-2025"]
       },
       "lineage": {
-        "mother": { "parentSlug": "meimei-shirahama", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["aws-individuals"] },
-        "father": { "parentSlug": "eimei-shirahama", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["aws-individuals"] }
+        "mother": { "parentSlug": "meimei-shirahama", "status": "confirmed", "reviewedOn": "2026-11-22", "sourceKeys": ["aws-individuals"] }
       }
     },
     {
@@ -8264,7 +8263,7 @@
       ],
       "lineage": {
         "mother": {
-          "parentSlug": "mei-mei-chengdu-qiyuan-mother",
+          "parentSlug": "meimei-shirahama",
           "status": "confirmed",
           "reviewedOn": "2026-12-20",
           "sourceKeys": ["pandapia-qiyuan"]

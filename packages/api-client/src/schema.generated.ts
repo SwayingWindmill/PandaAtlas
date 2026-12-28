@@ -1955,6 +1955,11 @@ export interface components {
             parentId: string;
             /** @enum {string} */
             parentRole: "father" | "mother";
+            /**
+             * @description Tentative: named by a source, without an official record yet.
+             * @enum {string}
+             */
+            status: "confirmed" | "tentative";
             sourceIds: string[];
         };
         PublicResidencySummaryDto: {

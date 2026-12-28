@@ -5362,6 +5362,14 @@
               "mother"
             ]
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "tentative"
+            ],
+            "description": "Tentative: named by a source, without an official record yet."
+          },
           "sourceIds": {
             "type": "array",
             "items": {
@@ -5374,6 +5382,7 @@
           "childId",
           "parentId",
           "parentRole",
+          "status",
           "sourceIds"
         ]
       },

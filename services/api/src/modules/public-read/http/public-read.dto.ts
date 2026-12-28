@@ -367,6 +367,9 @@ export class PublicLineageSummaryDto {
   @ApiProperty({ enum: ["father", "mother"] })
   public declare parentRole: string;
 
+  @ApiProperty({ enum: ["confirmed", "tentative"], description: "Tentative: named by a source, without an official record yet." })
+  public declare status: string;
+
   @ApiProperty({ type: String, isArray: true })
   public declare sourceIds: string[];
 }
