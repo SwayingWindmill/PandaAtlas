@@ -116,7 +116,7 @@ function parentageAssertions(lineage: V2Lineage[]): PublicParentageAssertionSumm
     child_id: item.childId,
     parent_id: item.parentId,
     role: item.parentRole,
-    status: "confirmed",
+    status: item.status,
     source_ids: item.sourceIds,
   }));
 }

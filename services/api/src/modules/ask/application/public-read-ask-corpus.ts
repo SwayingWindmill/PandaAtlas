@@ -124,6 +124,8 @@ export class PublicReadAskCorpus implements AskCorpusSource {
     const parentsByChildId = new Map<string, PublicLineageSummary[]>();
     const offspringByParentId = new Map<string, PublicLineageSummary[]>();
     for (const item of lineage.value.items) {
+      // An answer states parents as facts, so it leaves out the ones no record confirms yet.
+      if (item.status !== "confirmed") continue;
       let parents = parentsByChildId.get(item.childId);
       if (parents === undefined) {
         parents = [];

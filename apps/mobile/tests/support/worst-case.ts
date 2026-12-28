@@ -110,6 +110,7 @@ function worstLineage(body: Schemas["PublicLineageListDto"]): Schemas["PublicLin
       childId: fakeId(parentId, index),
       parentId,
       parentRole,
+      status: "confirmed" as const,
       sourceIds,
     })),
   );

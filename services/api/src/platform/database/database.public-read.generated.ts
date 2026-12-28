@@ -68,6 +68,7 @@ export interface PublicReadLineage {
   parent_role: string;
   release_id: string;
   source_ids: Generated<string[]>;
+  status: Generated<string>;
 }
 
 export interface PublicReadMedia {

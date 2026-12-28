@@ -781,8 +781,8 @@ describe("PublicReadAskCorpus", () => {
       { placeId: "pl-2", slug: "base-2", placeType: "facility", nameZh: "基地二", nameEn: "Base Two" },
     ];
     const lineage = [
-      { assertionId: "l-1", childId: "p-cub", parentId: "p-mom", parentRole: "mother", sourceIds: ["s-lin-1", "s-shared"] },
-      { assertionId: "l-2", childId: "p-cub", parentId: "p-dad", parentRole: "father", sourceIds: ["s-lin-2"] },
+      { assertionId: "l-1", childId: "p-cub", parentId: "p-mom", parentRole: "mother", status: "confirmed", sourceIds: ["s-lin-1", "s-shared"] },
+      { assertionId: "l-2", childId: "p-cub", parentId: "p-dad", parentRole: "father", status: "confirmed", sourceIds: ["s-lin-2"] },
     ];
     const residencies = [
       {
@@ -855,7 +855,16 @@ describe("PublicReadAskCorpus", () => {
       stubPublicRead({
         pandas: { kind: "ok", value: { release: releaseA, items: pandas } },
         places: { kind: "ok", value: { release: releaseA, items: places } },
-        lineage: { kind: "ok", value: { release: releaseA, items: lineage } },
+        lineage: {
+          kind: "ok",
+          value: {
+            release: releaseA,
+            items: [
+              ...lineage,
+              { assertionId: "l-3", childId: "p-dad", parentId: "p-mom", parentRole: "mother", status: "tentative", sourceIds: ["s-lin-1"] },
+            ],
+          },
+        },
         residencies: { kind: "ok", value: { release: releaseA, items: residencies } },
         corpus: { kind: "ok", value: { release: releaseA, pandas: corpusBundles, evidence } },
       }),

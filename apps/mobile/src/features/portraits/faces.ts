@@ -60,7 +60,7 @@ export const FACES: Readonly<Record<string, FaceInPhoto>> = {
   "jiao-qing": { photo: "53ca9b37d4", at: [0.384, 0.265, 0.112], clear: true },
   "jiao-yang-yaan-current-2026": { photo: "2a9a4ecc32", at: [0.508, 0.525, 0.361] },
   "jin-xin-672": { photo: "3c581c5d8c", at: [0.655, 0.653, 0.103] },
-  "jing-liang-fuzhou": { photo: "ebd95e15fe", at: [0.556, 0.405, 0.194] },
+  "jing-liang": { photo: "ebd95e15fe", at: [0.556, 0.405, 0.194] },
   "jiu-jiu-yangzhou-expo-2018": { photo: "d223fc58e3", at: [0.474, 0.143, 0.147], clear: true },
   "kai-kai-singapore": { photo: "be17bfbcf8", at: [0.664, 0.349, 0.172], clear: true },
   "kang-kang-ueno-1970": { photo: "0dcdbcdde2", at: [0.5, 0.371, 0.259] },

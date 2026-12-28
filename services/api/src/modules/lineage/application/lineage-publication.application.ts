@@ -6,6 +6,7 @@ export interface LineagePublicationSource {
   childId: string;
   parentId: string;
   parentRole: ParentRole;
+  status: "confirmed" | "tentative";
   sourceIds: string[];
   sourceRevision: string;
   sourceVersion: string;

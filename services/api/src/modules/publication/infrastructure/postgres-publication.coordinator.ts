@@ -184,6 +184,7 @@ export class PostgresPublicationCoordinator implements PublicationCoordinator {
                 childId: item.childId,
                 parentId: item.parentId,
                 parentRole: item.parentRole,
+                status: item.status,
                 sourceIds: item.sourceIds,
               };
               memberships.push(this.membership("lineage", item.assertionId, item, projection));
@@ -193,6 +194,7 @@ export class PostgresPublicationCoordinator implements PublicationCoordinator {
                 child_id: item.childId,
                 parent_id: item.parentId,
                 parent_role: item.parentRole,
+                status: item.status,
                 source_ids: item.sourceIds,
               };
             }),

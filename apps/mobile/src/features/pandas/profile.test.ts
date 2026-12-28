@@ -146,6 +146,7 @@ const sampleLineage: LineageSummary[] = [
     childId: "p-focus",
     parentId: "p-mom",
     parentRole: "mother",
+    status: "confirmed",
     sourceIds: ["src-1"],
   },
 ];
@@ -225,6 +226,11 @@ describe("loadProfile", () => {
 
     const profile = await loadProfile("he-hua");
     expect(profile.relatives).toMatchObject([{ slug: "cheng-gong", relation: "mother", doubt: "provisional" }]);
+  });
+
+  it("marks a published parent that no record confirms yet", async () => {
+    answer({ "/api/v2/lineage": () => Promise.resolve({ data: { items: sampleLineage.map((link) => ({ ...link, status: "tentative" })) } }) });
+    expect((await loadProfile("he-hua")).relatives).toMatchObject([{ id: "p-mom", relation: "mother", doubt: "provisional" }]);
   });
 
   it("still opens when lineage, institutions and covers fail", async () => {

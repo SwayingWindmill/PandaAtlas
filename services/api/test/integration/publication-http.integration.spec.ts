@@ -450,4 +450,220 @@ describe("V2 publication and release-scoped public reads", () => {
     expect(pandaRead.statusCode, pandaRead.body).toBe(200);
     expect(pandaRead.json<PublicPandaDetail>().residencies.map((item) => item.placeId)).toEqual([survivor.placeId]);
   });
+
+  it("merges a panda stored twice and publishes a tentative parent as tentative", async () => {
+    const suffix = randomUUID();
+    const database = app.get(DatabaseService);
+    const pandas = app.get<PandaPort>(PANDA_PORT);
+    const places = app.get<PlacesPort>(PLACES_PORT);
+    const lifeHistory = app.get<LifeHistoryPort>(LIFE_HISTORY_PORT);
+    const lineage = app.get<LineagePort>(LINEAGE_PORT);
+    const media = app.get<MediaPort>(MEDIA_PORT);
+    const publication = app.get<PublicationPort>(PUBLICATION_PORT);
+    const [accountId, otherAccountId] = [randomUUID(), randomUUID()];
+    const context = { actor: { kind: "account" as const, accountId }, correlationId: randomUUID() };
+    for (const id of [accountId, otherAccountId]) {
+      await sql`
+        insert into auth.users (id, aud, role, created_at, updated_at)
+        values (${id}::uuid, 'authenticated', 'authenticated', now(), now())
+      `.execute(database.db);
+      await database.db.insertInto("identity.accounts").values({ account_id: id, email: null }).execute();
+    }
+
+    const [keptSource, copySource] = [`panda-merge-kept:${suffix}`, `panda-merge-copy:${suffix}`];
+    for (const sourceId of [keptSource, copySource]) {
+      await app.get<EvidencePort>(EVIDENCE_PORT).createSource({
+        sourceId,
+        publisher: "Merge Integration Archive",
+        title: "Merge source",
+        url: `https://example.test/${sourceId}`,
+        lastVerifiedOn: "2026-12-28",
+        languageTag: "en",
+        accessState: "accessible",
+        evidenceTier: "institutional",
+        contentSha256: "d".repeat(64),
+      });
+    }
+    const create = (slug: string, sourceId = keptSource) =>
+      pandas.createPanda({
+        canonicalSlug: `${slug}-${suffix}`,
+        primaryName: { languageTag: "en", value: `${slug} ${suffix}`, sourceIds: [sourceId] },
+      });
+    const kept = await create("kept-panda");
+    const copy = await create("copy-panda", copySource);
+    const mother = await create("mother-panda");
+    const father = await create("father-panda");
+    const cub = await create("cub-panda");
+    const others = [await create("option-one"), await create("option-two")];
+
+    const record = async (pandaId: string, sourceId: string, fieldKey: string, value: string, status: "confirmed" | "provisional" = "confirmed") => {
+      const assertionId = `${pandaId}:${fieldKey}`;
+      await pandas.recordFactAssertion({ assertionId, pandaId, fieldKey, value, certainty: status, lastVerifiedOn: "2026-12-28", sourceIds: [sourceId] });
+      await pandas.setFactConclusion({ pandaId, fieldKey, value, status, lastVerifiedOn: "2026-12-28", assertionIds: [assertionId] });
+    };
+    await record(kept.pandaId, keptSource, "birth_date", "2010-08-11");
+    await record(copy.pandaId, copySource, "birth_date", "2010-08-12");
+    await record(copy.pandaId, copySource, "birthplace", "Copy Town");
+    await record(kept.pandaId, keptSource, "sex", "female", "provisional");
+    await record(copy.pandaId, copySource, "sex", "female");
+    // A death date the kept record took back must not hide what the duplicate says now.
+    await record(kept.pandaId, keptSource, "death_date", "2016-05-10");
+    await sql`
+      update panda.fact_conclusions set is_current = false where panda_id = ${kept.pandaId}::uuid and field_key = 'death_date'
+    `.execute(database.db);
+    await record(copy.pandaId, copySource, "death_date", "2024-02-03");
+    // Twins: two studbook numbers.
+    await record(others[0]!.pandaId, keptSource, "local.studbook_number", "1230");
+    await record(others[1]!.pandaId, keptSource, "local.international_studbook_number", "1231");
+    const place = await places.createPlace({ slug: `panda-merge-${suffix}`, placeType: "facility", nameEn: "Merge Base" });
+    for (const [pandaId, id, startOn, endOn] of [
+      [kept.pandaId, "now", "2020-01-01", undefined],
+      [copy.pandaId, "same-stay", "2021-01-01", undefined],
+      [copy.pandaId, "earlier", "2010-08-11", "2020-01-01"],
+    ] as const) {
+      await lifeHistory.createResidency({
+        residencyId: `panda-merge-${id}:${suffix}`,
+        pandaId,
+        placeId: place.placeId,
+        residencyType: "primary",
+        startOn,
+        startPrecision: "day",
+        ...(endOn === undefined ? {} : { endOn, endPrecision: "day" as const }),
+        status: "confirmed",
+        sourceIds: [keptSource],
+      });
+    }
+    const link = (id: string, childId: string, parentId: string, parentRole: "father" | "mother", status: "confirmed" | "tentative" | "disputed", sourceId: string) =>
+      lineage.createAssertion({ assertionId: `panda-merge-${id}:${suffix}`, childId, parentId, parentRole, status, sourceIds: [sourceId] });
+    await link("mother-kept", kept.pandaId, mother.pandaId, "mother", "tentative", keptSource);
+    await link("mother-copy", copy.pandaId, mother.pandaId, "mother", "confirmed", copySource);
+    await link("father-copy", copy.pandaId, father.pandaId, "father", "tentative", copySource);
+    await link("cub-copy", cub.pandaId, copy.pandaId, "mother", "confirmed", copySource);
+    await link("cub-kept", cub.pandaId, kept.pandaId, "mother", "disputed", keptSource);
+    const covers: string[] = [];
+    for (const [index, pandaId] of [kept.pandaId, copy.pandaId].entries()) {
+      const asset = await media.createAsset({
+        sourceId: keptSource,
+        storageBucket: "bucket",
+        storageKey: `panda-merge/${suffix}-${index}.jpg`,
+        contentSha256: String(index + 1).repeat(64),
+        mediaType: "image/jpeg",
+        byteSize: 2048,
+        title: `Cover ${index}`,
+        rightsStatus: "cleared",
+        eligibilityStatus: "eligible",
+        metadata: {},
+      });
+      await media.attachToPanda(pandaId, asset.assetId, "cover", 0);
+      covers.push(asset.assetId);
+    }
+    // The mother is stored twice as well: the photo that is the cover of one copy is in the gallery of the other.
+    const motherCopy = await create("mother-copy", copySource);
+    await media.attachToPanda(mother.pandaId, covers[0]!, "gallery", 3);
+    await media.attachToPanda(motherCopy.pandaId, covers[0]!, "cover", 0);
+    await sql`select panda.merge_panda(${motherCopy.canonicalSlug}, ${mother.canonicalSlug})`.execute(database.db);
+    const motherPhotos = await sql<{ asset_id: string; usage_role: string }>`
+      select asset_id, usage_role from media.panda_assets where panda_id = ${mother.pandaId}::uuid
+    `.execute(database.db);
+    expect(motherPhotos.rows).toEqual([{ asset_id: covers[0], usage_role: "cover" }]);
+
+    // One fan saved both copies, another only the duplicate.
+    const [collectionId, questionId, bothCopiesId] = [randomUUID(), randomUUID(), randomUUID()];
+    await sql`
+      insert into engagement.favorites (account_id, panda_id, favorited_at) values
+        (${accountId}::uuid, ${kept.pandaId}::uuid, '2026-03-01'),
+        (${accountId}::uuid, ${copy.pandaId}::uuid, '2026-01-01'),
+        (${otherAccountId}::uuid, ${copy.pandaId}::uuid, '2026-02-01')
+    `.execute(database.db);
+    await sql`insert into engagement.collections (collection_id, account_id, name) values (${collectionId}::uuid, ${accountId}::uuid, 'Merge')`.execute(database.db);
+    await sql`
+      insert into engagement.collection_pandas (collection_id, panda_id) values
+        (${collectionId}::uuid, ${kept.pandaId}), (${collectionId}::uuid, ${copy.pandaId})
+    `.execute(database.db);
+    await sql`
+      insert into engagement.seen_pandas (account_id, panda_id, seen_on) values
+        (${accountId}::uuid, ${kept.pandaId}, '2026-01-01'),
+        (${accountId}::uuid, ${copy.pandaId}, '2026-01-02'),
+        (${otherAccountId}::uuid, ${copy.canonicalSlug}, '2026-01-02')
+    `.execute(database.db);
+    const optionIds = others.map((other) => other.pandaId);
+    await sql`
+      insert into game.questions (question_id, target_panda_id, media_asset_id, difficulty, option_panda_ids, state, published_at) values
+        (${questionId}::uuid, ${copy.pandaId}::uuid, ${covers[1]}::uuid, 'easy',
+          ${[copy.pandaId, mother.pandaId, ...optionIds]}::uuid[], 'published', now()),
+        (${bothCopiesId}::uuid, ${mother.pandaId}::uuid, ${covers[0]}::uuid, 'easy',
+          ${[copy.pandaId, mother.pandaId, kept.pandaId, optionIds[0]]}::uuid[], 'published', now())
+    `.execute(database.db);
+    await sql`
+      insert into game.encounters (account_id, panda_id, first_game, first_met_at, last_met_at, times_met) values
+        (${accountId}::uuid, ${kept.pandaId}::uuid, 'guess_panda', '2026-03-01', '2026-03-01', 1),
+        (${accountId}::uuid, ${copy.pandaId}::uuid, 'daily_panda', '2026-01-01', '2026-02-01', 2)
+    `.execute(database.db);
+
+    await sql`select panda.merge_panda(${copy.canonicalSlug}, ${kept.canonicalSlug})`.execute(database.db);
+    await expect(
+      sql`select panda.merge_panda(${others[0]!.canonicalSlug}, ${others[1]!.canonicalSlug})`.execute(database.db),
+    ).rejects.toThrow(/are two pandas/u);
+    // A content migration may run the same merge again.
+    await sql`select panda.merge_panda(${copy.canonicalSlug}, ${kept.canonicalSlug})`.execute(database.db);
+
+    const favorites = await sql<{ account_id: string; panda_id: string; day: string }>`
+      select account_id, panda_id, to_char(favorited_at, 'YYYY-MM-DD') as day from engagement.favorites
+      where account_id in (${accountId}::uuid, ${otherAccountId}::uuid)
+    `.execute(database.db);
+    expect(new Map(favorites.rows.map((row) => [row.account_id, [row.panda_id, row.day]]))).toEqual(
+      new Map([[accountId, [kept.pandaId, "2026-01-01"]], [otherAccountId, [kept.pandaId, "2026-02-01"]]]),
+    );
+    expect(favorites.rows).toHaveLength(2);
+    const collected = await sql<{ panda_id: string }>`
+      select panda_id from engagement.collection_pandas where collection_id = ${collectionId}::uuid
+    `.execute(database.db);
+    expect(collected.rows).toEqual([{ panda_id: kept.pandaId }]);
+    const seen = await sql<{ account_id: string; panda_id: string }>`
+      select account_id, panda_id from engagement.seen_pandas where account_id in (${accountId}::uuid, ${otherAccountId}::uuid)
+    `.execute(database.db);
+    expect(seen.rows).toHaveLength(2);
+    expect(seen.rows.every((row) => row.panda_id === kept.pandaId)).toBe(true);
+    const questions = await sql<{ question_id: string; target_panda_id: string; state: string }>`
+      select question_id, target_panda_id, state from game.questions where question_id in (${questionId}::uuid, ${bothCopiesId}::uuid)
+    `.execute(database.db);
+    expect(new Map(questions.rows.map((row) => [row.question_id, [row.target_panda_id, row.state]]))).toEqual(
+      new Map([[questionId, [kept.pandaId, "published"]], [bothCopiesId, [mother.pandaId, "disabled"]]]),
+    );
+    const encounters = await sql<{ panda_id: string; first_game: string; times_met: number }>`
+      select panda_id, first_game, times_met from game.encounters where account_id = ${accountId}::uuid
+    `.execute(database.db);
+    expect(encounters.rows).toEqual([{ panda_id: kept.pandaId, first_game: "daily_panda", times_met: 3 }]);
+
+    const release = await publication.build(`panda-merge-${suffix}`, context);
+    expectOkRelease(await publication.seal(release.releaseId, context, "Seal the panda merge integration release"));
+    expect((await publication.activate(release.releaseId, context, "Activate the panda merge integration release")).kind).toBe("ok");
+
+    const read = await injectHttp(app, { method: "GET", url: `/api/v2/pandas/${copy.canonicalSlug}` });
+    expect(read.statusCode, read.body).toBe(200);
+    const detail = read.json<PublicPandaDetail>();
+    expect(detail.panda).toMatchObject({ pandaId: kept.pandaId, canonicalSlug: kept.canonicalSlug, legacySlugs: [copy.canonicalSlug] });
+    expect(detail.panda.names.filter((name) => name.isPrimary)).toHaveLength(1);
+    const fact = (key: string) => detail.panda.facts.find((item) => item.fieldKey === key);
+    expect(["birth_date", "birthplace", "sex", "death_date"].map((key) => fact(key)?.value)).toEqual(["2010-08-11", "Copy Town", "female", "2024-02-03"]);
+    expect(fact("sex")?.status).toBe("confirmed");
+    expect(detail.residencies.map((item) => item.startOn).sort()).toEqual(["2010-08-11", "2020-01-01"]);
+    expect(detail.media.map((item) => [item.assetId, item.usageRole])).toEqual([[covers[0], "cover"], [covers[1], "gallery"]]);
+    const links = detail.lineage.filter((item) => item.childId === kept.pandaId || item.parentId === kept.pandaId);
+    expect(new Map(links.map((item) => [`${item.childId}<${item.parentId}`, [item.parentRole, item.status, item.sourceIds.length]]))).toEqual(
+      new Map([
+        [`${kept.pandaId}<${mother.pandaId}`, ["mother", "confirmed", 2]],
+        [`${kept.pandaId}<${father.pandaId}`, ["father", "tentative", 1]],
+        [`${cub.pandaId}<${kept.pandaId}`, ["mother", "confirmed", 1]],
+      ]),
+    );
+
+    // Two candidates for one parent say that nobody knows yet, so neither is published.
+    await link("father-other", kept.pandaId, others[0]!.pandaId, "father", "tentative", keptSource);
+    const second = await publication.build(`panda-merge-${suffix}-2`, context);
+    expectOkRelease(await publication.seal(second.releaseId, context, "Seal the second panda merge release"));
+    expect((await publication.activate(second.releaseId, context, "Activate the second panda merge release")).kind).toBe("ok");
+    const again = await injectHttp(app, { method: "GET", url: `/api/v2/pandas/${kept.canonicalSlug}` });
+    expect(again.json<PublicPandaDetail>().lineage.filter((item) => item.childId === kept.pandaId).map((item) => item.parentRole)).toEqual(["mother"]);
+  });
 });
