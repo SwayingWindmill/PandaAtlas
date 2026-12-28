@@ -10,14 +10,14 @@ interface HeroPhoto {
 
 /** The same photos as in the app (apps/mobile/src/features/portraits/heroes.ts), of the pandas that open a page here. */
 export const HEROES: Readonly<Record<string, HeroPhoto>> = {
-  "an-an-hk-2019": { ground: "#413a41", by: "Eugene Lee / SCMP" },
+  "an-an-hk-2019": { ground: "#423a41", by: "Eugene Lee / SCMP" },
   "bao-li": { ground: "#3f3e29", by: "Smithsonian's National Zoo and Conservation Biology Institute" },
   "bao-yuan-urumqi": { ground: "#413d32", by: "China Daily" },
   "chen-xing-malaysia": { ground: "#32422f", by: "Chong Voon Chung / Xinhua" },
   "fu-bao": { ground: "#3f3e2e", by: "Xue Chen / Xinhua" },
   "fu-shuang-atlanta": { ground: "#344321", by: "AP" },
   "he-hua-chengdu": { ground: "#463b31", by: "iPanda via Caixin Global" },
-  "hua-meng-meng-wuhan-2019": { ground: "#2f4045", by: "Xinhua" },
+  "hua-meng-meng-wuhan-2019": { ground: "#2f4045", by: "Du Zixuan / Xinhua" },
   "huanlili": { ground: "#3a411f", by: "ZooParc de Beauval" },
   "hui-bao": { ground: "#364226", by: "Samsung C&T / Everland" },
   "kai-kai-singapore": { ground: "#3c3e3b", by: "Actuall7，Wikimedia Commons，CC BY 4.0，背景改过" },

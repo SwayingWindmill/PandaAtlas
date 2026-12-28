@@ -37,7 +37,7 @@ PHOTOS = {
     "fu-shuang-atlanta": ("place/fu-shuang-atlanta.png", 0.575, 0.1, 0.17, 0.36, "AP"),
     "he-feng-shanghai-1028": ("big/he-feng-shanghai-1028.webp", 0.475, 0.11, 0.235, 0.378, "《看熊猫》/ 读者报"),
     "he-hua-chengdu": ("new/he-hua.png", 0.735, 0.226, 0.19, 0.378, "iPanda via Caixin Global"),
-    "hua-meng-meng-wuhan-2019": ("place/hua-meng-meng-wuhan-2019.png", 0.555, 0.255, 0.155, 0.34, "Xinhua"),
+    "hua-meng-meng-wuhan-2019": ("place/hua-meng-meng-wuhan-2019.png", 0.555, 0.255, 0.155, 0.34, "Du Zixuan / Xinhua"),
     "huanlili": ("big/huanlili.webp", 0.38, 0.215, 0.24, 0.378, "ZooParc de Beauval"),
     "hui-bao": ("new/hui-bao.png", 0.345, 0.07, 0.165, 0.36, "Samsung C&T / Everland"),
     "kai-kai-singapore": ("new/kai-kai-singapore.png", 0.59, 0.08, 0.16, 0.29, "Actuall7，Wikimedia Commons，CC BY 4.0，背景改过"),
@@ -79,6 +79,15 @@ PHOTOS = {
 # The middle of the face, down the photo, where it is lower than reckoned from the top: the back stands higher than the
 # head, or the head hangs.
 LOW_FACES = {"kai-kai-singapore": 0.31, "lan-yun-vienna": 0.42, "tai-shan": 0.36}
+# The model only finds both ears of these in a photo of the head alone.
+CLOSER = {"zhi-shi"}
+# Ears as dark as the wall behind them, which the model does not find: their outlines, in parts of the photo.
+EARS = {
+    "an-an-hk-2019": [
+        [(0.4024, 0.1833), (0.4059, 0.201), (0.4162, 0.2111), (0.4324, 0.1943), (0.4676, 0.1524), (0.4653, 0.1405), (0.4574, 0.129), (0.4471, 0.1246), (0.4353, 0.1281), (0.4265, 0.1391), (0.4162, 0.1524), (0.4103, 0.1701)],
+        [(0.5624, 0.1612), (0.5612, 0.148), (0.5662, 0.1396), (0.5765, 0.1387), (0.5941, 0.1436), (0.6059, 0.1524), (0.6147, 0.1656), (0.6221, 0.1811), (0.6235, 0.2032), (0.62, 0.2275), (0.6132, 0.2341), (0.6, 0.1988)],
+    ],
+}
 
 APP = Path(__file__).resolve().parent.parent
 OUT = APP / "assets/heroes"
@@ -97,6 +106,25 @@ def cut_out(session, image):
     if seen.min() < -0.01 or seen.max() > 1.01:
         seen = 1 / (1 + np.exp(-seen))
     return cv2.resize(seen.astype("f4"), (width, height), interpolation=cv2.INTER_CUBIC).clip(0, 1)
+
+
+def panda_in(session, slug, image):
+    height, width = image.shape[:2]
+    _, across, crown, half, _, _ = PHOTOS[slug]
+    panda = cut_out(session, image)
+    if slug in CLOSER:
+        reach = half * width
+        left, right = max(0, int(across * width - 1.5 * reach)), int(across * width + 1.5 * reach)
+        top, foot = max(0, int(crown * height - 0.7 * reach)), int(crown * height + 1.9 * reach)
+        # Lower down, the closer photo cuts through the body.
+        head = slice(top, int(crown * height + 0.6 * reach)), slice(left, right)
+        closer = cut_out(session, image[top:foot, left:right])
+        panda[head] = np.maximum(panda[head], closer[: head[0].stop - top])
+    for ear in EARS.get(slug, []):
+        outline = np.zeros((height, width), "f4")
+        cv2.fillPoly(outline, [np.round(np.array(ear) * (width, height)).astype("i4")], 1)
+        panda = np.maximum(panda, blur(outline, width / 700))
+    return panda
 
 
 def lay_out(image, panda, across, crown, half, big):
@@ -198,7 +226,7 @@ def main(originals, model, *only):
         image = cv2.imread(str(Path(originals) / file))
         if image.shape[1] > 3400:
             image = cv2.resize(image, None, fx=3400 / image.shape[1], fy=3400 / image.shape[1], interpolation=cv2.INTER_AREA)
-        photo, mask, face = lay_out(image, cut_out(session, image), across, crown, half, big)
+        photo, mask, face = lay_out(image, panda_in(session, slug, image), across, crown, half, big)
         Image.fromarray(photo).save(OUT / f"{slug}.webp", quality=84, method=4)
         front = np.dstack([photo, (mask * 255).astype("u1")])[:FRONT].copy()
         front[front[..., 3] < 3] = 0

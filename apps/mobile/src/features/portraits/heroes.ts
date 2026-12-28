@@ -20,7 +20,7 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
   "an-an-hk-2019": {
     photo: require("../../../assets/heroes/an-an-hk-2019.webp"),
     front: require("../../../assets/heroes/an-an-hk-2019-front.webp"),
-    ground: "#413a41",
+    ground: "#423a41",
     face: [0.5, 0.619, 0.36],
     by: "Eugene Lee / SCMP",
   },
@@ -99,7 +99,7 @@ export const HEROES: Readonly<Record<string, HeroPhoto>> = {
     front: require("../../../assets/heroes/hua-meng-meng-wuhan-2019-front.webp"),
     ground: "#2f4045",
     face: [0.5, 0.607, 0.34],
-    by: "Xinhua",
+    by: "Du Zixuan / Xinhua",
   },
   "huanlili": {
     photo: require("../../../assets/heroes/huanlili.webp"),
