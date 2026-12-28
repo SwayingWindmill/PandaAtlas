@@ -1,0 +1,666 @@
+.family :is(h1, h2) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.family :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family :is(p, figure) {
+  margin: 0;
+}
+
+.face {
+  display: block;
+  width: var(--size, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--pa-color-canvas);
+}
+
+.noFace {
+  display: grid;
+  place-items: center;
+}
+
+/* Greyed on the picture, so that the coloured rings stay. */
+.gone > * {
+  filter: grayscale(1);
+}
+
+/* 1. One family, on the dark colour of the photo in the middle */
+
+.stage {
+  --ground: #2b3134;
+
+  overflow: hidden;
+  padding: clamp(1.75rem, 3.4vw, 3.25rem) var(--gutter) clamp(2.5rem, 5vw, 4.5rem);
+  background: var(--ground);
+  color: #fff;
+  transition: background-color 0.6s var(--pa-ease);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem 2.5rem;
+}
+
+.top > div {
+  position: relative;
+  z-index: 2;
+}
+
+.top > div:first-child {
+  max-width: 24rem;
+}
+
+.top > div:last-child {
+  z-index: 3;
+}
+
+.family .stage h1 {
+  font-size: clamp(3.25rem, 6.3vw, 5.75rem);
+  line-height: 1.05;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+.sentence {
+  max-width: 19em;
+  margin-top: 0.875rem;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.profile {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.625rem 0;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.profile:hover {
+  text-decoration-thickness: 3px;
+}
+
+.find,
+.pick {
+  position: relative;
+}
+
+.find label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 3px solid #fff;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.find label:has(input:focus-visible),
+.pick label:has(input:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.family :is(.find, .pick) input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  outline: 0;
+}
+
+.find input {
+  height: 3.25rem;
+}
+
+.find input::placeholder {
+  color: #fff;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.hits,
+.noHit {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  overflow: hidden;
+  width: 100%;
+  min-width: 17.5rem;
+  border-radius: 1.125rem;
+  background: var(--pa-color-canvas);
+  box-shadow: 0 1.125rem 3rem -0.75rem rgb(0 0 0 / 55%);
+  color: var(--pa-color-ink);
+}
+
+.family .noHit {
+  padding: 1rem 1.25rem;
+}
+
+.hits li {
+  --size: 2.75rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+}
+
+.hits li:is(:hover, [aria-selected="true"]) {
+  background: var(--pa-color-surface-subtle);
+}
+
+.hits .face {
+  flex: none;
+}
+
+.hits .noFace {
+  background: var(--pa-color-surface-subtle);
+}
+
+.hits small {
+  margin-left: 0.5rem;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.quick {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: 1.125rem;
+}
+
+.quick button {
+  display: block;
+  width: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.quick button[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px var(--pa-color-highlight);
+}
+
+.quick .face,
+.node .face,
+.children .face {
+  transition: transform var(--pa-duration) var(--pa-ease);
+}
+
+.quick button:hover .face {
+  transform: scale(1.1);
+}
+
+.tree {
+  position: relative;
+  max-width: 82rem;
+  margin: -9.5rem auto 0;
+}
+
+.tree > div,
+.thread > div {
+  position: relative;
+}
+
+.tree svg,
+.thread svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.tree path,
+.thread path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tree path {
+  stroke: #fff;
+  stroke-opacity: 0.38;
+  stroke-width: 4;
+}
+
+.tree path[data-own] {
+  stroke: var(--pa-color-highlight);
+  stroke-opacity: 1;
+  stroke-width: 7;
+}
+
+.tree path[data-unsure] {
+  stroke-dasharray: 1 10;
+  stroke-opacity: 0.7;
+}
+
+.tree path[data-own][data-unsure] {
+  stroke-dasharray: 1 15;
+  stroke-opacity: 1;
+}
+
+.node {
+  display: block;
+  color: inherit;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.placed {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.node .face {
+  margin: auto;
+}
+
+.node:hover .face {
+  transform: scale(1.06);
+}
+
+.node b,
+.node small {
+  display: block;
+}
+
+.node b {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.node small {
+  font-size: 0.8125rem;
+}
+
+.placed b,
+.placed small {
+  white-space: nowrap;
+}
+
+.tree .placed :is(b, small) {
+  /* The lines run behind the words. */
+  text-shadow: 0 0 6px var(--ground), 0 0 6px var(--ground), 0 0 3px var(--ground);
+}
+
+.node[data-variant] .face {
+  box-shadow: 0 0 0 7px var(--pa-color-highlight);
+}
+
+.node[data-variant] b {
+  margin-top: 1.125rem;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.node[data-variant="middle"] small {
+  font-size: 0.9375rem;
+}
+
+.node[data-variant="end"] b {
+  margin-top: 0.875rem;
+  font-size: 1.625rem;
+}
+
+.rail {
+  position: absolute;
+  padding: 0 0.625rem;
+  transform: translate(-50%, -50%);
+  background: var(--ground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  transition: background-color 0.6s var(--pa-ease);
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.875rem;
+}
+
+.legend:not(:empty) {
+  margin-top: 2rem;
+}
+
+.group {
+  margin-top: 2.125rem;
+}
+
+.family .group h2 {
+  margin-bottom: 0.875rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.group ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.125rem 0.625rem;
+}
+
+/* The same dashes as a line that is not confirmed. */
+.group li[data-unsure] .face {
+  outline: 3px dotted #fff;
+  outline-offset: 3px;
+}
+
+/* 2. The way between two pandas */
+
+.section {
+  padding: clamp(3.5rem, 8vw, 7rem) var(--gutter);
+}
+
+.family .section h2 {
+  font-size: clamp(2.125rem, 5vw, 4.5rem);
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 46em;
+  margin-top: 0.875rem;
+  color: var(--pa-color-ink-muted);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.125rem;
+  margin-top: 1.875rem;
+}
+
+.pick label {
+  --size: 3.5rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 1.375rem 0.375rem 0.375rem;
+  border-radius: var(--pa-radius-pill);
+  background: var(--pa-color-surface-subtle);
+  font-size: 1.125rem;
+  transition: background-color var(--pa-duration) var(--pa-ease);
+}
+
+.pick label:hover {
+  background: var(--pa-color-surface-hover);
+}
+
+.pick label .face {
+  flex: none;
+}
+
+.pick input {
+  width: 7em;
+  height: 3.5rem;
+}
+
+.thread {
+  position: relative;
+  margin-top: 2.75rem;
+}
+
+.thread path {
+  stroke: var(--pa-color-highlight);
+  stroke-width: 9;
+}
+
+.thread path[data-unsure] {
+  stroke-dasharray: 1 18;
+}
+
+.thread .noFace {
+  background: var(--pa-color-surface-subtle);
+}
+
+.thread small {
+  color: var(--pa-color-ink-muted);
+}
+
+.note {
+  color: var(--pa-color-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* 3. 永明 and his children */
+
+.eimei {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(1.75rem, 5vw, 5rem);
+  background: var(--pa-color-surface-subtle);
+}
+
+.eimei figure {
+  --size: min(100%, 28.75rem);
+}
+
+.eimei figcaption {
+  margin-top: 1rem;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.eimei h2 span {
+  display: block;
+}
+
+.children {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.125rem 0.875rem;
+  margin-top: 2rem;
+}
+
+.children a {
+  display: block;
+  color: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.children a:hover .face {
+  transform: scale(1.06);
+}
+
+.children .face {
+  --size: 100%;
+
+  margin-bottom: 0.5rem;
+}
+
+.children small {
+  display: block;
+  color: var(--pa-color-ink-muted);
+  font-size: inherit;
+}
+
+/* 4. One line, down the generations */
+
+.generations ol {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  margin-top: 2.75rem;
+}
+
+.generations ol::before {
+  position: absolute;
+  right: 10%;
+  bottom: 9rem;
+  left: 10%;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--pa-color-highlight);
+  content: "";
+}
+
+.generations li {
+  position: relative;
+  flex: 1;
+  text-align: center;
+}
+
+.generations li > div {
+  height: 6rem;
+}
+
+.generations .face {
+  margin: auto;
+}
+
+.generations .noFace {
+  background: var(--pa-color-surface-subtle);
+}
+
+.generations b {
+  display: block;
+  margin-top: 0.875rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.generations small {
+  display: block;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.family .foot {
+  max-width: 78em;
+  padding: 0 var(--gutter) 3.5rem;
+  color: var(--pa-color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+/* The words and the search no longer fit beside the grandparents. */
+@media (max-width: 1180px) {
+  .tree {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top > div:first-child {
+    max-width: none;
+  }
+
+  .quick {
+    justify-content: space-between;
+  }
+
+  .quick button {
+    width: 2.75rem;
+  }
+
+  /* The server draws for a wide screen. */
+  .tree:not([data-measured]),
+  .thread:not([data-measured]) {
+    visibility: hidden;
+  }
+
+  .pick {
+    flex: 1 1 100%;
+  }
+
+  .eimei {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .eimei figure {
+    --size: 62vw;
+  }
+
+  .children {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .generations ol {
+    display: grid;
+    gap: 1.375rem;
+  }
+
+  .generations ol::before {
+    top: 2.5rem;
+    right: auto;
+    bottom: 2.5rem;
+    left: 2.9375rem;
+    width: 9px;
+    height: auto;
+  }
+
+  .generations li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.125rem;
+    text-align: left;
+  }
+
+  .generations li > div {
+    height: auto;
+  }
+
+  .generations .face {
+    width: 6.5rem;
+  }
+
+  .generations b {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .family * {
+    transition: none;
+  }
+}

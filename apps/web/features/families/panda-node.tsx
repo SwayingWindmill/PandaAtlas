@@ -19,16 +19,18 @@ export function Face({ panda, lazy = false }: { panda: FamilyPanda; lazy?: boole
 }
 
 /** A round photo with a name and what this panda is to the one it is drawn with. */
-export function PandaNode({ panda, note, spoken, href, onOpen, size, spot, variant }: {
+export function PandaNode({ panda, note, spoken, href, onOpen, size, spot, variant, moves = false }: {
   panda: FamilyPanda;
   note: string;
   /** What the drawing shows without words. */
-  spoken: string;
+  spoken?: string;
   href: string;
   onOpen?: (event: MouseEvent<HTMLAnchorElement>) => void;
   size?: number;
   spot?: { x: number; y: number };
   variant?: "middle" | "end";
+  /** Lets the photo move to its new place when the drawing changes. */
+  moves?: boolean;
 }) {
   return (
     <a
@@ -38,12 +40,14 @@ export function PandaNode({ panda, note, spoken, href, onOpen, size, spot, varia
       data-variant={variant}
       style={{
         "--size": size ? `${size}px` : undefined,
+        viewTransitionName: moves ? `panda-${panda.slug}` : undefined,
         ...(spot ? { left: `calc(50% + ${spot.x}px)`, top: spot.y - (size ?? 0) / 2 } : {}),
       } as CSSProperties}
     >
       <Face panda={panda} lazy />
       <b lang={nameLang(panda.name)}>{panda.name}</b>
-      <small>{note}{spoken ? <span className="sr-only">{spoken}</span> : null}</small>
+      <small>{note}</small>
+      {spoken ? <span className="sr-only">{spoken}</span> : null}
     </a>
   );
 }
