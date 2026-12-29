@@ -21,6 +21,9 @@ import onnxruntime as ort
 from PIL import Image
 
 WIDTH, HEIGHT, CROWN, FRONT = 1170, 1740, 690, 960
+WHOLE = (780, 1160)
+# Over so many dots its sides fade out.
+SIDE = 64
 
 # slug: file, middle of the face across, top of the head down, half the width of the head (parts of the photo's width,
 # height, width), half the width it gets here, and who took it: with the licence, and that it was changed, where that is
@@ -163,6 +166,38 @@ def lay_out(image, panda, across, crown, half, big):
     return page.clip(0, 255).astype("u1")[..., ::-1], mask, face
 
 
+# Something in front of the panda or beside it got cut out with it. That only shows on another ground than that of the photo.
+HOLES = {
+    "bao-bao",
+    "bei-bei",
+    "chen-xing-malaysia",
+    "hua-meng-meng-wuhan-2019",
+    "hui-bao",
+    "katyusha",
+    "lun-lun",
+    "mei-lan",
+    "tai-shan",
+    "xiu-qiu-youyou-mother",
+    "zhen-zhen",
+    "zhi-shi",
+}
+
+
+def whole_of(photo, mask):
+    """The whole panda without the wall behind it, for the tiles of the home screen: its soft edge takes the colour of its fur."""
+    solid = (mask > 0.95).astype("f4")
+    near = blur(solid, 6)
+    fur = blur(photo.astype("f4") * solid[..., None], 6) / (near[..., None] + 1e-4)
+    edge = (((1 - mask) * 1.6).clip(0, 1) * (near > 0.02))[..., None]
+    whole = np.dstack([photo * (1 - edge) + fur * edge, mask * 255]).clip(0, 255).astype("u1")
+    whole = cv2.resize(whole, WHOLE, interpolation=cv2.INTER_AREA)
+    # Where the panda goes on beyond the photo, it fades out instead of ending in a straight line.
+    inside = np.minimum(np.arange(WHOLE[0]), np.arange(WHOLE[0])[::-1]) / SIDE
+    whole[..., 3] = whole[..., 3] * np.clip(inside, 0, 1) ** 1.5
+    whole[whole[..., 3] < 3] = 0
+    return whole
+
+
 def ground_of(photo, mask):
     """The colour behind the panda, dark enough for white words. The same measure as in photo-looks.mjs."""
     small = np.array(Image.fromarray(photo).resize((117, 174))).reshape(-1, 3) / 255
@@ -183,6 +218,10 @@ HEAD = """/** Photos where the panda stands in front of its own name: the photo,
 export interface HeroPhoto {
   photo: number;
   front: number;
+  /** All of the panda, cut out, at two thirds of the size. */
+  whole: number;
+  /** The cut-out has holes that show where the photo is not behind it. */
+  holes?: true;
   /** The dark colour the page goes on in below it. */
   ground: string;
   face: readonly [x: number, y: number, half: number];
@@ -205,6 +244,8 @@ def entry(slug, ground, face, down, big, by):
     lines = [
         f'photo: require("../../../assets/heroes/{slug}.webp")',
         f'front: require("../../../assets/heroes/{slug}-front.webp")',
+        f'whole: require("../../../assets/heroes/{slug}-whole.webp")',
+        *(["holes: true"] if slug in HOLES else []),
         f'ground: "{ground}"',
         f"face: [{round(face, 3)}, {round(down / HEIGHT, 3)}, {big}]",
         f"by: {json.dumps(by, ensure_ascii=False)}",
@@ -231,6 +272,7 @@ def main(originals, model, *only):
         front = np.dstack([photo, (mask * 255).astype("u1")])[:FRONT].copy()
         front[front[..., 3] < 3] = 0
         Image.fromarray(front).save(OUT / f"{slug}-front.webp", quality=84, alpha_quality=92, method=4)
+        Image.fromarray(whole_of(photo, mask)).save(OUT / f"{slug}-whole.webp", quality=80, alpha_quality=90, method=4)
         height = big * WIDTH / half * image.shape[0] / image.shape[1]
         down = CROWN + ((LOW_FACES[slug] - crown) * height if slug in LOW_FACES else big * WIDTH * 0.92)
         entries.append(entry(slug, ground_of(photo, mask), face, down, big, by))

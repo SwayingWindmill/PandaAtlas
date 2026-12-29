@@ -95,7 +95,77 @@
       ],
       "expo-sharing",
       "expo-apple-authentication",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "./plugins/with-widget-extras",
+        {
+          "previews": {
+            "my_panda_small": "./assets/widgets/my_panda_small.webp",
+            "my_panda": "./assets/widgets/my_panda.webp",
+            "my_panda_large": "./assets/widgets/my_panda_large.webp",
+            "who_is_up": "./assets/widgets/who_is_up.webp",
+            "daily_face_small": "./assets/widgets/daily_face_small.webp",
+            "daily_face": "./assets/widgets/daily_face.webp"
+          }
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "MyPandaSmall",
+              "displayName": "我的熊猫",
+              "description": "它这会儿大概在做什么，有事会告诉你。",
+              "ios": null,
+              "android": { "minWidth": 110, "minHeight": 110, "targetCellWidth": 2, "targetCellHeight": 2, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "MyPanda",
+              "displayName": "我的熊猫",
+              "description": "它这会儿大概在做什么，有事会告诉你。",
+              "ios": { "supportedFamilies": ["systemMedium", "systemSmall", "systemLarge", "accessoryRectangular", "accessoryInline"], "contentMarginsDisabled": true, "initialLayout": "./src/features/widgets/tiles.ios.tsx" },
+              "android": { "minWidth": 250, "minHeight": 110, "targetCellWidth": 4, "targetCellHeight": 2, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "MyPandaLarge",
+              "displayName": "我的熊猫",
+              "description": "它这会儿大概在做什么，有事会告诉你。",
+              "ios": null,
+              "android": { "minWidth": 250, "minHeight": 180, "targetCellWidth": 4, "targetCellHeight": 3, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "WhoIsUp",
+              "displayName": "谁醒着",
+              "description": "四只熊猫，谁醒着，谁在歇着。",
+              "ios": { "supportedFamilies": ["systemMedium"], "contentMarginsDisabled": true, "initialLayout": "./src/features/widgets/tiles.ios.tsx" },
+              "android": { "minWidth": 250, "minHeight": 110, "targetCellWidth": 4, "targetCellHeight": 2, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "DailyFaceSmall",
+              "displayName": "每天一题",
+              "description": "每天认一只熊猫。",
+              "ios": null,
+              "android": { "minWidth": 110, "minHeight": 110, "targetCellWidth": 2, "targetCellHeight": 2, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "DailyFace",
+              "displayName": "每天一题",
+              "description": "三张照片，哪只是它？直接在桌面上点。",
+              "ios": { "supportedFamilies": ["systemMedium", "systemSmall"], "contentMarginsDisabled": true, "initialLayout": "./src/features/widgets/tiles.ios.tsx" },
+              "android": { "minWidth": 250, "minHeight": 110, "targetCellWidth": 4, "targetCellHeight": 2, "resizeMode": "none", "initialLayout": "./src/features/widgets/tiles.android.tsx" }
+            },
+            {
+              "name": "KnownFaces",
+              "displayName": "认识几只",
+              "description": "你认得出几只熊猫。",
+              "ios": { "supportedFamilies": ["accessoryCircular"], "initialLayout": "./src/features/widgets/tiles.ios.tsx" },
+              "android": null
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -50,10 +50,10 @@ export function PandaPhoto({ panda, letter = 64 }: { panda: Shown; letter?: numb
 }
 
 /** Lays a photo into a box so that the panda's face stands in it: `close` is how much of the shorter side it takes, `at` how far down its middle is. */
-export function CloseUp({ shot, width, height, close, at = 0.5, onGone }: { shot: Shot; width: number; height: number; close: number; at?: number; onGone?: () => void }) {
+export function CloseUp({ shot, width, height, close, at = 0.5, onShown, onGone }: { shot: Shot; width: number; height: number; close: number; at?: number; onShown?: () => void; onGone?: () => void }) {
   const { source, blur, size, face } = shot;
   if (!size || !face) {
-    return <Image source={source} placeholder={blur} placeholderContentFit="cover" recyclingKey={String(source)} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={USUAL} transition={220} onError={onGone} accessible={false} />;
+    return <Image source={source} placeholder={blur} placeholderContentFit="cover" recyclingKey={String(source)} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={USUAL} transition={onShown ? 0 : 220} onDisplay={onShown} onError={onGone} accessible={false} />;
   }
   const [x, y, half] = face;
   const filling = Math.max(width / size.width, height / size.height);
@@ -68,7 +68,8 @@ export function CloseUp({ shot, width, height, close, at = 0.5, onGone }: { shot
       recyclingKey={String(source)}
       style={{ position: "absolute", width: w, height: h, left: within(width / 2 - x * w, width - w), top: within(height * at - y * h, height - h) }}
       contentFit="cover"
-      transition={220}
+      transition={onShown ? 0 : 220}
+      onDisplay={onShown}
       onError={onGone}
       accessible={false}
     />

@@ -21,6 +21,7 @@ import { PhotoWall } from "@/features/portraits/photo-wall";
 import { rosterQueryOptions } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { useMyRecords } from "@/features/visits/my-records";
+import { HAS_WIDGETS } from "@/features/widgets/tiles";
 
 function Figure({ value, words }: { value: number | null; words: string }) {
   return (
@@ -85,7 +86,8 @@ export default function MeScreen() {
       ) : null}
       <View className="pt-7">
         {mine ? null : <Line first icon="panda" label="挑一只做你的熊猫" href="/choose" />}
-        <Line first={!!mine} icon="ticket" label="我去过的地方" detail="哪天去的，见到了谁" href="/visits" />
+        {HAS_WIDGETS ? <Line first={!!mine} icon="day" label="把它放到桌面" said="把熊猫放到手机桌面" detail="不用打开，就看得到它在做什么" href="/widgets" /> : null}
+        <Line first={!!mine && !HAS_WIDGETS} icon="ticket" label="我去过的地方" detail="哪天去的，见到了谁" href="/visits" />
         {state.status === "signedOut" ? <Line icon="key" label="登录" detail="换了手机，关注的熊猫和去过的地方也还在" href="/sign-in" /> : null}
         <Line icon="gear" label="账号和设置" detail="通知、隐私，写信给我们" href="/settings" />
       </View>

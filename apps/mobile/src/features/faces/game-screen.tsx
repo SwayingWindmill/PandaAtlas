@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type FaceMemory, facesDue, visitorDay } from "@zhipanda/my-panda";
 import { type FacePanda, type FaceQuestion, boxIn, eyesIn, faceRound, photoId } from "@zhipanda/my-panda/questions";
 import { Image } from "expo-image";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -44,12 +44,12 @@ interface Playing {
   found: readonly Found[];
 }
 
-function deal(pandas: readonly FacePanda[], memory: FaceMemory, round: number, before: readonly FaceQuestion[] = []): Playing {
+function deal(pandas: readonly FacePanda[], memory: FaceMemory, round: number, before: readonly FaceQuestion[] = [], due = facesDue(memory, visitorDay(new Date()))): Playing {
   const questions = faceRound({
     pandas,
     round,
     known: new Set(memory.known),
-    due: facesDue(memory, visitorDay(new Date())),
+    due,
     seen: new Set(memory.seen),
     recent: new Set(before.map(({ answer }) => answer.panda.id)),
     large: (slug) => slug in HEROES,
@@ -95,11 +95,14 @@ function Finished({ found, width, onMore }: { found: readonly Found[]; width: nu
   );
 }
 
-function Game({ pandas, memory }: { pandas: readonly FacePanda[]; memory: FaceMemory }) {
+/** The kind of round that starts by asking for a name. */
+const NAMED = 1;
+
+function Game({ pandas, memory, who }: { pandas: readonly FacePanda[]; memory: FaceMemory; who: FacePanda | undefined }) {
   const window = useWindowDimensions();
   const [size, setSize] = useState({ width: Math.min(window.width, window.height * NARROW), height: window.height });
   // Who starts out is asked for a famous one by name; later on it is one kind of round or the other.
-  const [playing, setPlaying] = useState(() => deal(pandas, memory, memory.known.length + memory.missed.length));
+  const [playing, setPlaying] = useState(() => (who ? deal(pandas, memory, NAMED, [], [who.id]) : deal(pandas, memory, memory.known.length + memory.missed.length)));
   const { questions, step, found, round } = playing;
   const question = questions[step];
   const upcoming = questions[step + 1];
@@ -141,13 +144,15 @@ function Game({ pandas, memory }: { pandas: readonly FacePanda[]; memory: FaceMe
 /** Rounds of five questions about the pandas' faces, from easy to hard, with nothing else on the screen. */
 export function GameScreen() {
   const memory = useFaceMemory();
+  // The panda a widget on the home screen asked about.
+  const { who } = useLocalSearchParams<{ who?: string }>();
   const insets = useSafeAreaInsets();
   const { data: pandas, isError, refetch } = useQuery(askedQueryOptions());
   return (
     <View className="flex-1" style={{ backgroundColor: BLACK }}>
       {/* Photos go up to the top edge, and half of it may be white. */}
       <StatusBar hidden />
-      {memory && pandas?.length ? <Game pandas={pandas} memory={memory} /> : (
+      {memory && pandas?.length ? <Game key={who} pandas={pandas} memory={memory} who={pandas.find(({ slug }) => slug === who)} /> : (
         <View className="flex-1 justify-center gap-4 px-gutter">
           <View className="absolute left-2" style={{ top: insets.top + 8 }}><IconButton icon="close" label="不玩了" color={ON_PHOTO.ink} onPress={leave} /></View>
           {isError || pandas?.length === 0 ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline" style={WHITE}>熊猫正在过来</Text>}

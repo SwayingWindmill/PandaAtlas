@@ -11,6 +11,7 @@
 - The rules and the checked photos are in `packages/my-panda/src/questions`; the website plays the same rounds on `/games/guess`.
 - `places` is the map of the homes; see [places](./places.md).
 - `me` has the fan's panda on its photo (tap it to change over), counts pandas known, pandas met and places been to, and shows every face the fan has learned and every panda met.
+- `widgets` (`/widgets`, from `把它放到桌面` in `我的` on a phone) shows the three widgets for the home screen on a carousel, says who stands on them, and how to put them there; Android has a button for that. The app draws their pictures for the next days while it is open (`src/features/widgets`): `我的熊猫` has the panda before its name, a pink number when something is counted and pink all over on its birthday; `谁醒着` four pandas; `每天一题` a question that is answered on the home screen. The small one opens `/guess?who=<slug>`, a round that starts with that panda.
 
 ## How to get to it (user POV)
 
@@ -22,5 +23,6 @@
 
 ## Gotchas
 
+- The web has no widgets, so `我的` has no way to `/widgets` there; the page itself opens. To see a real one, build the Android app, press `放到桌面`, and read what it was given from `shared_prefs/expo.modules.widgets.xml`.
 - Light and dark follow the phone. `认脸` is dark in both.
 - Which face, stranger and sentences are shown depends on the day. Compare screenshots taken at the same `Date`.

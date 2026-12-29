@@ -54,3 +54,6 @@ tests/support/.state.json
 
 # Store screenshots (npm run store:screenshots)
 store-screenshots/
+
+# Built inside the native module of the app
+modules/*/android/build/
