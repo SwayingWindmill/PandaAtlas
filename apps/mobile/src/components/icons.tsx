@@ -46,6 +46,13 @@ const SIGNS = {
   pin: { body: PIN, line: <>{PIN}<Circle cx={12} cy={9.8} r={2.3} /></> },
   me: { body: <Circle cx={12} cy={8} r={4} />, line: <><Circle cx={12} cy={8} r={4} /><Path d="M4.8 20c.7-4 3.5-6 7.2-6s6.5 2 7.2 6" /></> },
   back: { line: <Path d="M14.5 5 7.5 12l7 7" /> },
+  arrow: { line: <Path d="M4 12h15.5M13.5 6l6 6-6 6" /> },
+  cross: { line: <Path d="M6 6l12 12M18 6 6 18" /> },
+  again: { line: <Path d="M20 11a8 8 0 0 0-14.3-4L3.8 9M3.8 4.5V9h4.5M4 13a8 8 0 0 0 14.3 4l1.9-2M20.2 19.5V15h-4.5" /> },
+  globe: { line: <><Circle cx={12} cy={12} r={8.5} /><Path d="M3.5 12h17M12 3.5c5 5.5 5 11.5 0 17M12 3.5c-5 5.5-5 11.5 0 17" /></> },
+  list: { line: <><Path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20" /><Circle cx={5} cy={6.5} r={0.9} /><Circle cx={5} cy={12} r={0.9} /><Circle cx={5} cy={17.5} r={0.9} /></> },
+  /** Where the fan is. */
+  here: { body: <Circle cx={12} cy={12} r={6.5} />, line: <><Circle cx={12} cy={12} r={6.5} /><Circle cx={12} cy={12} r={1.6} /><Path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7" /></> },
   go: { line: <Path d="m9.5 6 6 6-6 6" /> },
   heart: { body: HEART, line: HEART },
   gear: { body: <><Circle cx={15} cy={7.2} r={2.4} /><Circle cx={9} cy={16.8} r={2.4} /></>, line: <><Path d="M4 7.2h8.6M17.4 7.2H20M4 16.8h2.6M11.4 16.8H20" /><Circle cx={15} cy={7.2} r={2.4} /><Circle cx={9} cy={16.8} r={2.4} /></> },

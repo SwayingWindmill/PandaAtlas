@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
 import { type ReactNode, useState } from "react";
-import { type DimensionValue, PixelRatio, StyleSheet, View } from "react-native";
+import { type DimensionValue, PixelRatio, Platform, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/ui/text";
-import { LIFT, ON_PHOTO, PINK } from "@/design/colors";
+import { BLACK, LIFT, ON_PHOTO, PINK } from "@/design/colors";
 import { useColors } from "@/lib/theme";
 
 import { type Shot, type Shown, useClosest, useCover, useCredit } from "./shot";
@@ -75,13 +75,18 @@ export function CloseUp({ shot, width, height, close, at = 0.5, onGone }: { shot
   );
 }
 
+/** Before Android 10 a view cannot be blended with what lies below: black would stay black. */
+const GREY = Platform.OS !== "android" || Platform.Version >= 29;
+
 /** A panda's face in a round window, with a pink ring around it where it is the one that counts. */
-export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, secret = false }: {
+export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, gone: died = false, secret = false }: {
   panda: Shown;
   size: number;
   ring?: number;
   close?: number;
   asleep?: boolean;
+  /** It has died: its photo is grey. */
+  gone?: boolean;
   /** Who it is has still to be guessed. */
   secret?: boolean;
 }) {
@@ -91,8 +96,10 @@ export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, sec
   const inner = size - 2 * ring;
   return (
     <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, padding: ring, backgroundImage: ring ? PINK.ring : undefined, boxShadow: size > 60 ? LIFT.photo : undefined }}>
-      <View style={{ width: inner, height: inner, borderRadius: inner / 2, overflow: "hidden", backgroundColor: ground, opacity: asleep ? 0.6 : 1 }}>
+      <View style={{ width: inner, height: inner, borderRadius: inner / 2, overflow: "hidden", backgroundColor: ground, opacity: asleep || (died && !GREY) ? 0.6 : 1, isolation: died && GREY ? "isolate" : undefined }}>
         {shot === null || gone ? secret ? <View style={StyleSheet.absoluteFill} className="items-center justify-center"><Text className="text-soft">照片没读出来</Text></View> : <Letter name={panda.name} size={inner * 0.42} /> : shot ? <CloseUp shot={shot} width={inner} height={inner} close={close} onGone={() => setGone(true)} /> : null}
+        {/* iOS has no grey filter for a view, but it can take the colour out of what lies below. */}
+        {died && GREY ? <View style={[StyleSheet.absoluteFill, { backgroundColor: BLACK, mixBlendMode: "saturation" }]} /> : null}
       </View>
     </View>
   );

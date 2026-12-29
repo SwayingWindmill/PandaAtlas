@@ -8,8 +8,10 @@ import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
 /** One of a list of ways to go. */
-export function Line({ label, icon, detail, href, url, onPress, first = false, children }: {
+export function Line({ label, said, icon, detail, href, url, onPress, first = false, children }: {
   label: string;
+  /** What a screen reader says, where the label alone does not tell what it is about. */
+  said?: string;
   icon?: IconName;
   detail?: string | null;
   href?: Href;
@@ -22,7 +24,7 @@ export function Line({ label, icon, detail, href, url, onPress, first = false, c
   return (
     <Pressable
       role={href || url ? "link" : "button"}
-      accessibilityLabel={detail ? `${label}，${detail}` : label}
+      accessibilityLabel={said ?? (detail ? `${label}，${detail}` : label)}
       onPress={url ? () => void WebBrowser.openBrowserAsync(url) : href ? () => router.push(href) : onPress}
       className={cn("min-h-15 flex-row items-center gap-4 py-3.5 active:opacity-60", !first && "border-t border-line")}
     >

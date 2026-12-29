@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connectFamily } from "@zhipanda/my-panda/family";
 import { faceFocus, photoGround } from "@zhipanda/my-panda/photos";
 
 import { loadIndexFaces } from "@/features/panda-index/load-index-faces";
@@ -8,7 +9,7 @@ import type { PublicLocale } from "@/lib/locales";
 import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-read";
 import { createServerV2Client } from "@/lib/server/v2-api";
 
-import type { FamilyPanda, ParentLink } from "./family-tree";
+import type { FamilyPanda } from "./family-panda";
 
 export interface FamilyTreeData {
   pandas: FamilyPanda[];
@@ -25,18 +26,8 @@ export async function loadFamilyTree(locale: PublicLocale): Promise<FamilyTreeDa
     settlePublicRead(createServerV2Client().GET("/api/v2/lineage")),
   ]);
   const links = requirePublicCollection(lineage).items;
-  const related = new Set(links.flatMap((link) => [link.childId, link.parentId]));
-  const members = published.filter((panda) => related.has(panda.id));
+  const members = connectFamily(published.map((panda) => ({ ...panda, sex: panda.gender })), links);
   const faces = await loadIndexFaces(members);
-  const at = new Map(members.map((panda, index) => [panda.id, index]));
-  const parents = new Map<string, ParentLink>();
-  // Being somebody's father says it too.
-  const sexOf = new Map<string, "male" | "female">();
-  for (const link of links) {
-    const parent = at.get(link.parentId);
-    if (parent !== undefined) parents.set(`${link.childId}:${link.parentRole}`, { at: parent, sure: link.status !== "tentative" });
-    if (link.status !== "tentative") sexOf.set(link.parentId, link.parentRole === "father" ? "male" : "female");
-  }
 
   return {
     pandas: members.map((panda) => {
@@ -47,14 +38,14 @@ export async function loadFamilyTree(locale: PublicLocale): Promise<FamilyTreeDa
         slug: panda.slug,
         name,
         alias: alias === name ? null : alias,
-        sex: panda.gender === "unknown" ? sexOf.get(panda.id) ?? panda.gender : panda.gender,
+        sex: panda.sex,
         born: panda.birth_date,
         gone: panda.status === "deceased",
         photo,
         focus: face?.focus ?? (photo ? faceFocus(panda.slug, photo) : null),
         ground: photo ? photoGround(photo) : null,
-        father: parents.get(`${panda.id}:father`) ?? null,
-        mother: parents.get(`${panda.id}:mother`) ?? null,
+        father: panda.father,
+        mother: panda.mother,
       };
     }),
     slugOf: new Map(members.flatMap((panda) => [panda.id, panda.slug, ...panda.legacy_slugs].map((reference) => [reference, panda.slug]))),

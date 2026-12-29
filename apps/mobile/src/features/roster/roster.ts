@@ -1,13 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { daysUntilBirthday, fullDate, localDay, placeTimeZone, yearsOld } from "@zhipanda/my-panda";
 import { FACES } from "@zhipanda/my-panda/photos";
+import { onChinaMap, placeWords } from "@zhipanda/my-panda/places";
 
 import { loadInstitutionList } from "@/features/institutions/institutions";
 import { streamOf } from "@/features/institutions/streams";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import { HEROES } from "@/features/portraits/heroes";
-
-import { shortPlace } from "./places";
 
 export interface Home {
   slug: string;
@@ -18,6 +17,8 @@ export interface Home {
   /** Where its pandas can be watched live. */
   stream: string | null;
   name: string;
+  /** The one word that marks it on a map. */
+  mark: string;
   abroad: boolean;
   timeZone: string | null;
 }
@@ -51,8 +52,8 @@ function homeOf(panda: PandaListItem, places: Places, venues: Venues): Home | nu
     slug: place.slug,
     venue: venue?.slug ?? null,
     stream: venue?.stream ?? null,
-    name: shortPlace(name),
-    abroad: place.countryCode !== "CN",
+    ...placeWords(place.slug, name, "zh"),
+    abroad: !onChinaMap(place.countryCode),
     lat: place.latitude,
     lng: place.longitude,
     timeZone: placeTimeZone(place.countryCode, place.longitude),

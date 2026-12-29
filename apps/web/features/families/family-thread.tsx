@@ -6,7 +6,7 @@ import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 
 import type { FamilyCopy } from "./family-copy";
-import type { FamilyTree } from "./family-tree";
+import type { PandaTree } from "./family-panda";
 import styles from "./family-page.module.css";
 import { PandaPicker } from "./panda-picker";
 import { PandaNode } from "./panda-node";
@@ -19,7 +19,7 @@ const TO = "fu-bao";
 
 /** Any two pandas, and who stands between them. */
 export function FamilyThread({ tree, t, familyHref, onOpen }: {
-  tree: FamilyTree;
+  tree: PandaTree;
   t: FamilyCopy;
   familyHref: (at: number) => string;
   onOpen: (at: number) => void;

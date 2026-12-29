@@ -16,11 +16,35 @@ test("a panda's page tells its story, family, photos and sources", async ({ app,
   await expect(screen.getByRole("link", "来源，E2E Archive")).toBeVisible();
 
   await screen.getByRole("link", new RegExp(`选项丙${runSuffix()}，妈妈`)).tap();
+  // She walks to the middle of the family tree, and from there leads to her own page.
+  await expect(screen.getByRole("heading", `选项丙${runSuffix()}一家`)).toBeVisible();
+  await screen.getByRole("link", new RegExp(`^${panda.name}，(儿子|女儿|孩子)`)).tap();
+  await expect(screen.getByRole("heading", `${panda.name}一家`)).toBeVisible();
+  await screen.getByRole("button", "回去").tap();
+  await expect(screen.getByRole("heading", `选项丙${runSuffix()}一家`)).toBeVisible();
+  await screen.getByRole("link", new RegExp(`^选项丙${runSuffix()}`)).tap();
   await expect(screen.getByRole("heading", `选项丙${runSuffix()}`)).toBeVisible();
 
   await app.open(`/pandas/${panda.slug}`);
   await screen.getByRole("link", /^去.*看它$/).tap();
   await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5)))).toBeVisible();
+});
+
+test("two pandas are connected through their family, and either can be another one", async ({ app, screen }) => {
+  const { panda } = fixture();
+  const mother = `选项丙${runSuffix()}`;
+  await app.open(`/family/${panda.slug}`);
+  await screen.getByRole("button", "换一只熊猫").tap();
+  await screen.getByLabel("熊猫的名字").fill(mother);
+  await screen.getByRole("button", new RegExp(`^${mother}`)).tap();
+  await expect(screen.getByRole("heading", `${mother}一家`)).toBeVisible();
+
+  await app.open(`/family/way?from=${panda.slug}&to=${panda.slug}`);
+  await expect(screen.getByRole("heading", `两边都是${panda.name}`)).toBeVisible();
+  await screen.getByRole("button", `换掉${panda.name}`).first().tap();
+  await screen.getByLabel("熊猫的名字").fill(mother);
+  await screen.getByRole("button", new RegExp(`^${mother}`)).tap();
+  await expect(screen.getByRole("heading", new RegExp(`^${panda.name}是${mother}的`))).toBeVisible();
 });
 
 test("a link to a panda nobody knows says so", async ({ app, screen }) => {

@@ -26,7 +26,7 @@ import { successHaptic } from "@/lib/haptics";
 import { useColors } from "@/lib/theme";
 
 import { Facts } from "./facts";
-import { Family } from "./family";
+import { FamilyPart } from "./family";
 import { type Profile, profileQueryOptions } from "./profile";
 import { storyOf } from "./story";
 
@@ -130,12 +130,7 @@ function Story({ profile }: { profile: Profile }) {
   return (
     <>
       <Lately slug={profile.slug} />
-      {profile.relatives.length > 0 ? (
-        <Band>
-          <Title className="pb-6">一家人</Title>
-          <Family relatives={profile.relatives} />
-        </Band>
-      ) : null}
+      <FamilyPart slug={profile.slug} name={profile.name} relatives={profile.relatives} />
       <Life profile={profile} />
       <Band>
         {profile.sources.length > 0 ? <Sources sources={[...new Map(profile.sources.map((source) => [source.publisher || source.title, source.url]))].map(([name, url]) => ({ name, url }))} /> : null}

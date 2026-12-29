@@ -1,13 +1,11 @@
-import type { ChildWord, Family, FamilyTree, Kin, SiblingWord } from "./family-tree";
-
-export type NodeWord = SiblingWord | ChildWord | "father" | "mother" | "fathers-father" | "fathers-mother" | "mothers-father" | "mothers-mother" | "self";
+import type { Family, FamilyTree, Kin, KinWord } from "@zhipanda/my-panda/family";
 
 /** A round photo in the drawing. Across is measured from the middle, down from the top, to the middle of the photo. */
 export interface TreeNode extends Kin {
   x: number;
   y: number;
   radius: number;
-  word: NodeWord;
+  word: KinWord;
 }
 
 export interface TreeLine {

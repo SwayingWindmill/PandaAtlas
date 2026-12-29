@@ -1,5 +1,7 @@
 import "server-only";
 
+import { findMoves, onChinaMap, placeWords } from "@zhipanda/my-panda/places";
+
 import { fame, loadNamedFaces, plainFace } from "@/features/panda-index/named-faces";
 import { pandaHomes, placeName, type IndexPanda } from "@/features/panda-index/panda-index";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
@@ -9,8 +11,7 @@ import { requirePublicCollection, settlePublicRead } from "@/lib/server/public-r
 import { createServerV2Client } from "@/lib/server/v2-api";
 import type { PublicPlaceSummary } from "@/lib/types";
 
-import { findMoves, onChinaMap, type MapFace, type MapHome, type MoveEnd, type PandaMapData } from "./panda-map";
-import { placeWords } from "./place-names";
+import type { MapFace, MapHome, MoveEnd, PandaMapData } from "./panda-map";
 
 const SHOWN = 5;
 

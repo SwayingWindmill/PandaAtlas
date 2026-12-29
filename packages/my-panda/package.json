@@ -8,6 +8,14 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./family": {
+      "types": "./src/family-tree.ts",
+      "default": "./src/family-tree.ts"
+    },
+    "./places": {
+      "types": "./src/places.ts",
+      "default": "./src/places.ts"
+    },
     "./photos": {
       "types": "./src/photos/index.ts",
       "default": "./src/photos/index.ts"

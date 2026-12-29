@@ -1,17 +1,10 @@
-import type { PandaSex, PhotoFocus } from "@zhipanda/my-panda";
+import type { PandaSex } from "./panda-record.ts";
 
 /** One panda of the tree. Its parents are places in the same list. */
-export interface FamilyPanda {
+export interface FamilyMember {
   slug: string;
-  name: string;
-  /** Its name in the other language, for the search. */
-  alias: string | null;
   sex: PandaSex;
   born: string | null;
-  gone: boolean;
-  photo: string | null;
-  focus: PhotoFocus | null;
-  ground: string | null;
   father: ParentLink | null;
   mother: ParentLink | null;
 }
@@ -26,6 +19,28 @@ type ParentRole = "father" | "mother";
 export type SiblingWord = "twin-sister" | "twin-brother" | "twin" | "elder-sister" | "younger-sister" | "sister" | "elder-brother" | "younger-brother" | "brother" | "sibling";
 export type ChildWord = "son" | "daughter" | "child";
 export type StepWord = ParentRole | ChildWord;
+
+/** What one panda of a drawing is to the one in the middle. */
+export type KinWord = SiblingWord | ChildWord | ParentRole | "fathers-father" | "fathers-mother" | "mothers-father" | "mothers-mother" | "self";
+
+export const KIN_WORDS: Record<"zh" | "en", Record<KinWord, string>> = {
+  zh: {
+    self: "", father: "爸爸", mother: "妈妈",
+    "fathers-father": "爷爷", "fathers-mother": "奶奶", "mothers-father": "外公", "mothers-mother": "外婆",
+    "twin-sister": "双胞胎姐妹", "twin-brother": "双胞胎兄弟", twin: "双胞胎",
+    "elder-sister": "姐姐", "younger-sister": "妹妹", sister: "姐妹",
+    "elder-brother": "哥哥", "younger-brother": "弟弟", brother: "兄弟", sibling: "兄弟姐妹",
+    son: "儿子", daughter: "女儿", child: "孩子",
+  },
+  en: {
+    self: "", father: "father", mother: "mother",
+    "fathers-father": "grandfather", "fathers-mother": "grandmother", "mothers-father": "grandfather", "mothers-mother": "grandmother",
+    "twin-sister": "twin sister", "twin-brother": "twin brother", twin: "twin",
+    "elder-sister": "older sister", "younger-sister": "younger sister", sister: "sister",
+    "elder-brother": "older brother", "younger-brother": "younger brother", brother: "brother", sibling: "sibling",
+    son: "son", daughter: "daughter", child: "cub",
+  },
+};
 
 export interface Family {
   father: ParentLink | null;
@@ -51,13 +66,52 @@ export interface Step {
   sure: boolean;
 }
 
+/** A published record that says who the father or the mother of a panda is. */
+export interface LineageLink {
+  childId: string;
+  parentId: string;
+  parentRole: ParentRole;
+  status: string;
+}
+
+/** The pandas with a published parent or child, each knowing where in the list its parents are. */
+export function connectFamily<P extends { id: string; sex: PandaSex }>(published: readonly P[], links: readonly LineageLink[]): Array<P & Pick<FamilyMember, "father" | "mother">> {
+  const related = new Set(links.flatMap((link) => [link.childId, link.parentId]));
+  const members = published.filter((panda) => related.has(panda.id));
+  const at = new Map(members.map((panda, index) => [panda.id, index]));
+  const parents = new Map<string, ParentLink>();
+  // Being somebody's father says it too.
+  const sexOf = new Map<string, PandaSex>();
+  for (const link of links) {
+    const parent = at.get(link.parentId);
+    const sure = link.status !== "tentative";
+    if (parent !== undefined) parents.set(`${link.childId}:${link.parentRole}`, { at: parent, sure });
+    if (sure) sexOf.set(link.parentId, link.parentRole === "father" ? "male" : "female");
+  }
+  return members.map((panda) => ({
+    ...panda,
+    sex: panda.sex === "unknown" ? sexOf.get(panda.id) ?? panda.sex : panda.sex,
+    father: parents.get(`${panda.id}:father`) ?? null,
+    mother: parents.get(`${panda.id}:mother`) ?? null,
+  }));
+}
+
+/** Half-siblings a fan is most likely to know, best known first. */
+const WELL_KNOWN = ["meng-lan", "he-hua-chengdu", "fu-bao", "xiang-xiang", "xi-lun", "rui-bao"];
+
+/** The confirmed half-sibling worth telling about. */
+export function wellKnownHalf(tree: FamilyTree, family: Family): Kin | undefined {
+  const half = [...family.sameFather, ...family.sameMother].filter((kin) => kin.sure);
+  return WELL_KNOWN.map((slug) => half.find((kin) => tree.pandas[kin.at]!.slug === slug)).find(Boolean) ?? half[0];
+}
+
 const fullDay = (born: string | null) => (born && /^\d{4}-\d{2}-\d{2}$/u.test(born) ? born : null);
 
-export class FamilyTree {
-  readonly pandas: readonly FamilyPanda[];
+export class FamilyTree<P extends FamilyMember = FamilyMember> {
+  readonly pandas: readonly P[];
   private readonly children: number[][];
 
-  constructor(pandas: readonly FamilyPanda[]) {
+  constructor(pandas: readonly P[]) {
     this.pandas = pandas;
     this.children = pandas.map(() => []);
     pandas.forEach((panda, at) => {

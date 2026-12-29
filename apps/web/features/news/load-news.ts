@@ -2,9 +2,10 @@ import "server-only";
 
 import { cache } from "react";
 
+import { placeWords } from "@zhipanda/my-panda/places";
+
 import { loadNamedFaces, plainFace, type CreditedFace } from "@/features/panda-index/named-faces";
 import { indexName, placeName } from "@/features/panda-index/panda-index";
-import { placeWords } from "@/features/map/place-names";
 import { largePhotoAmong } from "@/features/portraits/large-photo";
 import { loadV2PublicPandaList, loadV2PublicPlaceList } from "@/features/public-content/public-v2";
 import type { PublicLocale } from "@/lib/locales";

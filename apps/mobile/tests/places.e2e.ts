@@ -1,9 +1,40 @@
 import type { Browser } from "@e2e-dev/web";
-import { expect } from "e2e";
+import { type Screen, expect } from "e2e";
 
 import { fixture, todayLabel } from "./support/fixture.ts";
 import { signIn, testEmail } from "./support/session.ts";
 import { test } from "./support/test.ts";
+
+/** The list leads back to the map, where the card of the place leads to its page. */
+async function openFromList(screen: Screen, facility: string): Promise<void> {
+  await screen.getByRole("button", "排成一列").tap();
+  await screen.getByRole("button", new RegExp(`^${facility}，`)).tap();
+  await screen.getByRole("link", new RegExp(`^${facility}，`)).tap();
+}
+
+test("the map shows the homes, who has moved, and the hours to come", async ({ app, screen, browser }) => {
+  const { zoo } = fixture();
+  await app.open("/places");
+  await expect(screen.getByRole("heading", "熊猫在哪里")).toBeVisible();
+  await expect(screen.getByText(/^\d+ 只里，\d+ 只大概在/)).toBeVisible();
+  await screen.getByRole("slider", "往后看几个小时").tap();
+  await expect(screen.getByText(/^\d+ 只里，\d+ 只那时大概在/)).toBeVisible();
+  await screen.getByRole("button", /回到现在$/).tap();
+  await expect(screen.getByText(/^\d+ 只里，\d+ 只大概在/)).toBeVisible();
+  await screen.getByRole("radio", "谁搬家了").tap();
+  await expect(screen.getByText(/只搬了家。$/)).toBeVisible();
+  await screen.getByRole("radio", "它们的家").tap();
+
+  await screen.getByRole("button", "排成一列").tap();
+  const home = screen.getByRole("button", new RegExp(`^${zoo.facility}，`));
+  await expect(home).toBeVisible();
+  await screen.getByRole("radio", "国外").tap();
+  await expect(home).toHaveCount(0);
+  await screen.getByRole("button", "回到地图").tap();
+  await openFromList(screen, zoo.facility);
+  await expect(screen.getByText(/只熊猫住在这里$/)).toBeVisible();
+  expect(new URL(await browser.url()).searchParams.get("site")).toBeTruthy();
+});
 
 test("a zoo's page says who lives there, and can be followed", async ({ app, screen, browser }) => {
   const { panda, zoo } = fixture();
@@ -92,7 +123,7 @@ test("an outing just written down is there, even when the list cannot be read ag
   await app.open("/visits");
   await expect(screen.getByText("还没有。", { exact: false })).toBeVisible();
   await screen.getByRole("button", "去看看熊猫都住哪").tap();
-  await screen.getByRole("link", new RegExp(`^${zoo.name.slice(0, 5)}`)).first().tap();
+  await openFromList(screen, zoo.facility);
   await screen.getByRole("link", "我去了这里").tap();
   await browser.route("**/api/v2/me/checkins", (route) => (route.request.method === "GET" ? route.abort() : route.continue()));
   await screen.getByRole("button", "记下来").tap();

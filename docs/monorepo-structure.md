@@ -9,6 +9,7 @@ PandaAtlas/
     api/                    # NestJS (Express) API, Cloudflare Worker
   packages/
     api-client/             # generated, typed API client
+    my-panda/               # What the site and the app both know of pandas: the day, faces, family tree, homes and moves
     world-map/              # Projection and mark layout of the panda map
   tools/
     panda-data/             # offline Python acquisition/curation/media tooling (uv)
@@ -25,6 +26,7 @@ PandaAtlas/
 The npm workspaces are exactly:
 
 - `packages/api-client`
+- `packages/my-panda`
 - `packages/world-map`
 - `apps/web`
 - `apps/mobile`
