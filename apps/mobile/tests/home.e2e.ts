@@ -76,6 +76,8 @@ test("a round of questions is played, and what was right at once stays known", a
     }
     await next.tap();
   }
+  // The faces come in once the page knows how much room there is for them.
+  await expect(screen.getByRole("link", /，认(对了|错过)$/).first()).toBeVisible();
   const known = await screen.getByRole("link", /，认对了$/).count();
   await screen.getByRole("button", "回墙上").tap();
   await expect(screen.getByRole("heading", new RegExp(`^认识 ${known} 只`))).toBeVisible();
