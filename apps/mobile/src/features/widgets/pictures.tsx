@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { type ReactNode, createContext, use, useEffect, useState } from "react";
 import { StyleSheet, Text as RNText, type TextStyle, View, type ViewStyle } from "react-native";
@@ -10,6 +11,7 @@ import { CROWN, HEROES, HERO_SIZE, type HeroPhoto } from "@/features/portraits/h
 import { CloseUp } from "@/features/portraits/panda-photo";
 import { useCover } from "@/features/portraits/shot";
 import { DOING } from "@/features/roster/places";
+import { pandaCoverQueryOptions } from "@/lib/covers";
 
 import type { Picture } from "./frames";
 import type { TileSize } from "./tile";
@@ -121,9 +123,11 @@ function OnCover({ picture: { panda, word, tone, line, icon, more, asleep }, siz
   const unit = Math.min(width, height) / (size === "large" ? 338 : 158);
   const ground = cover?.ground ?? ON_PHOTO.ground;
   useEffect(() => photos?.wanted(), [photos]);
+  // Only a panda without any photo is done without one. A photo that did not come is tried again another time.
+  const { data: url } = useQuery(pandaCoverQueryOptions(panda.id));
   useEffect(() => {
-    if (cover === null || gone) photos?.shown();
-  }, [cover, gone, photos]);
+    if (url === null) photos?.shown();
+  }, [url, photos]);
   const letters = nameSize(word, width * 0.86, (size === "large" ? 76 : 38) * unit);
   return (
     <View style={{ flex: 1, backgroundColor: ground, overflow: "hidden" }}>

@@ -23,6 +23,6 @@
 
 ## Gotchas
 
-- The web has no widgets, so `我的` has no way to `/widgets` there; the page itself opens. To see a real one, build the Android app, press `放到桌面`, and read what it was given from `shared_prefs/expo.modules.widgets.xml`.
+- The web has no widgets, so `我的` has no way to `/widgets` there; the page itself opens. To see a real one, build the Android app, press `放到桌面`, and read what it was given from `shared_prefs/expo.modules.widgets.xml`. What an empty widget shows is made at build time, and Gradle does not notice a change to `tiles.android.tsx`: delete `node_modules/expo-widgets/android/build` first.
 - Light and dark follow the phone. `认脸` is dark in both.
 - Which face, stranger and sentences are shown depends on the day. Compare screenshots taken at the same `Date`.
