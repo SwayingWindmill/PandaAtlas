@@ -79,6 +79,7 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
     lookAtHome(home);
   };
   const pickMove = (index: number, animated = true) => {
+    stopAsking();
     setTurn(index);
     cards.current?.show(index, animated);
     lookAtMove(moves[index]!);

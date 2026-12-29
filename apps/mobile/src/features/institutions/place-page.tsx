@@ -153,7 +153,7 @@ function News({ venue }: { venue: string }) {
 
 function Parts({ place, site, now, way, ticket }: { place: InstitutionDetail; site: Site; now: Date; way: RefObject<PartRef | null>; ticket: RefObject<PartRef | null> }) {
   const { ground } = useColors();
-  const { data: roster } = useQuery(rosterQueryOptions());
+  const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const mine = useMyPanda()?.panda?.slug;
   const { name, facility, here } = site;
   const faces = roster?.filter(hasFace) ?? [];
@@ -165,7 +165,10 @@ function Parts({ place, site, now, way, ticket }: { place: InstitutionDetail; si
   return (
     <>
       {facility ? <Visit facility={facility} now={now} /> : (
-        <Band><Title>选一个地方去看</Title><OtherPlaces homes={others} from={null} list /></Band>
+        <Band>
+          <Title className="pb-1">选一个地方去看</Title>
+          {roster ? <OtherPlaces homes={others} from={null} list /> : isError ? <LoadFailed message="这些地方暂时没读出来。" onRetry={() => void refetch()} /> : <Text className="pt-3">正在过去</Text>}
+        </Band>
       )}
       {here.length > 0 ? (
         <Band style={{ backgroundColor: ground }}>
@@ -174,7 +177,7 @@ function Parts({ place, site, now, way, ticket }: { place: InstitutionDetail; si
           <PlaceFaces pandas={here} now={now} />
         </Band>
       ) : null}
-      <PlaceQuiz here={faces.filter(({ id }) => ids.has(id))} others={faces} day={localToday(now)} />
+      <PlaceQuiz key={localToday(now)} here={faces.filter(({ id }) => ids.has(id))} others={faces} day={localToday(now)} />
       {facility && hasWay(facility) ? <VisitWay facility={facility} name={name} ref={way} /> : null}
       {facility ? <Ticket venue={place.slug} facility={facility} name={name} now={now} ref={ticket} /> : null}
       <News venue={place.slug} />

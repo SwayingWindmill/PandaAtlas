@@ -33,7 +33,7 @@ test("the cameras: what is on, the hours of a day, and who is who", async ({ app
   await servePandasOnCamera(browser);
   await app.open("/live");
   await screen.getByRole("button", "去熊猫频道看成都基地的直播").tap();
-  await expect.poll(() => openedTabs(browser)).toContain("https://www.ipanda.com/");
+  await expect.poll(() => openedTabs(browser)).toContain("https://live.ipanda.com/xmcd/index.shtml");
 
   await expect(screen.getByRole("heading", /^现在 \d+:\d\d，\d 路在直播$/)).toBeVisible();
   await screen.getByRole("slider", "看哪个时候的直播").tap();

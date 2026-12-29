@@ -108,7 +108,9 @@ export function Cams({ cams, now }: { cams: readonly Cam[]; now: Date }) {
   const window = useWindowDimensions();
   const { width } = window;
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [at, setAt] = useState(0);
+  const [looked, setLooked] = useState(0);
+  // The list may have become shorter since.
+  const at = Math.min(looked, cams.length - 1);
   const onLayout = useGround(HEROES[cams[at]!.face.slug]!.ground, true);
   const across = Math.min(width, PAGE_WIDTH);
   const foot = STRIP + Math.max(insets.bottom, 16);
@@ -130,7 +132,7 @@ export function Cams({ cams, now }: { cams: readonly Cam[]; now: Date }) {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             scrollEventThrottle={32}
-            onScroll={({ nativeEvent: { contentOffset } }) => setAt(Math.min(cams.length - 1, Math.max(0, Math.round(contentOffset.x / width))))}
+            onScroll={({ nativeEvent: { contentOffset } }) => setLooked(Math.min(cams.length - 1, Math.max(0, Math.round(contentOffset.x / width))))}
           >
             {cams.map((cam) => <Slide key={cam.feed.key} cam={cam} now={now} width={width} height={height} wordsTop={wordsTop} />)}
           </ScrollView>
