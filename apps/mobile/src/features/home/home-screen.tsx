@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { shuffled } from "@zhipanda/my-panda/questions";
 import { router } from "expo-router";
 import { View } from "react-native";
 
@@ -9,7 +10,7 @@ import { Band, Note, Words } from "@/components/words";
 import { ON_PHOTO, PINK } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
-import { facesOf, shuffled } from "@/features/faces/round";
+import { facesOf } from "@/features/faces/round";
 import { LiveButton } from "@/features/live/live-button";
 import { Choose } from "@/features/my-panda/choose";
 import type { MyPanda } from "@/features/my-panda/my-panda";
@@ -90,8 +91,8 @@ function Parts({ roster, mine, chosen, now }: { roster: readonly Panda[]; mine: 
   const faces = roster.filter(hasFace);
   const today = localToday(now);
   // Whoever is asked for today is not named next to the question.
-  const asked = facesOf(today, 0, faces);
-  const others = roster.filter((panda) => panda.id !== mine?.id && !asked.includes(panda));
+  const asked = facesOf(today, 0, faces)[0];
+  const others = roster.filter((panda) => panda.id !== mine?.id && panda !== asked);
   // Others every day, of those with a home to tell of and a photo that can be shown large.
   const [beside, ...met] = shuffled(others.filter((panda) => hasFace(panda) && panda.home && panda.hasFullBleedCover), today).slice(0, MET + 1);
   return (

@@ -44,8 +44,8 @@ function redirectToCanonicalRoute(request: NextRequest): NextResponse | null {
   const retiredDiscovery = pathname.match(/^\/(zh|en)\/pandas\/discover$/);
   if (retiredDiscovery) return redirect(`/${retiredDiscovery[1]}/pandas`);
 
-  // The games menu was retired; the face game leads on to the daily panda.
-  const retiredGames = pathname.match(/^\/(zh|en)\/games$/);
+  // The games menu and the daily panda became part of the face game.
+  const retiredGames = pathname.match(/^\/(zh|en)\/games(?:\/daily)?$/);
   if (retiredGames) return redirect(`/${retiredGames[1]}/games/guess`);
 
   // The timeline and calendar of events became the news page.

@@ -4,6 +4,9 @@ import { expect } from "e2e";
 import { fixture } from "./support/fixture.ts";
 import { test } from "./support/test.ts";
 
+/** However it is asked. */
+const QUESTION = /^(它是谁|哪|谁是|这是谁|说的是哪|长大后)/;
+
 async function chooseHeHua(app: App, screen: Screen): Promise<void> {
   await app.open("/");
   await screen.getByRole("button", /^和花，/).tap();
@@ -56,27 +59,29 @@ test("the pandas can be seen by home, and by who the fan knows", async ({ app, s
   await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5))).first()).toBeVisible();
   await screen.getByRole("radio", "认识的").tap();
   await screen.getByRole("button", "去认脸").tap();
-  await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
+  await expect(screen.getByRole("heading", QUESTION)).toBeVisible();
 });
 
-test("three faces are told apart, and stay known", async ({ app, screen }) => {
+test("a round of questions is played, and what was right at once stays known", async ({ app, screen }) => {
   await app.open("/faces");
-  for (const next of ["下一只", "下一只", "看看这三只"]) {
-    await expect(screen.getByRole("heading", "它是谁？")).toBeVisible();
-    // Whoever it is, it is one of these; a wrong one says so and can not be pressed again.
-    for (const name of ["和花", "青宝", "梦圆"]) {
-      if ((await screen.getByText(/^猜对了/).count()) > 0) break;
-      if (name === "梦圆") {
-        // It has no photo here, and the letter that stands for it elsewhere would give it away.
-        await expect(screen.getByText("照片没读出来")).toBeVisible();
-        await expect(screen.getByText("梦", { exact: true })).toHaveCount(0);
-      }
-      await screen.getByRole("button", name).tap();
+  await screen.getByRole("button", "来五题").tap();
+  const next = screen.getByRole("button", /^(下一题|看看这一轮)$/);
+  const again = screen.getByRole("button", "再来五题");
+  // There are few pandas here, so a round may be shorter than five.
+  let asked = 0;
+  for (; asked < 5 && (await again.count()) === 0; asked += 1) {
+    await expect(screen.getByRole("heading", QUESTION)).toBeVisible();
+    // Which one is right is up to chance. A wrong one says who it is and can not be pressed again.
+    for (let tries = 0; tries < 4 && (await next.count()) === 0; tries += 1) {
+      await screen.getByRole("button", /^(第 \d (张熊猫照片|对眼圈)|和花|青宝|梦圆)$/).first().tap();
     }
-    await screen.getByRole("button", next).tap();
+    await next.tap();
   }
-  await expect(screen.getByRole("heading", "三只都认出来了")).toBeVisible();
+  // The faces come in one after the other.
+  await expect(screen.getByRole("link", /，认(对了|错过)$/)).toHaveCount(asked);
+  const known = await screen.getByRole("link", /，认对了$/).count();
+  await screen.getByRole("button", "回墙上").tap();
+  await expect(screen.getByRole("heading", new RegExp(`^认识 ${known} 只`))).toBeVisible();
   await screen.getByRole("tab", "我的").tap();
-  await expect(screen.getByLabel("认识的 3")).toBeVisible();
-  await expect(screen.getByRole("link", "青宝")).toBeVisible();
+  await expect(screen.getByLabel(`认识的 ${known}`)).toBeVisible();
 });

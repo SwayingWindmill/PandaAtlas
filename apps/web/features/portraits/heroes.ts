@@ -48,7 +48,9 @@ export function heroAmong(slugs: readonly string[]): string | null {
   return FIRST.find((slug) => slugs.includes(slug)) ?? slugs.find((slug) => slug in HEROES) ?? null;
 }
 
-export function heroCredit(slug: string, locale: PublicLocale): string {
-  const by = HEROES[slug]!.by;
+export const heroCredit = (slug: string, locale: PublicLocale): string => creditIn(HEROES[slug]!.by, locale);
+
+/** The names of those who took a photo stay as they are; what is said of its licence is translated. */
+export function creditIn(by: string, locale: PublicLocale): string {
   return locale === "zh" ? by : by.replace("背景改过", "background changed").replaceAll("，", ", ");
 }

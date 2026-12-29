@@ -66,7 +66,6 @@ const {
 } = await import("../../features/public-content/public-v2.ts");
 const { buildInstitutionPageViewModel } = await import("../../features/institutions/institution-page-view-model.ts");
 const { buildPlacePageViewModel } = await import("../../features/places/place-page-view-model.ts");
-const { buildGamePandas } = await import("../../features/games/game-panda.ts");
 const { default: sitemap } = await import("../../app/sitemap.ts");
 
 const RELEASE = {
@@ -424,11 +423,6 @@ test("lightweight loaders produce identical view models and envelopes for zh and
     assert.deepEqual(envelope.locale, atlas.locale);
     assert.equal(envelope.coverage.state, "complete");
 
-    assert.deepEqual(
-      buildGamePandas(pandaList.pandas, locale),
-      buildGamePandas(atlas.data.pandas, locale),
-    );
-
     const fullInstitutionPandas = atlas.data.pandas.filter((panda) =>
       panda.residencies.some((residency) => residency.facility_id === IDS.washington),
     );
@@ -462,7 +456,6 @@ test("regression guard: lightweight routes do not import loadV2PublicAtlasDatase
   const lightweightRoutes = [
     "app/[locale]/games/random/page.tsx",
     "app/[locale]/me/feed/page.tsx",
-    "app/[locale]/games/daily/page.tsx",
     "app/[locale]/learn/articles/[slug]/page.tsx",
     "app/[locale]/me/memories/page.tsx",
     "app/[locale]/me/page.tsx",
@@ -513,7 +506,6 @@ test("benchmark instrumentation: before vs after upstream call counts and payloa
     { route: "/me/feed", before: baselineAtlas, after: afterSinglePandaList, expectedCalls: 1 },
     { route: "/me", before: baselineAtlas, after: afterSinglePandaList, expectedCalls: 1 },
     { route: "/me/memories", before: baselineAtlas, after: afterMemories, expectedCalls: 2 },
-    { route: "/games/daily", before: baselineAtlas, after: afterSinglePandaList, expectedCalls: 1 },
     { route: "/learn/articles/[slug]", before: baselineAtlas, after: afterSinglePandaList, expectedCalls: 1 },
     { route: "/institutions/[slug]", before: baselineInstitution, after: afterInstitution, expectedCalls: 1 },
     { route: "/places/[slug]", before: baselineAtlas, after: afterPlace, expectedCalls: 4 },

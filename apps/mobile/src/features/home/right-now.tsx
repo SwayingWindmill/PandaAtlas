@@ -1,4 +1,5 @@
 import { likelyActivity, localTime } from "@zhipanda/my-panda";
+import { shuffled } from "@zhipanda/my-panda/questions";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
@@ -7,7 +8,6 @@ import { Band } from "@/components/words";
 import { Round } from "@/features/portraits/panda-photo";
 import { type Home, type Panda, hasFace } from "@/features/roster/roster";
 import { DOING } from "@/features/roster/places";
-import { shuffled } from "@/features/faces/round";
 
 /** The city says where on earth it is; the name of a zoo often does not. */
 const CITY: Readonly<Record<string, string>> = {

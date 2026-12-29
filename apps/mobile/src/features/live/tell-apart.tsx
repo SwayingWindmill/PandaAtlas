@@ -6,7 +6,7 @@ import { Pressable, View } from "react-native";
 import { TabsRow } from "@/components/tabs-row";
 import { Text } from "@/components/ui/text";
 import { Band } from "@/components/words";
-import { rememberFace } from "@/features/faces/known";
+import { knowFace } from "@/features/faces/known";
 import { Round } from "@/features/portraits/panda-photo";
 import { useCredit } from "@/features/portraits/shot";
 import type { Panda } from "@/features/roster/roster";
@@ -39,7 +39,7 @@ function Asked({ pair: { heading, pandas }, roster }: { pair: Pair; roster: read
     setGuess(slug);
     if (slug !== answer.slug) return selectionHaptic();
     successHaptic();
-    void rememberFace(roster.find((panda) => panda.slug === slug)!.id);
+    void knowFace(roster.find((panda) => panda.slug === slug)!);
   };
   return (
     <>

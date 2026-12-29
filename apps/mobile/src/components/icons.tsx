@@ -58,6 +58,7 @@ const SIGNS = {
   /** Where the fan is. */
   here: { body: <Circle cx={12} cy={12} r={6.5} />, line: <><Circle cx={12} cy={12} r={6.5} /><Circle cx={12} cy={12} r={1.6} /><Path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7" /></> },
   go: { line: <Path d="m9.5 6 6 6-6 6" /> },
+  close: { line: <Path d="M6 6l12 12M18 6 6 18" /> },
   heart: { body: HEART, line: HEART },
   gear: { body: <><Circle cx={15} cy={7.2} r={2.4} /><Circle cx={9} cy={16.8} r={2.4} /></>, line: <><Path d="M4 7.2h8.6M17.4 7.2H20M4 16.8h2.6M11.4 16.8H20" /><Circle cx={15} cy={7.2} r={2.4} /><Circle cx={9} cy={16.8} r={2.4} /></> },
   ticket: { body: TICKET, line: <>{TICKET}<Path d="M14.5 6.2v1.6M14.5 11.2v1.6M14.5 16.2v1.6" /></> },

@@ -6,14 +6,6 @@ export type V2ContributionRecord = Schemas["ContributionRecordDto"];
 export type V2ContributionList = Schemas["ContributionListDto"];
 export type V2ContributionInput = Schemas["SubmitContributionDto"];
 
-export type DailyPandaClue =
-  | { kind: "sex"; value: "female" | "male" }
-  | { kind: "birth_year"; value: number }
-  | { kind: "life_status"; value: "alive" | "deceased" }
-  | { kind: "birthplace"; value: string }
-  | { kind: "name_initial"; value: string }
-  | { kind: "photo"; imageUrl: string };
-
 export type FanSession = Schemas["CurrentAccountDto"];
 export type Favorite = Schemas["FavoriteDto"];
 export type FavoriteList = Schemas["FavoriteListDto"];
@@ -32,8 +24,6 @@ export type DeletedSeenPanda = Schemas["DeletedSeenPandaDto"];
 export type GameAttempt = Schemas["GameAttemptDto"];
 export type GameAttemptList = Schemas["GameAttemptListDto"];
 export type GameAttemptInput = Schemas["GuessAnswerDto"];
-export type DailyPandaGuessFeedback = Schemas["DailyPandaGuessFeedbackDto"];
-export type SavedGameAttempt = Schemas["SavedGameAttemptDto"];
 export type NotificationMessage = Schemas["NotificationMessageDto"];
 export type NotificationBulkRead = Schemas["NotificationBulkReadResultDto"];
 export type NotificationPreference = Schemas["NotificationPreferenceDto"];
@@ -55,20 +45,4 @@ export interface GuessAnswer {
   correct: boolean;
   answer: { pandaId: string; name: string; slug: string };
   recognitionTips: string[];
-}
-
-export interface DailyPandaPuzzle {
-  puzzleDate: string;
-  maxGuesses: number;
-  clueCount: number;
-  clues: DailyPandaClue[];
-}
-
-export interface DailyPandaGuessResult {
-  puzzleDate: string;
-  solved: boolean;
-  finished: boolean;
-  guesses: DailyPandaGuessFeedback[];
-  clues: DailyPandaClue[];
-  answer?: { pandaId: string; canonicalSlug: string };
 }

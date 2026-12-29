@@ -9,6 +9,7 @@ const textVariants = cva(cn("text-body font-body text-ink", Platform.select({ we
   variants: {
     variant: {
       default: "",
+      poster: "text-poster font-display",
       display: "text-display font-display",
       heading: "text-heading font-display",
       title: "text-title font-display",
@@ -29,7 +30,7 @@ const textVariants = cva(cn("text-body font-body text-ink", Platform.select({ we
 
 type TextVariant = NonNullable<VariantProps<typeof textVariants>["variant"]>;
 
-const LEVEL: Partial<Record<TextVariant, string>> = { display: "1", heading: "2", title: "2", readingHeading: "2" };
+const LEVEL: Partial<Record<TextVariant, string>> = { poster: "1", display: "1", heading: "2", title: "2", readingHeading: "2" };
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 

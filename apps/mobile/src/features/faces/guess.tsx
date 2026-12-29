@@ -5,13 +5,15 @@ import Animated, { ZoomIn, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { Text } from "@/components/ui/text";
 import { LIFT, ROOM } from "@/design/colors";
 import { Round } from "@/features/portraits/panda-photo";
+import type { Shown } from "@/features/portraits/shot";
 import type { Panda } from "@/features/roster/roster";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
-import { rememberFace } from "./known";
+import { knowFace } from "./known";
 
-function Name({ panda, wrong, across, onPress }: { panda: Panda; wrong: boolean; across: 2 | 3; onPress: () => void }) {
+/** One name to choose. */
+function Name({ panda, wrong, across, onPress }: { panda: Shown; wrong: boolean; across: 2 | 3; onPress: () => void }) {
   const still = useReducedMotion();
   const shake = useSharedValue(0);
   const shaken = useAnimatedStyle(() => ({ transform: [{ translateX: shake.get() }] }));
@@ -43,7 +45,7 @@ export function Names({ answer, options, onWrong, onRight }: { answer: Panda; op
   function guess(panda: Panda) {
     if (panda.id === answer.id) {
       successHaptic();
-      void rememberFace(answer.id);
+      void knowFace(answer);
       return onRight();
     }
     selectionHaptic();

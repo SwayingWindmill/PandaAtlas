@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { shuffled } from "@zhipanda/my-panda/questions";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -7,7 +8,6 @@ import { LoadFailed } from "@/components/load-failed";
 import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
-import { shuffled } from "@/features/faces/round";
 import { useToday } from "@/features/my-panda/store";
 import { aboutOf, pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { Round } from "@/features/portraits/panda-photo";

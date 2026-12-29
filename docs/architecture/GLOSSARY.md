@@ -52,8 +52,9 @@ Date-matched panda birthdays and published historical milestones (`/on-this-day`
 
 ## Games and Grounded Q&A
 
-- **Guess Panda** (猜熊猫; 认脸 on the website): Multiple-choice photo identification challenge using published panda photos (`/api/v2/games/guess/*`, `/guess`).
-- **Daily Panda** (每日一猫): Daily clue-based panda deduction puzzle and guess history (`/api/v2/games/daily-panda*`, `/daily`).
+- **认脸** (Faces): Rounds of five questions about recognising pandas, made on the device from the checked photos and eye patch outlines in `packages/my-panda/src/questions` (`/games/guess` on the website, `/faces` on Mobile).
+- **Guess Panda** (猜熊猫): One multiple-choice photo question from the API (`/api/v2/games/guess/*`), asked on the website's home page.
+- **Daily Panda** (每日一猫): Retired from the website and the app; its clues are one kind of question in 认脸. Only the API is left (`/api/v2/games/daily-panda*`).
 - **Ask Panda** (问问熊猫): Grounded question-answering over published panda facts and learning articles (`/api/v2/ask*`, `/learn/ask`).
 
 ## Contribution and Review Case

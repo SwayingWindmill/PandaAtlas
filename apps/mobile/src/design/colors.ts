@@ -39,7 +39,21 @@ export const ON_PHOTO = {
 } as const;
 
 /** The dark room where faces are guessed, by day and by night. */
-export const ROOM = { flat: "#0b0c0d", lit: "radial-gradient(circle at 50% 36%, #303336 0%, #050505 72%)", button: "linear-gradient(to bottom, #ffffff 0%, #eceff0 100%)", white: "#ffffff", ink: "#000000", quiet: "rgba(255,255,255,0.14)", soft: "#b9c0c4" } as const;
+export const ROOM = { flat: "#0b0c0d", lit: "radial-gradient(circle at 50% 36%, #303336 0%, #050505 72%)", button: "linear-gradient(to bottom, #ffffff 0%, #eceff0 100%)", white: "#ffffff", ink: "#000000", quiet: "rgba(255,255,255,0.14)", dim: "rgba(255,255,255,0.4)", soft: "#b9c0c4" } as const;
+
+/** On the photos of 认脸, which lie on black from edge to edge. */
+export const ASK = {
+  foot: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 34%, #000000 100%)",
+  told: "linear-gradient(to bottom, rgba(0,0,0,0) 54%, rgba(0,0,0,0.7) 77%, rgba(0,0,0,0.93) 100%)",
+  edge: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, #000000 100%)",
+  line: "rgba(255,255,255,0.28)",
+  /** Over a photo that is out, and over one that was missed. */
+  out: "rgba(0,0,0,0.68)",
+  missed: "rgba(0,0,0,0.55)",
+  veil: "rgba(0,0,0,0.8)",
+  /** The eye patches of a panda that is not known yet. */
+  unknown: "#7b858a",
+} as const;
 
 export const BLACK = "#000000";
 

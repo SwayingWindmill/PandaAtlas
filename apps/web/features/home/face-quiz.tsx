@@ -11,9 +11,8 @@ import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import type { GuessQuestion } from "@/features/fan/api/types";
-import { readFaceMemory, rememberAnswer, writeFaceMemory } from "@/features/games/face-memory";
+import { keepAnswer } from "@/features/games/face-memory";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@zhipanda/my-panda";
 
 import styles from "./home-page.module.css";
 
@@ -30,7 +29,7 @@ const copy = {
     next: "再认一只",
     open: (name: string) => `看看${name}`,
     play: "去认脸",
-    round: "一口气认五张",
+    round: "一口气来五题",
   },
   en: {
     title: "Do you know this face?",
@@ -55,11 +54,12 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
   const [selected, setSelected] = useState<string | null>(null);
   const answer = useMutation({
     ...fanMutationOptions.answerGuess(),
-    // Faces named here count in the face game too, and the missed ones come back there.
+    // Faces named here count in the face game too, and the missed ones come back there, if they can be asked there.
     onSuccess: ({ answer: panda, correct }) => {
-      if (!current) return;
-      const today = visitorDay(new Date());
-      writeFaceMemory(rememberAnswer(readFaceMemory(), { question: current, locale, pandaId: panda.pandaId, correct, today }));
+      const keep = () => keepAnswer({ pandaId: panda.pandaId, correct });
+      if (correct) return void keep();
+      // The questions are too much to load for the home page alone. Without them this face is not asked again.
+      import("@zhipanda/my-panda/questions").then(({ canBeAsked }) => { if (canBeAsked(panda)) keep(); }, () => undefined);
     },
   });
   // The answered face stays on screen until the next one has arrived.

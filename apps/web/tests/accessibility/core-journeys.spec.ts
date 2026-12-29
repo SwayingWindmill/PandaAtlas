@@ -81,8 +81,8 @@ const coreJourneys = [
   { name: "Chinese app download", path: "/zh/app" },
   { name: "Chinese archive search", path: "/zh/search" },
   { name: "English archive search", path: "/en/search" },
-  { name: "Chinese Daily Panda game", path: "/zh/games/daily" },
-  { name: "English Daily Panda game", path: "/en/games/daily" },
+  { name: "Chinese question about a face", path: "/zh/games/guess#play" },
+  { name: "English question about a face", path: "/en/games/guess#play" },
 ];
 
 for (const journey of coreJourneys) {
@@ -369,120 +369,45 @@ test("panda map faces open and close the card of a place from the keyboard", asy
   await expect(mark).toBeFocused();
 });
 
-test("Daily Panda retains input focus while pending, announces updates, and focuses result heading", async ({ page }, testInfo) => {
-  await page.goto("/en/games/daily");
-  await expect(page.getByText("Sex: female")).toBeVisible();
-
-  const politeRegion = page.locator('[data-slot="live-announcer-polite"][role="status"][aria-live="polite"][aria-atomic="true"]');
-  const assertiveRegion = page.locator('[data-slot="live-announcer-assertive"][role="alert"][aria-live="assertive"]');
-  await expect(politeRegion).toHaveCount(1);
-  await expect(assertiveRegion).toHaveCount(1);
-
-  // Delay the first guess so we can assert focus retention during pending state
-  let firstGuessPending = true;
-  await page.route("**/api/games/daily-panda/guesses", async (route) => {
-    if (firstGuessPending) {
-      firstGuessPending = false;
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-    await route.continue();
-  });
-
-  const input = page.getByPlaceholder("Type a panda's name");
-  await input.click();
-  await input.fill("Mei Xiang");
-  await page.keyboard.press("Enter");
-
-  // Input stays focused (not blurred to body) while pending
-  await expect(input).toHaveAttribute("aria-disabled", "true");
-  await expect(input).toHaveAttribute("readonly", "");
-  await expect(input).toBeFocused();
-
-  // Wait for wrong guess result and live announcement
-  await expect(page.getByText("Born in 2016", { exact: true })).toBeVisible();
-  await expect(politeRegion).toContainText("5 guesses left");
-  await expect(politeRegion).toContainText("Born in 2016");
-  await expect(page.locator("li .sr-only", { hasText: /^Incorrect$/ })).toHaveCount(1);
-
-  // Submit correct guess and verify result heading receives focus
-  await input.fill("Xi Lun");
-  await page.keyboard.press("Enter");
-  const resultHeading = page.getByRole("heading", { level: 3, name: /Solved in 2 guesses!/ });
-  await expect(resultHeading).toBeVisible();
-  await expect(resultHeading).toBeFocused();
-  await expect(politeRegion).toContainText("Solved in 2 guesses!");
-  await expect(page.locator("li .sr-only", { hasText: /^Correct$/ })).toHaveCount(1);
-  await scanForWcagViolations(page, testInfo, "axe-daily-panda-finished");
-});
-
-test("The face game moves focus with each answer and each new face", async ({ page }, testInfo) => {
-  const XI_LUN_ID = "00000000-0000-4000-8000-000000000101";
-  const MEI_XIANG_ID = "2939c16f-1938-5629-928c-b36b1d5cd6ed";
-  let questionCount = 0;
-
-  await page.route("**/api/games/guess/question*", async (route) => {
-    questionCount += 1;
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        questionId: `q-${questionCount}`,
-        difficulty: "medium",
-        imageUrl: "/media/pandas/photos/xi-lun.png",
-        options: [
-          { pandaId: MEI_XIANG_ID, name: "Mei Xiang" },
-          { pandaId: XI_LUN_ID, name: "Xi Lun" },
-        ],
-      }),
-    });
-  });
-
-  await page.route("**/api/games/guess/answer", async (route) => {
-    const body = route.request().postDataJSON() as { selectedPandaId: string };
-    await new Promise((resolve) => setTimeout(resolve, 120));
-    const correct = body.selectedPandaId === XI_LUN_ID;
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        correct,
-        answer: { pandaId: XI_LUN_ID, slug: "xi-lun", name: "Xi Lun" },
-        recognitionTips: ["Look at the upturned eye patches."],
-      }),
-    });
-  });
-
+test("The face game can be played with the keyboard, and the focus follows it", async ({ page }, testInfo) => {
   await page.goto("/en/games/guess");
-  await page.waitForLoadState("networkidle");
-
-  // The first face leaves the focus alone; the game has not been touched yet.
-  const question = page.getByRole("heading", { level: 1, name: "Who is this?" });
-  const wrongChoice = page.getByRole("button", { name: "Mei Xiang" });
-  await expect(wrongChoice).toBeVisible();
-  await expect(question).not.toBeFocused();
-
-  // Focus stays on the pressed name while the answer is pending, then the heading says how it went.
-  await wrongChoice.focus();
+  // The photos that do not ship with the site are not there in a test.
+  await page.route("**/media/pandas/photos/*.webp", async (route) => route.fulfill({ response: await page.request.get("/heroes/ri-ri.webp") }));
+  await page.getByRole("link", { name: "Play five" }).focus();
   await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
-  const outcome = page.getByRole("heading", { level: 1, name: "This is Xi Lun" });
-  await expect(outcome).toBeFocused();
-  await expect(page.getByRole("list", { name: "This round" }).getByRole("listitem").first()).toHaveText("missed");
-  await expect(page.locator("button .sr-only", { hasText: /^Correct$/ })).toHaveCount(1);
-  await expect(page.locator("button .sr-only", { hasText: /^Incorrect$/ })).toHaveCount(1);
-  await scanForWcagViolations(page, testInfo, "axe-faces-answered");
 
-  const nextButton = page.getByRole("button", { name: "Next face" });
-  await nextButton.focus();
-  await page.keyboard.press("Enter");
-  await expect(question).toBeFocused();
-  for (const next of ["Next face", "Next face", "Next face", "See how you did"]) {
-    await page.getByRole("button", { name: "Xi Lun" }).press("Enter");
-    await page.getByRole("button", { name: next }).press("Enter");
+  const heading = page.getByRole("heading", { level: 1 });
+  const next = page.getByRole("button", { name: /Next question|See how you did/ });
+  const end = page.getByRole("list", { name: "The pandas of this round" });
+  await expect(page.getByRole("img", { name: /^Question 1 of/ })).toBeVisible();
+  await scanForWcagViolations(page, testInfo, "axe-faces-asked");
+  for (let step = 1; !(await end.isVisible()); step += 1) {
+    await expect(heading).toBeFocused();
+    // What there is to choose from comes before the way out.
+    await page.keyboard.press("Tab");
+    await expect(heading).not.toBeFocused();
+    await expect(page.getByRole("link", { name: "Stop playing" })).not.toBeFocused();
+    while (!(await next.isVisible())) {
+      await page.getByRole("group", { name: "Choose one" }).locator("button:not([aria-disabled='true'])").first().focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+    }
+    await expect(heading).toBeFocused();
+    if (step === 1) {
+      // The name and the outline come after the photo has grown.
+      await page.waitForTimeout(1500);
+      await scanForWcagViolations(page, testInfo, "axe-faces-told");
+    }
+    await next.focus();
+    await page.keyboard.press("Enter");
+    await expect(next).toHaveCount(0);
   }
-  await expect(page.getByRole("heading", { level: 1, name: "1 panda you know by face" })).toBeFocused();
-  await scanForWcagViolations(page, testInfo, "axe-faces-result");
+  await expect(heading).toBeFocused();
+  await scanForWcagViolations(page, testInfo, "axe-faces-finished");
+
+  await page.getByRole("link", { name: "Back to the wall" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: /^You know \d+ of \d+ pandas$/ })).toBeFocused();
 });
 
 test("learn article term tooltip is hoverable, dismissible with Escape, and re-openable", async ({ page }) => {
@@ -662,36 +587,6 @@ for (const { locale, path, query, expectedOption } of [
     }
 
     await scanForWcagViolations(page, testInfo, `axe-search-workspace-${locale}-results`);
-  });
-}
-
-for (const { locale, path, query, expectedOption } of [
-  { locale: "zh", path: "/zh/games/daily", query: "美香", expectedOption: /美香/ },
-  { locale: "en", path: "/en/games/daily", query: "Mei Xiang", expectedOption: /Mei Xiang/ },
-]) {
-  test(`${locale} daily panda combobox toggles aria-expanded and submits a guess via keyboard`, async ({ page }, testInfo) => {
-    await page.goto(path);
-    const combobox = page.getByRole("combobox");
-    await expect(combobox).toBeVisible();
-    await expect(combobox).toHaveAttribute("aria-expanded", "false");
-    await expect(combobox).not.toHaveAttribute("aria-activedescendant");
-
-    const listId = await combobox.getAttribute("aria-controls");
-    expect(listId).toBeTruthy();
-    const listbox = page.locator(`[id="${listId}"]`);
-    await expect(listbox).toHaveCount(1);
-    await expect(listbox).toBeHidden();
-
-    await combobox.fill(query);
-    await expect(page.getByRole("option", { name: expectedOption }).first()).toBeVisible();
-    await expect(combobox).toHaveAttribute("aria-expanded", "true");
-    await expect(listbox).toBeVisible();
-    await scanForWcagViolations(page, testInfo, `axe-daily-panda-${locale}-expanded`);
-
-    await combobox.press("Enter");
-    await expect(combobox).toHaveAttribute("aria-expanded", "false");
-    await expect(listbox).toBeHidden();
-    await scanForWcagViolations(page, testInfo, `axe-daily-panda-${locale}-after-guess`);
   });
 }
 

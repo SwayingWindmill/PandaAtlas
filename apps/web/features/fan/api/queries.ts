@@ -6,12 +6,10 @@ import {
   createCollection,
   deleteCollection,
   getFanSession,
-  getDailyPanda,
   getGuessQuestion,
   getInbox,
   getSeenPanda,
   getSubmission,
-  guessDailyPanda,
   listCheckins,
   listCollections,
   listFavorites,
@@ -24,8 +22,6 @@ import {
   removeCheckin,
   removeSeenPanda,
   renameCollection,
-  saveDailyPandaResult,
-  saveGameAttempt,
   saveSeenPanda,
   setCollectionMembership,
   setFavorite,
@@ -112,13 +108,6 @@ export const fanMutationOptions = {
       setCollectionMembership(collectionId, pandaId, member),
     onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.collections),
   }),
-  saveGameAttempt: () => mutationOptions({
-    mutationFn: saveGameAttempt,
-    onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.gameAttempts),
-  }),
-  saveDailyPandaResult: () => mutationOptions({
-    mutationFn: saveDailyPandaResult,
-  }),
   submitContribution: () => mutationOptions({
     mutationFn: submitContribution,
     onSuccess: (_data, _variables, _result, { client }) => invalidate(client, fanKeys.submissions),
@@ -157,6 +146,4 @@ export const fanMutationOptions = {
   }),
   getGuessQuestion: () => mutationOptions({ mutationFn: getGuessQuestion }),
   answerGuess: () => mutationOptions({ mutationFn: answerGuess }),
-  getDailyPanda: () => mutationOptions({ mutationFn: getDailyPanda }),
-  guessDailyPanda: () => mutationOptions({ mutationFn: guessDailyPanda }),
 };

@@ -10,42 +10,32 @@ import { PhotoCredit, Round } from "@/features/portraits/panda-photo";
 import type { Panda } from "@/features/roster/roster";
 
 import { Names } from "./guess";
-import { ROUND, facesOf, optionsFor } from "./round";
-import { countFace, useFoundToday } from "./today";
+import { facesOf, optionsFor } from "./round";
 
 const NAMES = 3;
 
-/** One face of the day to be told right here; the others wait in 认脸. */
+/** One face to be told right here; there is more in 认脸. */
 export function FacesBand({ pandas, day }: { pandas: readonly Panda[]; day: string }) {
-  const found = useFoundToday();
-  const [told, setTold] = useState<Panda | null>(null);
+  const [told, setTold] = useState(false);
   const { width } = useWindowDimensions();
-  if (found === null || pandas.length < ROUND) return null;
-  const done = found > 0 && found % ROUND === 0;
-  // Once all are told, the last of them stays: the next one would be given away.
-  const at = done ? found - 1 : found;
-  const answer = told ?? facesOf(day, Math.floor(at / ROUND), pandas)[at % ROUND]!;
-  const white = { color: ON_PHOTO.ink };
-  const face = Math.min(width, PAGE_WIDTH) * 0.8;
-  const open = !told && !done;
+  const answer = facesOf(day, 0, pandas)[0];
+  if (!answer || pandas.length < NAMES) return null;
   return (
     <Band style={{ backgroundColor: ROOM.flat, backgroundImage: ROOM.lit }}>
       <Pressable
         role={told ? "link" : undefined}
-        accessible={Boolean(told)}
+        accessible={told}
         disabled={!told}
-        accessibilityLabel={told?.name}
+        accessibilityLabel={told ? answer.name : undefined}
         onPress={() => router.push({ pathname: "/pandas/[slug]", params: { slug: answer.slug } })}
         className="items-center pb-7"
       >
-        <Round key={answer.id} panda={answer} size={face} ring={12} close={0.86} secret={open} />
+        <Round panda={answer} size={Math.min(width, PAGE_WIDTH) * 0.8} ring={12} close={0.86} secret={!told} />
       </Pressable>
-      <Text variant="heading" accessibilityRole="header" style={white}>
-        {told ? `猜对了，是${told.name}` : done ? "今天的三只都认出来了" : "它是谁？"}
-      </Text>
-      {open ? null : <PhotoCredit panda={answer} />}
+      <Text variant="heading" accessibilityRole="header" style={{ color: ON_PHOTO.ink }}>{told ? `猜对了，是${answer.name}` : "它是谁？"}</Text>
+      {told ? <PhotoCredit panda={answer} /> : null}
       <View className="h-4" />
-      {open ? <Names key={answer.id} answer={answer} options={optionsFor(answer, pandas, day, NAMES)} onRight={() => { setTold(answer); void countFace(day); }} /> : <Words main wide label={done ? "再认三只" : "认下一只"} onPress={() => { setTold(null); router.navigate("/faces"); }} />}
+      {told ? <Words main wide label="再认几只" onPress={() => router.push("/guess")} /> : <Names answer={answer} options={optionsFor(answer, pandas, day, NAMES)} onRight={() => setTold(true)} />}
     </Band>
   );
 }

@@ -65,7 +65,7 @@ test("faces named right and pandas looked at come from this browser", async ({ p
   await page.evaluate(({ id, key }) => {
     localStorage.setItem("zhipanda:faces:v1", JSON.stringify({
       known: [id],
-      missed: [{ locale: "en", due: 0, question: { questionId: "q", imageUrl: "/x.png", options: [] } }],
+      missed: [{ pandaId: "mei-xiang", due: 0 }],
     }));
     localStorage.setItem(key, JSON.stringify({ version: 1, saved: [], recent: [{ id: "mei-xiang", at: "2026-07-20T00:00:00.000Z" }] }));
   }, { id: XI_LUN, key: RECENT_KEY });
