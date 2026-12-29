@@ -154,9 +154,16 @@ test("a round goes on after a look at a panda's other sides, a skip link and a d
   await page.getByRole("link", { name: "接着认" }).click();
   await expect(page.getByRole("img", { name: /^第 2 题/ })).toBeVisible();
 
-  // Who leaves for the wall starts anew.
+  // Who leaves for the wall starts anew, whichever way they come back.
+  while (!(await next(page).isVisible())) await page.getByRole("group", { name: "选一个" }).locator("button:not([aria-disabled='true'])").first().click();
+  await page.getByRole("link", { name: /个角度$/ }).click();
+  await page.getByRole("link", { name: "回墙上" }).click();
+  await page.getByRole("link", { name: "美香，认识了" }).click();
+  await page.getByRole("link", { name: "接着认" }).click();
+  await expect(page.getByRole("img", { name: /^第 1 题/ })).toBeVisible();
   await page.getByRole("link", { name: "不玩了" }).click();
-  await page.getByRole("link", { name: "来五题" }).click();
+  await page.getByRole("link", { name: "美香，认识了" }).click();
+  await page.getByRole("link", { name: "接着认" }).click();
   await expect(page.getByRole("img", { name: /^第 1 题/ })).toBeVisible();
   while (!(await next(page).isVisible())) await page.getByRole("group", { name: "选一个" }).locator("button:not([aria-disabled='true'])").first().click();
   const { missed } = await memory(page);

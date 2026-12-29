@@ -1,5 +1,5 @@
 import { type FacePanda, faceWall, photosOf } from "@zhipanda/my-panda/questions";
-import type { RefObject } from "react";
+import { type RefObject, useEffect } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 
@@ -8,14 +8,15 @@ import { Patches, SmallHead } from "./face-photo";
 import styles from "./face-wall.module.css";
 
 /** Everyone who can be asked about, side by side without a gap. Of whoever is not known yet there is nothing to be seen but the eye patches. */
-export function FaceWall({ pandas, known, t, headingRef, onPlay }: {
+export function FaceWall({ pandas, known, t, headingRef, onShown }: {
   pandas: readonly FacePanda[];
   /** The last one found first. Null until the browser has said who they are. */
   known: readonly FacePanda[] | null;
   t: FaceCopy;
   headingRef: RefObject<HTMLHeadingElement | null>;
-  onPlay?: () => void;
+  onShown?: () => void;
 }) {
+  useEffect(() => onShown?.(), [onShown]);
   const unknown = pandas.filter((panda) => !known?.includes(panda));
   return (
     <section className={styles.wall} aria-labelledby="faces-title">
@@ -28,7 +29,7 @@ export function FaceWall({ pandas, known, t, headingRef, onPlay }: {
           <noscript><p>{t.noScript}</p></noscript>
         </div>
       </header>
-      {known && pandas.length ? <div className={styles.play}><a href="#play" className={page.primary} onClick={onPlay}>{t.play}</a></div> : null}
+      {known && pandas.length ? <div className={styles.play}><a href="#play" className={page.primary}>{t.play}</a></div> : null}
       <ul>
         {faceWall(known ?? [], unknown).map(({ panda, lit }) => {
           const photos = photosOf(panda);

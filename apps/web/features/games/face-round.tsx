@@ -78,7 +78,7 @@ function Finished({ found, locale, t, headingRef, onAgain }: { found: readonly F
 }
 
 /** Rounds of five questions about the pandas' faces, from easy to hard, with nothing else on the screen. */
-export function FaceRound({ pandas, memory, kept, locale, t, headingRef, onAnswer, onKeep }: {
+export function FaceRound({ pandas, memory, kept, locale, t, headingRef, onAnswer, onKeep, onTaken }: {
   pandas: readonly FacePanda[];
   memory: FaceMemory;
   /** A round that was left for a look at one of its pandas. */
@@ -88,10 +88,13 @@ export function FaceRound({ pandas, memory, kept, locale, t, headingRef, onAnswe
   headingRef: RefObject<HTMLHeadingElement | null>;
   onAnswer: (answer: { pandaId: string; correct: boolean; photos: string[] }) => void;
   onKeep: (playing: Playing) => void;
+  /** The round is not kept any longer. */
+  onTaken: () => void;
 }) {
   const [stage, size] = useSize();
   // Who starts out is asked for a famous one by name; later on it is one kind of round or the other.
   const [playing, setPlaying] = useState(() => kept ?? deal(pandas, memory, memory.known.length + memory.missed.length));
+  useEffect(onTaken, [onTaken]);
   const { questions, step, found, round } = playing;
   const question = questions[step];
   const upcoming = questions[step + 1];

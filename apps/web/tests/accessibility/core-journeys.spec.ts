@@ -383,10 +383,14 @@ test("The face game can be played with the keyboard, and the focus follows it", 
   await scanForWcagViolations(page, testInfo, "axe-faces-asked");
   for (let step = 1; !(await end.isVisible()); step += 1) {
     await expect(heading).toBeFocused();
+    // What there is to choose from comes before the way out.
+    await page.keyboard.press("Tab");
+    await expect(heading).not.toBeFocused();
+    await expect(page.getByRole("link", { name: "Stop playing" })).not.toBeFocused();
     while (!(await next.isVisible())) {
       await page.getByRole("group", { name: "Choose one" }).locator("button:not([aria-disabled='true'])").first().focus();
       await page.keyboard.press("Enter");
-      expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+      await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
     }
     await expect(heading).toBeFocused();
     if (step === 1) {

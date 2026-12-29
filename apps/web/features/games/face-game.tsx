@@ -2,7 +2,7 @@
 
 import type { FaceMemory } from "@zhipanda/my-panda";
 import type { FacePanda } from "@zhipanda/my-panda/questions";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 import type { PublicLocale } from "@/lib/locales";
@@ -37,6 +37,7 @@ function Views({ view, pandas, locale }: { view: string; pandas: readonly FacePa
   const t = faceCopy[locale];
   const [memory, setMemory] = useState<FaceMemory>(readFaceMemory);
   const [kept, setKept] = useState<Playing | null>(null);
+  const dropRound = useCallback(() => setKept(null), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(view);
   useEffect(() => {
@@ -47,9 +48,9 @@ function Views({ view, pandas, locale }: { view: string; pandas: readonly FacePa
   }, [view]);
 
   const opened = pandas.find((panda) => panda.slug === view);
-  if (view === "play" && pandas.length) return <FaceRound pandas={pandas} memory={memory} kept={kept} locale={locale} t={t} headingRef={heading} onAnswer={(answer) => setMemory(keepAnswer(answer))} onKeep={setKept} />;
+  if (view === "play" && pandas.length) return <FaceRound pandas={pandas} memory={memory} kept={kept} locale={locale} t={t} headingRef={heading} onAnswer={(answer) => setMemory(keepAnswer(answer))} onKeep={setKept} onTaken={dropRound} />;
   if (opened) return <FaceAngles key={opened.id} panda={opened} seen={new Set(memory.seen)} locale={locale} t={t} headingRef={heading} />;
-  return <FaceWall pandas={pandas} known={[...memory.known].reverse().flatMap((id) => pandas.find((panda) => panda.id === id) ?? [])} t={t} headingRef={heading} onPlay={() => setKept(null)} />;
+  return <FaceWall pandas={pandas} known={[...memory.known].reverse().flatMap((id) => pandas.find((panda) => panda.id === id) ?? [])} t={t} headingRef={heading} onShown={dropRound} />;
 }
 
 /** Whose faces a visitor knows, and rounds of questions about the others. */
