@@ -1,67 +1,51 @@
 import type { components } from "@zhipanda/api-client";
 import { queryOptions } from "@tanstack/react-query";
 import { placeTimeZone } from "@zhipanda/my-panda";
+import type { VisitHours } from "@zhipanda/my-panda/opening-hours";
 
 import { comparePandas } from "@/features/pandas/order";
 import { type PandaListItem, toPandaListItem } from "@/features/pandas/pandas";
-import { COUNTRY } from "@/features/roster/places";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/query-client";
 
 import { streamOf } from "./streams";
 
-export interface FormerResident {
-  panda: PandaListItem;
-  from: number | null;
-  to: number | null;
-  bornHere: boolean;
-}
-
 type Schemas = components["schemas"];
 type Institution = Schemas["PublicInstitutionSummaryDto"];
 type Place = Schemas["PublicPlaceSummaryDto"];
 type Tip = Schemas["FacilityVisitTipDto"];
+type LocalText = Schemas["LocalizedTextDto"];
 
-const KIND: Record<NonNullable<Institution["profile"]>["kind"], string> = {
-  zoo: "动物园",
-  breeding_center: "繁育研究基地",
-  wildlife_park: "野生动物园",
-};
-
-const TIP: Record<Tip["topic"], string> = {
-  best_time: "什么时候去",
-  finding_pandas: "怎么找到熊猫",
-  getting_there: "怎么去",
-  good_to_know: "提示",
-};
+export interface Route {
+  to: string;
+  /** Where one changes, and how to go on from there; none at the gate itself. */
+  stops: { name: string; onward: string | null; by: "metro" | "bus" | "walk" | null }[];
+}
 
 export interface Facility {
   id: string;
   slug: string;
   name: string;
-  /** Opening hours, tickets, panda area and address, in the order a visitor checks them. */
-  guide: { label: string; value: string }[];
-  tips: { label: string; text: string }[];
-  /** The day the guide's hours and prices were last checked, and where they came from. */
+  hours: VisitHours | null;
+  /** The same hours in words, or all there is to say about them. */
+  openingHours: string | null;
+  admission: string | null;
+  /** Where in it the pandas are. */
+  pandaArea: string | null;
+  address: string | null;
+  tips: { topic: Tip["topic"]; text: string }[];
+  routes: Route[];
+  taxis: { from: string; yuan: number; minutes: readonly number[] }[];
+  /** The day all this was last checked, and where it came from. */
   verifiedOn: string | null;
   sourceUrls: string[];
   coordinates: { latitude: number; longitude: number } | null;
   timeZone: string | null;
-  /** When the pandas are usually up and resting, as the facility publishes it. */
-  viewing: { active: TimeWindow[]; nap: TimeWindow | null } | null;
-  photoSpots: { name: string; window: TimeWindow | null }[];
-}
-
-/** A same-day local span, "HH:MM". */
-export interface TimeWindow {
-  start: string;
-  end: string;
 }
 
 export interface InstitutionDetail {
   slug: string;
   name: string;
-  meta: string;
   summary: string | null;
   liveCamUrl: string | null;
   websiteUrl: string | null;
@@ -69,17 +53,10 @@ export interface InstitutionDetail {
   sources: string[];
   facilities: Facility[];
   residents: PandaListItem[];
-  former: FormerResident[];
-  bornHere: number;
+  former: PandaListItem[];
 }
 
 const nameOf = (institution: Institution) => institution.nameZh ?? institution.nameEn ?? institution.slug;
-
-function metaOf(institution: Institution): string {
-  const kind = institution.profile ? KIND[institution.profile.kind] : null;
-  const country = institution.countryCode ? (COUNTRY[institution.countryCode] ?? null) : null;
-  return [kind, country].filter(Boolean).join("　");
-}
 
 /** Every published institution, shared while the result is fresh. */
 export function loadInstitutionList(): Promise<Institution[]> {
@@ -99,29 +76,26 @@ export function institutionListQueryOptions() {
   });
 }
 
+const zh = (text: LocalText | undefined): string | null => text?.zh ?? null;
+
 function facilityOf(place: Place): Facility {
   const guide = place.visitGuide;
-  const rows: [string, Schemas["LocalizedTextDto"] | undefined][] = [
-    ["开放时间", guide?.openingHours],
-    ["门票", guide?.admission],
-    ["熊猫馆", guide?.pandaArea],
-    ["地址", guide?.address],
-  ];
   return {
     id: place.placeId,
     slug: place.slug,
     name: place.nameZh ?? place.nameEn ?? place.slug,
-    guide: rows.flatMap(([label, text]) => (text?.zh ? [{ label, value: text.zh }] : [])),
-    tips: (guide?.tips ?? []).flatMap((tip) => (tip.text.zh ? [{ label: TIP[tip.topic], text: tip.text.zh }] : [])),
+    hours: guide?.hours ?? null,
+    openingHours: zh(guide?.openingHours),
+    admission: zh(guide?.admission),
+    pandaArea: zh(guide?.pandaArea),
+    address: zh(guide?.address),
+    tips: (guide?.tips ?? []).flatMap(({ topic, text }) => (text.zh ? [{ topic, text: text.zh }] : [])),
+    routes: (guide?.routes ?? []).flatMap(({ to, stops }) =>
+      to.zh ? [{ to: to.zh, stops: stops.flatMap(({ name, onward, by }) => (name.zh ? [{ name: name.zh, onward: zh(onward), by: by ?? null }] : [])) }] : [],
+    ),
+    taxis: (guide?.taxis ?? []).flatMap(({ from, yuan, minutes }) => (from.zh ? [{ from: from.zh, yuan, minutes }] : [])),
     verifiedOn: guide?.verifiedOn ?? null,
     sourceUrls: guide?.sourceUrls ?? [],
-    viewing: guide?.viewing
-      ? {
-          active: [...guide.viewing.activeWindows].sort((a, b) => a.start.localeCompare(b.start)),
-          nap: guide.viewing.napWindow ?? null,
-        }
-      : null,
-    photoSpots: (guide?.photoSpots ?? []).flatMap((spot) => (spot.name.zh ? [{ name: spot.name.zh, window: spot.window ?? null }] : [])),
     timeZone: place.longitude === undefined ? null : placeTimeZone(place.countryCode, place.longitude),
     coordinates:
       place.latitude !== undefined && place.longitude !== undefined ? { latitude: place.latitude, longitude: place.longitude } : null,
@@ -136,13 +110,12 @@ export function institutionQueryOptions(slug: string) {
     queryFn: async (): Promise<InstitutionDetail> => {
       const { data } = await api.GET("/api/v2/institutions/{slug}", { params: { path: { slug } } });
       if (!data) throw new Error(`Institution ${slug} unavailable`);
-      const { institution, places, residents = [], former = [], bornHereCount = 0 } = data;
+      const { institution, places, residents = [], former = [] } = data;
       const profile = institution.profile;
 
       return {
         slug: institution.slug,
         name: nameOf(institution),
-        meta: metaOf(institution),
         summary: profile?.summary?.zh ?? null,
         liveCamUrl: streamOf(institution.slug, profile?.liveCamUrl),
         websiteUrl: profile?.websiteUrl ?? null,
@@ -150,13 +123,7 @@ export function institutionQueryOptions(slug: string) {
         sources: profile?.sourceUrls ?? [],
         facilities: places.map(facilityOf),
         residents: residents.map(toPandaListItem).sort(comparePandas),
-        former: former.map((item) => ({
-          panda: toPandaListItem(item.panda),
-          from: item.fromYear ?? null,
-          to: item.toYear ?? null,
-          bornHere: item.bornHere,
-        })),
-        bornHere: bornHereCount,
+        former: former.map(({ panda }) => toPandaListItem(panda)),
       };
     },
   });

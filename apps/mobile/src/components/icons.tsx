@@ -25,6 +25,10 @@ const PAPER = <Path d="M6 3.8h8.2L18.5 8v10.7c0 .9-.7 1.6-1.6 1.6H6.9c-.9 0-1.6-
 const SHIELD = <Path d="M12 3.5 5 6v5.5c0 4.3 2.8 7.3 7 9 4.2-1.7 7-4.7 7-9V6z" />;
 const MAP = <Path d="M3.7 6.6 9 4.3l6 2.4 5.3-2.3v13L15 19.7l-6-2.4-5.3 2.3z" />;
 const PAW = <Path d="M12 11.3c2.6 0 5.3 2.7 5.3 5.3 0 1.7-1.2 2.7-2.7 2.7-1 0-1.7-.4-2.6-.4s-1.6.4-2.6.4c-1.5 0-2.7-1-2.7-2.7 0-2.6 2.7-5.3 5.3-5.3z" />;
+const TRAIN = <Rect x={5.5} y={3.5} width={13} height={13.5} rx={3.5} />;
+const BUS = <Rect x={4} y={5} width={16} height={12.5} rx={3} />;
+const CAMERA = <Path d="M4 8.5h3.5L9 6h6l1.5 2.5H20v10H4z" />;
+const MOON = <Path d="M20 14.3A8.3 8.3 0 1 1 9.7 4a6.7 6.7 0 0 0 10.3 10.3z" />;
 const KEY = <Circle cx={8} cy={15.5} r={4.5} />;
 const CAN = <Path d="M6.5 7.5h11l-.8 11c-.1 1-.8 1.7-1.8 1.7H9.1c-1 0-1.7-.7-1.8-1.7z" />;
 
@@ -59,11 +63,17 @@ const SIGNS = {
   ticket: { body: TICKET, line: <>{TICKET}<Path d="M14.5 6.2v1.6M14.5 11.2v1.6M14.5 16.2v1.6" /></> },
   /** How long it has been here. */
   sun: { body: <Circle cx={12} cy={12} r={4} />, line: <><Circle cx={12} cy={12} r={4} /><Path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 5.8l-1.4 1.4M7.2 16.8l-1.4 1.4" /></> },
+  /** When it rests. */
+  moon: { body: MOON, line: MOON },
   cake: { body: CAKE, line: <>{CAKE}<Path d="M4 15.2c1.3 1.3 2.7 1.3 4 0 1.3 1.3 2.7 1.3 4 0 1.3 1.3 2.7 1.3 4 0 1.3 1.3 2.7 1.3 4 0M12 10.9V7.5M12 3.5c1 1.1 1.1 2.2 0 2.7-1.1-.5-1-1.6 0-2.7z" /></> },
   day: { body: SHEET, line: <>{SHEET}<Path d="M4 10h16M8.3 3.7v3.3M15.7 3.7v3.3M11 13.2h2v3.3" /></> },
   sound: { body: <Path d="M4 9.5h3.3L12 5.5v13l-4.7-4H4z" />, line: <Path d="M4 9.5h3.3L12 5.5v13l-4.7-4H4zM15.3 9.3c1.5 1.6 1.5 3.8 0 5.4M18 7c2.8 2.9 2.8 7.1 0 10" /> },
   paw: { body: PAW, line: <>{PAW}<Ellipse cx={6.2} cy={11} rx={1.5} ry={2} /><Ellipse cx={9.7} cy={6.8} rx={1.5} ry={2.1} /><Ellipse cx={14.3} cy={6.8} rx={1.5} ry={2.1} /><Ellipse cx={17.8} cy={11} rx={1.5} ry={2} /></> },
   map: { body: MAP, line: <>{MAP}<Path d="M9 4.3v13M15 6.7v13" /></> },
+  train: { body: TRAIN, line: <>{TRAIN}<Path d="M5.5 11h13M8.5 17l-2 3.5M15.5 17l2 3.5M9 14h.01M15 14h.01" /></> },
+  bus: { body: BUS, line: <>{BUS}<Path d="M4 12h16M7.5 17.5V20M16.5 17.5V20M8 14.8h.01M16 14.8h.01" /></> },
+  camera: { body: CAMERA, line: <>{CAMERA}<Circle cx={12} cy={13} r={3.2} /></> },
+  done: { line: <Path d="m5 12.5 4.5 4.5L19 7.5" /> },
   key: { body: KEY, line: <>{KEY}<Path d="m11.3 12.3 8.2-8.2M16.2 7.4l2.6 2.6M13.8 9.8l1.7 1.7" /></> },
   letter: { body: ENVELOPE, line: <>{ENVELOPE}<Path d="m4 7.5 8 6 8-6" /></> },
   paper: { body: PAPER, line: <>{PAPER}<Path d="M8.7 11.5h6.5M8.7 15.2h6.5" /></> },

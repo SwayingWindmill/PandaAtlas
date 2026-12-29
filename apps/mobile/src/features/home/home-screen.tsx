@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { View } from "react-native";
 
 import { LoadFailed } from "@/components/load-failed";
@@ -11,6 +10,7 @@ import { ON_PHOTO, PINK } from "@/design/colors";
 import { localToday } from "@/features/engagement/seen";
 import { FacesBand } from "@/features/faces/faces-band";
 import { facesOf, shuffled } from "@/features/faces/round";
+import { LiveButton } from "@/features/live/live-button";
 import { Choose } from "@/features/my-panda/choose";
 import type { MyPanda } from "@/features/my-panda/my-panda";
 import { chooseMyPanda, useMyPanda, useNow } from "@/features/my-panda/store";
@@ -38,7 +38,6 @@ const SIGNS = (
 /** The fan's own panda, and what is true of it today. */
 function Mine({ mine, now }: { mine: Panda; now: Date }) {
   const { slug, name, home } = mine;
-  const stream = home?.stream;
   const today = localToday(now);
   const { data } = useQuery(newsQueryOptions());
   const news = data?.find((one) => isAbout(one, slug) && isRecent(one, today));
@@ -54,7 +53,7 @@ function Mine({ mine, now }: { mine: Panda; now: Date }) {
       <View className="-mr-2 flex-row items-center gap-1 pt-5">
         <View className="flex-1 pr-3"><Words main wide label="它的故事" href={{ pathname: "/pandas/[slug]", params: { slug } }} /></View>
         <OnPhoto value>
-          {stream ? <IconButton icon="live" label="看直播" onPress={() => void WebBrowser.openBrowserAsync(stream)} /> : null}
+          {home ? <LiveButton {...home} /> : null}
           <IconButton icon="send" label={`把${name}发给朋友`} href={{ pathname: "/pandas/[slug]/share", params: { slug } }} />
         </OnPhoto>
       </View>

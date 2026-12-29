@@ -32,7 +32,7 @@ test("the map shows the homes, who has moved, and the hours to come", async ({ a
   await expect(home).toHaveCount(0);
   await screen.getByRole("button", "回到地图").tap();
   await openFromList(screen, zoo.facility);
-  await expect(screen.getByText(/只熊猫住在这里$/)).toBeVisible();
+  await expect(screen.getByRole("heading", /^\d+ 只住在这里$/)).toBeVisible();
   expect(new URL(await browser.url()).searchParams.get("site")).toBeTruthy();
 });
 
@@ -41,7 +41,7 @@ test("a zoo's page says who lives there, and can be followed", async ({ app, scr
   await signIn(app, screen, testEmail("follow-place"));
   await app.open(`/institutions/${zoo.slug}`);
   await expect(screen.getByRole("heading", new RegExp(zoo.name.slice(0, 5)))).toBeVisible();
-  await expect(screen.getByText(/^\d+ 只熊猫住在这里$/)).toBeVisible();
+  await expect(screen.getByRole("heading", /^\d+ 只住在这里$/)).toBeVisible();
   await screen.getByRole("button", /^关注.*的消息$/).tap();
   await expect(screen.getByRole("button", /^不再关注/)).toBeVisible();
   await browser.reload();
@@ -54,7 +54,7 @@ test("a zoo's page says who lives there, and can be followed", async ({ app, scr
 test("an outing of yesterday is written down with who was seen, and taken out again", async ({ app, screen }) => {
   const { panda, zoo } = fixture();
   await app.open(`/institutions/${zoo.slug}`);
-  await screen.getByRole("link", "我去了这里").tap();
+  await screen.getByRole("button", "补记以前去的").tap();
   await screen.getByRole("button", "早一天").tap();
   await expect(screen.getByRole("button", "晚一天")).toBeVisible();
   await screen.getByRole("checkbox", panda.name).tap();
@@ -69,6 +69,20 @@ test("an outing of yesterday is written down with who was seen, and taken out ag
   await screen.getByRole("button", /^删掉.*的记录$/).tap();
   await screen.getByRole("button", "真的删掉").tap();
   await expect(screen.getByText("还没有。", { exact: false })).toBeVisible();
+});
+
+test("a press on the ticket keeps today, and then asks who was seen", async ({ app, screen }) => {
+  const { panda, zoo } = fixture();
+  await app.open(`/institutions/${zoo.slug}`);
+  await screen.getByRole("button", /，今天去过了$/).tap();
+  await expect(screen.getByRole("link", "我去过的地方")).toBeVisible();
+  await screen.getByRole("link", /，记下见到了谁$/).tap();
+  await screen.getByRole("checkbox", panda.name).tap();
+  await screen.getByRole("button", "记下来").tap();
+  await screen.getByRole("button", "我去过的地方").tap();
+  // The same day once, now with whom the fan met.
+  await expect(screen.getByRole("button", /^删掉.*的记录$/)).toHaveCount(1);
+  await expect(screen.getByRole("link", panda.name)).toBeVisible();
 });
 
 /** Expo's picker clicks a file input it makes; hand it two drawn pictures instead of a file dialog. */
@@ -124,7 +138,7 @@ test("an outing just written down is there, even when the list cannot be read ag
   await expect(screen.getByText("还没有。", { exact: false })).toBeVisible();
   await screen.getByRole("button", "去看看熊猫都住哪").tap();
   await openFromList(screen, zoo.facility);
-  await screen.getByRole("link", "我去了这里").tap();
+  await screen.getByRole("button", "补记以前去的").tap();
   await browser.route("**/api/v2/me/checkins", (route) => (route.request.method === "GET" ? route.abort() : route.continue()));
   await screen.getByRole("button", "记下来").tap();
   await screen.getByRole("button", "我去过的地方").tap();

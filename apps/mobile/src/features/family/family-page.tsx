@@ -12,6 +12,7 @@ import { ON_PHOTO } from "@/design/colors";
 import { useMyPanda } from "@/features/my-panda/store";
 import { shareFamily } from "@/features/pandas/share-card";
 import { PAGE_WIDTH } from "@/features/portraits/cover";
+import { GREY } from "@/features/portraits/panda-photo";
 import { useClosest } from "@/features/portraits/shot";
 import { useBackToClose } from "@/lib/use-back-to-close";
 
@@ -88,7 +89,7 @@ function Shown({ tree, slug, onOpen, onBack, onFind }: { tree: PandaTree; slug: 
         {family.mother ? row(`${tree.pandas[family.mother.at]!.name}的其他孩子`, family.sameMother, sibling) : null}
         <Text variant="footnote" className="px-gutter pt-8">
           {[
-            panda.gone || all.some((kin) => tree.pandas[kin.at]!.gone) ? "灰色照片是已经离世的。" : "",
+            panda.gone || all.some((kin) => tree.pandas[kin.at]!.gone) ? `${GREY ? "灰色" : "淡一些"}的照片是已经离世的。` : "",
             layout.nodes.some((node) => !node.sure) ? "虚线是还没有确认的。" : "",
             "没查到的就空着，不代表它没有家人。",
           ].join("")}

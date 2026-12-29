@@ -1,13 +1,13 @@
 "use client";
 
 import { localDay, localTime } from "@zhipanda/my-panda";
+import { clockTime, isClosedOn, minutesOf, seasonOn, type VisitHours } from "@zhipanda/my-panda/opening-hours";
 import { useState } from "react";
 
 import section from "@/components/ui/page-section.module.css";
 import type { PublicLocale } from "@/lib/locales";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 
-import { clockTime, isClosedOn, minutesOf, seasonOn, type VisitHours } from "./opening-hours";
 import { visitCopy } from "./visit-copy";
 import styles from "./visit-page.module.css";
 

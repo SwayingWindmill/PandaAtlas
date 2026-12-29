@@ -31,6 +31,6 @@ Each feature file starts with an H1 title and one paragraph on the user-visible 
 
 - [The five tabs](./tabs.md): the home page and choosing a panda, everyone, search, 认脸, 去看它, 我的.
 - [A panda's page](./panda.md): story, family, photos, follow, share, correct.
-- [Places and outings](./places.md): a home's page, 我去了这里, 我去过的地方, offline.
+- [Places and outings](./places.md): a home's page, the ticket, 熊猫直播, 我去过的地方, offline.
 - [Account, notices and consent](./account.md): sign-in, export and deletion, notifications, usage data.
 - [Things to read and hear](./reading.md): 近况, 认识大熊猫, 那年今天, 听熊猫叫, a link that leads nowhere.

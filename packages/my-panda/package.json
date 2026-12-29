@@ -16,6 +16,14 @@
       "types": "./src/places.ts",
       "default": "./src/places.ts"
     },
+    "./live": {
+      "types": "./src/live.ts",
+      "default": "./src/live.ts"
+    },
+    "./opening-hours": {
+      "types": "./src/opening-hours.ts",
+      "default": "./src/opening-hours.ts"
+    },
     "./photos": {
       "types": "./src/photos/index.ts",
       "default": "./src/photos/index.ts"

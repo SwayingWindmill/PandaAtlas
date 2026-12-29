@@ -76,7 +76,7 @@ export function CloseUp({ shot, width, height, close, at = 0.5, onGone }: { shot
 }
 
 /** Before Android 10 a view cannot be blended with what lies below: black would stay black. */
-const GREY = Platform.OS !== "android" || Platform.Version >= 29;
+export const GREY = Platform.OS !== "android" || Platform.Version >= 29;
 
 /** A panda's face in a round window, with a pink ring around it where it is the one that counts. */
 export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, gone: died = false, secret = false }: {
@@ -105,11 +105,12 @@ export function Round({ panda, size, ring = 0, close = 0.78, asleep = false, gon
   );
 }
 
-/** Who took a photo that is shown large, on the photo itself. */
-export function PhotoCredit({ panda, cover = false }: { panda: Pick<Shown, "id" | "slug">; cover?: boolean }) {
+/** Who took a photo that is shown large, on the photo itself. `who` is in it, where the page does not say so. */
+export function PhotoCredit({ panda, cover = false, who }: { panda: Pick<Shown, "id" | "slug">; cover?: boolean; who?: string }) {
   const credit = useCredit(panda, cover);
-  if (!credit) return null;
-  return <Text variant="label" numberOfLines={2} className="pt-1.5" style={{ color: ON_PHOTO.ink, opacity: 0.75 }}>{`照片 ${credit}`}</Text>;
+  const told = [who && `照片里是${who}`, credit && `照片 ${credit}`].filter(Boolean).join("。");
+  if (!told) return null;
+  return <Text variant="label" numberOfLines={2} className="pt-1.5" style={{ color: ON_PHOTO.ink, opacity: 0.75 }}>{told}</Text>;
 }
 
 /** A photo in a frame of its own, darkened at its foot when words stand on it. */

@@ -1,8 +1,7 @@
-import { isDark, zoneOffset } from "@zhipanda/my-panda";
+import { isDark, zoneOffset } from "./panda-day.ts";
+import type { Locale } from "./panda-record.ts";
 
-import type { PublicLocale } from "@/lib/locales";
-
-type Text = Record<PublicLocale, string>;
+type Text = Record<Locale, string>;
 
 /**
  * When a camera is live: all day, between two times where it is, or from sunrise to sunset.

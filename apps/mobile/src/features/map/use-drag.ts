@@ -28,7 +28,7 @@ function fingersOf({ nativeEvent: { touches, pageX, pageY } }: GestureResponderE
 }
 
 /** One finger pulls the map, two change how near it is. */
-export function useDrag({ view, hold, flyTo }: MapCamera, stage: Stage): ViewProps {
+export function useDrag({ view, hold, flyTo }: MapCamera, stage: Stage, onPull: () => void): ViewProps {
   const start = useRef({ x: 0, y: 0 });
   const held = useRef<Hold | null>(null);
   const grab = (event: GestureResponderEvent) => {
@@ -57,6 +57,7 @@ export function useDrag({ view, hold, flyTo }: MapCamera, stage: Stage): ViewPro
       const before = held.current;
       if (!before) return grab(event);
       const now = fingersOf(event);
+      if (now.fingers > 1 || Math.hypot(now.x - start.current.x, now.y - start.current.y) > SLACK) onPull();
       // Another finger moves the middle: start again from there.
       if (now.fingers !== before.fingers) return void (held.current = { ...before, ...now, speedX: 0, speedY: 0 });
       const { k } = within({ ...before.camera, k: now.apart && before.apart ? (before.camera.k * now.apart) / before.apart : before.camera.k }, stage);

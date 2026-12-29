@@ -170,6 +170,8 @@ describe("resolveNotificationHref", () => {
     );
     expect(resolveNotificationHref({ route: "/pandas/../account" })).toBeNull();
     expect(resolveNotificationHref({ route: "/account" })).toBeNull();
+    expect(resolveNotificationHref({ kind: "live", feed: "washington" })).toEqual({ pathname: "/live", params: { at: "washington" } });
+    expect(resolveNotificationHref({ kind: "live", feed: "../account" })).toBe("/live");
     expect(resolveNotificationHref({ kind: "panda_news", pandaId: "p1" }, slugs)).toBe("/pandas/he-hua");
     expect(resolveNotificationHref({ kind: "birthday_reminder", pandaId: "p1" }, slugs)).toBe("/pandas/he-hua");
     expect(

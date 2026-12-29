@@ -43,6 +43,9 @@ export const ROOM = { flat: "#0b0c0d", lit: "radial-gradient(circle at 50% 36%, 
 
 export const BLACK = "#000000";
 
+/** What lies on a dark part of a page: a row nothing fills yet, and the way to a place. */
+export const DUSK = "#24292c";
+
 /** The map of where they live, by night. */
 export const MAP = {
   sea: "#0a0c0d",

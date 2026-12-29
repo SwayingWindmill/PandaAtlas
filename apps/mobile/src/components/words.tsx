@@ -1,11 +1,11 @@
 import { type Href, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import type { ReactNode } from "react";
+import type { ComponentRef, ReactNode, Ref } from "react";
 import { Pressable, type Role, View, type ViewStyle } from "react-native";
 
 import { Icon, type IconName } from "@/components/icons";
-import { useGround } from "@/components/page";
-import { Text } from "@/components/ui/text";
+import { OnPhoto, useGround } from "@/components/page";
+import { Text, TextClassContext } from "@/components/ui/text";
 import { LIFT, PINK } from "@/design/colors";
 import { cn } from "@/lib/utils";
 
@@ -25,11 +25,13 @@ interface WordsProps {
   /** One of several to choose from. */
   chosen?: boolean;
   disabled?: boolean;
+  /** Its colour, where it lies on one of its own. */
+  ink?: string;
   accessibilityLabel?: string;
 }
 
 /** Words to press. Nothing around them says so: on these pages, large words can be pressed. */
-export function Words({ label, icon, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, accessibilityLabel }: WordsProps) {
+export function Words({ label, icon, onPress, href, url, detail, main = false, wide = false, chosen, disabled = false, ink = main ? PINK.ink : undefined, accessibilityLabel }: WordsProps) {
   const role: Role = href || url ? "link" : chosen === undefined ? "button" : "radio";
   return (
     <Pressable
@@ -43,8 +45,8 @@ export function Words({ label, icon, onPress, href, url, detail, main = false, w
       className={cn("min-h-12 max-w-full justify-center self-start active:opacity-60", main && "h-15 rounded-pill bg-pink px-7", wide && "items-center self-stretch", disabled && "opacity-50")}
     >
       <View className="flex-row items-center gap-2.5">
-        {icon ? <Icon name={icon} size={24} color={main ? PINK.ink : undefined} /> : null}
-        <Text variant="headline" className={cn(chosen === false && "text-soft")} style={main ? { color: PINK.ink } : undefined}>
+        {icon ? <Icon name={icon} size={24} color={ink} /> : null}
+        <Text variant="headline" className={cn(chosen === false && "text-soft")} style={ink ? { color: ink } : undefined}>
           {label}
         </Text>
       </View>
@@ -95,22 +97,28 @@ export function OnOff({ label, said = label, on, onChange }: {
   );
 }
 
-/** A part of a page that goes from side to side on its own colour. */
-export function Band({ children, className, style }: { children: ReactNode; className?: string; style?: ViewStyle }) {
+export type PartRef = ComponentRef<typeof View>;
+
+/** A part of a page that goes from side to side on its own colour. On a `dark` one, everything is white. */
+export function Band({ children, className, style, dark = false, ref }: { children: ReactNode; className?: string; style?: ViewStyle; dark?: boolean; ref?: Ref<PartRef> }) {
   const onLayout = useGround(typeof style?.backgroundColor === "string" ? style.backgroundColor : undefined);
   return (
-    <View className={cn("py-12", className)} style={style} onLayout={onLayout}>
-      <View className="w-full max-w-120 self-center px-gutter">{children}</View>
+    <View ref={ref} className={cn("py-12", className)} style={style} onLayout={onLayout}>
+      <OnPhoto value={dark}>
+        <TextClassContext value={dark ? "text-white" : undefined}>
+          <View className="w-full max-w-120 self-center px-gutter">{children}</View>
+        </TextClassContext>
+      </OnPhoto>
     </View>
   );
 }
 
 /** The name of a part of a page. */
-export function Title({ icon, className, children }: { icon?: IconName; className?: string; children: string }) {
+export function Title({ icon, className, ink, children }: { icon?: IconName; className?: string; ink?: string; children: string }) {
   return (
     <View className={cn("flex-row items-center gap-2.5", className)}>
       {icon ? <Icon name={icon} size={28} /> : null}
-      <Text variant="title" className="min-w-0 shrink">{children}</Text>
+      <Text variant="title" className="min-w-0 shrink" style={ink ? { color: ink } : undefined}>{children}</Text>
     </View>
   );
 }

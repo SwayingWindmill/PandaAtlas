@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { doorAt, seasonOn, weekdayOf } from "../../features/visits/opening-hours.ts";
+import { doorAt, seasonOn, weekdayOf } from "@zhipanda/my-panda/opening-hours";
 
 const day = (text) => Date.parse(`${text}T00:00:00Z`);
 const hours = {

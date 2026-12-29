@@ -1,6 +1,6 @@
-import type { V2InstitutionPlace } from "@/features/public-content/public-v2";
+import type { components } from "@zhipanda/api-client";
 
-export type VisitHours = NonNullable<NonNullable<V2InstitutionPlace["visitGuide"]>["hours"]>;
+export type VisitHours = components["schemas"]["VisitHoursDto"];
 export type VisitSeason = VisitHours["seasons"][number];
 
 const DAY_MS = 86_400_000;

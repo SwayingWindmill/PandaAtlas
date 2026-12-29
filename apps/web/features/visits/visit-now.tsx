@@ -1,6 +1,7 @@
 "use client";
 
 import { localDay, localTime } from "@zhipanda/my-panda";
+import { clockTime, doorAt, weekdayOf, type VisitHours } from "@zhipanda/my-panda/opening-hours";
 
 import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
@@ -8,7 +9,6 @@ import type { PublicLocale } from "@/lib/locales";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import { toggleWantedPlace, useWantedPlaces, type WantedPlace } from "@/lib/my-panda/wanted-places";
 
-import { clockTime, doorAt, weekdayOf, type VisitHours } from "./opening-hours";
 import { visitCopy } from "./visit-copy";
 
 const DAY_MS = 86_400_000;

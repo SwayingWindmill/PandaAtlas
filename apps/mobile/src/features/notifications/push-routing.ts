@@ -57,6 +57,10 @@ export function resolveNotificationHref(
     const instSlug = safeSlug(data.institutionSlug);
     return instSlug !== null ? `/institutions/${instSlug}` : "/notifications";
   }
+  if (data.kind === "live") {
+    const feed = safeSlug(data.feed);
+    return feed !== null ? { pathname: "/live", params: { at: feed } } : "/live";
+  }
   if (data.kind === "publication_control") {
     return data.action === "restored" ? pandaRoute(data, "resourceId", pandaSlugById) ?? "/notifications" : null;
   }

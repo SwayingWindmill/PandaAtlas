@@ -82,10 +82,13 @@ export function Today({ roster, beside, now }: { roster: readonly Panda[]; besid
           onPress={() => router.push({ pathname: "/learn/articles/[slug]", params: { slug: article.slug } })}
         />
       ) : null}
-      <View className="flex-row gap-3 pt-1">
+      <View className="flex-row gap-3 pt-1 pb-3">
+        <Door icon="live" label="熊猫直播" onPress={() => router.push("/live")} />
+        <Door icon="day" label="那年今天" onPress={() => router.push("/on-this-day")} />
+      </View>
+      <View className="flex-row gap-3">
         <Door icon="sound" label="听熊猫叫" onPress={() => router.push("/sounds")} />
         <Door icon="book" label="熊猫知识" onPress={() => router.push("/learn")} />
-        <Door icon="day" label="那年今天" onPress={() => router.push("/on-this-day")} />
       </View>
     </Band>
   );

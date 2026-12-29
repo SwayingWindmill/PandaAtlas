@@ -82,7 +82,7 @@ export default function VisitsScreen() {
       {failed ? <LoadFailed message={whole ? "刚才没读到新的，这里可能不是最新的。" : "你的记录暂时没读出来。"} onRetry={reload} /> : null}
       {written?.length === 0 && !failed ? (
         <Note action="去看看熊猫都住哪" onAction={() => router.dismissTo("/places")}>
-          还没有。去一个熊猫的家，点「我去了这里」，记下那天见到了谁。
+          还没有。去一个熊猫的家，点「今天去过了」，记下那天见到了谁。
         </Note>
       ) : null}
       {written
@@ -99,7 +99,7 @@ export default function VisitsScreen() {
                     key={visit.checkinId}
                     visit={visit}
                     place={shortPlace(placeName(place) ?? "一个熊猫的家")}
-                    venue={venue ? { pathname: "/institutions/[slug]", params: { slug: venue } } : undefined}
+                    venue={venue ? { pathname: "/institutions/[slug]", params: { slug: venue, site: place!.slug } } : undefined}
                     pandas={matchSeenPandasForVisit(visit, seen ?? [], pandas)}
                     photos={getVisitPhotos(photoMap, scope, visit.placeId, visit.visitedOn)}
                     onRemove={() => takeBack(visit)}
