@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { canBeAsked } from "@zhipanda/my-panda/questions";
 import { router } from "expo-router";
 import { Pressable, View, useWindowDimensions } from "react-native";
 
@@ -9,15 +10,15 @@ import { Text } from "@/components/ui/text";
 import { Title, Words } from "@/components/words";
 import { PINK } from "@/design/colors";
 import { GUTTER } from "@/design/tokens";
-import { FaceWall } from "@/features/faces/face-wall";
-import { useKnownFaces } from "@/features/faces/known";
+import { KnownFaces } from "@/features/faces/face-wall";
+import { useFaceMemory } from "@/features/faces/known";
 import type { MyPanda } from "@/features/my-panda/my-panda";
 import { useMyPanda } from "@/features/my-panda/store";
 import { pandaIndexQueryOptions } from "@/features/pandas/pandas";
 import { PAGE_WIDTH, nameSize } from "@/features/portraits/cover";
 import { Round } from "@/features/portraits/panda-photo";
 import { PhotoWall } from "@/features/portraits/photo-wall";
-import { hasFace, rosterQueryOptions } from "@/features/roster/roster";
+import { rosterQueryOptions } from "@/features/roster/roster";
 import { useSession } from "@/features/session/session";
 import { useMyRecords } from "@/features/visits/my-records";
 
@@ -53,28 +54,29 @@ export default function MeScreen() {
   // Those that died since were met all the same.
   const { data: index } = useQuery(pandaIndexQueryOptions());
   const { state } = useSession();
-  const known = useKnownFaces();
+  const { width } = useWindowDimensions();
+  const faces = useFaceMemory();
   const mine = useMyPanda()?.panda;
   const { visits, seen, failed, whole, reload } = useMyRecords();
   const count = (ids: readonly string[] | undefined) => (ids && whole ? new Set(ids).size : null);
-  const pictured = roster?.filter(hasFace) ?? [];
-  const remembered = (known ?? []).toReversed().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
+  const pictured = roster?.filter(canBeAsked) ?? [];
+  const remembered = (faces?.known ?? []).toReversed().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
   const unknown = pictured.length - remembered.length;
   const met = [...new Set(seen?.map(({ pandaId }) => pandaId))].flatMap((id) => index?.find((panda) => panda.id === id) ?? []);
   return (
     <Page tab title="我的" signs={<><IconButton icon="bell" label="通知" href="/notifications" /><IconButton icon="gear" label="账号和设置" href="/settings" /></>}>
       {mine ? <Mine panda={mine} /> : null}
       <View className={mine ? "flex-row pt-6" : "flex-row"}>
-        <Figure value={roster && known ? remembered.length : null} words="认识的" />
+        <Figure value={roster && faces ? remembered.length : null} words="认识的" />
         <Figure value={count(seen?.map(({ pandaId }) => pandaId))} words="见过面的" />
         <Figure value={count(visits?.map(({ placeId }) => placeId))} words="去过的地方" />
       </View>
       {failed ? <View className="pt-6"><LoadFailed message={whole ? "刚才没读到新的，见过面的和去过的地方可能不是最新的。" : "见过面的和去过的地方暂时没读出来。"} onRetry={reload} /></View> : null}
       <Title className="pt-9 pb-4">记住的脸</Title>
-      {roster && known ? (
-        remembered.length > 0 ? <FaceWall remembered={remembered} unknown={unknown} /> : <Text className="pb-5 text-soft">看一张脸，说出它是谁。认对了，就收在这里。</Text>
+      {roster && faces ? (
+        remembered.length > 0 ? <View className="-mx-gutter pb-6"><KnownFaces known={remembered} unknown={unknown} width={Math.min(width, PAGE_WIDTH)} /></View> : <Text className="pb-5 text-soft">一次就认对的脸，都收在这里。</Text>
       ) : isError ? <LoadFailed message="熊猫们暂时没读出来。" onRetry={() => void refetch()} /> : null}
-      {unknown > 0 ? <Words main wide label={remembered.length > 0 ? "接着认" : "去认第一只"} onPress={() => router.navigate("/faces")} /> : null}
+      {unknown > 0 ? <Words main wide label={remembered.length > 0 ? "接着认" : "去认第一只"} onPress={() => router.push("/guess")} /> : null}
       {met.length > 0 ? (
         <>
           <Title className="pt-9 pb-4">见过面的</Title>

@@ -11,9 +11,8 @@ import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { fanMutationOptions } from "@/features/fan/api/queries";
 import type { GuessQuestion } from "@/features/fan/api/types";
-import { readFaceMemory, rememberAnswer, writeFaceMemory } from "@/features/games/face-memory";
+import { keepAnswer } from "@/features/games/face-memory";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@zhipanda/my-panda";
 
 import styles from "./home-page.module.css";
 
@@ -30,7 +29,7 @@ const copy = {
     next: "再认一只",
     open: (name: string) => `看看${name}`,
     play: "去认脸",
-    round: "一口气认五张",
+    round: "一口气来五题",
   },
   en: {
     title: "Do you know this face?",
@@ -57,9 +56,7 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
     ...fanMutationOptions.answerGuess(),
     // Faces named here count in the face game too, and the missed ones come back there.
     onSuccess: ({ answer: panda, correct }) => {
-      if (!current) return;
-      const today = visitorDay(new Date());
-      writeFaceMemory(rememberAnswer(readFaceMemory(), { question: current, locale, pandaId: panda.pandaId, correct, today }));
+      keepAnswer({ pandaId: panda.pandaId, correct });
     },
   });
   // The answered face stays on screen until the next one has arrived.

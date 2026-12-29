@@ -1,0 +1,143 @@
+.wall {
+  position: relative;
+}
+
+.wall header {
+  padding: clamp(2rem, 4.4vw, 4rem) var(--gutter) clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.wall h1 {
+  font-size: clamp(3.25rem, 8.4vw, 7.5rem);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.wall h1 span {
+  color: var(--unknown);
+}
+
+.wall header p {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.3125rem);
+}
+
+.wall ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall li {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 1;
+  color: var(--unknown);
+  place-items: center;
+}
+
+.wall li > svg {
+  width: 62%;
+}
+
+.wall li b {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 900;
+}
+
+.wall li a {
+  position: absolute;
+  inset: 0;
+  animation: lit 0.9s both;
+}
+
+.wall li a:focus-visible {
+  outline: 4px solid var(--pa-color-highlight);
+  outline-offset: -4px;
+}
+
+.wall li a span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 1.75rem 0.625rem 0.5rem;
+  background: linear-gradient(#0000, #000c);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  opacity: 0;
+  transition: opacity var(--pa-duration);
+}
+
+.wall li a:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+
+/* On a phone the button stays in reach of the thumb. */
+.play {
+  position: fixed;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  padding: 4rem var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+  background: linear-gradient(#0000, #000c 45%, #000);
+  pointer-events: none;
+}
+
+.play a {
+  pointer-events: auto;
+}
+
+@keyframes lit {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (width < 56rem) and (orientation: portrait) {
+  .wall {
+    padding-bottom: 6rem;
+  }
+}
+
+@media (width >= 56rem) {
+  .wall ul {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .wall .play a {
+    min-height: 4rem;
+    padding: 0.5rem 2.5rem;
+    font-size: 1.25rem;
+  }
+}
+
+@media (width < 56rem) and (orientation: landscape) {
+  .wall ul {
+    grid-template-columns: repeat(8, 1fr);
+  }
+}
+
+@media (width >= 56rem) or (orientation: landscape) {
+  .play {
+    position: absolute;
+    top: clamp(3rem, 6.6vw, 6.25rem);
+    right: var(--gutter);
+    bottom: auto;
+    left: auto;
+    padding: 0;
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall li a {
+    animation: none;
+  }
+}

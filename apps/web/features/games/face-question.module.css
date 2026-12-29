@@ -1,0 +1,692 @@
+.question,
+.pane,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.question {
+  overflow: hidden;
+}
+
+.question::before {
+  position: absolute;
+  z-index: 3;
+  height: 6.5rem;
+  background: linear-gradient(#0007, #0000);
+  content: "";
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.question[data-kind="match"]:not([data-told])::before,
+.question[data-wide][data-told]::before {
+  display: none;
+}
+
+.top {
+  position: absolute;
+  z-index: 6;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(1.25rem, env(safe-area-inset-right));
+  left: max(0.5rem, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.icon {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 1.75rem;
+  pointer-events: auto;
+  place-items: center;
+}
+
+/* The first pair lies on white. */
+.question[data-kind="match"]:not([data-told]) .top .icon {
+  color: #000;
+}
+
+.marks {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.marks svg {
+  width: 0.95rem;
+  fill: #fff6;
+}
+
+.marks svg[data-on] {
+  fill: var(--pa-color-highlight);
+}
+
+.question[data-kind="match"]:not([data-told]) .marks svg:not([data-on]) {
+  fill: #8a9093;
+}
+
+/* The photos, from edge to edge */
+
+.cell {
+  position: absolute;
+  overflow: hidden;
+  background: #000;
+  transition: left 0.72s var(--glide), top 0.72s var(--glide), width 0.72s var(--glide), height 0.72s var(--glide), opacity 0.35s;
+}
+
+.cell[data-state="right"] {
+  z-index: 1;
+}
+
+.question:not([data-wide]) .cell[data-state="rest"] {
+  opacity: 0;
+}
+
+.cell > button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  inset: 0;
+}
+
+.cell > button:focus-visible {
+  outline: 4px solid var(--pa-color-highlight);
+  outline-offset: -4px;
+}
+
+.cell > button[aria-disabled="true"] {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .cell[data-state="open"]:hover > img {
+    scale: 1.03;
+  }
+
+  .cell[data-state="open"]:hover .pair {
+    scale: 1.06;
+  }
+}
+
+.cell:is([data-state="out"], [data-state="rest"]) > img {
+  filter: grayscale(1) brightness(0.33);
+}
+
+.cell > b {
+  position: absolute;
+  right: 0.375rem;
+  left: 0.375rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.1;
+  pointer-events: none;
+  text-align: center;
+  animation: pop 0.25s both var(--pa-ease);
+}
+
+.question:not([data-wide]) .cell:nth-child(-n + 2) > b {
+  top: 20%;
+}
+
+.question:not([data-wide]) .cell:nth-child(n + 3) > b {
+  bottom: 14%;
+}
+
+.question[data-wide] .cell > b {
+  top: 46%;
+}
+
+/* They step aside, and only their names can still be read. */
+.question[data-wide][data-told] .cell > b {
+  display: grid;
+  inset: 0;
+  letter-spacing: 0.06em;
+  place-items: center;
+  writing-mode: vertical-rl;
+}
+
+.cell > .edge {
+  z-index: 0;
+}
+
+.pair {
+  position: absolute;
+  width: 86%;
+  height: 86%;
+  margin: auto;
+  inset: 0;
+  transition: scale 0.4s var(--pa-ease);
+}
+
+.question:not([data-wide]) .cell:nth-child(-n + 2) .pair {
+  bottom: 14%;
+}
+
+.question:not([data-wide]) .cell:nth-child(n + 3) .pair {
+  top: 14%;
+}
+
+.question[data-wide] .pair {
+  bottom: 18%;
+}
+
+.question:not([data-wide]) .cell[data-patches]:is(:nth-child(1), :nth-child(4)),
+.question[data-wide] .cell[data-patches]:nth-child(odd) {
+  background: #fff;
+  color: #000;
+}
+
+.cell[data-state="out"] .pair {
+  opacity: 0.3;
+}
+
+.question[data-told] .cell[data-patches][data-state] {
+  background: #000;
+  color: #8a9093;
+}
+
+.question[data-told] .pair {
+  display: none;
+}
+
+/* The question, on a black eye patch */
+
+.asked {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  inset: 0;
+  pointer-events: none;
+}
+
+.question[data-wide] .asked {
+  justify-content: flex-end;
+  padding-bottom: 2rem;
+}
+
+.patch {
+  position: relative;
+  max-width: 94%;
+  padding: 1.6rem 2.5rem 1.85rem;
+  text-align: center;
+}
+
+.patch::before {
+  position: absolute;
+  z-index: -1;
+  background: #000;
+  border-radius: 56% 44% 48% 52% / 60% 52% 48% 40%;
+  content: "";
+  inset: 0 -0.25rem;
+  rotate: -9deg;
+}
+
+.flat {
+  padding: 0.6rem 1.6rem 0.75rem;
+}
+
+.flat::before {
+  border-radius: 48% 52% 50% 50% / 62% 54% 46% 38%;
+  rotate: -2deg;
+}
+
+.patch[data-shaken] {
+  animation: shake 0.36s;
+}
+
+.patch:is([data-shaken="2"]) {
+  animation-name: shake-again;
+}
+
+.patch h1 {
+  font-size: 1.6rem;
+  line-height: 1.16;
+  white-space: nowrap;
+}
+
+.patch .lead {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.patch ul {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.patch li:first-child {
+  color: var(--pa-color-highlight);
+}
+
+.question[data-wide] .patch:not(.flat) {
+  padding: 1.8rem 4rem 2.2rem;
+}
+
+.question[data-wide] .flat {
+  padding: 0.75rem 2.5rem 1rem;
+}
+
+.question[data-wide] .flat h1 {
+  font-size: clamp(1.6rem, 2.7vw, 2.4rem);
+}
+
+.question[data-wide] .patch .lead {
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+}
+
+.question[data-wide] .patch ul {
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+
+.held {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 7px #000;
+  background: #000;
+  place-items: center;
+}
+
+.held[data-line] {
+  box-shadow: none;
+  background: #fff;
+  color: #000;
+}
+
+.held[data-line] svg {
+  width: 84%;
+}
+
+.patch {
+  z-index: 1;
+}
+
+/* One photo and four names */
+
+.names {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 6rem 0 max(0.75rem, env(safe-area-inset-bottom));
+  background: linear-gradient(#0000, #000c 34%, #000);
+}
+
+.names h1,
+.hint {
+  padding: 0 var(--gutter);
+}
+
+.names h1 {
+  font-size: 2.75rem;
+  line-height: 1.15;
+}
+
+.hint {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hint p {
+  margin: 0;
+}
+
+.hint button {
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.hint button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1.5px solid #ffffff47;
+}
+
+.choices button {
+  height: clamp(3.5rem, 10svh, 5.25rem);
+  padding: 0 0.5rem;
+  border: 0 solid #ffffff47;
+  background: none;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.1;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.choices button:nth-child(odd) {
+  border-right-width: 1.5px;
+}
+
+.choices button:nth-child(n + 3) {
+  border-top-width: 1.5px;
+}
+
+.choices button:focus-visible {
+  outline-offset: -4px;
+}
+
+.choices button[aria-disabled="true"] {
+  color: #fff6;
+  cursor: default;
+  text-decoration: line-through;
+  text-decoration-thickness: 0.1em;
+}
+
+@media (hover: hover) {
+  .choices button:not([aria-disabled="true"]):hover {
+    background: #fff;
+    color: #000;
+  }
+}
+
+.question[data-wide] .names {
+  top: 0;
+  left: var(--pane);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+  background: none;
+}
+
+.question[data-wide] .names h1 {
+  padding: 0 clamp(1.5rem, 4.5vw, 4.5rem);
+  font-size: clamp(2.5rem, 5.4vw, 5.75rem);
+}
+
+.question[data-wide] .hint {
+  padding: 0 clamp(1.5rem, 4.5vw, 4.5rem);
+  font-size: clamp(1rem, 1.5vw, 1.3125rem);
+}
+
+.question[data-wide] .choices {
+  margin: 1.5rem 0 0 clamp(1.5rem, 4.5vw, 4.5rem);
+}
+
+.question[data-wide] .choices button {
+  height: clamp(4rem, 18svh, 9.5rem);
+}
+
+/* It is told whose face it is */
+
+.question[data-wide] .pane {
+  right: auto;
+  left: var(--aside);
+  overflow: hidden;
+  width: var(--pane);
+}
+
+/* The photo ends in the dark, where the words begin. */
+.question[data-wide] .pane::after,
+.question[data-wide] .cell[data-state="right"]::after {
+  position: absolute;
+  z-index: 4;
+  width: 16%;
+  background: linear-gradient(90deg, #0000, #000);
+  content: "";
+  inset: 0 0 0 auto;
+}
+
+.question[data-told] .pane {
+  z-index: 2;
+}
+
+.question[data-told] .pane[role] {
+  z-index: 1;
+}
+
+.name {
+  position: absolute;
+  right: 0;
+  left: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  animation: rise 0.6s 0.6s both cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.front {
+  position: absolute;
+  max-width: none;
+  animation: appear 40ms 0.7s both;
+}
+
+.shade {
+  background: linear-gradient(#0000 54%, #000000b3 77%, #000000ed);
+  animation: appear 0.4s 0.3s both;
+}
+
+.question[data-wide] .shade {
+  display: none;
+}
+
+.edge {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: calc(11.25rem + 2px);
+  background: linear-gradient(#0000, #000);
+  /* A photo grows a little under the pointer. */
+  box-shadow: 0 2rem #000;
+  translate: 0 -11.25rem;
+}
+
+.told {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0 var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  animation: come 0.45s 0.55s both var(--pa-ease);
+}
+
+.told h1 {
+  line-height: 1.15;
+}
+
+.told .title {
+  font-size: 1.75rem;
+}
+
+.fact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.fact svg {
+  flex: none;
+  font-size: 1.25rem;
+}
+
+.fact:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+}
+
+.row > :first-child {
+  flex: 1;
+}
+
+.small {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8125rem;
+}
+
+.small small {
+  overflow: hidden;
+  min-width: 0;
+  color: #ffffffc4;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.small a {
+  flex: none;
+  padding: 0.75rem 0;
+  color: inherit;
+}
+
+.question[data-wide] .told {
+  top: 0;
+  left: calc(var(--aside) + var(--pane) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(3.5rem, 6svh) max(2.5rem, env(safe-area-inset-right)) 0 0;
+}
+
+.question[data-wide] .told h1 {
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+}
+
+.question[data-wide] .fact {
+  margin-top: 0.5rem;
+  font-size: clamp(1rem, 1.5vw, 1.3125rem);
+}
+
+.question[data-wide] .row {
+  padding-top: 1.5rem;
+}
+
+.question[data-wide] .row > :first-child {
+  min-height: 4rem;
+  flex: none;
+  padding: 0.5rem 2.5rem;
+  font-size: 1.25rem;
+}
+
+.question[data-wide] .small {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-top: 1.5rem;
+}
+
+.question[data-wide] .small small {
+  overflow: visible;
+  white-space: normal;
+}
+
+.gone {
+  position: absolute;
+  z-index: 7;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 1.25rem var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+  background: #000;
+}
+
+.gone p {
+  margin: 0;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 50%;
+  }
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes shake {
+  20% { translate: -9px 0; }
+  50% { translate: 8px 0; }
+  80% { translate: -4px 0; }
+}
+
+@keyframes shake-again {
+  20% { translate: -9px 0; }
+  50% { translate: 8px 0; }
+  80% { translate: -4px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .question *,
+  .question *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition: none !important;
+  }
+}

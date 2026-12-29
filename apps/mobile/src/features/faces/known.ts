@@ -1,23 +1,22 @@
+import { type FaceAnswer, type FaceMemory, parseFaces, rememberFace, visitorDay } from "@zhipanda/my-panda";
+import { photoId, photosOf } from "@zhipanda/my-panda/questions";
+
 import { createStoredPref } from "@/lib/stored-pref";
 
-/** The pandas whose faces this fan has found, by id, first one first. They stay on this phone. */
-const pref = createStoredPref<readonly string[]>({
-  key: "zhipanda:known-faces:v1",
-  parse: (stored) => {
-    if (!stored) return [];
-    try {
-      const value: unknown = JSON.parse(stored);
-      return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
-    } catch {
-      return [];
-    }
-  },
-  serialize: (ids) => JSON.stringify(ids),
-});
+/** What this fan knows of the pandas' faces. It stays on this phone. */
+const pref = createStoredPref<FaceMemory>({ key: "zhipanda:faces:v1", parse: parseFaces, serialize: JSON.stringify });
 
-export const useKnownFaces = pref.useValue;
+export const useFaceMemory = pref.useValue;
 
-export async function rememberFace(id: string): Promise<void> {
-  const known = await pref.read();
-  if (!known.includes(id)) pref.set([...known, id]);
+/** The pandas whose faces this fan knows, by id, the first one first. */
+export const useKnownFaces = () => pref.useValue()?.known ?? null;
+
+export async function answerFace(answer: Omit<FaceAnswer, "today">): Promise<void> {
+  pref.set(rememberFace(await pref.read(), { ...answer, today: visitorDay(new Date()) }));
+}
+
+/** Its face was found by the photo that stands for it all over the app. */
+export function knowFace(panda: { id: string; slug: string }): Promise<void> {
+  const own = photosOf(panda).find(({ file }) => file === null);
+  return answerFace({ pandaId: panda.id, correct: true, photos: own ? [photoId(panda, own)] : [] });
 }

@@ -1,0 +1,45 @@
+.laid,
+.small {
+  position: absolute;
+  max-width: none;
+}
+
+.laid {
+  transition: left 0.72s var(--glide), top 0.72s var(--glide), width 0.72s var(--glide), height 0.72s var(--glide), filter 0.3s, scale 0.4s var(--pa-ease);
+  user-select: none;
+}
+
+.outline {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.outline path {
+  fill: none;
+  stroke: var(--pa-color-highlight);
+  stroke-dasharray: 1;
+  stroke-linejoin: round;
+  stroke-width: 13;
+  animation: draw 0.8s var(--wait) both var(--pa-ease);
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laid {
+    transition: none;
+  }
+
+  .outline path {
+    animation: none;
+  }
+}

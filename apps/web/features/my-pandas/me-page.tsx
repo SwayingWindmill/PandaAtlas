@@ -12,7 +12,7 @@ import { PandaFace } from "@/components/ui/panda-face";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import { favoritesQueryOptions, gameAttemptsQueryOptions, seenPandasQueryOptions } from "@/features/fan/api/queries";
 import { privateReadStatus, signInHref, useFanSession, type PrivateReadStatus } from "@/features/fan/api/session";
-import { dueFaces, FACE_MEMORY_KEY, parseFaceMemory, readFaceMemory } from "@/features/games/face-memory";
+import { FACE_MEMORY_KEY, readFaceMemory } from "@/features/games/face-memory";
 import { PandaToday } from "@/features/my-panda/panda-today";
 import { useMyPandaCard } from "@/features/my-panda/use-my-panda-card";
 import { byNextBirthday, MAX_FACES } from "@/features/my-pandas/panda-face-card";
@@ -21,7 +21,7 @@ import { clearRecentPandas, useRecentPandas } from "@/features/preferences/recen
 import { isEngagementUiEnabled } from "@/lib/feature-flags";
 import { focusHeading } from "@/lib/focus-heading";
 import type { PublicLocale } from "@/lib/locales";
-import { visitorDay } from "@zhipanda/my-panda";
+import { facesDue, parseFaces, visitorDay } from "@zhipanda/my-panda";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 import { useWantedPlaces } from "@/lib/my-panda/wanted-places";
 
@@ -286,10 +286,10 @@ function Known({ status, named, onRetry, locale, t }: {
   t: Copy;
 }) {
   const raw = useSyncExternalStore(subscribeToStorage, readFaces, () => null);
-  const memory = useMemo(() => parseFaceMemory(raw), [raw]);
+  const memory = useMemo(() => parseFaces(raw), [raw]);
   const now = useNow();
   const ids = [...new Set([...[...memory.known].reverse(), ...named])];
-  const due = now ? dueFaces(memory, locale, visitorDay(now)).length : 0;
+  const due = now ? facesDue(memory, visitorDay(now)).length : 0;
   const unread = status === "loading" || status === "blocked" || status === "unavailable";
 
   return (

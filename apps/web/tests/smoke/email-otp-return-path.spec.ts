@@ -23,7 +23,6 @@ async function returnPathSentFromLogin(page: Page, next: string): Promise<string
 
 for (const next of [
   "/zh/games/guess",
-  "/zh/games/daily",
   "/en/me",
   "/zh/me/collections",
   "/en/me/memories",

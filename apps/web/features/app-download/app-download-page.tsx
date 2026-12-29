@@ -10,7 +10,7 @@ export const appPageCopy = {
     features: [
       { title: "关注和动态", body: "关注的熊猫资料有更新，会在 App 里通知你，也可以选择收邮件。" },
       { title: "熊猫图鉴", body: "去动物园见过的熊猫，记进自己的图鉴。" },
-      { title: "猜熊猫和每日熊猫", body: "看眼斑、认脸，每天一题。" },
+      { title: "认脸", body: "看眼圈、看小时候、猜谁是双胞胎，五题一轮。" },
       { title: "科普和词条", body: "熊猫科普文章随时读。" },
     ],
     ios: "App Store 下载",
@@ -28,7 +28,7 @@ export const appPageCopy = {
     features: [
       { title: "Follows and updates", body: "When a panda you follow is updated, the app tells you. Email notices are optional." },
       { title: "Panda book", body: "Record the pandas you have seen at the zoo." },
-      { title: "Guess Panda and Daily Panda", body: "Read the eye patches, recognise the face, one round a day." },
+      { title: "Faces", body: "Eye patches, cubs and twins, in rounds of five questions." },
       { title: "Learn", body: "Read panda articles and terms any time." },
     ],
     ios: "Download on the App Store",

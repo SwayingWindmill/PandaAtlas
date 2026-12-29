@@ -27,6 +27,10 @@
     "./photos": {
       "types": "./src/photos/index.ts",
       "default": "./src/photos/index.ts"
+    },
+    "./questions": {
+      "types": "./src/questions/index.ts",
+      "default": "./src/questions/index.ts"
     }
   },
   "dependencies": {

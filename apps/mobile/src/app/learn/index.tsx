@@ -1,4 +1,5 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
+import { shuffled } from "@zhipanda/my-panda/questions";
 import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
@@ -7,7 +8,6 @@ import { Page } from "@/components/page";
 import { Text } from "@/components/ui/text";
 import { Part, Words } from "@/components/words";
 import { askStatusQueryOptions } from "@/features/ask/ask";
-import { shuffled } from "@/features/faces/round";
 import { type CatalogArticle, learningText } from "@/features/learning/catalog";
 import { learningQueryOptions } from "@/features/learning/use-catalog";
 import { type PandaListItem, pandaIndexQueryOptions } from "@/features/pandas/pandas";

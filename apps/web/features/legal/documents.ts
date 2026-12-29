@@ -118,8 +118,8 @@ const terms: Record<PublicLocale, LegalDocument> = {
         id: "service",
         heading: "服务",
         paragraphs: [
-          "吱熊猫提供已发布的熊猫资料：名字、家人、照片、生活过的地方和资料更新。也可以玩随机熊猫、猜熊猫和每日熊猫。",
-          "不登录也可以阅读已发布的页面。登录之后，可以关注熊猫、记下见过、保存图鉴和游戏结果、建立合集、记下去过的地点、提交纠错，以及接收关注熊猫的通知。",
+          "吱熊猫提供已发布的熊猫资料：名字、家人、照片、生活过的地方和资料更新。也可以玩随机熊猫和认脸。",
+          "不登录也可以阅读已发布的页面。登录之后，可以关注熊猫、记下见过、保存图鉴、建立合集、记下去过的地点、提交纠错，以及接收关注熊猫的通知。",
           "在 App 的登录页，登录即表示同意本协议和《隐私政策》。网站使用邮箱验证码登录，App 支持手机号验证码、邮箱验证码，以及在支持的 iOS 设备上使用 Apple 登录；它们创建的都是同一类账号，同样适用本协议和隐私政策。",
         ],
       },
@@ -190,8 +190,8 @@ const terms: Record<PublicLocale, LegalDocument> = {
         id: "service",
         heading: "The service",
         paragraphs: [
-          "ZhiPanda publishes panda information: names, families, photographs, places lived, and updates. You can also play Random Panda, Guess Panda, and Daily Panda.",
-          "Published pages can be read without an account. With an account you can follow pandas, mark a panda as seen, keep a panda book and game results, make collections, record visits, submit corrections, and receive notices about pandas you follow.",
+          "ZhiPanda publishes panda information: names, families, photographs, places lived, and updates. You can also play Random Panda and the face game.",
+          "Published pages can be read without an account. With an account you can follow pandas, mark a panda as seen, keep a panda book, make collections, record visits, submit corrections, and receive notices about pandas you follow.",
           "On the app's sign-in screen, signing in means you agree to these terms and the Privacy policy. The website signs in with an email code. The app supports a phone SMS code, an email code, and Sign in with Apple on supported iOS devices. All of them create the same kind of account and are covered by these terms and the Privacy policy.",
         ],
       },
@@ -280,7 +280,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         paragraphs: [
           "关注。你关注了哪些熊猫，以及关注的时间。",
           "见过。你标记见过的熊猫，以及那一天。",
-          "图鉴和游戏。登录后保存的猜熊猫作答（题目、你的选择、是否答对、时间）、每日熊猫的结果（日期、熊猫、是否猜中、猜了几次），以及因此记入图鉴的熊猫。未登录时，猜熊猫只核对答案，不写入账号。",
+          "图鉴和以前的游戏结果。以前登录后保存过的猜熊猫作答（题目、你的选择、是否答对、时间）、每日熊猫的结果（日期、熊猫、是否猜中、猜了几次），以及因此记入图鉴的熊猫。现在的认脸只记在你的设备上，不写入账号。",
           "合集。合集的名称，以及里面的熊猫。",
           "去过的地点。你记下的地点和日期。",
           "纠错。哪只熊猫、你建议的内容、你给出的来源名称和链接或出处，以及审核状态。审核人员可以看见。它不会自动出现在公开页面上。若审核采纳，公开的熊猫资料可能会随之更新。公开页面显示的是已发布的资料和来源，不显示你的账号。",
@@ -329,8 +329,8 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "只留在设备上的内容",
         paragraphs: [
           "这些内容留在你的浏览器或手机上，不因为你登录就上传。",
-          "网站的浏览器会记住最近打开过的熊猫（只记标识），以及当天每日熊猫的猜测。它也记住你选的“我的熊猫”、认脸时认得的熊猫，还有要再考你的题目。打开首页或“我的熊猫”时，为了取它们现在的名字、照片和生日，这些熊猫的标识会随请求发给我们。请求不带你的登录信息，我们不会把它和你的账号对应起来。你在生日页选的日期留在网址里；为了取那天熊猫的照片，日期会随请求发给我们，我们不把它记到账号、数据库或日志里。一次还没保存到账号的游戏结果，会暂存在这次浏览的会话里。",
-          "App 会保存最近成功打开过的公开页面，以便没有网络时阅读。包括熊猫列表、地点、家谱、经历、机构和资料更新，以及最近打开的 30 个熊猫或机构页面。这是已经公开的页面，不是你的关注或见过。照片由图片组件缓存在设备上。每日熊猫当天的猜测也写在设备上，以便重新打开时接着玩。",
+          "网站的浏览器会记住最近打开过的熊猫（只记标识）。它也记住你选的“我的熊猫”、认脸时认得的熊猫和认出过的照片，还有要再考你的熊猫。打开首页或“我的熊猫”时，为了取它们现在的名字、照片和生日，这些熊猫的标识会随请求发给我们。请求不带你的登录信息，我们不会把它和你的账号对应起来。你在生日页选的日期留在网址里；为了取那天熊猫的照片，日期会随请求发给我们，我们不把它记到账号、数据库或日志里。",
+          "App 会保存最近成功打开过的公开页面，以便没有网络时阅读。包括熊猫列表、地点、家谱、经历、机构和资料更新，以及最近打开的 30 个熊猫或机构页面。这是已经公开的页面，不是你的关注或见过。照片由图片组件缓存在设备上。认脸时认得的熊猫、认出过的照片和要再考你的熊猫也只记在设备上。",
           "App 里选择的外观（跟随系统、浅色或深色）保存在设备上。",
           "你在 App 的地图上点“从我的位置数起”并允许以后，手机会把你的大概位置交给 App，用来算每个熊猫的家离你多远。这个位置不上传，也不保存，关掉 App 就没有了。",
         ],
@@ -433,7 +433,7 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         paragraphs: [
           "Follows. Which pandas you follow, and when.",
           "Seen. Which panda you marked as seen, and the day.",
-          "Panda book and games. Guess Panda answers saved while signed in (the question, your choice, whether it was right, and when), Daily Panda results (the date, the panda, whether you solved it, and how many guesses), and the pandas those games add to your book. Signed out, Guess Panda only checks the answer and does not write it to an account.",
+          "Panda book and earlier game results. Guess Panda answers saved earlier while signed in (the question, your choice, whether it was right, and when), Daily Panda results (the date, the panda, whether you solved it, and how many guesses), and the pandas those games add to your book. The face game is now remembered on your device only and is not written to an account.",
           "Collections. The collection's name and the pandas in it.",
           "Visits. The place and the day you record.",
           "Corrections. The panda, what you proposed, the source name and link or citation, and the review status. Reviewers can see it. It is not placed on the public page by itself. If a reviewer accepts it, the published panda information may change. The public page shows the published information and its sources, not your account.",
@@ -482,8 +482,8 @@ const privacy: Record<PublicLocale, LegalDocument> = {
         heading: "What stays on your device",
         paragraphs: [
           "This stays in your browser or on your phone. Signing in does not upload it.",
-          "The website remembers recently opened pandas (identifiers only) and the current day's Daily Panda guesses. It also remembers the panda you chose as yours, the pandas you recognised in the face game, and the questions to ask again. When you open the home page or “My Pandas”, the identifiers of these pandas are sent to us, to fetch their current names, photos and birthdays. The request does not carry your sign-in, and we do not link it to your account. The day you choose on the birthday page stays in the address. To fetch the photos of the pandas born then, the day is sent to us with the request; we do not record it in an account, a database or our logs. A game result that has not been saved to an account yet sits in that browsing session.",
-          "The app keeps public pages it has opened so they can be read without a connection: panda lists, places, families, life events, institutions, and updates, plus the 30 panda or institution pages opened most recently. Those are published pages, not your follows or seen marks. Photographs are cached on the device by the image component. The day's Daily Panda guesses are also stored on the device so the puzzle can resume.",
+          "The website remembers recently opened pandas (identifiers only). It also remembers the panda you chose as yours, the pandas you know in the face game, the photos you recognised them in, and the pandas to ask you about again. When you open the home page or “My Pandas”, the identifiers of these pandas are sent to us, to fetch their current names, photos and birthdays. The request does not carry your sign-in, and we do not link it to your account. The day you choose on the birthday page stays in the address. To fetch the photos of the pandas born then, the day is sent to us with the request; we do not record it in an account, a database or our logs.",
+          "The app keeps public pages it has opened so they can be read without a connection: panda lists, places, families, life events, institutions, and updates, plus the 30 panda or institution pages opened most recently. Those are published pages, not your follows or seen marks. Photographs are cached on the device by the image component. The pandas you know in the face game, the photos you recognised them in, and the pandas to ask you about again are also stored on the device only.",
           "The appearance you choose in the app (match the system, light, or dark) is stored on the device.",
           "If you tap “从我的位置数起” (count from where I am) on the app's map and allow it, the phone gives the app your approximate location, to work out how far each panda home is from you. It is not uploaded or stored, and is gone when you close the app.",
         ],

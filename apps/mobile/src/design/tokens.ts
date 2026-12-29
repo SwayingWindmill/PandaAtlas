@@ -8,6 +8,8 @@ export interface TextStyle {
 
 /** Which face each is in: components/ui/text.tsx. */
 export const TEXT = {
+  /** What a round of 认脸 came to, on black. */
+  poster: { size: 54, lineHeight: 64 },
   /** The one title of a screen. */
   display: { size: 42, lineHeight: 50 },
   /** What a part of the page asks or says out loud. */

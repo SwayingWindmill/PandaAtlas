@@ -12,7 +12,7 @@ export type HeroPicture =
   | { kind: "photo"; src: string; focus: PhotoFocus | null; ground: string };
 
 /** How wide a word is, in letters as high as they are wide. */
-function widthOf(word: string): number {
+export function widthOf(word: string): number {
   return [...word].reduce((sum, letter) => sum + (/[\u3400-\u9fff]/u.test(letter) ? 1 : 0.62), 0);
 }
 

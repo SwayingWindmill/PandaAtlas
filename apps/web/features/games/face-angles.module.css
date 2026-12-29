@@ -1,0 +1,78 @@
+.angles header {
+  position: relative;
+  padding: 4.5rem var(--gutter) 1.5rem;
+}
+
+.back {
+  position: absolute;
+  top: 0.75rem;
+  left: calc(var(--gutter) - 0.75rem);
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  color: inherit;
+  font-size: 1.625rem;
+  place-items: center;
+}
+
+.angles h1 {
+  font-size: clamp(3.25rem, 8.4vw, 7.5rem);
+  line-height: 1.08;
+}
+
+.angles header p {
+  margin: 0.25rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.3125rem);
+}
+
+.angles ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.angles li {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  flex: none;
+  color: var(--unknown);
+  place-items: center;
+}
+
+.angles li > svg:only-of-type:first-child {
+  width: 70%;
+}
+
+.angles li b {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+}
+
+.angles li small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 2rem 0.75rem 0.5rem;
+  background: linear-gradient(#0000, #000b);
+  color: #fff;
+  font-size: var(--pa-text-meta);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 2rem var(--gutter) 3.5rem;
+}
+
+.actions a:last-child {
+  padding: 0.75rem 0;
+  color: inherit;
+  font-weight: 700;
+}

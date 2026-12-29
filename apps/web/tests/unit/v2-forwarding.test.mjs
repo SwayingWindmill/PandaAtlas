@@ -45,7 +45,7 @@ test("only listed paths and methods are forwarded", async () => {
   assert.equal((await forwardToV2(request("GET", "/api/v2/pandas"), dependencies)).status, 404);
   assert.equal((await forwardToV2(request("GET", "/api/admin/session"), dependencies)).status, 404);
   assert.equal((await forwardToV2(request("POST", "/api/admin/review/cases"), dependencies)).status, 404);
-  assert.equal((await forwardToV2(request("GET", "/api/engagement/daily-panda-results"), dependencies)).status, 405);
+  assert.equal((await forwardToV2(request("POST", "/api/engagement/game-attempts"), dependencies)).status, 405);
   assert.equal((await forwardToV2(request("DELETE", "/api/engagement/favorites"), dependencies)).status, 405);
   assert.deepEqual(upstream, []);
 });

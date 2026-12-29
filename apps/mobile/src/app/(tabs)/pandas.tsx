@@ -67,7 +67,7 @@ export default function PandasScreen() {
       return <PhotoWall steps={steps} pandas={[...living.map((panda) => onWall(panda, now, true)), ...others.map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, detail: aboutOf(panda) }))]} />;
     }
     return way === "known" ? (
-      <Note action="去认脸" onAction={() => router.navigate("/faces")}>还没有。认出一只，它就坐到这里来。</Note>
+      <Note action="去认脸" onAction={() => router.push("/guess")}>还没有。认出一只，它就坐到这里来。</Note>
     ) : (
       <Note action="看看所有熊猫" onAction={() => setWay("age")}>还没有。在一只熊猫的页面点「关注」，它有消息会告诉你。</Note>
     );

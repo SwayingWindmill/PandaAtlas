@@ -6,8 +6,6 @@ import type {
   V2ContributionList,
   V2ContributionRecord,
   Checkin,
-  DailyPandaGuessResult,
-  DailyPandaPuzzle,
   CheckinInput,
   CheckinList,
   DeletedCheckin,
@@ -28,7 +26,6 @@ import type {
   NotificationMessage,
   NotificationPreference,
   NotificationPreferenceInput,
-  SavedGameAttempt,
   SeenPanda,
   SeenPandaInput,
   SeenPandaList,
@@ -104,17 +101,8 @@ export function setCollectionMembership(collectionId: string, pandaId: string, m
   });
 }
 
-export function saveGameAttempt(attempt: GameAttemptInput): Promise<SavedGameAttempt> {
-  return requestJson("/api/engagement/game-attempts", { method: "POST", body: JSON.stringify(attempt) });
-}
-
 export async function listGameAttempts(): Promise<GameAttempt[]> {
   return (await requestJson<GameAttemptList>("/api/engagement/game-attempts")).items;
-}
-
-// The response also carries the evaluated result; the caller already has it from playing.
-export function saveDailyPandaResult(guessPandaIds: string[]): Promise<{ saved: boolean }> {
-  return requestJson("/api/engagement/daily-panda-results", { method: "POST", body: JSON.stringify({ guessPandaIds }) });
 }
 
 export function getInbox(): Promise<NotificationInbox> {
@@ -152,14 +140,6 @@ export function submitContribution(body: V2ContributionInput): Promise<V2Contrib
 // The guess game is public: every question is a fresh server-side draw, so it is requested, not cached.
 export function getGuessQuestion({ locale, difficulty }: { locale: PublicLocale; difficulty?: GuessQuestion["difficulty"] }): Promise<GuessQuestion> {
   return requestJson(`/api/games/guess/question?locale=${locale}${difficulty ? `&difficulty=${difficulty}` : ""}`);
-}
-
-export function getDailyPanda(): Promise<DailyPandaPuzzle> {
-  return requestJson("/api/games/daily-panda");
-}
-
-export function guessDailyPanda(guessPandaIds: string[]): Promise<DailyPandaGuessResult> {
-  return requestJson("/api/games/daily-panda/guesses", { method: "POST", body: JSON.stringify({ guessPandaIds }) });
 }
 
 export function answerGuess(answer: GameAttemptInput & { locale: PublicLocale }): Promise<GuessAnswer> {

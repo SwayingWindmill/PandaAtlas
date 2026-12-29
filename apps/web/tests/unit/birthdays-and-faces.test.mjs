@@ -26,7 +26,7 @@ const {
   birthdaysByDay, closestBirthday, daysApart, daysInMonth, followingBirthday, monthCount, parseDayKey, ringMarks, upcomingBirthdays,
 } = await import("../../features/birthdays/birthdays.ts");
 const { fitText } = await import("../../features/birthdays/share-image.ts");
-const { dueFaces, parseFaceMemory, rememberAnswer } = await import("../../features/games/face-memory.ts");
+const { facesDue, parseFaces, rememberFace } = await import("../../../../packages/my-panda/src/faces.ts");
 const { buildHomeViewModel } = await import("../../features/home/home-view-model.ts");
 
 const panda = (slug, birth_date, status = "alive") => ({ slug, name_zh: slug, name_en: null, birth_date, status });
@@ -92,30 +92,35 @@ test("a long text on the shared picture gets smaller instead of reaching the log
 });
 
 const today = Date.UTC(2026, 11, 25);
-const question = (questionId) => ({ questionId, imageUrl: "/a.png", difficulty: "easy", options: [{ pandaId: "a", name: "甲" }, { pandaId: "b", name: "乙" }] });
-const answer = (memory, id, correct, day = today) => rememberAnswer(memory, { question: question(id), locale: "zh", pandaId: `panda-${id}`, correct, today: day });
+const DAY = 86_400_000;
+const nothing = { known: [], missed: [], seen: [] };
+const answer = (memory, pandaId, correct, day = today) => rememberFace(memory, { pandaId, correct, today: day });
 
-test("a missed face comes back the next day, until it is named right", () => {
-  let memory = answer({ known: [], missed: [] }, "1", false);
-  assert.deepEqual(dueFaces(memory, "zh", today), []);
-  assert.deepEqual(dueFaces(memory, "zh", today + 86_400_000).map((item) => item.questionId), ["1"]);
-  assert.deepEqual(dueFaces(memory, "en", today + 86_400_000), []);
-  memory = answer(memory, "1", true, today + 86_400_000);
-  assert.deepEqual(memory, { known: ["panda-1"], missed: [] });
+test("a missed panda comes back in two days, until it is recognised", () => {
+  let memory = answer(nothing, "a", false);
+  assert.deepEqual(facesDue(memory, today + DAY), []);
+  assert.deepEqual(facesDue(memory, today + 2 * DAY), ["a"]);
+  memory = answer(memory, "a", true, today + 2 * DAY);
+  assert.deepEqual(memory, { known: ["a"], missed: [], seen: [] });
 });
 
 test("a panda is known once, and no longer after a miss", () => {
-  let memory = answer(answer({ known: [], missed: [] }, "1", true), "1", true);
-  assert.deepEqual(memory.known, ["panda-1"]);
-  memory = answer(memory, "1", false);
+  let memory = answer(answer(nothing, "a", true), "a", true);
+  assert.deepEqual(memory.known, ["a"]);
+  memory = answer(answer(memory, "a", false), "a", false);
   assert.deepEqual(memory.known, []);
   assert.equal(memory.missed.length, 1);
 });
 
+test("the photos a panda was found in are kept, each once", () => {
+  const found = (memory, photos) => rememberFace(memory, { pandaId: "a", correct: false, photos, today });
+  assert.deepEqual(found(found(nothing, ["one"]), ["one", "two"]).seen, ["one", "two"]);
+});
+
 test("a damaged memory starts over instead of breaking the page", () => {
-  for (const raw of [null, "{broken", "null", "3", '{"known":3,"missed":{}}']) assert.deepEqual(parseFaceMemory(raw), { known: [], missed: [] }, String(raw));
-  const kept = answer({ known: [], missed: [] }, "1", false);
-  assert.deepEqual(parseFaceMemory(JSON.stringify({ known: ["a", 4], missed: [...kept.missed, { due: 1 }, null] })), { known: ["a"], missed: kept.missed });
+  for (const raw of [null, "{broken", "null", "3", '{"known":3,"missed":{}}']) assert.deepEqual(parseFaces(raw), nothing, String(raw));
+  const kept = answer(nothing, "a", false);
+  assert.deepEqual(parseFaces(JSON.stringify({ known: ["b", 4], missed: [...kept.missed, { due: 1 }, null] })), { known: ["b"], missed: kept.missed, seen: [] });
 });
 
 test("a photo from Pandapia never stands in for a home page pick", () => {
