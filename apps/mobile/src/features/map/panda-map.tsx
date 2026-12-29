@@ -23,15 +23,17 @@ interface PandaMapProps {
   stage: Stage;
   now: Date;
   you: EarthPoint | null;
+  /** The fan pulls it somewhere else. */
+  onPull: () => void;
   /** Their homes, or the ways they moved. */
   shown: { kind: "homes"; homes: readonly MapHome[]; chosen: string | null; onPress: (group: Group<MapHome>) => void }
     | { kind: "moves"; moves: readonly Move[]; chosen: number; onPress: (index: number) => void };
 }
 
 /** The earth with their faces on it, to be pulled around. */
-export function PandaMap({ camera, stage, now, you, shown }: PandaMapProps) {
+export function PandaMap({ camera, stage, now, you, onPull, shown }: PandaMapProps) {
   const { view, goal, length } = camera;
-  const drag = useDrag(camera, stage);
+  const drag = useDrag(camera, stage, onPull);
   const looks: { key: string; look: Omit<MarkLook, "offset">; onPress: () => void }[] = shown.kind === "homes"
     ? groupPlaces(shown.homes, shown.chosen, goal).map((group) => {
         const [first] = group.places;

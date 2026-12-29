@@ -60,8 +60,10 @@ export function NamedHero({ hero, name, width }: { hero: HeroPhoto; name: string
 }
 
 /** A photo from side to side that goes over into its own dark colour, and what stands on that. */
-export function PhotoCover({ panda, lift = 40, minHeight, children }: {
+export function PhotoCover({ panda, stranger = false, lift = 40, minHeight, children }: {
   panda: Shown;
+  /** The page is not about this panda, so it says who that is. */
+  stranger?: boolean;
   /** How far the words reach up into the photo. */
   lift?: number;
   minHeight?: number;
@@ -83,7 +85,7 @@ export function PhotoCover({ panda, lift = 40, minHeight, children }: {
       </View>
       <View className="w-full max-w-120 self-center px-gutter pb-8" style={{ marginTop: -lift }}>
         {children}
-        <PhotoCredit panda={panda} cover />
+        <PhotoCredit panda={panda} cover who={stranger ? panda.name : undefined} />
       </View>
     </View>
   );
@@ -95,9 +97,10 @@ export function useHero(slug: string): HeroPhoto | undefined {
   return width <= PAGE_WIDTH ? HEROES[slug] : undefined;
 }
 
-/** The top of a panda's page: its photo, its name, and what stands under that. */
-export function PandaCover({ panda, whole = false, high = false, children }: {
+/** The top of a panda's page: its photo, its name, and what stands under that. The page of a `place` bears the name of that. */
+export function PandaCover({ panda, place, whole = false, high = false, children }: {
   panda: Shown;
+  place?: string;
   /** As high as the screen, so that nothing else is seen at first. */
   whole?: boolean;
   /** Starts the words right under the chin: there are more of them. */
@@ -107,22 +110,23 @@ export function PandaCover({ panda, whole = false, high = false, children }: {
   const { width, height } = useWindowDimensions();
   const minHeight = whole ? height : undefined;
   const hero = useHero(panda.slug);
+  const name = place ?? panda.name;
   const onLayout = useGround(hero?.ground, true);
   if (!hero) {
-    const size = Math.max(SMALLEST, nameSize(panda.name, Math.min(width, PAGE_WIDTH) - 48, 86));
+    const size = Math.max(SMALLEST, nameSize(name, Math.min(width, PAGE_WIDTH) - 48, 86));
     return (
-      <PhotoCover panda={panda} lift={size * 0.72} minHeight={minHeight}>
-        <Name size={size}>{panda.name}</Name>
+      <PhotoCover panda={panda} stranger={place !== undefined} lift={size * 0.72} minHeight={minHeight}>
+        <Name size={size}>{name}</Name>
         {children}
       </PhotoCover>
     );
   }
   return (
     <View style={{ backgroundColor: hero.ground, minHeight }} onLayout={onLayout}>
-      <NamedHero hero={hero} name={panda.name} width={width} />
+      <NamedHero hero={hero} name={name} width={width} />
       <View className="px-gutter pb-8" style={{ marginTop: -width * (high ? 0.25 : 0.13) }}>
         {children}
-        <PhotoCredit panda={panda} />
+        <PhotoCredit panda={panda} who={place === undefined ? undefined : panda.name} />
       </View>
     </View>
   );

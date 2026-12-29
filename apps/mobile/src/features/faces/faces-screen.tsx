@@ -21,7 +21,7 @@ import { FaceWall } from "./face-wall";
 import { Names } from "./guess";
 import { useKnownFaces } from "./known";
 import { ROUND, facesOf, optionsFor } from "./round";
-import { useFoundToday } from "./today";
+import { countFace, useFoundToday } from "./today";
 
 const WHITE = { color: ON_PHOTO.ink } as const;
 
@@ -35,7 +35,7 @@ function Dots({ at }: { at: number }) {
 }
 
 /** One face, and who it could be. Once it is told, the names make way for what there is to say of it. */
-function Face({ panda, options, day, at, told, known, onRight, onNext }: { panda: Panda; options: readonly Panda[]; day: string; at: number; told: boolean; known: number; onRight: () => void; onNext: () => void }) {
+function Face({ panda, options, at, told, known, onRight, onNext }: { panda: Panda; options: readonly Panda[]; at: number; told: boolean; known: number; onRight: () => void; onNext: () => void }) {
   const now = useNow();
   const window = useWindowDimensions();
   const [missed, setMissed] = useState<Panda | null>(null);
@@ -65,7 +65,7 @@ function Face({ panda, options, day, at, told, known, onRight, onNext }: { panda
         ) : (
           <>
             <Text className="min-h-8 pb-1 text-center" style={[WHITE, { opacity: missed ? 1 : 0.75 }]}>{missed ? `不是${missed.name}，再看看耳朵和眼圈` : "看耳朵，看眼圈，看脸有多圆"}</Text>
-            <View className="-mx-1.5"><Names answer={panda} options={options} day={day} onWrong={setMissed} onRight={onRight} /></View>
+            <View className="-mx-1.5"><Names answer={panda} options={options} onWrong={setMissed} onRight={onRight} /></View>
           </>
         )}
       </View>
@@ -114,13 +114,13 @@ function Game({ pandas, day, found }: { pandas: readonly Panda[]; day: string; f
           key={at}
           panda={panda}
           options={optionsFor(panda, pandas, `${day}-${at}`)}
-          day={day}
           at={at % ROUND}
           told={told !== null}
           known={new Set([...known, panda.id]).size}
           onRight={() => {
             setMore(false);
             setTold({ at });
+            void countFace(day);
           }}
           onNext={() => setTold(null)}
         />

@@ -1,7 +1,7 @@
+import { FEEDS } from "@zhipanda/my-panda/live";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { FEEDS } from "@/features/live/feeds";
 import { LivePage } from "@/features/live/live-page";
 import { loadNamedFaces, plainFace } from "@/features/panda-index/named-faces";
 import { loadV2PublicPandaList } from "@/features/public-content/public-v2";

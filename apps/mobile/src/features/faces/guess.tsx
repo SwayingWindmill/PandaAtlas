@@ -10,7 +10,6 @@ import { selectionHaptic, successHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 import { rememberFace } from "./known";
-import { countFace } from "./today";
 
 function Name({ panda, wrong, across, onPress }: { panda: Panda; wrong: boolean; across: 2 | 3; onPress: () => void }) {
   const still = useReducedMotion();
@@ -39,13 +38,12 @@ function Name({ panda, wrong, across, onPress }: { panda: Panda; wrong: boolean;
 }
 
 /** The names one of which belongs to the face shown. Calls `onRight` once it was found. */
-export function Names({ answer, options, day, onWrong, onRight }: { answer: Panda; options: readonly Panda[]; day: string; onWrong?: (panda: Panda) => void; onRight: () => void }) {
+export function Names({ answer, options, onWrong, onRight }: { answer: Panda; options: readonly Panda[]; onWrong?: (panda: Panda) => void; onRight: () => void }) {
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
   function guess(panda: Panda) {
     if (panda.id === answer.id) {
       successHaptic();
       void rememberFace(answer.id);
-      void countFace(day);
       return onRight();
     }
     selectionHaptic();

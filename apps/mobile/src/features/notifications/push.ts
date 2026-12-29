@@ -26,6 +26,8 @@ import { markRead, registerNotificationDevice, removeNotificationDevice } from "
 import { resolveNotificationHref } from "./push-routing";
 
 const PUSH_DEVICE_KEY = "zhipanda.push.device.v1";
+/** On Android every notification belongs to one. */
+export const CHANNEL = "default";
 
 interface StoredPushDevice {
   accountId: string;
@@ -114,6 +116,19 @@ export async function checkNativePushPermission(): Promise<PushPermissionState> 
   }
 }
 
+/** Whether this phone shows what the app has to tell, after asking the fan where that was not settled before. */
+export async function mayNotify(ask: boolean): Promise<boolean> {
+  ensureNotificationHandler();
+  if (Platform.OS === "android") {
+    await setNotificationChannelAsync(CHANNEL, {
+      name: "默认通知",
+      importance: AndroidImportance.DEFAULT,
+    });
+  }
+  const status = await getPermissionsAsync();
+  return hasGrantedPermission(status) || (ask && hasGrantedPermission(await requestPermissionsAsync()));
+}
+
 export async function registerPushDeviceForAccount(
   accountId: string,
   options: { promptPermission: boolean },
@@ -122,20 +137,7 @@ export async function registerPushDeviceForAccount(
   if (platform === null || !isDevice) return "unsupported";
 
   try {
-    ensureNotificationHandler();
-    if (platform === "android") {
-      await setNotificationChannelAsync("default", {
-        name: "默认通知",
-        importance: AndroidImportance.DEFAULT,
-      });
-    }
-
-    let status = await getPermissionsAsync();
-    if (!hasGrantedPermission(status)) {
-      if (!options.promptPermission) return "undetermined";
-      status = await requestPermissionsAsync();
-      if (!hasGrantedPermission(status)) return "denied";
-    }
+    if (!(await mayNotify(options.promptPermission))) return options.promptPermission ? "denied" : "undetermined";
 
     const projectId = resolveEasProjectId();
     if (!projectId) {

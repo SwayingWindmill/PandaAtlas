@@ -75,7 +75,7 @@ test("a place with a very long name and 120 pandas stays inside the screen", asy
   const { zoo } = fixture();
   await serveWorstCase(browser);
   await app.open(`/institutions/${zoo.slug}`);
-  await expect(screen.getByText(/^\d+ 只熊猫住在这里$/)).toBeVisible();
+  await expect(screen.getByRole("heading", /^\d+ 只住在这里$/)).toBeVisible();
   expect(await overflowing(browser)).toEqual([]);
 });
 

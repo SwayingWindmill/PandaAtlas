@@ -1,10 +1,11 @@
+import { CHECKED_ON, CHENGDU_CAMERAS } from "@zhipanda/my-panda/live";
+
 import page from "@/components/ui/full-page.module.css";
 import { PandaIcon } from "@/components/ui/panda-icon";
 import section from "@/components/ui/page-section.module.css";
 import type { NamedFace } from "@/features/panda-index/named-faces";
 import type { PublicLocale } from "@/lib/locales";
 
-import { CHECKED_ON, CHENGDU_CAMERAS } from "./feeds";
 import { LiveClock, LiveHero } from "./live-cams";
 import { liveCopy } from "./live-copy";
 import { TellApart } from "./tell-apart";

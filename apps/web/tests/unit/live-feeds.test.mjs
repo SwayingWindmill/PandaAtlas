@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 
-import { FEEDS, isOn, minuteIn, PAIRS, spansOf } from "../../features/live/feeds.ts";
+import { FEEDS, isOn, minuteIn, PAIRS, spansOf } from "@zhipanda/my-panda/live";
+
 import { HEROES } from "../../features/portraits/heroes.ts";
 
 const BEIJING = "Asia/Shanghai";

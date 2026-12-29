@@ -1,7 +1,7 @@
+import type { Door } from "@zhipanda/my-panda/opening-hours";
+
 import { enNames, zhNames } from "@/features/news/news-copy";
 import type { PublicLocale } from "@/lib/locales";
-
-import type { Door } from "./opening-hours";
 
 const zhDay = (day: string) => `${Number(day.slice(0, 4))} 年 ${Number(day.slice(5, 7))} 月 ${Number(day.slice(8, 10))} 日`;
 const enDay = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));

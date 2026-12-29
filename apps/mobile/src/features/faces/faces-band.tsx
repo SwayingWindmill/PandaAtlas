@@ -11,7 +11,7 @@ import type { Panda } from "@/features/roster/roster";
 
 import { Names } from "./guess";
 import { ROUND, facesOf, optionsFor } from "./round";
-import { useFoundToday } from "./today";
+import { countFace, useFoundToday } from "./today";
 
 const NAMES = 3;
 
@@ -45,7 +45,7 @@ export function FacesBand({ pandas, day }: { pandas: readonly Panda[]; day: stri
       </Text>
       {open ? null : <PhotoCredit panda={answer} />}
       <View className="h-4" />
-      {open ? <Names key={answer.id} answer={answer} options={optionsFor(answer, pandas, day, NAMES)} day={day} onRight={() => setTold(answer)} /> : <Words main wide label={done ? "再认三只" : "认下一只"} onPress={() => { setTold(null); router.navigate("/faces"); }} />}
+      {open ? <Names key={answer.id} answer={answer} options={optionsFor(answer, pandas, day, NAMES)} onRight={() => { setTold(answer); void countFace(day); }} /> : <Words main wide label={done ? "再认三只" : "认下一只"} onPress={() => { setTold(null); router.navigate("/faces"); }} />}
     </Band>
   );
 }

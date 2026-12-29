@@ -28,11 +28,11 @@ function busiest({ facilities, residents }: InstitutionDetail): string {
   return [...facilities].sort((a, b) => count(b.id) - count(a.id))[0]!.id;
 }
 
-function Outing({ place }: { place: InstitutionDetail }) {
+function Outing({ place, site }: { place: InstitutionDetail; site?: string }) {
   const today = useToday();
   const { state } = useSession();
   const { keep } = useVisitKeeper();
-  const [facilityId, setFacilityId] = useState(() => busiest(place));
+  const [facilityId, setFacilityId] = useState(() => place.facilities.find(({ slug }) => slug === site)?.id ?? busiest(place));
   const [day, setDay] = useState(today);
   const [met, setMet] = useState<ReadonlySet<string>>(new Set());
   const [note, setNote] = useState("");
@@ -148,12 +148,12 @@ function Outing({ place }: { place: InstitutionDetail }) {
 }
 
 export default function CheckinScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, site } = useLocalSearchParams<{ slug: string; site?: string }>();
   const { data: place, isError, refetch } = useQuery(institutionQueryOptions(slug));
   return (
     <Page title="见到了谁？" keyboardShouldPersistTaps="handled">
       {place && place.facilities.length > 0 ? (
-        <Outing place={place} />
+        <Outing place={place} site={site} />
       ) : place ? (
         <Note>这个地方还不能记。</Note>
       ) : isError ? (

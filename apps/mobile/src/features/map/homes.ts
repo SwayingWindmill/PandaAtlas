@@ -1,5 +1,6 @@
 import { likelyActivity, localTime } from "@zhipanda/my-panda";
 import { type EarthPoint, kilometresBetween } from "@zhipanda/world-map";
+import type { Href } from "expo-router";
 
 import { HEROES } from "@/features/portraits/heroes";
 import { DOING } from "@/features/roster/places";
@@ -37,6 +38,10 @@ export function byDistance(homes: readonly MapHome[], you: EarthPoint | null, mi
   const from = you ?? placeOfHome(own);
   return homes.map((home) => ({ home, far: kilometresBetween(from, placeOfHome(home)) })).sort((a, b) => a.far - b.far).map(({ home }) => home);
 }
+
+/** The page of a home, or of the one that lives there where nobody has one. */
+export const homeHref = ({ home, pandas }: MapHome): Href =>
+  home.venue ? { pathname: "/institutions/[slug]", params: { slug: home.venue, site: home.slug } } : { pathname: "/pandas/[slug]", params: { slug: pandas[0]!.slug } };
 
 export function farFrom(you: EarthPoint, home: MapHome): string {
   const far = kilometresBetween(you, placeOfHome(home));

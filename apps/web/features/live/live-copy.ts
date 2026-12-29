@@ -1,6 +1,6 @@
-import type { PublicLocale } from "@/lib/locales";
+import type { Span } from "@zhipanda/my-panda/live";
 
-import type { Span } from "./feeds";
+import type { PublicLocale } from "@/lib/locales";
 
 const zhDay = (day: string) => `${Number(day.slice(0, 4))} 年 ${Number(day.slice(5, 7))} 月 ${Number(day.slice(8, 10))} 日`;
 const enDay = (day: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));

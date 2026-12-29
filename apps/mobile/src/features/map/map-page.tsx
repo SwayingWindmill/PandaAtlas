@@ -17,7 +17,7 @@ import { whereAmI } from "@/lib/where-am-i";
 
 import { CHINA, FAR, WORLD, around, closeTo, spotOf } from "./camera";
 import { CARD, Cards, type CardsHandle, HomeCard, MoveCard } from "./cards";
-import { type MapHome, byDistance, eatingLine, mapHomes } from "./homes";
+import { type MapHome, byDistance, eatingLine, homeHref, mapHomes } from "./homes";
 import { HomesList } from "./homes-list";
 import type { Group } from "./marks";
 import { type Move, movesQueryOptions } from "./moves";
@@ -36,8 +36,7 @@ const FOOT = CARD.height + 104;
 /** The large title and three signs do not fit on one line of a phone as small as this. */
 const NARROW = 380;
 
-const openHome = ({ home, pandas }: MapHome) =>
-  router.push(home.venue ? { pathname: "/institutions/[slug]", params: { slug: home.venue, site: home.slug } } : { pathname: "/pandas/[slug]", params: { slug: pandas[0]!.slug } });
+const openHome = (home: MapHome) => router.push(homeHref(home));
 
 /** Where they live and who has moved, on the earth as it lies in the sun at that hour. */
 export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Date }) {
@@ -85,6 +84,7 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
     lookAtMove(moves[index]!);
   };
   const pressMark = ({ places, chosen: on }: Group<MapHome>) => {
+    stopAsking();
     if (places.length > 1) {
       const close = around(places, stage, 1500);
       return camera.flyTo({ ...close, k: Math.max(close.k, camera.goal.k * 1.6) });
@@ -156,13 +156,14 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
             stage={stage}
             now={now}
             you={you}
+            onPull={stopAsking}
             shown={seen === "homes" ? { kind: "homes", homes, chosen: chosen.slug, onPress: pressMark } : { kind: "moves", moves, chosen: turn, onPress: pickMove }}
           />
           <View className="absolute inset-x-0 px-gutter" style={{ top: insets.top + 6, pointerEvents: "box-none" }}>
             <View className="-mr-3 flex-row items-center justify-between" style={{ pointerEvents: "box-none" }}>
               <Text variant={width < NARROW ? "heading" : "display"} accessibilityRole="header">熊猫在哪里</Text>
               <View className="flex-row">
-                <IconButton icon="globe" label={camera.goal.k > FAR ? "看全世界" : "回到中国"} onPress={() => camera.flyTo(camera.goal.k > FAR ? WORLD : CHINA)} />
+                <IconButton icon="globe" label={camera.goal.k > FAR ? "看全世界" : "回到中国"} onPress={() => { stopAsking(); camera.flyTo(camera.goal.k > FAR ? WORLD : CHINA); }} />
                 <IconButton icon="here" label="从我的位置数起" on={you !== null} onPress={() => void findMe()} />
                 <IconButton icon="list" label="排成一列" onPress={() => setListing(true)} />
               </View>

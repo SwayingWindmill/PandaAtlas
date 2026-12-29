@@ -1,6 +1,7 @@
 "use client";
 
 import { localTime } from "@zhipanda/my-panda";
+import { clock, DAY_MINUTES, FEEDS, isOn, minuteIn, spansOf, type Feed, type Span } from "@zhipanda/my-panda/live";
 import { useState } from "react";
 
 import page from "@/components/ui/full-page.module.css";
@@ -13,7 +14,6 @@ import { HEROES, heroCredit } from "@/features/portraits/heroes";
 import type { PublicLocale } from "@/lib/locales";
 import { useNow } from "@/lib/my-panda/my-panda-store";
 
-import { clock, DAY_MINUTES, FEEDS, isOn, minuteIn, spansOf, type Feed, type Span } from "./feeds";
 import { liveCopy } from "./live-copy";
 import styles from "./live-page.module.css";
 

@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { DOUBT_WORDS, dateLabel, momentTitle } from "@zhipanda/my-panda";
 import { type Href, router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 
@@ -12,6 +11,7 @@ import { Text } from "@/components/ui/text";
 import { Band, Title, Words } from "@/components/words";
 import { ON_PHOTO } from "@/design/colors";
 import { useFollowPanda } from "@/features/engagement/favorites";
+import { LiveButton } from "@/features/live/live-button";
 import { chooseMyPanda, useMyPanda, useNow, useToday } from "@/features/my-panda/store";
 import { newsQueryOptions } from "@/features/news/load";
 import { isAbout } from "@/features/news/news";
@@ -44,9 +44,8 @@ function Doing({ profile, living }: { profile: Profile; living: Panda | undefine
   const mine = useMyPanda();
   const { slug, home, status } = profile;
   const venue = status === "alive" && home?.slug ? profile.venues[home.slug] : undefined;
-  const visit: Href | null = venue ? { pathname: "/institutions/[slug]", params: { slug: venue } } : null;
+  const visit: Href | null = venue ? { pathname: "/institutions/[slug]", params: { slug: venue, site: home!.slug } } : null;
   const place = home ? shortPlace(home.name) : "";
-  const stream = living?.home?.stream;
   const free = living && mine && mine.panda?.slug !== slug;
   return (
     <View className="-mr-2 flex-row items-center gap-1 pt-6">
@@ -68,7 +67,7 @@ function Doing({ profile, living }: { profile: Profile; living: Panda | undefine
       </View>
       <OnPhoto value>
         <Follow profile={profile} />
-        {stream ? <IconButton icon="live" label="看直播" onPress={() => void WebBrowser.openBrowserAsync(stream)} /> : null}
+        {living?.home ? <LiveButton {...living.home} /> : null}
         {free && visit ? <IconButton icon="pin" label={`去${place}看它`} href={visit} /> : null}
       </OnPhoto>
     </View>

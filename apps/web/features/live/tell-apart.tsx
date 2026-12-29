@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- fixed photos of this page, already at the size they are shown. */
 
+import { PAIRS } from "@zhipanda/my-panda/live";
 import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
@@ -9,7 +10,6 @@ import { useState } from "react";
 import section from "@/components/ui/page-section.module.css";
 import type { PublicLocale } from "@/lib/locales";
 
-import { PAIRS } from "./feeds";
 import { liveCopy } from "./live-copy";
 import styles from "./live-page.module.css";
 
