@@ -94,6 +94,12 @@ describe("the marks", () => {
     });
     expect(Math.hypot(one!.x - other!.x, one!.y - other!.y)).toBeGreaterThan(FACE);
   });
+
+  it("parts two who moved to the very same place", () => {
+    const marks = ["one", "other"].map((key) => ({ key, x: chengdu.x, y: chengdu.y, radius: FACE / 2, chosen: false }));
+    const offsets = spread(marks, CHINA, stage);
+    expect(offsets.get("other")!.x - offsets.get("one")!.x).toBeGreaterThan(FACE);
+  });
 });
 
 describe("the night", () => {

@@ -51,7 +51,8 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
   const [seen, setSeen] = useState<Seen>("homes");
   const [ahead, setAhead] = useState(0);
   const [you, setYou] = useState<EarthPoint | null>(null);
-  const [asking, setAsking] = useState<"no" | "asked" | "refused">("no");
+  const [asking, setAsking] = useState<"no" | "asked" | "refused" | "not found">("no");
+  const question = useRef(0);
   const [listing, setListing] = useState(false);
   const all = mapHomes(roster, mine);
   const homes = byDistance(all, you, mine);
@@ -67,8 +68,13 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
 
   const lookAtHome = (home: MapHome) => camera.flyTo(closeTo({ ...home, abroad: home.home.abroad }, all));
   const lookAtMove = ({ from, to }: Move) => camera.flyTo(from ? around([from, to], stage, 620) : { ...to, k: 300 });
-  const pickHome = (home: MapHome, animated = true) => {
+  // Whoever goes on to look at something else is not fetched back by a late answer.
+  const stopAsking = () => {
+    question.current += 1;
     setAsking("no");
+  };
+  const pickHome = (home: MapHome, animated = true) => {
+    stopAsking();
     setPicked(home.slug);
     cards.current?.show(homes.indexOf(home), animated);
     lookAtHome(home);
@@ -87,17 +93,20 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
     else pickHome(places[0]!);
   };
   const change = (next: Seen) => {
-    setAsking("no");
+    stopAsking();
     setSeen(next);
     if (next === "homes") lookAtHome(chosen);
     else if (moves[turn]) lookAtMove(moves[turn]);
   };
   const findMe = async () => {
     if (you) return setYou(null);
+    stopAsking();
+    const thisOne = question.current;
     setAsking("asked");
     const found = await whereAmI();
-    setAsking(found ? "no" : "refused");
-    if (!found) return;
+    if (question.current !== thisOne) return;
+    if (typeof found === "string") return setAsking(found);
+    setAsking("no");
     setYou(found);
     setSeen("homes");
     const nearest = byDistance(all, found, mine)[0]!;
@@ -133,6 +142,7 @@ export function MapPage({ roster, clock }: { roster: readonly Panda[]; clock: Da
   const time = localTime(now, BEIJING);
   const line = asking === "asked" ? "正在看你在哪里。"
     : asking === "refused" ? "没拿到你的位置。要用的话，在手机设置里允许吱熊猫看大概位置。"
+    : asking === "not found" ? "手机没找到你在哪里，过会儿再试试。"
     : seen === "homes" ? eatingLine(homes, now, ahead > 0)
     : moved ? `${moved.thisYear ? "今年" : "这一年"}有 ${moves.reduce((sum, { pandas }) => sum + pandas.length, 0)} 只搬了家。`
     : isError ? "搬家的记录暂时没读出来。" : "正在问谁搬了家。";

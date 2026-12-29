@@ -22,6 +22,7 @@ export function TimeSlider({ value, said, onChange }: { value: number; said: str
   const follow = ({ nativeEvent: { locationX } }: GestureResponderEvent) => set(((locationX - KNOB / 2) / room) * HOURS);
   return (
     <View
+      accessible
       role="slider"
       tabIndex={0}
       accessibilityLabel="往后看几个小时"

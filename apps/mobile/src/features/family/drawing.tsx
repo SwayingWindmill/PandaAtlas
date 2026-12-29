@@ -15,6 +15,8 @@ import { kinWord, lifeOf } from "./words";
 const RING = 6;
 /** Room for the longest names. */
 const LABEL = 150;
+/** What can be pressed below a face: its name and what it is to the one in the middle. */
+const WORDS = 48;
 const MOVE = { duration: 520, easing: Easing.bezier(0.22, 0.7, 0.25, 1) };
 
 /** A panda of the drawing. It walks to its new spot when the drawing changes. */
@@ -35,22 +37,25 @@ function Node({ node, tree, onOpen, ground }: { node: TreeNode; tree: PandaTree;
   const self = node.word === "self";
   const note = self ? lifeOf(tree, node.at) : kinWord(node.word);
   const said = [panda.name, note, node.sure ? null : "未确认", !self && panda.gone ? "已离世" : null].filter(Boolean).join("，");
+  const wide = self ? node.size : node.size + 24;
   const parent = node.word === "father" || node.word === "mother";
   const lifted = ground ? { textShadowColor: ground, textShadowRadius: 6 } : undefined;
   return (
-    <Animated.View entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)} style={[styles.node, { zIndex: self ? 2 : 1 }, spot]}>
-      <Pressable role="link" accessibilityLabel={said} onPress={() => onOpen(node.at)} className="items-center active:opacity-80">
-        <Animated.View style={[styles.face, face]}>
-          {self ? <View style={[styles.around, { borderColor: PINK.flat, borderWidth: RING }]} /> : null}
-          {node.sure ? null : <View style={[styles.around, { borderColor: ground ? ON_PHOTO.ink : soft, borderWidth: 5, borderStyle: "dotted" }]} />}
-          <Round panda={panda} size={SELF} gone={panda.gone} />
-        </Animated.View>
-        <Animated.View style={[styles.label, { paddingTop: self ? 14 : 6 }, label]}>
-          <Text variant={self ? "heading" : parent ? "headline" : "footnote"} role="none" numberOfLines={1} className={self || parent ? "text-center font-display" : "text-center font-strong"} style={[{ color: ground ? ON_PHOTO.ink : ink }, lifted]}>
-            {panda.name}
-          </Text>
-          {note ? <Text variant={self || parent ? "footnote" : "label"} className="text-center tabular-nums" style={[{ color: ground ? ON_PHOTO.ink : soft }, lifted]}>{note}</Text> : null}
-        </Animated.View>
+    <Animated.View pointerEvents="box-none" entering={FadeIn.duration(260)} exiting={FadeOut.duration(160)} style={[styles.node, { zIndex: self ? 2 : 1 }, spot]}>
+      <Pressable role="link" accessibilityLabel={said} onPress={() => onOpen(node.at)} className="active:opacity-80" style={{ position: "absolute", left: (LABEL - wide) / 2, top: (SELF - node.size) / 2, width: wide, height: node.size + WORDS }}>
+        <View style={[styles.drawn, { left: (wide - LABEL) / 2, top: (node.size - SELF) / 2 }]}>
+          <Animated.View style={[styles.face, face]}>
+            {self ? <View style={[styles.around, { borderColor: PINK.flat, borderWidth: RING }]} /> : null}
+            {node.sure ? null : <View style={[styles.around, { borderColor: ground ? ON_PHOTO.ink : soft, borderWidth: 5, borderStyle: "dotted" }]} />}
+            <Round panda={panda} size={SELF} gone={panda.gone} />
+          </Animated.View>
+          <Animated.View style={[styles.label, { paddingTop: self ? 14 : 6 }, label]}>
+            <Text variant={self ? "heading" : parent ? "headline" : "footnote"} role="none" numberOfLines={1} className={self || parent ? "text-center font-display" : "text-center font-strong"} style={[{ color: ground ? ON_PHOTO.ink : ink }, lifted]}>
+              {panda.name}
+            </Text>
+            {note ? <Text variant={self || parent ? "footnote" : "label"} className="text-center tabular-nums" style={[{ color: ground ? ON_PHOTO.ink : soft }, lifted]}>{note}</Text> : null}
+          </Animated.View>
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -116,7 +121,9 @@ export function FaceRow({ title, tree, kin, note, onOpen, children }: {
 }
 
 const styles = StyleSheet.create({
-  node: { position: "absolute", left: 0, top: 0, width: LABEL },
+  node: { position: "absolute", left: 0, top: 0, width: LABEL, height: SELF },
+  /** Drawn large and scaled down, so it reaches further than the face that is seen. */
+  drawn: { position: "absolute", width: LABEL, height: SELF, pointerEvents: "none" },
   face: { width: SELF, height: SELF, alignSelf: "center" },
   around: { position: "absolute", left: -RING, top: -RING, right: -RING, bottom: -RING, borderRadius: SELF },
   label: { position: "absolute", left: 0, right: 0, top: SELF / 2 },

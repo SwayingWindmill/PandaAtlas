@@ -68,9 +68,10 @@ export function spread(marks: readonly Mark[], camera: Camera, stage: Stage): Ma
   for (let round = 0; round < ROUNDS; round += 1) {
     seen.forEach((mark, index) => {
       for (const other of seen.slice(index + 1)) {
-        const across = other.x - mark.x;
+        // Two at the very same spot go to its left and right.
+        const across = other.x - mark.x || 0.01;
         const down = (other.y - mark.y) * SQUASH;
-        const far = Math.hypot(across, down) || 0.01;
+        const far = Math.hypot(across, down);
         const wanted = mark.radius + other.radius + (mark.chosen || other.chosen ? 22 : 13);
         if (far >= wanted) continue;
         const push = (wanted - far) / 2 / far;

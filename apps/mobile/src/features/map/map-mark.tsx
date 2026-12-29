@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeOut, type SharedValue, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { Text } from "@/components/ui/text";
 import { BLACK, MAP, ON_PHOTO, PINK } from "@/design/colors";
@@ -49,14 +49,31 @@ export function MapMark({ mark, view, stage, length, reachable, onPress }: {
   }, [asideX, asideY, offset.x, offset.y, length]);
   useEffect(() => size.set(withTiming(chosen ? CHOSEN : 1, { duration: 320 })), [size, chosen]);
 
+  const edge = chosen ? RING : EDGE;
+  const wide = FACE + (pandas.length - 1) * SECOND;
+  // As large as the faces are drawn. Android finds nothing outside the size a view was laid out with.
+  const large = chosen ? CHOSEN : 1;
+  const [width, height] = [wide * large + 8, FACE * large + 8];
+
   const [middleX, middleY, { top, bottom }] = [stage.width / 2, middleOf(stage), stage];
-  const anchor = useAnimatedStyle(() => {
-    const camera = view.get();
-    const down = middleY + (y - camera.y) * camera.k;
-    const out = Math.max(top - down - asideY.get(), down + asideY.get() - bottom);
-    return { opacity: chosen ? 1 : Math.min(1, Math.max(0, 1 - out / 6)), transform: [{ translateX: middleX + (x - camera.x) * camera.k }, { translateY: down }] };
+  const seen = useDerivedValue(() => {
+    const down = middleY + (y - view.get().y) * view.get().k + asideY.get();
+    return chosen ? 1 : Math.min(1, Math.max(0, 1 - Math.max(top - down, down - bottom) / 6));
   });
-  const aside = useAnimatedStyle(() => ({ transform: [{ translateX: asideX.get() }, { translateY: asideY.get() }] }));
+  const spot = useAnimatedStyle(() => {
+    const camera = view.get();
+    return { opacity: seen.get(), transform: [{ translateX: middleX + (x - camera.x) * camera.k }, { translateY: middleY + (y - camera.y) * camera.k }] };
+  });
+  const stand = useAnimatedStyle(() => {
+    const camera = view.get();
+    return {
+      opacity: seen.get(),
+      transform: [
+        { translateX: middleX + (x - camera.x) * camera.k + asideX.get() - width / 2 },
+        { translateY: middleY + (y - camera.y) * camera.k + asideY.get() - height / 2 },
+      ],
+    };
+  });
   const line = useAnimatedStyle(() => {
     const [across, down] = [asideX.get(), asideY.get()];
     const far = Math.hypot(across, down);
@@ -65,43 +82,41 @@ export function MapMark({ mark, view, stage, length, reachable, onPress }: {
   const point = useAnimatedStyle(() => ({ opacity: Math.hypot(asideX.get(), asideY.get()) > TIED ? 1 : 0 }));
   const faces = useAnimatedStyle(() => ({ transform: [{ scale: size.get() }] }));
 
-  const edge = chosen ? RING : EDGE;
-  const wide = FACE + (pandas.length - 1) * SECOND;
   return (
     // It comes up and goes as one thing, and is hidden near the words as another.
-    <Animated.View entering={FadeIn.duration(260)} exiting={FadeOut.duration(140)} style={[styles.anchor, styles.open, { zIndex: chosen ? 3 : 1 }]}>
-      <Animated.View style={[styles.anchor, { pointerEvents: reachable ? "box-none" : "none" }, anchor]}>
-        <Animated.View aria-hidden style={[styles.line, styles.under, line]} />
-        <Animated.View aria-hidden style={[styles.line, line]} />
-        <Animated.View aria-hidden style={[styles.point, point]} />
-        <Animated.View style={[styles.anchor, styles.open, aside]}>
-          <Pressable role="button" accessibilityLabel={said} aria-pressed={chosen} aria-hidden={!reachable} tabIndex={reachable ? 0 : -1} onPress={onPress} style={[styles.press, { left: -wide / 2 - 4, width: wide + 8 }]}>
-            <Animated.View style={[styles.faces, faces]}>
-              {pandas.map((panda, index) => (
-                <View key={panda.id} style={{ marginLeft: index ? SECOND - FACE - 2 * edge : -edge, marginVertical: -edge, padding: edge, borderRadius: FACE, backgroundColor: chosen ? PINK.flat : ON_PHOTO.ink, boxShadow: MAP.lift, zIndex: pandas.length - index }}>
-                  <Round panda={panda} size={FACE} />
-                  {dark && !chosen ? <View style={[StyleSheet.absoluteFill, { margin: edge, borderRadius: FACE, backgroundColor: BLACK, opacity: 0.4 }]} /> : null}
-                </View>
-              ))}
-            </Animated.View>
-            {count > 1 ? <View style={styles.count}><Text variant="label" className="font-strong tabular-nums" style={styles.number}>{count}</Text></View> : null}
-          </Pressable>
-          {label ? <Text aria-hidden variant="label" numberOfLines={1} className="text-center font-strong" style={[styles.label, { top: chosen ? (FACE / 2) * CHOSEN + 7 : FACE / 2 + 5 }]}>{label}</Text> : null}
-        </Animated.View>
+    <Animated.View pointerEvents="box-none" entering={FadeIn.duration(260)} exiting={FadeOut.duration(140)} style={[StyleSheet.absoluteFill, { zIndex: chosen ? 3 : 1 }]}>
+      <Animated.View aria-hidden pointerEvents="none" style={[styles.spot, spot]}>
+        <Animated.View style={[styles.line, styles.under, line]} />
+        <Animated.View style={[styles.line, line]} />
+        <Animated.View style={[styles.point, point]} />
+      </Animated.View>
+      <Animated.View pointerEvents={reachable ? "box-none" : "none"} style={[styles.stand, { width, height }, stand]}>
+        <Pressable role="button" accessibilityLabel={said} aria-pressed={chosen} aria-hidden={!reachable} tabIndex={reachable ? 0 : -1} onPress={onPress} style={styles.press}>
+          <Animated.View style={[styles.faces, faces]}>
+            {pandas.map((panda, index) => (
+              <View key={panda.id} style={{ marginLeft: index ? SECOND - FACE - 2 * edge : -edge, marginVertical: -edge, padding: edge, borderRadius: FACE, backgroundColor: chosen ? PINK.flat : ON_PHOTO.ink, boxShadow: MAP.lift, zIndex: pandas.length - index }}>
+                <Round panda={panda} size={FACE} />
+                {dark && !chosen ? <View style={[StyleSheet.absoluteFill, { margin: edge, borderRadius: FACE, backgroundColor: BLACK, opacity: 0.4 }]} /> : null}
+              </View>
+            ))}
+          </Animated.View>
+          {count > 1 ? <View style={[styles.count, { right: (large - 1) * wide / 2 - 5, top: (large - 1) * FACE / 2 - 4 }]}><Text variant="label" className="font-strong tabular-nums" style={styles.number}>{count}</Text></View> : null}
+        </Pressable>
+        {label ? <Text aria-hidden variant="label" numberOfLines={1} className="text-center font-strong" style={[styles.label, { left: (width - LABEL) / 2, top: height + (chosen ? 3 : 1) }]}>{label}</Text> : null}
       </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  anchor: { position: "absolute", left: 0, top: 0, width: 0, height: 0 },
-  open: { pointerEvents: "box-none" },
-  press: { position: "absolute", top: -FACE / 2 - 4, height: FACE + 8, alignItems: "center", justifyContent: "center" },
+  spot: { position: "absolute", left: 0, top: 0, width: 0, height: 0 },
+  stand: { position: "absolute", left: 0, top: 0 },
+  press: { flex: 1, alignItems: "center", justifyContent: "center" },
   faces: { flexDirection: "row" },
   line: { position: "absolute", left: 0, top: -0.9, width: 1, height: 1.8, backgroundColor: ON_PHOTO.ink, transformOrigin: "0 50%" },
   under: { top: -2, height: 4, backgroundColor: MAP.behind },
   point: { position: "absolute", left: -3.5, top: -3.5, width: 7, height: 7, borderRadius: 4, backgroundColor: ON_PHOTO.ink },
-  count: { position: "absolute", right: -5, top: -4, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: BLACK, alignItems: "center", justifyContent: "center", zIndex: 4 },
+  count: { position: "absolute", minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: BLACK, alignItems: "center", justifyContent: "center", zIndex: 4 },
   number: { color: ON_PHOTO.ink },
-  label: { position: "absolute", left: -LABEL / 2, width: LABEL, maxWidth: LABEL, color: ON_PHOTO.ink, textShadowColor: BLACK, textShadowRadius: 5, pointerEvents: "none" },
+  label: { position: "absolute", width: LABEL, maxWidth: LABEL, color: ON_PHOTO.ink, textShadowColor: BLACK, textShadowRadius: 5, pointerEvents: "none" },
 });
