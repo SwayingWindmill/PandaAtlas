@@ -2,7 +2,7 @@ import { visitorDay } from "@zhipanda/my-panda";
 import { type FaceQuestion, type Rect, type Shown, boxIn, eyeIn, eyesAbove, eyesIn, faceClues, faceWords, headIn, photoId, photosOf } from "@zhipanda/my-panda/questions";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn, ZoomOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,6 +28,8 @@ const WHITE = { color: ON_PHOTO.ink } as const;
 /** How close each look at a single eye is. */
 const NEAR = [3.1, 1.7] as const;
 const LAST_LOOK = NEAR.length;
+/** A second tap on 下一题 is not an answer to what comes up in its place. */
+const SETTLE = 350;
 const LOOK_WORDS = ["一眼就认出来了", "两眼认出来的", "三眼认出来的"] as const;
 /** The foot of a photo that ends above the foot of the screen fades out over this much. */
 const EDGE = 180;
@@ -96,7 +98,7 @@ function Cell({ kind, shown: { panda, photo }, index, count, size, whole, state,
 }
 
 /** A face, or a pair of eye patches, held in the middle to be compared with the ones around it. */
-function Held({ kind, shown: { panda, photo }, side }: { kind: FaceQuestion["kind"]; shown: Shown; side: number }) {
+function Held({ kind, shown: { panda, photo }, side, onGone }: { kind: FaceQuestion["kind"]; shown: Shown; side: number; onGone: () => void }) {
   const line = kind === "line";
   const rect = headIn(photo, side, side);
   const box = boxIn(photo, rect);
@@ -105,7 +107,7 @@ function Held({ kind, shown: { panda, photo }, side }: { kind: FaceQuestion["kin
     <View accessible accessibilityLabel={label} className="items-center justify-center overflow-hidden rounded-pill" style={{ width: side, height: side, borderWidth: line ? 0 : 7, borderColor: BLACK, backgroundColor: line ? ROOM.white : BLACK }}>
       {line ? <Patches photo={photo} size={side * 0.84} color={BLACK} /> : (
         <View style={{ position: "absolute", left: -7, top: -7, width: side, height: side }}>
-          <Laid slug={panda.slug} photo={photo} rect={rect} />
+          <Laid slug={panda.slug} photo={photo} rect={rect} onGone={onGone} />
           {kind === "angle" ? <View style={{ position: "absolute", left: box.left, top: box.top }}><Outline photo={photo} size={box.width} /></View> : null}
         </View>
       )}
@@ -114,7 +116,7 @@ function Held({ kind, shown: { panda, photo }, side }: { kind: FaceQuestion["kin
 }
 
 /** What is asked, where the photos meet. */
-function Asked({ question, wrong, size, today }: { question: FaceQuestion; wrong: readonly Shown["panda"][]; size: Size; today: number }) {
+function Asked({ question, wrong, size, today, onGone }: { question: FaceQuestion; wrong: readonly Shown["panda"][]; size: Size; today: number; onGone: () => void }) {
   const { kind, answer, beside, options } = question;
   const { ask, lead } = faceWords(question, today, "zh");
   const last = wrong.at(-1);
@@ -126,7 +128,7 @@ function Asked({ question, wrong, size, today }: { question: FaceQuestion; wrong
   if (held) {
     return (
       <Animated.View exiting={ZoomOut.duration(260)} className="pointer-events-none" style={[around, { zIndex: 2 }]}>
-        <Held kind={kind} shown={held} side={side} />
+        <Held kind={kind} shown={held} side={side} onGone={onGone} />
         <Patch flat shaken={wrong.length} style={{ marginTop: -side * 0.17, paddingHorizontal: 26, paddingTop: 9, paddingBottom: 11, maxWidth: size.width }}>
           <Text variant="title" accessibilityRole="header" aria-level={1} accessibilityLabel={ask} numberOfLines={1} adjustsFontSizeToFit style={WHITE}>{last ? `那是${last.name}${kind === "match" ? "的" : ""}，再看看` : ask}</Text>
         </Patch>
@@ -254,6 +256,11 @@ export function Question({ question, step, steps, size, seen, onFound, onNext, o
   const [look, setLook] = useState(kind === "eye" ? 0 : LAST_LOOK);
   const [gone, setGone] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(true), SETTLE);
+    return () => clearTimeout(timer);
+  }, []);
   const { ask, fact } = faceWords(question, today, "zh");
   const single = kind === "eye" || kind === "name";
   const hero = photo.file === null ? HEROES[panda.slug] : undefined;
@@ -276,7 +283,7 @@ export function Question({ question, step, steps, size, seen, onFound, onNext, o
   }
 
   return (
-    <View className="flex-1 overflow-hidden" style={{ backgroundColor: BLACK }}>
+    <View className="flex-1 overflow-hidden" style={{ backgroundColor: BLACK, pointerEvents: settled ? "auto" : "none" }}>
       {single ? (
         <View accessible={!told} accessibilityLabel={told ? undefined : "一张熊猫照片"} style={StyleSheet.absoluteFill}>
           <Laid slug={panda.slug} photo={photo} rect={told ? whole : near} onGone={() => setGone(true)} />
@@ -300,7 +307,7 @@ export function Question({ question, step, steps, size, seen, onFound, onNext, o
         <Told question={question} hero={hero} title={kind === "eye" && wrong.length <= LAST_LOOK ? LOOK_WORDS[look]! : null} fact={fact} rect={whole} size={size} seen={seen} label={step === steps - 1 ? "看看这一轮" : "下一题"} onNext={onNext} onShare={() => setSharing(true)} />
       ) : single ? (
         <Names ask={ask} hint={last ? `不是${last.name}，再看看` : kind === "name" ? "看整张脸，选名字" : ["只有一只眼圈", "这回两只都看得见", "这是整张脸"][look]!} options={options} wrong={wrong} onChoose={choose} onFarther={look < LAST_LOOK ? () => setLook(look + 1) : undefined} />
-      ) : <Asked question={question} wrong={wrong} size={size} today={today} />}
+      ) : <Asked question={question} wrong={wrong} size={size} today={today} onGone={() => setGone(true)} />}
       <View className="pointer-events-box-none absolute inset-x-0 flex-row items-center justify-between pr-5 pl-2" style={{ top: insets.top + 8, zIndex: 4 }}>
         <IconButton icon="close" label="不玩了" color={kind === "match" && !told ? BLACK : ON_PHOTO.ink} onPress={onLeave} />
         <Marks step={step} steps={steps} />

@@ -12,6 +12,8 @@ export const LARGE = { width: 1170, crown: 690, front: 960 } as const;
 
 /** public/heroes holds the large photos, and each panda cut out of its own once more. */
 export const photoUrl = (slug: string, { file }: FacePhoto) => (file ? `${MEDIA}/${file}.webp` : `/heroes/${slug}.webp`);
+/** The site answers to its name without www as well, and there only its own photos may be drawn on a picture. */
+export const ownPhotoUrl = (slug: string, photo: FacePhoto) => photoUrl(slug, photo).replace("https://www.zhipanda.com", "");
 export const frontUrl = (slug: string) => `/heroes/${slug}-front.webp`;
 
 export interface Size {

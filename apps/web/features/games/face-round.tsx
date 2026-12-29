@@ -17,7 +17,7 @@ import styles from "./face-round.module.css";
 /** The first photos come in together. If that takes longer, each comes when it can. */
 const PATIENCE = 3000;
 
-interface Playing {
+export interface Playing {
   round: number;
   questions: readonly FaceQuestion[];
   step: number;
@@ -78,17 +78,20 @@ function Finished({ found, locale, t, headingRef, onAgain }: { found: readonly F
 }
 
 /** Rounds of five questions about the pandas' faces, from easy to hard, with nothing else on the screen. */
-export function FaceRound({ pandas, memory, locale, t, headingRef, onAnswer }: {
+export function FaceRound({ pandas, memory, kept, locale, t, headingRef, onAnswer, onKeep }: {
   pandas: readonly FacePanda[];
   memory: FaceMemory;
+  /** A round that was left for a look at one of its pandas. */
+  kept: Playing | null;
   locale: PublicLocale;
   t: FaceCopy;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onAnswer: (answer: { pandaId: string; correct: boolean; photos: string[] }) => void;
+  onKeep: (playing: Playing) => void;
 }) {
   const [stage, size] = useSize();
   // Who starts out is asked for a famous one by name; later on it is one kind of round or the other.
-  const [playing, setPlaying] = useState(() => deal(pandas, memory, memory.known.length + memory.missed.length));
+  const [playing, setPlaying] = useState(() => kept ?? deal(pandas, memory, memory.known.length + memory.missed.length));
   const { questions, step, found, round } = playing;
   const question = questions[step];
   const upcoming = questions[step + 1];
@@ -129,7 +132,7 @@ export function FaceRound({ pandas, memory, locale, t, headingRef, onAnswer }: {
   return (
     <section ref={stage} className={styles.stage} aria-labelledby="faces-title">
       {!ready || !size ? <h1 id="faces-title" className={styles.waiting}>{t.loading}</h1> : question ? (
-        <Question key={`${round}-${step}`} question={question} step={step} steps={questions.length} size={size} seen={new Set(memory.seen)} today={visitorDay(new Date())} locale={locale} t={t} headingRef={headingRef} onFound={tell} onNext={() => go({ ...playing, step: step + 1 })} />
+        <Question key={`${round}-${step}`} question={question} step={step} steps={questions.length} size={size} seen={new Set(memory.seen)} today={visitorDay(new Date())} locale={locale} t={t} headingRef={headingRef} onFound={tell} onNext={() => go({ ...playing, step: step + 1 })} onAngles={() => onKeep({ ...playing, step: step + 1 })} />
       ) : <Finished found={found} locale={locale} t={t} headingRef={headingRef} onAgain={() => go(deal(pandas, memory, round + 1, questions))} />}
     </section>
   );

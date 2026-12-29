@@ -100,6 +100,8 @@ export function faceRound({ pandas, round, known, due, seen, recent = new Set(),
     return list;
   };
   const byId = new Map(pandas.map((panda) => [panda.id, panda]));
+  // Whoever is not asked about any more must not keep the others waiting.
+  const owed = due.filter((id) => byId.has(id));
   const asked = new Set<string>();
   const big = (panda: FacePanda) => (large(panda.slug) ? photosOf(panda).find((photo) => photo.file === null) : undefined);
   const fresh = (panda: FacePanda, photos: readonly FacePhoto[]) => mixed(photos).sort((a, b) => Number(seen.has(photoId(panda, a))) - Number(seen.has(photoId(panda, b))))[0]!;
@@ -107,7 +109,7 @@ export function faceRound({ pandas, round, known, due, seen, recent = new Set(),
   /** Whoever fits a question, the best one first. */
   function whom(step: number, fits: (panda: FacePanda) => boolean): FacePanda | undefined {
     const rank = ({ id, slug }: FacePanda) => {
-      if (due.includes(id)) return 0;
+      if (owed.includes(id)) return 0;
       const again = recent.has(id) ? 4 : 0;
       if (step >= HARD_FROM) return again + (known.has(id) ? 1 : WELL_KNOWN.has(slug) ? 2 : 3);
       return again + (known.has(id) ? 3 : WELL_KNOWN.has(slug) ? 1 : 2);
@@ -203,7 +205,7 @@ export function faceRound({ pandas, round, known, due, seen, recent = new Set(),
 
   const kinds = ROUNDS[round % ROUNDS.length]!;
   const brown = pandas.find((panda) => panda.slug === BROWN);
-  const rare = brown && (due.includes(brown.id) || (due.length === 0 && random() < 0.2));
+  const rare = brown && (owed.includes(brown.id) || (owed.length === 0 && random() < 0.2));
   return kinds.flatMap((kind, step) => {
     const wanted: FaceKind[] = kind === "find" && rare ? ["rare", kind] : [kind];
     for (const each of [...wanted, "name", "find", "match"] as const) {

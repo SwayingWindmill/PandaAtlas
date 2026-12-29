@@ -4,7 +4,7 @@
 import { eyeIn, eyesAbove, eyesIn, faceClues, type FaceQuestion, faceWords, headIn, photoId, photosOf, type Rect, type Shown } from "@zhipanda/my-panda/questions";
 import type { Route } from "next";
 import Link from "next/link";
-import { type CSSProperties, type RefObject, useState } from "react";
+import { type CSSProperties, type RefObject, useEffect, useState } from "react";
 
 import page from "@/components/ui/full-page.module.css";
 import { widthOf } from "@/components/ui/panda-hero";
@@ -25,6 +25,8 @@ const LAST_LOOK = NEAR.length;
 const GLIDE = 720;
 /** What the others keep of a wide screen, side by side, once the right one is found. */
 const ASIDE = 0.24;
+/** A second press on 下一题 is not an answer to what comes up in its place. */
+const SETTLE = 350;
 
 const nameSize = (name: string, width: number, most: number) => Math.min(most, Math.floor(width / widthOf(name)));
 const isWide = ({ width, height }: Size) => width >= 640 && width > height;
@@ -89,7 +91,7 @@ function Cell({ kind, shown: { panda, photo }, index, rect, photoRect, state, t,
 }
 
 /** What is asked, on a black eye patch where the photos meet. It may hold a face to be compared with them. */
-function Asked({ question, wrong, size, wide, today, locale, t, headingRef }: { question: FaceQuestion; wrong: readonly Shown["panda"][]; size: Size; wide: boolean; today: number; locale: PublicLocale; t: FaceCopy; headingRef: RefObject<HTMLHeadingElement | null> }) {
+function Asked({ question, wrong, size, wide, today, locale, t, headingRef, onGone }: { question: FaceQuestion; wrong: readonly Shown["panda"][]; size: Size; wide: boolean; today: number; locale: PublicLocale; t: FaceCopy; headingRef: RefObject<HTMLHeadingElement | null>; onGone: () => void }) {
   const { kind, answer, beside, options } = question;
   const { ask, lead } = faceWords(question, today, locale);
   const last = wrong.at(-1);
@@ -102,7 +104,7 @@ function Asked({ question, wrong, size, wide, today, locale, t, headingRef }: { 
     <div className={styles.asked} style={!wide && options.length === 3 ? { top: `${-100 / 6}%` } : undefined}>
       {held ? (
         <>
-          <Held kind={kind} shown={held} side={side} t={t} />
+          <Held kind={kind} shown={held} side={side} t={t} onGone={onGone} />
           <div className={`${styles.patch} ${styles.flat}`} data-shaken={wrong.length || undefined} style={{ marginTop: -side * 0.17 }}>
             {heading(again ?? ask)}
             <p role="status" className="sr-only">{again}</p>
@@ -128,12 +130,12 @@ function Asked({ question, wrong, size, wide, today, locale, t, headingRef }: { 
   );
 }
 
-function Held({ kind, shown: { panda, photo }, side, t }: { kind: FaceQuestion["kind"]; shown: Shown; side: number; t: FaceCopy }) {
+function Held({ kind, shown: { panda, photo }, side, t, onGone }: { kind: FaceQuestion["kind"]; shown: Shown; side: number; t: FaceCopy; onGone: () => void }) {
   const line = kind === "line";
   const rect = headIn(photo, side, side);
   return (
     <div className={styles.held} role="img" aria-label={line ? t.eyes : kind === "grow" ? t.cub : kind === "mom" ? panda.name : t.face} data-line={line ? "" : undefined} style={{ width: side, height: side }}>
-      {line ? <Patches photo={photo} /> : <><Laid slug={panda.slug} photo={photo} rect={rect} />{kind === "angle" ? <Outline photo={photo} rect={rect} /> : null}</>}
+      {line ? <Patches photo={photo} /> : <><Laid slug={panda.slug} photo={photo} rect={rect} onGone={onGone} />{kind === "angle" ? <Outline photo={photo} rect={rect} /> : null}</>}
     </div>
   );
 }
@@ -145,7 +147,7 @@ export interface Found {
 }
 
 /** One question over the whole stage, from asking to the panda behind it. */
-export function Question({ question, step, steps, size, seen, today, locale, t, headingRef, onFound, onNext }: {
+export function Question({ question, step, steps, size, seen, today, locale, t, headingRef, onFound, onNext, onAngles }: {
   question: FaceQuestion;
   step: number;
   steps: number;
@@ -157,6 +159,8 @@ export function Question({ question, step, steps, size, seen, today, locale, t, 
   headingRef: RefObject<HTMLHeadingElement | null>;
   onFound: (found: Found) => void;
   onNext: () => void;
+  /** Off to all the photos of the panda just found. */
+  onAngles: () => void;
 }) {
   const { kind, answer, options } = question;
   const { panda, photo } = answer;
@@ -165,6 +169,11 @@ export function Question({ question, step, steps, size, seen, today, locale, t, 
   const [look, setLook] = useState(kind === "eye" ? 0 : LAST_LOOK);
   const [gone, setGone] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(true), SETTLE);
+    return () => window.clearTimeout(timer);
+  }, []);
   const { ask, fact } = faceWords(question, today, locale);
   const last = wrong.at(-1);
   const wide = isWide(size);
@@ -199,7 +208,9 @@ export function Question({ question, step, steps, size, seen, today, locale, t, 
   const photos = photosOf(panda);
   const others = options.filter((shown) => shown !== answer);
   return (
-    <div className={styles.question} data-wide={wide ? "" : undefined} data-told={told ? "" : undefined} data-kind={kind} style={{ "--aside": `${aside}px`, "--pane": `${pane.width}px` } as CSSProperties}>
+    <div className={styles.question} data-wide={wide ? "" : undefined} data-told={told ? "" : undefined} data-kind={kind} style={{ "--aside": `${aside}px`, "--pane": `${pane.width}px`, pointerEvents: settled ? undefined : "none" } as CSSProperties}>
+      {/* Before the photos, so that they come next for whoever goes on with the keyboard. */}
+      {single || told ? null : <Asked question={question} wrong={wrong} size={size} wide={wide} today={today} locale={locale} t={t} headingRef={headingRef} onGone={() => setGone(true)} />}
       {single ? (
         <div className={styles.pane} role="img" aria-label={told ? panda.name : kind === "eye" && look === 0 ? t.oneEye : t.face}>
           <Laid slug={panda.slug} photo={photo} rect={told ? whole : near} onGone={() => setGone(true)} />
@@ -256,7 +267,7 @@ export function Question({ question, step, steps, size, seen, today, locale, t, 
             </div>
             <div className={styles.small}>
               <small>{t.credit(creditIn(photo.by, locale))}</small>
-              <a href={`#${panda.slug}`}>{t.angles(photos.filter((one) => seen.has(photoId(panda, one))).length, photos.length)}</a>
+              <a href={`#${panda.slug}`} onClick={onAngles}>{t.angles(photos.filter((one) => seen.has(photoId(panda, one))).length, photos.length)}</a>
             </div>
           </div>
         </>
@@ -274,7 +285,7 @@ export function Question({ question, step, steps, size, seen, today, locale, t, 
             })}
           </div>
         </div>
-      ) : <Asked question={question} wrong={wrong} size={size} wide={wide} today={today} locale={locale} t={t} headingRef={headingRef} />}
+      ) : null}
 
       <div className={styles.top}>
         <a href="#wall" className={styles.icon} aria-label={t.leave} title={t.leave}><PandaIcon name="cross" /></a>

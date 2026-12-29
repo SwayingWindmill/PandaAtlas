@@ -198,13 +198,32 @@ test("the face quiz reveals the answer and falls back to the game page", async (
   await expect(page.getByRole("heading", { name: "这是美香" })).toBeVisible();
   await expect(page.getByText("看眼斑的下角。")).toBeVisible();
   // A face missed here is asked again in the face game.
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("zhipanda:faces:v1")!).missed.map((missed: { pandaId: string }) => missed.pandaId))).toEqual(["a"]);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("zhipanda:faces:v1"))).toContain('"missed":[{"pandaId":"a"');
 
   await page.unrouteAll();
   await page.route("**/api/games/guess/question**", (route) => route.fulfill({ status: 503, json: {} }));
   await page.reload();
   await page.getByRole("heading", { name: /你认得/ }).scrollIntoViewIfNeeded();
   await expect(page.getByRole("link", { name: "去认脸" })).toHaveAttribute("href", "/zh/games/guess");
+});
+
+test("a panda the face game has no photo of is not kept waiting for it", async ({ page }) => {
+  let slug = "nobody-asks";
+  await page.route("**/api/games/guess/question**", (route) => route.fulfill({
+    json: { questionId: "q", imageUrl: "/brand/zhipanda-mark.svg", difficulty: "easy", options: [{ pandaId: slug, name: "福虎" }, { pandaId: "b", name: "喜伦" }] },
+  }));
+  await page.route("**/api/games/guess/answer", (route) => route.fulfill({ json: { correct: false, answer: { pandaId: slug, name: "福虎", slug }, recognitionTips: [] } }));
+  await page.goto("/zh");
+  await page.getByRole("heading", { name: /你认得/ }).scrollIntoViewIfNeeded();
+  const wrong = page.getByRole("group", { name: "选一个名字" }).getByRole("button", { name: "喜伦" });
+  await wrong.click();
+  await expect(page.getByRole("heading", { name: "这是福虎" })).toBeVisible();
+  slug = "mei-xiang";
+  await page.getByRole("button", { name: "再认一只" }).click();
+  await expect(page.getByRole("heading", { name: "你认得这张脸吗？" })).toBeVisible();
+  await wrong.click();
+  // The second one has been kept, so the first one would have been too.
+  await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem("zhipanda:faces:v1") ?? "null")?.missed ?? []).map((missed: { pandaId: string }) => missed.pandaId))).toEqual(["mei-xiang"]);
 });
 
 test("the home search opens the panda list with the query", async ({ page }) => {

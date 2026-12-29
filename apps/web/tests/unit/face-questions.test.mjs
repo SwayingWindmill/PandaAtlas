@@ -32,6 +32,16 @@ test("only pandas with a photo are asked about, with confirmed mothers and their
   assert.deepEqual(of("xiang-xiang").twins, []);
 });
 
+test("everybody counted on the wall can come up", () => {
+  const comesUp = (slug) => [0, 1].some((round) => play(round, { due: [`id-${slug}`] }).some(({ answer }) => answer.panda.slug === slug));
+  assert.deepEqual(slugs.filter((slug) => !comesUp(slug)), []);
+});
+
+test("a missed panda that is not asked about any more keeps nobody waiting", () => {
+  const rounds = Array.from({ length: 200 }, (_, seed) => play(seed * 2, { due: ["id-gone"] }));
+  assert.ok(rounds.some(([first]) => first.kind === "rare"));
+});
+
 test("a round is five questions about five pandas, and every kind comes up", () => {
   for (const round of many) {
     assert.equal(round.length, 5);

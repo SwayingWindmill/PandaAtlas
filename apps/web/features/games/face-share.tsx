@@ -9,7 +9,7 @@ import { PandaIcon } from "@/components/ui/panda-icon";
 import type { PublicLocale } from "@/lib/locales";
 
 import type { FaceCopy } from "./face-copy";
-import { photoUrl } from "./face-photo";
+import { ownPhotoUrl } from "./face-photo";
 import styles from "./face-share.module.css";
 
 const WIDTH = 900;
@@ -36,7 +36,7 @@ async function draw({ slug, photo, title, line, brand }: { slug: string; photo: 
   if (!context) throw new Error("This browser cannot draw the picture.");
   const styleOf = getComputedStyle(document.documentElement);
   const [display, body] = [styleOf.getPropertyValue("--font-display"), styleOf.getPropertyValue("--font-body")];
-  const [panda, mark] = await Promise.all([loadImage(photoUrl(slug, photo)), loadImage("/brand/zhipanda-mark.svg"), document.fonts.load(`900 100px ${display}`, `${title}${brand}`)]);
+  const [panda, mark] = await Promise.all([loadImage(ownPhotoUrl(slug, photo)), loadImage("/brand/zhipanda-mark.svg"), document.fonts.load(`900 100px ${display}`, `${title}${brand}`)]);
   const [x, y, half] = photo.box;
   const [atX, atY] = photo.eyes ? eyeAt(photo) : [FACE_UNITS / 2, FACE_UNITS / 2];
   const unit = (2 * half) / FACE_UNITS;

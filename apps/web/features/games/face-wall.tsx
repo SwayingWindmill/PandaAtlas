@@ -8,12 +8,13 @@ import { Patches, SmallHead } from "./face-photo";
 import styles from "./face-wall.module.css";
 
 /** Everyone who can be asked about, side by side without a gap. Of whoever is not known yet there is nothing to be seen but the eye patches. */
-export function FaceWall({ pandas, known, t, headingRef }: {
+export function FaceWall({ pandas, known, t, headingRef, onPlay }: {
   pandas: readonly FacePanda[];
   /** The last one found first. Null until the browser has said who they are. */
   known: readonly FacePanda[] | null;
   t: FaceCopy;
   headingRef: RefObject<HTMLHeadingElement | null>;
+  onPlay?: () => void;
 }) {
   const unknown = pandas.filter((panda) => !known?.includes(panda));
   return (
@@ -27,7 +28,7 @@ export function FaceWall({ pandas, known, t, headingRef }: {
           <noscript><p>{t.noScript}</p></noscript>
         </div>
       </header>
-      {known && pandas.length ? <div className={styles.play}><a href="#play" className={page.primary}>{t.play}</a></div> : null}
+      {known && pandas.length ? <div className={styles.play}><a href="#play" className={page.primary} onClick={onPlay}>{t.play}</a></div> : null}
       <ul>
         {faceWall(known ?? [], unknown).map(({ panda, lit }) => {
           const photos = photosOf(panda);

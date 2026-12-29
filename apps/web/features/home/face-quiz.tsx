@@ -54,9 +54,12 @@ export function FaceQuiz({ locale }: { locale: PublicLocale }) {
   const [selected, setSelected] = useState<string | null>(null);
   const answer = useMutation({
     ...fanMutationOptions.answerGuess(),
-    // Faces named here count in the face game too, and the missed ones come back there.
+    // Faces named here count in the face game too, and the missed ones come back there, if they can be asked there.
     onSuccess: ({ answer: panda, correct }) => {
-      keepAnswer({ pandaId: panda.pandaId, correct });
+      const keep = () => keepAnswer({ pandaId: panda.pandaId, correct });
+      if (correct) return void keep();
+      // The questions are too much to load for the home page alone. Without them this face is not asked again.
+      import("@zhipanda/my-panda/questions").then(({ canBeAsked }) => { if (canBeAsked(panda)) keep(); }, () => undefined);
     },
   });
   // The answered face stays on screen until the next one has arrived.

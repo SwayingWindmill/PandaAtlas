@@ -124,6 +124,49 @@ test("a photo that does not load makes room for another question", async ({ page
   expect((await memory(page)).known).toEqual([]);
 });
 
+test("every kind of question says when one of its photos did not load", async ({ page }) => {
+  await page.route(/\/(media\/pandas\/photos|heroes)\/[^/]+\.webp$/, (route) => route.abort());
+  await page.goto("/zh/games/guess");
+  await page.getByRole("link", { name: "来五题" }).click();
+  // The two rounds together have every kind there are pandas for.
+  for (let round = 0; round < 2; round += 1) {
+    await expect(page.getByRole("img", { name: /^第 1 题/ })).toBeVisible({ timeout: 10_000 });
+    const steps = Number((await page.getByRole("img", { name: /^第 1 题/ }).getAttribute("aria-label"))!.match(/共 (\d)/)![1]);
+    for (let step = 1; step <= steps; step += 1) {
+      await expect(page.getByRole("img", { name: new RegExp(`^第 ${step} 题`) })).toBeVisible();
+      await page.getByRole("button", { name: "换一题" }).click();
+    }
+    await expect(heading(page, "照片没读出来")).toBeFocused();
+    await page.getByRole("button", { name: "再来五题" }).click();
+  }
+});
+
+test("a round goes on after a look at a panda's other sides, a skip link and a double click", async ({ page }) => {
+  await servePhotos(page);
+  await askAboutMeiXiang(page);
+  await page.getByRole("link", { name: "跳到主要内容" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(heading(page, "它是谁？")).toBeVisible();
+
+  await page.getByRole("group", { name: "选一个" }).getByRole("button", { name: "美香" }).click();
+  await page.getByRole("link", { name: /个角度$/ }).click();
+  await expect(heading(page, "美香")).toBeVisible();
+  await page.getByRole("link", { name: "接着认" }).click();
+  await expect(page.getByRole("img", { name: /^第 2 题/ })).toBeVisible();
+
+  // Who leaves for the wall starts anew.
+  await page.getByRole("link", { name: "不玩了" }).click();
+  await page.getByRole("link", { name: "来五题" }).click();
+  await expect(page.getByRole("img", { name: /^第 1 题/ })).toBeVisible();
+  while (!(await next(page).isVisible())) await page.getByRole("group", { name: "选一个" }).locator("button:not([aria-disabled='true'])").first().click();
+  const { missed } = await memory(page);
+  await next(page).dblclick();
+  await expect(page.getByRole("img", { name: /^第 2 题/ })).toBeVisible();
+  await expect(page.getByText(/再看看$/)).toHaveCount(0);
+  await expect(next(page)).toHaveCount(0);
+  expect((await memory(page)).missed).toEqual(missed);
+});
+
 test("what an older visit left behind still counts", async ({ page }) => {
   const id = await idOf(page, "ri-ri");
   await page.addInitScript(([key, value]) => localStorage.setItem(key!, value!), [
