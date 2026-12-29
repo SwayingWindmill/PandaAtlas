@@ -6,7 +6,7 @@ import type { News } from "@/features/news/news";
 import type { Panda } from "@/features/roster/roster";
 
 import { type Moment, type Picture, askMoments, awakeMoments, mineMoments, strangerMoments, watched } from "./frames";
-import { type Room, framesOf, jobsOf } from "./jobs";
+import { type Room, cut, framesOf, jobsOf } from "./jobs";
 
 vi.mock("@/lib/api", () => ({ authedApi: {} }));
 
@@ -138,6 +138,26 @@ describe("pictures and their files", () => {
   it("only asks who it is on a small one", () => {
     expect(jobsOf(moments.slice(0, 1), [small], "1").map(({ picture }) => picture.kind)).toEqual(["who"]);
     expect(jobsOf(moments.slice(0, 1), [medium], "1")).toHaveLength(5);
+  });
+
+  it("goes on with what is always true where a picture is missing", () => {
+    const twice = mineMoments(panda("rui"), [], WEEK);
+    const keys = new Set([twice[0]!, twice.at(-1)!].flatMap((moment) => jobsOf([moment], [medium], "1")).map(({ key }) => key));
+    const gap = twice.findIndex((moment) => jobsOf([moment], [medium], "1").some(({ key }) => !keys.has(key)));
+    const frames = framesOf(twice, [medium], "1", (key) => (keys.has(key) ? key : undefined));
+    expect(frames).toHaveLength(gap + 1);
+    expect(frames.at(-1)).toMatchObject({ at: twice[gap]!.at, said: twice.at(-1)!.said });
+  });
+
+  it("ends with what is always true when there are too many", () => {
+    const all = mineMoments(panda("rui"), [], WEEK);
+    expect(cut(all, 1000)).toBe(all);
+    expect(cut(all, 3)).toEqual([all[0], all[1], { ...all.at(-1)!, at: all[2]!.at }]);
+  });
+
+  it("does not count an answer for another three on the same day", () => {
+    const [one, other] = [["a", "b", "c"], ["a", "b", "d"]].map((slugs) => askMoments(slugs.map((slug) => panda(slug)), WEEK)[0]!.asks!.id);
+    expect(one).not.toBe(other);
   });
 
   it("leaves out what could not be drawn", () => {

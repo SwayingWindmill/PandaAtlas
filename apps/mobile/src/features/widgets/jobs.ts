@@ -43,13 +43,23 @@ export function jobsOf(moments: readonly Moment[], rooms: readonly Room[], made:
   return [...new Map(jobs.map((job) => [job.key, job])).values()];
 }
 
-/** What a widget is given. A moment that could not be drawn is left out. */
+/** No more than `most` moments. The last one is always true, so it takes over where they end. */
+export function cut(moments: Moment[], most: number): Moment[] {
+  return moments.length > most ? [...moments.slice(0, most - 1), { ...moments.at(-1)!, at: moments[most - 1]!.at }] : moments;
+}
+
+/** What a widget is given. From the first moment that is not drawn, it shows the last one, which is always true. */
 export function framesOf(moments: readonly Moment[], rooms: readonly Room[], made: string, fileOf: (key: string) => string | undefined): Frame[] {
-  return moments.flatMap(({ pictures, ...moment }): Frame[] => {
+  const frames = moments.map(({ pictures, ...moment }): Frame | null => {
     const files = rooms.flatMap((room) => parts({ pictures, ...moment }, room, rooms, made)).flatMap(([part, { key }]) => {
       const file = fileOf(key);
       return file ? [[part, file] as const] : [];
     });
-    return rooms.every(({ size }) => files.some(([part]) => part === size)) ? [{ ...moment, files: Object.fromEntries(files) }] : [];
+    return rooms.every(({ size }) => files.some(([part]) => part === size)) ? { ...moment, files: Object.fromEntries(files) } : null;
   });
+  const drawn = frames.filter((frame) => frame !== null);
+  if (drawn.length === frames.length) return drawn;
+  const gap = frames.indexOf(null);
+  const last = frames.at(-1);
+  return [...drawn.slice(0, gap), ...(last ? [{ ...last, at: moments[gap]!.at }] : [])];
 }

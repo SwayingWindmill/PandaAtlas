@@ -17,7 +17,7 @@ const tile = (props: TileProps) => {
     );
   }
   const { asks, files } = frame;
-  const picked = (asks && props.picks[asks.day]) ?? [];
+  const picked = (asks && props.picks[asks.id]) ?? [];
   const right = asks !== undefined && picked.includes(asks.right);
   const file = files[props.size + (right ? "Right" : [...picked].sort().join(""))] ?? files[props.size]!;
   const asking = asks !== undefined && props.size === "medium" && !right;
@@ -28,7 +28,7 @@ const tile = (props: TileProps) => {
       {asking ? (
         <Row modifiers={[fillMaxSize()]}>
           {[0, 1, 2].map((index) => (
-            <Box key={index} modifiers={[width(props.width / 3), fillMaxHeight(), clickable(() => ({ picks: { [asks.day]: [...picked.filter((one) => one !== index), index] } }))]}>
+            <Box key={index} modifiers={[width(props.width / 3), fillMaxHeight(), clickable(() => ({ picks: { [asks.id]: [...picked.filter((one) => one !== index), index] } }))]}>
               {/* Only a screen reader finds it. */}
               <Text color="transparent">{`第 ${index + 1} 张照片${picked.includes(index) ? "，不是它" : ""}`}</Text>
             </Box>
@@ -42,12 +42,12 @@ const tile = (props: TileProps) => {
 const none = { frames: [], picks: {}, width: 330 };
 
 export const TILES: Readonly<Record<string, Widget<TileProps>>> = {
-  MyPandaSmall: createWidget<TileProps>("MyPandaSmall", tile, { ...none, size: "small", empty: "preview_my_panda_small" }),
-  MyPanda: createWidget<TileProps>("MyPanda", tile, { ...none, size: "medium", empty: "preview_my_panda" }),
-  MyPandaLarge: createWidget<TileProps>("MyPandaLarge", tile, { ...none, size: "large", empty: "preview_my_panda_large" }),
-  WhoIsUp: createWidget<TileProps>("WhoIsUp", tile, { ...none, size: "medium", empty: "preview_who_is_up" }),
-  DailyFaceSmall: createWidget<TileProps>("DailyFaceSmall", tile, { ...none, size: "small", empty: "preview_daily_face_small" }),
-  DailyFace: createWidget<TileProps>("DailyFace", tile, { ...none, size: "medium", empty: "preview_daily_face" }),
+  MyPandaSmall: createWidget<TileProps>("MyPandaSmall", tile, { ...none, size: "small", empty: "empty_small" }),
+  MyPanda: createWidget<TileProps>("MyPanda", tile, { ...none, size: "medium", empty: "empty_medium" }),
+  MyPandaLarge: createWidget<TileProps>("MyPandaLarge", tile, { ...none, size: "large", empty: "empty_large" }),
+  WhoIsUp: createWidget<TileProps>("WhoIsUp", tile, { ...none, size: "medium", empty: "empty_medium" }),
+  DailyFaceSmall: createWidget<TileProps>("DailyFaceSmall", tile, { ...none, size: "small", empty: "empty_small" }),
+  DailyFace: createWidget<TileProps>("DailyFace", tile, { ...none, size: "medium", empty: "empty_medium" }),
 };
 export const COUNT: Widget<CountProps> | null = null;
 export const HAS_WIDGETS = true;

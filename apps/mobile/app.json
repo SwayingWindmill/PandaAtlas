@@ -106,7 +106,8 @@
             "who_is_up": "./assets/widgets/who_is_up.webp",
             "daily_face_small": "./assets/widgets/daily_face_small.webp",
             "daily_face": "./assets/widgets/daily_face.webp"
-          }
+          },
+          "empty": ["./assets/widgets/empty_small.webp", "./assets/widgets/empty_medium.webp", "./assets/widgets/empty_large.webp"]
         }
       ],
       [

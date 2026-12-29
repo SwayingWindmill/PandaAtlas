@@ -18,7 +18,7 @@ import { reportError } from "@/lib/error-reporting";
 
 import { type Moment, askMoments, awakeMoments, mineMoments, stillMoment, strangerMoments, watched } from "./frames";
 import { homeWidgets } from "./home-widgets";
-import { type Job, type Room, framesOf, jobOf, jobsOf } from "./jobs";
+import { type Job, type Room, cut, framesOf, jobOf, jobsOf } from "./jobs";
 import { Photos, Tile } from "./pictures";
 import type { TileProps } from "./tile";
 import { COUNT, TILES } from "./tiles";
@@ -26,6 +26,8 @@ import { COUNT, TILES } from "./tiles";
 const ANDROID = Platform.OS === "android";
 /** An iPhone makes all pictures of a widget ready at once, so it is given fewer of them. */
 const DAYS = ANDROID ? 7 : 3;
+const MOST = ANDROID ? Infinity : 24;
+const HALF_HOUR = 1_800_000;
 /** A widget on Android can hold no more dots than this: beyond, half of them are thrown away. */
 const DOTS = 1_000_000;
 /** The first page comes before the widgets. */
@@ -76,12 +78,12 @@ const fileOf = (key: string, bare = false) => new File(widgetsDirectory, `${key}
 const uriOf = (key: string) => [fileOf(key), fileOf(key, true)].find((file) => file.exists)?.uri;
 
 /** The choices that were made on the home screen since the app was last here. */
-async function picksOf(name: string, day: string | undefined): Promise<TileProps["picks"]> {
-  if (!day) return {};
+async function picksOf(name: string, id: string | undefined): Promise<TileProps["picks"]> {
+  if (!id) return {};
   try {
     const given = ANDROID ? [JSON.parse((await homeWidgets?.props?.(name)) ?? "{}") as Partial<TileProps>] : ((await TILES[name]?.getTimeline()) ?? []).map(({ props }) => props);
-    const picks = given.map((props) => props.picks?.[day]).find((made) => made?.length);
-    return picks ? { [day]: picks } : {};
+    const picks = given.map((props) => props.picks?.[id]).find((made) => made?.length);
+    return picks ? { [id]: picks } : {};
   } catch {
     return {};
   }
@@ -93,7 +95,7 @@ async function give({ name, rooms, moments }: Plan): Promise<void> {
   const tile = TILES[name];
   const frames = framesOf(moments, rooms, MADE, uriOf);
   if (!tile || frames.length === 0) return;
-  const picks = await picksOf(name, moments.find(({ asks }) => asks)?.asks?.day);
+  const picks = await picksOf(name, moments.find(({ asks }) => asks)?.asks?.id);
   const { size, width } = rooms[0]!;
   const props = { picks, width, size, empty: "" };
   if (ANDROID) tile.updateSnapshot({ ...props, frames });
@@ -153,9 +155,6 @@ function clean(kept: ReadonlySet<string>): void {
   }
 }
 
-/** A widget that is not there yet: the moment that is now, and then what is always true. */
-const brief = (moments: Moment[]): Moment[] => (moments.length > 2 ? [moments[0]!, { ...moments.at(-1)!, at: moments[1]!.at }] : moments);
-
 const looking = new Set<() => void>();
 /** Has the app see which widgets are on the home screen now. */
 export const lookAtHomeScreen = () => looking.forEach((look) => look());
@@ -164,7 +163,10 @@ function useHomeScreen(): { placed: Placed[]; at: number } | null {
   const [seen, setSeen] = useState<{ placed: Placed[]; at: number } | null>(null);
   useEffect(() => {
     if (Object.keys(TILES).length === 0 || !widgetsDirectory) return;
-    const look = () => void widgets().then((placed) => setSeen({ placed, at: Date.now() }), (error: unknown) => reportError(error, "widgets"));
+    const look = () => void widgets().then((placed) => {
+      const now = { placed, at: Math.floor(Date.now() / HALF_HOUR) * HALF_HOUR };
+      setSeen((before) => (JSON.stringify(before) === JSON.stringify(now) ? before : now));
+    }, (error: unknown) => reportError(error, "widgets"));
     const later = setTimeout(() => {
       look();
       looking.add(look);
@@ -201,7 +203,7 @@ function usePlans(): Plan[] | null {
     WhoIsUp: awakeMoments(watched(pandas, followed.ids ?? new Set(), mine?.id, large), span),
     DailyFace: askMoments(pandas.filter(large), span),
   };
-  return seen.placed.map((widget) => ({ ...widget, moments: widget.there ? told[widget.kind] : brief(told[widget.kind]) }));
+  return seen.placed.map((widget) => ({ ...widget, moments: cut(told[widget.kind], widget.there ? MOST : 2) }));
 }
 
 /** Keeps the widgets on the home screen up to date for the next days while the app is open: draws their pictures one by one, and hands them over. */
@@ -210,17 +212,19 @@ export function WidgetBridge() {
   const faces = useFaceMemory();
   const { data: roster } = useQuery({ ...rosterQueryOptions(), enabled: COUNT !== null });
   const known = faces && roster ? roster.filter((panda) => canBeAsked(panda) && faces.known.includes(panda.id)).length : null;
-  const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
+  const [done, setDone] = useState<{ plan: string; keys: readonly string[] }>({ plan: "", keys: [] });
   const given = useRef("");
 
-  // What is on the home screen now comes first, then the days after.
-  const first = plans?.flatMap(({ moments, rooms }) => jobsOf(moments.slice(0, 1), rooms, MADE)) ?? [];
+  const plan = JSON.stringify(plans);
+  // A picture is tried once for each plan. One that an earlier plan had may have been thrown away since.
+  const tried = done.plan === plan ? done.keys : [];
+  // What is on the home screen now comes first, with the one that is always true, then the days after.
+  const first = plans?.flatMap(({ moments, rooms }) => jobsOf([...moments.slice(0, 1), ...moments.slice(-1)], rooms, MADE)) ?? [];
   const jobs = plans ? [...(COUNT ? [EYES] : []), ...first, ...plans.flatMap(({ moments, rooms }) => jobsOf(moments, rooms, MADE))] : [];
-  const missing = (job: Job) => !tried.has(job.key) && !fileOf(job.key).exists;
+  const missing = (job: Job) => !tried.includes(job.key) && !fileOf(job.key).exists;
   const next = jobs.find(missing);
   const now = plans !== null && !first.some(missing);
   const all = plans !== null && !next;
-  const plan = JSON.stringify(plans);
 
   useEffect(() => {
     if (!now) return;
@@ -229,7 +233,9 @@ export function WidgetBridge() {
     given.current = told;
     const list = JSON.parse(plan) as Plan[];
     void Promise.all(list.map(give)).then(() => {
-      if (all) clean(new Set([EYES.key, ...list.flatMap(({ moments, rooms }) => jobsOf(moments, rooms, MADE).map(({ key }) => key))]));
+      // Until all of them have what is new, they may still show what is old.
+      const needed = list.flatMap(({ moments, rooms }) => jobsOf(moments, rooms, MADE).map(({ key }) => key));
+      if (given.current === told && all && needed.every(uriOf)) clean(new Set([EYES.key, ...needed]));
     }).catch((error: unknown) => reportError(error, "widgets"));
   }, [now, all, plan]);
 
@@ -237,5 +243,5 @@ export function WidgetBridge() {
     if (COUNT && known !== null && all) COUNT.updateSnapshot({ known, eyes: uriOf(EYES.key) ?? "" });
   }, [known, all]);
 
-  return next ? <Easel key={next.key} job={next} onDone={(key) => setTried((before) => new Set([...before, key]))} /> : null;
+  return next ? <Easel key={next.key} job={next} onDone={(key) => setDone((before) => ({ plan, keys: before.plan === plan ? [...before.keys, key] : [key] }))} /> : null;
 }

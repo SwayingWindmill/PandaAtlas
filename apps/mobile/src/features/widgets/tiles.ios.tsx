@@ -26,7 +26,7 @@ const tile = (props: TileProps, { widgetFamily }: WidgetEnvironment) => {
     );
   }
   const size = widgetFamily === "systemLarge" ? "large" : widgetFamily === "systemSmall" ? "small" : "medium";
-  const picked = (asks && props.picks[asks.day]) ?? [];
+  const picked = (asks && props.picks[asks.id]) ?? [];
   const right = asks !== undefined && picked.includes(asks.right);
   const file = files[size + (right ? "Right" : [...picked].sort().join(""))] ?? files[size]!;
   const asking = asks !== undefined && size === "medium" && !right;
@@ -41,7 +41,7 @@ const tile = (props: TileProps, { widgetFamily }: WidgetEnvironment) => {
             <Button
               key={index}
               modifiers={[buttonStyle("plain"), all, accessibilityLabel(`第 ${index + 1} 张照片${picked.includes(index) ? "，不是它" : ""}`)]}
-              onPress={() => ({ picks: { [asks.day]: [...picked.filter((one) => one !== index), index] } })}
+              onPress={() => ({ picks: { [asks.id]: [...picked.filter((one) => one !== index), index] } })}
             >
               <Text modifiers={[all, contentShape(shapes.rectangle())]}> </Text>
             </Button>

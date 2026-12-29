@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -18,7 +19,7 @@ class HomeWidgetsModule : Module() {
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
 
   private fun providers(): Map<String, ComponentName> =
-    AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(context.packageName, null).mapNotNull { info ->
+    AppWidgetManager.getInstance(context).installedProviders.filter { it.provider.packageName == context.packageName }.mapNotNull { info ->
       val told = context.packageManager.getReceiverInfo(info.provider, PackageManager.GET_META_DATA).metaData
       told?.getString(NAME)?.let { name -> name to info.provider }
     }.toMap()
@@ -42,11 +43,12 @@ class HomeWidgetsModule : Module() {
     }
 
     Function("canPin") {
-      AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
     }
 
     // The launcher asks the fan, who may still say no.
     Function("pin") { name: String ->
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Function false
       val provider = providers()[name] ?: return@Function false
       AppWidgetManager.getInstance(context).requestPinAppWidget(provider, null, null)
     }

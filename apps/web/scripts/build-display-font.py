@@ -66,6 +66,14 @@ def write(source: str, characters: set[str], target: Path) -> None:
     print(f"{target.name}: {len(characters)} characters, {target.stat().st_size // 1024} KB")
 
 
+def rename(font: TTFont, name: str) -> None:
+    """An iPhone goes by the name inside a file: with one name for all three, it shows all text in the weight it loads first."""
+    table = font["name"]
+    table.names = [record for record in table.names if record.nameID not in (1, 2, 3, 4, 6, 16, 17, 25)]
+    for number, value in {1: name, 2: "Regular", 3: name, 4: name, 6: name}.items():
+        table.setName(value, number, 3, 1, 0x409)
+
+
 def write_for_app(source: str, characters: set[str], weight: int, target: Path) -> None:
     if target.exists():
         characters = characters | {chr(code) for code in TTFont(target).getBestCmap()}
@@ -79,6 +87,7 @@ def write_for_app(source: str, characters: set[str], weight: int, target: Path) 
         glyph.coordinates.translate((round(0.09 * em - glyph.xMin), down))
         glyph.recalcBounds(glyphs)
         font["hmtx"][name] = (font["hmtx"][name][0], glyph.xMin)
+    rename(font, "".join(part.title() for part in target.stem.split("-")))
     font.save(target)
     print(f"{target.name}: {len(characters)} characters, {target.stat().st_size // 1024} KB")
 

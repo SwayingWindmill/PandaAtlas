@@ -172,7 +172,7 @@ export function askMoments(pandas: readonly Panda[], { now, days }: Span): Momen
     );
     pictures["Right"] = { kind: "named", panda: short(answer), word: answer.name, tone: "name", line: "答对了，明天再来一题" };
     pictures["Who"] = { kind: "who", slug: answer.slug };
-    return { at: midnight(day), pictures, said: `哪只是${answer.name}？`, to: `${OPENS}/guess`, asks: { day, right, name: answer.name, slug: answer.slug } };
+    return { at: midnight(day), pictures, said: `哪只是${answer.name}？`, to: `${OPENS}/guess`, asks: { id: [day, ...slugs].join(" "), right, name: answer.name, slug: answer.slug } };
   });
   const first = able[0]!;
   const still: Picture = { kind: "named", panda: short(first), word: first.name, tone: "name", line: "点一下，接着认" };

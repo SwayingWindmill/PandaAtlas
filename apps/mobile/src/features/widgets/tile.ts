@@ -1,5 +1,5 @@
-/** The question of a day, which of the photos is the right one, and who that is. */
-export interface Asks { day: string; right: number; name: string; slug: string }
+/** A question, which of the photos is the right one, and who that is. `id` is the day and the three pandas: an answer counts for no other three. */
+export interface Asks { id: string; right: number; name: string; slug: string }
 
 /** What a widget shows from one moment on. */
 export interface Frame {
@@ -21,7 +21,7 @@ export type TileSize = "small" | "medium" | "large";
 export interface TileProps {
   /** The first one first. The one that has begun last is shown. */
   frames: Frame[];
-  /** The choices that were made, by day. */
+  /** The choices that were made, by the question. */
   picks: Record<string, number[]>;
   /** How wide the widget is on Android, where its parts have to be measured out. */
   width: number;
