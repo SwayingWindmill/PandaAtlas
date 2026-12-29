@@ -16,6 +16,7 @@ import { Words } from "@/components/words";
 import { usePushNotifications } from "@/features/notifications/push";
 import { SessionProvider } from "@/features/session/session";
 import { useOfflineCheckinFlush } from "@/features/visits/offline-checkin-queue";
+import { WidgetBridge } from "@/features/widgets/bridge";
 import { installGlobalErrorReporting, reportError } from "@/lib/error-reporting";
 import { FONTS } from "@/design/type";
 import { QueryProvider } from "@/lib/query-provider";
@@ -95,6 +96,7 @@ export default function RootLayout() {
         <OfflineQueueBridge />
         <AnalyticsBridge />
         <Pages />
+        <WidgetBridge />
       </SessionProvider>
     </QueryProvider>
   );

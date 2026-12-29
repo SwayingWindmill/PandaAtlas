@@ -73,6 +73,20 @@ export const MAP = {
   halo: "rgba(255,156,148,0.34)",
 } as const;
 
+/** The tiles on the home screen of the phone. */
+export const TILE = {
+  /** Behind a panda on its birthday, and at its foot. */
+  birthday: "linear-gradient(to bottom, #ffc4bd 0%, #ff9188 100%)",
+  birthdayFoot: "linear-gradient(to bottom, #ff958c00 0%, #ff958c 74%)",
+  /** Over a panda that rests. */
+  asleep: "rgba(0,0,0,0.6)",
+  strip: "linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.82) 100%)",
+  /** Behind small words on a photo. */
+  behind: "rgba(0,0,0,0.45)",
+  /** What a home screen may look like behind them. */
+  wall: "radial-gradient(100% 46% at 80% 0%, #c3d2d5 0%, #c3d2d500 100%), radial-gradient(90% 40% at 0% 46%, #a9c0c6 0%, #a9c0c600 100%), linear-gradient(to bottom, #93abb3 0%, #7d98a3 52%, #3b4d5b 100%)",
+} as const;
+
 /** The bar that floats over a page. */
 export const BAR = { light: "#fdfefe", dark: "#222528" } as const;
 

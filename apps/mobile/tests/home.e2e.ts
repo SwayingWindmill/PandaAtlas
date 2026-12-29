@@ -85,3 +85,17 @@ test("a round of questions is played, and what was right at once stays known", a
   await screen.getByRole("tab", "我的").tap();
   await expect(screen.getByLabel(`认识的 ${known}`)).toBeVisible();
 });
+
+test("a fan says who stands on the home screen, and its question goes on in the app", async ({ app, screen }) => {
+  await app.open("/widgets");
+  await expect(screen.getByRole("heading", "把它放到桌面")).toBeVisible();
+  await screen.getByRole("link", "桌面上放谁，还没选").tap();
+  await screen.getByRole("button", /^梦圆，/).tap();
+  await expect(screen.getByRole("link", "桌面上放谁，现在是梦圆")).toBeVisible();
+
+  // What the small widget opens: the panda it showed is asked about first.
+  await app.open("/guess?who=qing-bao");
+  await expect(screen.getByRole("heading", QUESTION)).toBeVisible();
+  await screen.getByRole("button", "青宝").tap();
+  await expect(screen.getByRole("button", /^(下一题|看看这一轮)$/)).toBeVisible();
+});
