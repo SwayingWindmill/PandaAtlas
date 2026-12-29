@@ -68,7 +68,8 @@ test("a round of questions is played, and what was right at once stays known", a
   const next = screen.getByRole("button", /^(下一题|看看这一轮)$/);
   const again = screen.getByRole("button", "再来五题");
   // There are few pandas here, so a round may be shorter than five.
-  for (let step = 0; step < 5 && (await again.count()) === 0; step += 1) {
+  let asked = 0;
+  for (; asked < 5 && (await again.count()) === 0; asked += 1) {
     await expect(screen.getByRole("heading", QUESTION)).toBeVisible();
     // Which one is right is up to chance. A wrong one says who it is and can not be pressed again.
     for (let tries = 0; tries < 4 && (await next.count()) === 0; tries += 1) {
@@ -76,8 +77,8 @@ test("a round of questions is played, and what was right at once stays known", a
     }
     await next.tap();
   }
-  // The faces come in once the page knows how much room there is for them.
-  await expect(screen.getByRole("link", /，认(对了|错过)$/).first()).toBeVisible();
+  // The faces come in one after the other.
+  await expect(screen.getByRole("link", /，认(对了|错过)$/)).toHaveCount(asked);
   const known = await screen.getByRole("link", /，认对了$/).count();
   await screen.getByRole("button", "回墙上").tap();
   await expect(screen.getByRole("heading", new RegExp(`^认识 ${known} 只`))).toBeVisible();
