@@ -138,7 +138,8 @@ export class PublicReadCache {
       const shared = await readSharedValue(request);
       if (shared !== undefined) return shared as T;
       const value = await load();
-      if (retain(value)) await writeSharedValue(request, value);
+      // A generation that moved during the load may have mixed two releases in the value.
+      if (scoped.startsWith(`${this.generation}\n`) && retain(value)) await writeSharedValue(request, value);
       return value;
     }, retain);
   }

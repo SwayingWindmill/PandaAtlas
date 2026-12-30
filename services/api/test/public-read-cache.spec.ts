@@ -154,11 +154,23 @@ describe("PublicReadCache", () => {
       await expect(second()).resolves.toEqual({ kind: "not_found", read: 4 });
       await expect(isolate("v1")()).resolves.toEqual({ kind: "not_found", read: 5 });
 
+      // A release during the load: the value may mix both releases, so no other isolate gets it.
+      const moving = new PublicReadCache({ generationTtlMs: 0, loadGeneration: () => Promise.resolve(token) });
+      moving.shareWithin("v1");
+      token = "rel-3:300|0:";
+      await moving.rememberShared("panda:乐乐", async () => {
+        token = "rel-4:400|0:";
+        await moving.remember("other", () => Promise.resolve("other"));
+        return { kind: "ok", read: -1 };
+      }, () => true);
+      token = "rel-3:300|0:";
+      kind = "ok";
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 6 });
+
       (globalThis as { caches?: unknown }).caches = {
         default: { match: () => Promise.reject(new Error("down")), put: () => Promise.reject(new Error("down")) },
       };
-      kind = "ok";
-      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 6 });
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 7 });
     } finally {
       if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
       else (globalThis as { caches?: unknown }).caches = previous;
