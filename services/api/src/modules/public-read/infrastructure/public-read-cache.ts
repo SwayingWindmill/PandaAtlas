@@ -2,8 +2,14 @@
 // in isolate memory keyed by generation. Local writes and the purge cycle bump the
 // PoP-local Cache API generation, while optional DB generation revalidation covers
 // isolates in other PoPs (for example, scheduled() running outside remote-NRT).
+//
+// A Worker isolate lives for some 17 requests, so memory alone had 5,000 isolates a day repeat
+// the same queries, and Hyperdrive answers 100,000 a day on the free plan. rememberShared also
+// keeps results in the Cache API, where every isolate of the PoP finds them.
 
 const GENERATION_URL = "https://public-read.internal/generation";
+const VALUES_URL = "https://public-read.internal/values";
+const SHARED_VALUE_MAX_AGE_SECONDS = 86_400;
 const DEFAULT_MAX_ENTRIES = 512;
 const DEFAULT_MAX_KEY_LENGTH = 256;
 export const DEFAULT_GENERATION_TTL_MS = 15_000;
@@ -72,6 +78,25 @@ async function bumpSharedGeneration(): Promise<string> {
   return next;
 }
 
+async function readSharedValue(request: Request): Promise<unknown> {
+  try {
+    return await (await sharedCache()?.match(request))?.json();
+  } catch {
+    return undefined;
+  }
+}
+
+async function writeSharedValue(request: Request, value: unknown): Promise<void> {
+  try {
+    await sharedCache()?.put(
+      request,
+      Response.json(value, { headers: { "Cache-Control": `public, max-age=${SHARED_VALUE_MAX_AGE_SECONDS}` } }),
+    );
+  } catch {
+    // The caller has its value; the next isolate reads it from Postgres again.
+  }
+}
+
 export class PublicReadCache {
   public readonly maxEntries: number;
   public readonly maxKeyLength: number;
@@ -84,6 +109,7 @@ export class PublicReadCache {
   private remoteCheckedAt = -Infinity;
   private remoteLoad: Promise<string> | undefined;
   private invalidateEpoch = 0;
+  private workerVersion: string | undefined;
   private readonly values = new Map<string, Cached<unknown>>();
   private readonly loads = new Map<string, Promise<unknown>>();
 
@@ -99,9 +125,28 @@ export class PublicReadCache {
     return this.values.size;
   }
 
+  // Results are shared between isolates of one Worker version only: another version may give them another shape.
+  public shareWithin(workerVersion: string): void {
+    this.workerVersion = workerVersion;
+  }
+
+  // For results that are the same after JSON.
+  public rememberShared<T>(key: string, load: () => Promise<T>, retain: (value: T) => boolean): Promise<T> {
+    return this.remember(key, async (scoped) => {
+      if (this.workerVersion === undefined || scoped === undefined) return load();
+      const request = new Request(`${VALUES_URL}/${encodeURIComponent(this.workerVersion)}/${encodeURIComponent(scoped)}`);
+      const shared = await readSharedValue(request);
+      if (shared !== undefined) return shared as T;
+      const value = await load();
+      // A generation that moved during the load may have mixed two releases in the value.
+      if (scoped.startsWith(`${this.generation}\n`) && retain(value)) await writeSharedValue(request, value);
+      return value;
+    }, retain);
+  }
+
   public async remember<T>(
     key: string,
-    load: () => Promise<T>,
+    load: (scoped?: string) => Promise<T>,
     retain: (value: T) => boolean = () => true,
   ): Promise<T> {
     if (key.length > this.maxKeyLength) return load();
@@ -115,7 +160,7 @@ export class PublicReadCache {
     }
     const pending = this.loads.get(scoped) as Promise<T> | undefined;
     if (pending) return pending;
-    const promise = load()
+    const promise = load(scoped)
       .then((value) => {
         // A missing release is not retained: the next request must see a
         // release that was published after this read, before the purge runs.

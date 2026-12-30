@@ -118,6 +118,65 @@ describe("PublicReadCache", () => {
     }
   });
 
+  it("shares results between isolates of one Worker version until the delivery generation changes", async () => {
+    const store = new Map<string, Response>();
+    const previous = (globalThis as { caches?: unknown }).caches;
+    (globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: (request: Request) => Promise.resolve(store.get(request.url)?.clone()),
+        put: (request: Request, response: Response) => {
+          store.set(request.url, response.clone());
+          return Promise.resolve();
+        },
+      },
+    };
+    try {
+      let token = "rel-1:100|0:";
+      let reads = 0;
+      let kind = "ok";
+      const isolate = (workerVersion?: string) => {
+        const cache = new PublicReadCache({ generationTtlMs: 0, loadGeneration: () => Promise.resolve(token) });
+        if (workerVersion !== undefined) cache.shareWithin(workerVersion);
+        return () => cache.rememberShared("panda:乐乐", () => {
+          reads += 1;
+          return Promise.resolve({ kind, read: reads });
+        }, (value) => value.kind === "ok");
+      };
+
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 1 });
+      const second = isolate("v1");
+      await expect(second()).resolves.toEqual({ kind: "ok", read: 1 });
+      await expect(isolate("v2")()).resolves.toEqual({ kind: "ok", read: 2 });
+      await expect(isolate()()).resolves.toEqual({ kind: "ok", read: 3 });
+
+      token = "rel-2:200|0:";
+      kind = "not_found";
+      await expect(second()).resolves.toEqual({ kind: "not_found", read: 4 });
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "not_found", read: 5 });
+
+      // A release during the load: the value may mix both releases, so no other isolate gets it.
+      const moving = new PublicReadCache({ generationTtlMs: 0, loadGeneration: () => Promise.resolve(token) });
+      moving.shareWithin("v1");
+      token = "rel-3:300|0:";
+      await moving.rememberShared("panda:乐乐", async () => {
+        token = "rel-4:400|0:";
+        await moving.remember("other", () => Promise.resolve("other"));
+        return { kind: "ok", read: -1 };
+      }, () => true);
+      token = "rel-3:300|0:";
+      kind = "ok";
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 6 });
+
+      (globalThis as { caches?: unknown }).caches = {
+        default: { match: () => Promise.reject(new Error("down")), put: () => Promise.reject(new Error("down")) },
+      };
+      await expect(isolate("v1")()).resolves.toEqual({ kind: "ok", read: 7 });
+    } finally {
+      if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
+      else (globalThis as { caches?: unknown }).caches = previous;
+    }
+  });
+
   it("revalidates against DB generation without caches.default and keeps cached values when unchanged", async () => {
     const previous = (globalThis as { caches?: unknown }).caches;
     delete (globalThis as { caches?: unknown }).caches;
@@ -547,18 +606,13 @@ describe("CachingPublicReadRepository", () => {
     expect(cache.size).toBe(3);
   });
 
-  it("does not retain not_found responses across detail lookups or cache cover UUID subsets", async () => {
-    let coverCalls = 0;
+  it("does not retain not_found responses across detail lookups", async () => {
     const inner = {
       getPanda: () => Promise.resolve({ kind: "not_found" }),
       getPandaSummary: () => Promise.resolve({ kind: "not_found" }),
       getPlace: () => Promise.resolve({ kind: "not_found" }),
       getInstitution: () => Promise.resolve({ kind: "not_found" }),
       getEvidence: () => Promise.resolve({ kind: "not_found" }),
-      listPandaCovers: () => {
-        coverCalls += 1;
-        return Promise.resolve({ kind: "ok", value: { release: RELEASE, items: [] } });
-      },
     } as unknown as PublicReadPort;
     const cache = new PublicReadCache();
     const repository = new CachingPublicReadRepository(inner, cache);
@@ -568,10 +622,7 @@ describe("CachingPublicReadRepository", () => {
     await repository.getPlace("missing-place");
     await repository.getInstitution("missing-institution");
     await repository.getEvidence("missing-source");
-    await repository.listPandaCovers(["00000000-0000-4000-8000-000000000001"]);
-    await repository.listPandaCovers(["00000000-0000-4000-8000-000000000001"]);
 
-    expect(coverCalls).toBe(2);
     expect(cache.size).toBe(0);
   });
 
@@ -633,10 +684,12 @@ describe("CachingPublicReadRepository", () => {
     delete process.env.DATABASE_URL;
     delete process.env.SUPABASE_URL;
 
+    let coverReads = 0;
     const db = chain((table, many) => {
       if (table.startsWith("publication.current_release")) {
         return { release_id: RELEASE.releaseId, version: RELEASE.version, lifecycle_state: "sealed" };
       }
+      if (table === "public_read.media") coverReads += 1;
       return many ? [] : undefined;
     });
 
@@ -677,7 +730,9 @@ describe("CachingPublicReadRepository", () => {
       }
       const finalSize = cache.size;
       expect(finalSize).toBeLessThanOrEqual(cache.maxEntries);
-      expect(finalSize).toBe(1);
+      // The snapshot and one list of all covers, however many different pandas were asked for.
+      expect(finalSize).toBe(2);
+      expect(coverReads).toBe(1);
     } finally {
       await app.close();
     }

@@ -16,10 +16,11 @@
 3. **缓存命中路径 vs 直连 Postgres 路由**（截至 `8ddaf34e`，含 `#974`、`#1000`、`#1004`）：
    - **`PublicReadCache` 实例内存代际缓存（热命中不占用 Postgres 连接）**（见 `services/api/src/modules/public-read/infrastructure/public-read-cache.ts` 与 `services/api/src/modules/public-read/infrastructure/caching-public-read.repository.ts`）：`/api/v2/release`、`/api/v2/pandas`、`/api/v2/pandas/:slug`、`/api/v2/places`、`/api/v2/places/:slug`、`/api/v2/institutions`、`/api/v2/institutions/:slug`、`/api/v2/lineage`、`/api/v2/residencies`、`/api/v2/life-events`、`/api/v2/evidence/:sourceId`、`/api/v2/stats`（以及内部读取 `corpusVersion`、`getPandaSummary`）。通过代际键与同键单飞去重（`loads` Map）缓存；Kysely 在首次执行 SQL 前不会向 `pg.Pool` 借连接，命中时不消耗 Hyperdrive 的 5 连接配额。
      - `#974` 起，`PublicReadCache` 增加 LRU 容量上限（默认 `maxEntries = 512`）与键长上限（默认 `maxKeyLength = 256`，超长直接回源不缓存），并且**仅缓存 `result.kind === "ok"`**，不再保留 `not_found` 或 `unavailable` 结果。
-     - `listPandaCovers`（`/api/v2/panda-covers`）**已移出缓存**，避免匿名调用方用任意 UUID 子集组合放大实例内存；`getDeliverableCorpusSources()` 同样不缓存。
+     - `CachingPublicReadRepository` 的结果另存一份在 Cache API（同一 PoP 的所有实例共用），键包含内容代际和 Worker 版本。生产上一个实例平均只处理约 17 次请求，只靠实例内存时一天约 5,000 次冷启动会各自重查一遍（2026-12-29 因此用完 Hyperdrive 免费档每天 100,000 次查询）。
+     - `listPandaCovers`（`/api/v2/panda-covers`）一次读出全部封面，只占一条缓存，再按请求的 ID 挑选；不按 ID 组合缓存，匿名调用方无法放大实例内存。`getDeliverableCorpusSources()` 不缓存。
    - **`CachedCatalogReader` 实例内存短 TTL 缓存**（`#1000`，见 `services/api/src/modules/catalog/infrastructure/cached-catalog-reader.ts` 与 `services/api/src/modules/catalog/catalog.module.ts`）：对 `PostgresJsonCatalogStore` 的 4 张只读 JSON 目录表（`learning.catalog`、`place.comparison_catalog`、`place.overseas_status_catalog`、`place.venue_news_catalog`）做已校验投影缓存，默认 TTL **60 秒**（由 `CATALOG_CACHE_TTL_SECONDS` 配置，允许 `0–3600`），带 `inFlight` 单飞去重、仅缓存非空行，并注册到 `PublicCacheConsumerService.registerInvalidator()` 随发布变更失效。因此 `/api/v2/learning`、`/api/v2/comparisons`、`/api/v2/overseas-status` 在热命中期间不再占连接；`/api/v2/venue-news` 仅缓存静态目录 `place.venue_news_catalog`，其合并的实时官方动态查询 `news.listPublishedOfficialVenueNews(institution)` **仍未缓存**。
    - **`PopularityApplication.popular()` 短 TTL 缓存**（`#1004`，见 `services/api/src/modules/popularity/application/popularity.application.ts` 与 `services/api/src/modules/popularity/popularity.module.ts`）：`/api/v2/popular-pandas` 在复用缓存熊猫列表基础上，增加隔离级 TTL 缓存（默认 **60 秒**，注入 `config.catalogCacheTtlSeconds * 1_000`）与 `inFlight` 单飞去重，仅在 `pandas.kind === "ok"` 时写入缓存。
-   - **仍直连 Postgres 的路由**：`/api/v2/panda-covers`、`/api/v2/venue-news` 中的实时官方动态查询、`/api/v2/news`、`/api/v2/updates`、`/ready`、`/api/v2/games/*` 及所有需要鉴权的 `/api/v2/me/*` 路由。
+   - **仍直连 Postgres 的路由**：`/api/v2/venue-news` 中的实时官方动态查询、`/api/v2/news`、`/api/v2/updates`、`/ready`、`/api/v2/games/*` 及所有需要鉴权的 `/api/v2/me/*` 路由。
 
 ## 2. 压测脚本用法与安全护栏 (`scripts/development/load-test-api.mjs`)
 

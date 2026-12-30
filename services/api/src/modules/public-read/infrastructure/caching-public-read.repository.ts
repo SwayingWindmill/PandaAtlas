@@ -5,7 +5,7 @@ import type {
 import type { PublicReadCache } from "./public-read-cache.js";
 
 // The Postgres repository still hits the database on a cold generation. Repeating
-// the same read while that generation is current is free.
+// the same read while that generation is current is free, also in another isolate.
 export class CachingPublicReadRepository implements PublicReadPort {
   public constructor(
     private readonly inner: PublicReadPort,
@@ -32,10 +32,8 @@ export class CachingPublicReadRepository implements PublicReadPort {
     return this.remember(`pandaSummary:${pandaId}`, () => this.inner.getPandaSummary(pandaId));
   }
 
-  public listPandaCovers(pandaIds: readonly string[]) {
-    // Callers can request arbitrary UUID subsets; caching by subset key lets
-    // unauthenticated permutations multiply entries in isolate memory.
-    return this.inner.listPandaCovers(pandaIds);
+  public listPandaCovers() {
+    return this.remember("listPandaCovers", () => this.inner.listPandaCovers());
   }
 
   public listPlaces() {
@@ -80,6 +78,6 @@ export class CachingPublicReadRepository implements PublicReadPort {
   }
 
   private remember<T>(key: string, load: () => Promise<PublicReadResult<T>>): Promise<PublicReadResult<T>> {
-    return this.cache.remember(key, load, (result) => result.kind === "ok");
+    return this.cache.rememberShared(key, load, (result) => result.kind === "ok");
   }
 }

@@ -22,6 +22,7 @@ export default defineConfig(() => ({
         // ctx.props on this binding is what authorizes the Web Worker to purge its public page cache.
         PUBLIC_WEB: bindings.worker({ worker: "zhipanda-v2-web", props: { publicCachePurge: true } }),
         HYPERDRIVE: bindings.hyperdrive({ id: "988de17966ba42dd81bca021c134925a" }),
+        WORKER_VERSION: bindings.versionMetadata(),
         // 问问熊猫 (POST /api/v2/ask). Off in production until it is reviewed; flip to "true" to open it,
         // back to "false" to close it again (the kill switch).
         ASK_ENABLED: bindings.text("false"),

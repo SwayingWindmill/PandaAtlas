@@ -42,5 +42,5 @@ test("the cameras: what is on, the hours of a day, and who is who", async ({ app
   await screen.getByRole("button", "第 1 只").tap();
   await expect(screen.getByRole("heading", /^(对，就是它|是另外一只)$/)).toBeVisible();
   await screen.getByRole("link", /^鑫宝，/).tap();
-  expect(new URL(await browser.url()).pathname).toBe("/pandas/xin-bao");
+  await expect.poll(async () => new URL(await browser.url()).pathname).toBe("/pandas/xin-bao");
 });

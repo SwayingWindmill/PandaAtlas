@@ -11,6 +11,7 @@ const { OpsAlertRuntimeService } = await import("../dist/platform/observability/
 const { OpsAlertService } = await import("../dist/platform/observability/ops-alert.service.js");
 const { AskRuntimeService } = await import("../dist/modules/ask/infrastructure/cloudflare-ask-runtime.js");
 const { AskIndexSyncService } = await import("../dist/modules/ask/infrastructure/ask-index-sync.service.js");
+const { PublicReadCache } = await import("../dist/modules/public-read/infrastructure/public-read-cache.js");
 const { RateLimitRuntimeService } = await import("../dist/platform/rate-limit/rate-limit-runtime.service.js");
 const { createColdStartReporter } = await import("../dist/platform/observability/cold-start.js");
 const application = await createApplication();
@@ -22,12 +23,14 @@ const opsAlert = application.get(OpsAlertService);
 const askRuntime = application.get(AskRuntimeService);
 const askIndexSync = application.get(AskIndexSyncService);
 const rateLimitRuntime = application.get(RateLimitRuntimeService);
+const publicReadCache = application.get(PublicReadCache);
 const bridge = httpServerHandler(application.getHttpServer());
 const coldStart = createColdStartReporter(logger);
 
 export default {
   fetch(request, bindings, context) {
     coldStart.report("fetch", { method: request.method, path: new URL(request.url).pathname });
+    publicReadCache.shareWithin(bindings.WORKER_VERSION.id);
     const trustedWebClientIp = context?.props?.trustedWebClientIp === true;
     return opsAlertRuntime.withContext(context, bindings, () =>
       rateLimitRuntime.withBindings(
