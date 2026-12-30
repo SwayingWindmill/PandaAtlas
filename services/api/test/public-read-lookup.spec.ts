@@ -486,10 +486,9 @@ describe("PostgresPublicReadRepository index-friendly slug lookups", () => {
     expect(filteredMedia[0]?.parameters).toContain(blockedPandaId);
   });
 
-  it("projects explicit cover columns with DISTINCT ON, filters takedowns, and returns early when all IDs are blocked in listPandaCovers", async () => {
+  it("projects explicit cover columns with DISTINCT ON and filters takedowns in listPandaCovers", async () => {
     const blockedAssetId = "00000000-0000-0000-0000-000000000099";
     const blockedPandaId = "00000000-0000-0000-0000-000000000098";
-    const deliverablePandaId = PANDA_ID;
 
     const withControls = recordingDb((statement) => {
       if (statement.includes('"publication"."current_release"')) {
@@ -505,7 +504,7 @@ describe("PostgresPublicReadRepository index-friendly slug lookups", () => {
     });
     const repo = new PostgresPublicReadRepository({ db: withControls.db } as never, new PublicReadCache());
 
-    await expect(repo.listPandaCovers([deliverablePandaId, blockedPandaId])).resolves.toMatchObject({
+    await expect(repo.listPandaCovers()).resolves.toMatchObject({
       kind: "ok",
       value: { items: [] },
     });
@@ -538,19 +537,8 @@ describe("PostgresPublicReadRepository index-friendly slug lookups", () => {
     expect(sqlText).toContain('"asset_id" not in');
     expect(sqlText).toContain('"panda_id" not in');
     expect(sqlText).toContain('order by "panda_id", "display_order", "asset_id"');
-    expect(coverQueries[0]?.parameters).toContain(deliverablePandaId);
     expect(coverQueries[0]?.parameters).toContain(blockedAssetId);
     expect(coverQueries[0]?.parameters).toContain(blockedPandaId);
-
-    const beforeBlockedOnlyCount = withControls.statements.length;
-    await expect(repo.listPandaCovers([blockedPandaId])).resolves.toMatchObject({
-      kind: "ok",
-      value: { items: [] },
-    });
-    const afterBlockedOnlyQueries = withControls.statements
-      .slice(beforeBlockedOnlyCount)
-      .filter((item) => item.sql.includes('from "public_read"."media"'));
-    expect(afterBlockedOnlyQueries).toHaveLength(0);
   });
 
   it("uses DISTINCT ON (panda_id) and takedown filters in getInstitution media queries", async () => {
@@ -633,7 +621,7 @@ describe("PostgresPublicReadRepository index-friendly slug lookups", () => {
     });
     const repo = new PostgresPublicReadRepository({ db: recorded.db } as never, new PublicReadCache());
 
-    await expect(repo.listPandaCovers([PANDA_ID])).resolves.toMatchObject({ kind: "ok", value: { items: [] } });
+    await expect(repo.listPandaCovers()).resolves.toMatchObject({ kind: "ok", value: { items: [] } });
 
     const mediaQueries = recorded.statements.filter((item) => item.sql.includes('from "public_read"."media"'));
     expect(mediaQueries).toHaveLength(1);

@@ -267,22 +267,15 @@ export class PostgresPublicReadRepository implements PublicReadPort {
     };
   }
 
-  public async listPandaCovers(
-    pandaIds: readonly string[],
-  ): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicMediaSummary[] }>> {
+  public async listPandaCovers(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicMediaSummary[] }>> {
     const snapshot = await this.snapshot();
     if (snapshot === undefined) return { kind: "unavailable" };
     const { release, controls } = snapshot;
-    const deliverablePandaIds = pandaIds.filter((pandaId) => !controls.panda.has(pandaId));
-    if (deliverablePandaIds.length === 0) {
-      return { kind: "ok", value: { release, items: [] } };
-    }
     let query = this.database.db
       .selectFrom("public_read.media")
       .distinctOn("panda_id")
       .select(coverMediaColumns)
       .where("release_id", "=", release.releaseId)
-      .where("panda_id", "in", deliverablePandaIds)
       .where("media_type", "like", "image/%");
     const blockedMediaIds = [...controls.media].filter((id) => UUID_PATTERN.test(id));
     if (blockedMediaIds.length > 0) {

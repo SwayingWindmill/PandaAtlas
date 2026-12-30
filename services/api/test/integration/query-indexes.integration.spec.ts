@@ -547,7 +547,7 @@ describe("High-frequency query indexes against local Supabase PostgreSQL", () =>
 
         const repo = new PostgresPublicReadRepository({ db: trx } as never, new PublicReadCache());
 
-        const covers = await repo.listPandaCovers([panda1Id, panda2Id]);
+        const covers = await repo.listPandaCovers();
         expect(covers.kind).toBe("ok");
         if (covers.kind === "ok") {
           const coverByPanda = new Map(covers.value.items.map((item) => [item.pandaId, item.assetId]));

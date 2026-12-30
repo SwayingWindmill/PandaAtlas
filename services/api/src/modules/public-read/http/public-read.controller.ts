@@ -83,7 +83,10 @@ export class PublicReadController {
   @ApiOkResponse({ type: PublicPandaCoverListDto })
   @ApiServiceUnavailableResponse({ description: "No active deliverable release is available." })
   public async listPandaCovers(@Query() query: PandaCoversQueryDto) {
-    return publicResult(await this.publicRead.listPandaCovers(query.ids), "The public panda covers do not exist.");
+    const { release, items } = publicResult(await this.publicRead.listPandaCovers(), "The public panda covers do not exist.");
+    // All covers are read and cached at once: a page asks for up to 13 sets of pandas, and the database allows so many queries a day.
+    const wanted = new Set(query.ids.map((id) => id.toLowerCase()));
+    return { release, items: items.filter((cover) => wanted.has(cover.pandaId)) };
   }
 
   @Get("places")

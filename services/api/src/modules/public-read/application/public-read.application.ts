@@ -218,8 +218,8 @@ export interface PublicReadPort {
   getPanda(slug: string): Promise<PublicReadResult<PublicPandaDetail>>;
   /** One panda's full facts and first deliverable cover image, looked up by pandaId. */
   getPandaSummary(pandaId: string): Promise<PublicReadResult<PublicPandaSummaryDetail>>;
-  /** The first deliverable image of each requested panda, in display order. */
-  listPandaCovers(pandaIds: readonly string[]): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicMediaSummary[] }>>;
+  /** The first deliverable image of every panda that has one. */
+  listPandaCovers(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicMediaSummary[] }>>;
   listPlaces(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicPlaceSummary[] }>>;
   getPlace(slug: string): Promise<PublicReadResult<{ release: PublicReadRelease; place: PublicPlaceSummary }>>;
   listInstitutions(): Promise<PublicReadResult<{ release: PublicReadRelease; items: PublicInstitutionSummary[] }>>;
