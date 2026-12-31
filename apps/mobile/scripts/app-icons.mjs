@@ -22,6 +22,10 @@ const outline = `<mask id="m"><rect x="-16" y="-16" width="232" height="232" fil
   .replace(/#000/g, "#fff")
   .replace(/#f0f/g, "#000")}</mask><circle cx="100" cy="100" r="104" fill="none" stroke="#000" stroke-width="9"/><rect x="-16" y="-16" width="232" height="232" mask="url(#m)"/>`;
 const themed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 232 232">${outline}</svg>`;
+/** The notification icon is white on a dark bar, so here the black parts are the see-through ones. The ring closes the ears. */
+const cutout = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 216 216"><mask id="m">${face
+  .match(/<(?:path|circle)[^>]*>/g)
+  .join("")}</mask><rect width="200" height="200" fill="#fff" mask="url(#m)"/><circle cx="100" cy="100" r="100" fill="none" stroke="#fff" stroke-width="12"/></svg>`;
 
 /**
  * Each image: its canvas, the ground (none for a transparent layer), the drawing and the share of the
@@ -33,6 +37,7 @@ const images = {
   "android-icon-background.png": { size: 512, ground: PINK, drawing: "", span: 0 },
   "android-icon-foreground.png": { size: 512, ground: null, drawing: face, span: 0.6 },
   "android-icon-monochrome.png": { size: 512, ground: null, drawing: themed, span: 0.56 },
+  "notification-icon.png": { size: 96, ground: null, drawing: cutout, span: 1 },
   "splash-icon.png": { size: 480, ground: null, drawing: mark, span: 1 },
   "favicon.png": { size: 48, ground: null, drawing: mark, span: 1 },
 };

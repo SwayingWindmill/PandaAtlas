@@ -14,7 +14,7 @@ import { type Shown, useCover } from "./shot";
 export const PAGE_WIDTH = 480;
 
 /** Latin letters are narrower than Chinese ones. */
-const breadth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) < 256 ? 0.62 : 1), 0);
+export const breadth = (name: string) => [...name].reduce((sum, letter) => sum + (letter.charCodeAt(0) < 256 ? 0.62 : 1), 0);
 
 /** The biggest a name can be written on one line of `width`. */
 export const nameSize = (name: string, width: number, most: number) => Math.min(most, Math.floor(width / breadth(name)));

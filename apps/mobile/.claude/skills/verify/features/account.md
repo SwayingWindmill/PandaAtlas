@@ -4,7 +4,7 @@
 
 ## Sub-features
 
-- `sign-in` by phone code, or by email code after `用邮箱登录`; Apple on iOS.
+- `sign-in` by phone code, or by email code after `用邮箱登录`; Apple on iOS. The phone is only offered where the sign-in service has it on (`phone-sign-in.ts`): the local stack has, production has not yet, so there the screen opens on the email.
 - `privacy` asks for a fresh code when the last sign-in is old, then goes on with what was asked.
 - `consent` is the first-launch sheet and the switch `帮助改进吱熊猫`. Nothing is recorded before `同意并继续`.
 

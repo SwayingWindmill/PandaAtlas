@@ -61,7 +61,7 @@ export default function MeScreen() {
   const { visits, seen, failed, whole, reload } = useMyRecords();
   const count = (ids: readonly string[] | undefined) => (ids && whole ? new Set(ids).size : null);
   const pictured = roster?.filter(canBeAsked) ?? [];
-  const remembered = (faces?.known ?? []).toReversed().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
+  const remembered = [...(faces?.known ?? [])].reverse().flatMap((id) => pictured.find((panda) => panda.id === id) ?? []);
   const unknown = pictured.length - remembered.length;
   const met = [...new Set(seen?.map(({ pandaId }) => pandaId))].flatMap((id) => index?.find((panda) => panda.id === id) ?? []);
   return (

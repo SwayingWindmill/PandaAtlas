@@ -42,6 +42,14 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   },
 });
 
+/** Whether the service sends sign-in codes to phones. Production does not until a text message service is connected. */
+export async function readPhoneSignIn(): Promise<boolean> {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } });
+  if (!response.ok) throw new Error(`Auth settings answered ${response.status}`);
+  const settings = (await response.json()) as { external?: { phone?: unknown } } | null;
+  return settings?.external?.phone === true;
+}
+
 // Refresh tokens only while the app is in the foreground, as Supabase recommends for React Native.
 if (Platform.OS !== "web") {
   AppState.addEventListener("change", (state) => {

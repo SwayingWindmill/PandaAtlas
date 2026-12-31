@@ -12,6 +12,7 @@ import { isAppleSignInAvailable } from "@/features/session/apple-auth";
 import { rejectedCodeMessage } from "@/features/session/otp";
 import { maskedPhone, toMainlandE164 } from "@/features/session/phone";
 import { PhoneField } from "@/features/session/phone-field";
+import { usePhoneSignIn } from "@/features/session/phone-sign-in";
 import { ResendButton } from "@/features/session/resend-button";
 import { type SignInTarget, SignInError, useSession } from "@/features/session/session";
 import { PALETTE } from "@/design/colors";
@@ -21,8 +22,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function SignInScreen() {
   const { page } = useColors();
   const { requestCode, verifyCode, signInWithApple } = useSession();
-  // Mainland fans sign in by phone; email stays for those who registered with it.
-  const [mode, setMode] = useState<"phone" | "email">("phone");
+  const byPhone = usePhoneSignIn();
+  const [chosen, setChosen] = useState<"phone" | "email" | null>(null);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -42,6 +43,8 @@ export default function SignInScreen() {
     };
   }, []);
 
+  // Mainland fans sign in by phone where that works; email stays for those who registered with it.
+  const mode = chosen ?? (byPhone ? "phone" : "email");
   const phoneTarget = toMainlandE164(phone);
   const emailValid = EMAIL.test(email.trim());
   const ready = mode === "phone" ? phoneTarget !== null : emailValid;
@@ -96,7 +99,7 @@ export default function SignInScreen() {
   };
 
   function switchMode(next: "phone" | "email") {
-    setMode(next);
+    setChosen(next);
     setError(null);
   }
 
@@ -159,7 +162,11 @@ export default function SignInScreen() {
           ) : (
             <TextField
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(value) => {
+                setEmail(value);
+                // The answer about phones may come while someone types: they stay on the email.
+                setChosen("email");
+              }}
               placeholder="邮箱"
               accessibilityLabel="邮箱"
               keyboardType="email-address"
@@ -172,8 +179,8 @@ export default function SignInScreen() {
             />
           )}
           <Words main wide label="获取验证码" onPress={() => void send()} disabled={busy || !ready} />
-          <Words label={mode === "phone" ? "用邮箱登录" : "用手机号登录"} onPress={() => switchMode(mode === "phone" ? "email" : "phone")} disabled={busy} />
-          {mode === "email" ? (
+          {byPhone ? <Words label={mode === "phone" ? "用邮箱登录" : "用手机号登录"} onPress={() => switchMode(mode === "phone" ? "email" : "phone")} disabled={busy} /> : null}
+          {byPhone && mode === "email" ? (
             <Text className="text-soft">
               用邮箱登录后，可以在「我的账号」里加上手机号，以后用哪个登录都行。
             </Text>

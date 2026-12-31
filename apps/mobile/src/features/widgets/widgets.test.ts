@@ -109,7 +109,7 @@ describe("the question of the day", () => {
   });
 
   it("asks everyone the same, whatever order the pandas come in", () => {
-    expect(askMoments(roster.toReversed(), WEEK).map(({ asks }) => asks)).toEqual(moments.map(({ asks }) => asks));
+    expect(askMoments([...roster].reverse(), WEEK).map(({ asks }) => asks)).toEqual(moments.map(({ asks }) => asks));
   });
 
   it("never has two of one name", () => {
