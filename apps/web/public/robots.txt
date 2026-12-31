@@ -16,5 +16,8 @@ Disallow: /en/contribute
 # Filter and search query variants of faceted pages; the pages themselves stay crawlable.
 Disallow: /zh/pandas?
 Disallow: /en/pandas?
+# One family tree for each panda; every one of them renders the whole tree again.
+Disallow: /zh/families?
+Disallow: /en/families?
 
 Sitemap: https://www.zhipanda.com/sitemap.xml
