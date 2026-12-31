@@ -64,8 +64,9 @@ export const wallHeight = (count: number, across: Across, wide: number) => Math.
 function Tile({ panda, across, ratio, chosen, onChoose }: { panda: OnWall; across: Across; ratio: number; chosen?: boolean; onChoose?: (id: string) => void }) {
   const { id, slug, name, detail } = panda;
   const large = across === 2;
-  // A cub without a name yet is called after its mother and its year, which has to fit on two lines too.
-  const size = breadth(name) > 9 ? (large ? 19 : 14) : large ? 25 : 18;
+  // A cub without a name yet is called after its mother and its year, which has to fit too.
+  const long = breadth(name) > 9;
+  const size = long ? (large ? 19 : 14) : large ? 25 : 18;
   return (
     <Pressable
       role={chosen === undefined ? "link" : "checkbox"}
@@ -76,7 +77,7 @@ function Tile({ panda, across, ratio, chosen, onChoose }: { panda: OnWall; acros
     >
       <PhotoFrame panda={panda} ratio={ratio} radius={large ? 28 : 22} words>
         <View className={large ? "px-4 pb-3.5" : "px-3 pb-2.5"}>
-          <Text role="none" className="font-display" numberOfLines={2} style={{ color: ON_PHOTO.ink, fontSize: size, lineHeight: Math.round(size * 1.3) }}>{name}</Text>
+          <Text role="none" className="font-display" numberOfLines={long && !large ? 3 : 2} style={{ color: ON_PHOTO.ink, fontSize: size, lineHeight: Math.round(size * 1.3) }}>{name}</Text>
           {detail ? <Text variant="label" numberOfLines={1} style={{ color: ON_PHOTO.ink, opacity: 0.9 }}>{detail}</Text> : null}
           {chosen ? <Text variant="label" className="font-strong" style={{ color: PINK.flat }}>见到了</Text> : null}
         </View>

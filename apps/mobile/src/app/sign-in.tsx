@@ -44,7 +44,7 @@ export default function SignInScreen() {
   }, []);
 
   // Mainland fans sign in by phone where that works; email stays for those who registered with it.
-  const mode = chosen ?? (byPhone && !email ? "phone" : "email");
+  const mode = chosen ?? (byPhone ? "phone" : "email");
   const phoneTarget = toMainlandE164(phone);
   const emailValid = EMAIL.test(email.trim());
   const ready = mode === "phone" ? phoneTarget !== null : emailValid;
@@ -162,7 +162,11 @@ export default function SignInScreen() {
           ) : (
             <TextField
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(value) => {
+                setEmail(value);
+                // The answer about phones may come while someone types: they stay on the email.
+                setChosen("email");
+              }}
               placeholder="邮箱"
               accessibilityLabel="邮箱"
               keyboardType="email-address"
