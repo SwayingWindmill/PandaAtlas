@@ -7,6 +7,7 @@ import { Words } from "@/components/words";
 import { rejectedCodeMessage } from "@/features/session/otp";
 import { maskedPhone, toMainlandE164 } from "@/features/session/phone";
 import { PhoneField } from "@/features/session/phone-field";
+import { usePhoneSignIn } from "@/features/session/phone-sign-in";
 import { ResendButton } from "@/features/session/resend-button";
 import {
   SignInMethodError,
@@ -112,6 +113,7 @@ function BindPhoneCard({ onDone }: { onDone: () => void }) {
  * so binding never makes a second account, and the last remaining method cannot be removed.
  */
 export function SignInMethodsSection({ email, phone }: { email: string | null; phone: string | null }) {
+  const byPhone = usePhoneSignIn();
   const [binding, setBinding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,10 +134,10 @@ export function SignInMethodsSection({ email, phone }: { email: string | null; p
 
   return (
     <View className="gap-3">
-      <Text variant="headline">{phone ? `手机号 ${maskedPhone(phone)}` : "还没有加手机号"}</Text>
+      {phone || byPhone ? <Text variant="headline">{phone ? `手机号 ${maskedPhone(phone)}` : "还没有加手机号"}</Text> : null}
       {email ? <Text variant="headline">{`邮箱 ${email}`}</Text> : null}
       {canUnbindPhone ? <Words label="去掉手机号" onPress={() => void unbind()} disabled={busy} /> : null}
-      {!phone && !binding ? <Words label="加上手机号" onPress={() => setBinding(true)} /> : null}
+      {byPhone && !phone && !binding ? <Words label="加上手机号" onPress={() => setBinding(true)} /> : null}
       {binding && !phone ? <BindPhoneCard onDone={() => setBinding(false)} /> : null}
       {error ? (
         <Text accessibilityLiveRegion="polite">

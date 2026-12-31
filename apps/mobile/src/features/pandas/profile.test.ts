@@ -191,7 +191,7 @@ describe("loadProfile", () => {
 
     const pending = loadProfile("he-hua");
     await flushMicrotasks();
-    expect(asked().toSorted()).toEqual(["/api/v2/institutions", "/api/v2/lineage", "/api/v2/pandas/{slug}", "/api/v2/places"]);
+    expect(asked().sort()).toEqual(["/api/v2/institutions", "/api/v2/lineage", "/api/v2/pandas/{slug}", "/api/v2/places"]);
 
     detailReq.resolve({ data: sampleDetail() });
     await flushMicrotasks();

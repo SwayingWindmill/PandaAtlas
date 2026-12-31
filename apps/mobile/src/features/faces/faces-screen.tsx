@@ -31,7 +31,7 @@ export function FacesScreen() {
   if (focused && memory !== latest) setMemory(latest);
   const { data: roster, isError, refetch } = useQuery(rosterQueryOptions());
   const pandas = roster?.filter(canBeAsked);
-  const known = memory?.known.toReversed().flatMap((id) => pandas?.find((panda) => panda.id === id) ?? []) ?? [];
+  const known = [...(memory?.known ?? [])].reverse().flatMap((id) => pandas?.find((panda) => panda.id === id) ?? []);
   const ready = memory !== null && pandas !== undefined && pandas.length > 0;
   return (
     <View className="flex-1" style={{ backgroundColor: BLACK }}>

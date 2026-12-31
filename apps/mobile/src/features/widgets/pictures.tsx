@@ -188,9 +188,12 @@ function Awake({ pandas, width, height }: { pandas: Extract<Picture, { kind: "aw
 function EyePatch({ width, height, style, children }: { width: number; height: number; style: ViewStyle; children: ReactNode }) {
   return (
     <View style={[{ position: "absolute", width, height, alignItems: "center", justifyContent: "center" }, style]}>
-      <Svg preserveAspectRatio="none" viewBox="0 0 100 100" width={width} height={height} style={[StyleSheet.absoluteFill, { transform: [{ rotate: "-6deg" }] }]}>
-        <Path d="M55 1C81 0 100 19 99 45C98 72 80 98 50 99C21 100 2 81 1 56C0 28 25 2 55 1Z" fill={BLACK} />
-      </Svg>
+      {/* A phone turns an Svg around its corner, a view around its middle. */}
+      <View style={[StyleSheet.absoluteFill, { transform: [{ rotate: "-6deg" }] }]}>
+        <Svg preserveAspectRatio="none" viewBox="0 0 100 100" width={width} height={height}>
+          <Path d="M55 1C81 0 100 19 99 45C98 72 80 98 50 99C21 100 2 81 1 56C0 28 25 2 55 1Z" fill={BLACK} />
+        </Svg>
+      </View>
       {children}
     </View>
   );

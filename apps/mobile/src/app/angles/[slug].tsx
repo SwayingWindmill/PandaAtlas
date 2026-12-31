@@ -43,7 +43,7 @@ export default function AnglesScreen() {
     return <Page colour={BLACK}>{isError ? <LoadFailed message="它的照片暂时没读出来。" onRetry={() => void refetch()} /> : <Text variant="headline">{roster ? "没找到这只熊猫。" : "它正在转过头来"}</Text>}</Page>;
   }
   const isFound = (photo: FacePhoto) => memory.seen.includes(photoId(panda, photo));
-  const photos = photosOf(panda).toSorted((a, b) => Number(isFound(b)) - Number(isFound(a)));
+  const photos = [...photosOf(panda)].sort((a, b) => Number(isFound(b)) - Number(isFound(a)));
   const across = photos.length > 1 ? 2 : 1;
   return (
     <Page alone title={panda.name} colour={BLACK}>

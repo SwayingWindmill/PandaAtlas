@@ -26,9 +26,12 @@ export function Patch({ flat = false, shaken, style, children }: { flat?: boolea
   const moved = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
   return (
     <Animated.View exiting={FadeOut.duration(180)} style={[{ alignItems: "center" }, style, moved]} accessibilityLiveRegion="polite">
-      <Svg aria-hidden preserveAspectRatio="none" viewBox="0 0 100 100" width="100%" height="100%" style={[StyleSheet.absoluteFill, { transform: [{ rotate: flat ? "-2deg" : "-9deg" }] }]}>
-        <Path d="M55 1C81 0 100 19 99 45C98 72 80 98 50 99C21 100 2 81 1 56C0 28 25 2 55 1Z" fill={BLACK} />
-      </Svg>
+      {/* A phone turns an Svg around its corner, a view around its middle. */}
+      <View style={[StyleSheet.absoluteFill, { transform: [{ rotate: flat ? "-2deg" : "-9deg" }] }]}>
+        <Svg aria-hidden preserveAspectRatio="none" viewBox="0 0 100 100" width="100%" height="100%">
+          <Path d="M55 1C81 0 100 19 99 45C98 72 80 98 50 99C21 100 2 81 1 56C0 28 25 2 55 1Z" fill={BLACK} />
+        </Svg>
+      </View>
       {children}
     </Animated.View>
   );
