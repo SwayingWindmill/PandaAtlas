@@ -4,7 +4,7 @@ test("a face on the map opens the card of the place", async ({ page }) => {
   await page.goto("/en/map");
   await expect(page.getByRole("heading", { level: 1, name: "Where pandas live" })).toBeVisible();
 
-  await page.getByTestId("panda-map").getByRole("button", { name: "Ueno Zoo, 1 panda" }).click();
+  await page.getByTestId("panda-map").getByRole("button", { name: "Ueno Zoo, 1 panda Tokyo", exact: true }).click();
   const card = page.getByRole("group", { name: "Ueno Zoo" });
   await expect(card.getByRole("link", { name: "Ri Ri" })).toHaveAttribute("href", "/en/pandas/ri-ri");
   await expect(card.getByRole("link", { name: "Plan a visit" })).toHaveAttribute("href", "/en/places/ueno-zoo#institution-visit");
