@@ -17,21 +17,50 @@ const SHARP = 90;
 /** A photo with a shorter side than this looks blurred as the large picture of a page or a card. */
 const LARGE = 400;
 
+/** A photo in an upright or a wide window is only blown up where its panda would be tiny. */
+const PORTRAIT = { room: 5, atLeast: 480, down: 0.46 };
+/** With a shorter side than this, a cover is not good enough to fill half a screen. */
+const PORTRAIT_SHARP = 560;
+
 const percent = (value: number) => Math.round(value * 1000) / 10;
 
-/** Crops a panda's cover to its face. Null where nobody has looked for the face in this photo. */
-export function faceFocus(slug: string, url: string): PhotoFocus | null {
+interface Crop {
+  /** Width of the window over its height. */
+  ratio: number;
+  /** How many times half the head wide the window is. */
+  room: number;
+  /** The fewest pixels of the photo across it. */
+  atLeast: number;
+  /** How far down in it the face is. */
+  down: number;
+}
+
+/** The window on a face, as the point that `object-position` and `transform-origin` share and the scale about it. */
+function cropTo(slug: string, url: string, { ratio, room, atLeast, down }: Crop): PhotoFocus | null {
   const key = photoKey(url);
   const spot = FACES[slug];
   const look = LOOKS[key];
   if (spot?.photo !== key || !look) return null;
   const [, , width, height] = look;
-  const short = Math.min(width, height) / 2;
-  const half = Math.min(short, Math.max(SHARP, spot.at[2] * width * ROOM));
-  // A square window as wide as the photo's short side is zoomed about the point that keeps the face in the middle.
-  const along = (size: number, at: number) =>
-    size - 2 * half < 1 ? 50 : percent((Math.min(size - half, Math.max(half, at * size)) - half) / (size - 2 * half));
-  return { x: along(width, spot.at[0]), y: along(height, spot.at[1]), zoom: Math.round((short / half) * 100) / 100 };
+  const [x, y, half] = spot.at;
+  const widest = Math.min(width, height * ratio);
+  const across = Math.min(widest, Math.max(atLeast, half * width * room));
+  const along = (size: number, window: number, at: number, part: number) =>
+    size - window < 1 ? 50 : percent(Math.min(size - window, Math.max(0, at * size - window * part)) / (size - window));
+  return { x: along(width, across, x, 0.5), y: along(height, across / ratio, y, down), zoom: Math.round((widest / across) * 100) / 100 };
+}
+
+/** Crops a panda's cover to its face. Null where nobody has looked for the face in this photo. */
+export function faceFocus(slug: string, url: string): PhotoFocus | null {
+  return cropTo(slug, url, { ratio: 1, room: 2 * ROOM, atLeast: 2 * SHARP, down: 0.5 });
+}
+
+/** Crops a cover to the panda in it, for a window this much wider than high. Null where the photo cannot fill one. */
+export function portraitFocus(slug: string, url: string, ratio: number): PhotoFocus | null {
+  const key = photoKey(url);
+  const look = LOOKS[key];
+  if (!look || STAMPED.has(key) || Math.min(look[2], look[3]) < PORTRAIT_SHARP) return null;
+  return cropTo(slug, url, { ratio, ...PORTRAIT });
 }
 
 /** The dark colour of a photo, for a page to go on in. White can be read on it. */

@@ -12,6 +12,10 @@
       "types": "./src/family-tree.ts",
       "default": "./src/family-tree.ts"
     },
+    "./find": {
+      "types": "./src/find.ts",
+      "default": "./src/find.ts"
+    },
     "./places": {
       "types": "./src/places.ts",
       "default": "./src/places.ts"

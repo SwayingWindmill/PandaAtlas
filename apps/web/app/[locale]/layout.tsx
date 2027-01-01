@@ -4,6 +4,7 @@ import FooterMinimal from "@/components/blocks/marketing/footers/minimal";
 import { HtmlLangSync } from "@/components/html-lang-sync";
 import { Navbar1 } from "@/components/navbar-1";
 import { ScrollPaddingSync } from "@/components/scroll-padding-sync";
+import { FindButton } from "@/features/find/find-button";
 import { isCommunityIntakeUiEnabled, isNotificationCenterEnabled } from "@/lib/feature-flags";
 import { parsePublicLocale, PUBLIC_LOCALES, publicLanguageTag } from "@/lib/locales";
 import { QueryProvider } from "@/lib/query/provider";
@@ -32,6 +33,7 @@ export default async function PublicLocaleLayout({ children, params }: PublicLoc
       </a>
       <Navbar1
         locale={locale}
+        search={<FindButton key={locale} locale={locale} />}
         notificationsEnabled={isNotificationCenterEnabled()}
       />
       <QueryProvider>{children}</QueryProvider>

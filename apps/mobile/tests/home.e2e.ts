@@ -42,9 +42,9 @@ test("a fan finds a panda by name, with or without a picture", async ({ app, scr
   const { panda } = fixture();
   await app.open("/pandas");
   await screen.getByRole("link", "找熊猫").tap();
-  const field = screen.getByLabel("名字或住的地方");
-  await field.fill("没有这只");
-  await expect(screen.getByText("没有叫这个名字的。")).toBeVisible();
+  const field = screen.getByLabel("名字、小名、生日或住的地方");
+  await field.fill("zzzz");
+  await expect(screen.getByText("没有叫「zzzz」的。")).toBeVisible();
   await field.fill(panda.name);
   await screen.getByRole("link", new RegExp(`^${panda.name}`)).tap();
   await expect(screen.getByRole("heading", panda.name)).toBeVisible();

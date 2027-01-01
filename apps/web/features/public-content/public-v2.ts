@@ -259,39 +259,6 @@ export const loadV2PublicPlaceList = cache(async (): Promise<V2PublicPlaceList> 
   };
 });
 
-export interface V2SiteSearchIndex {
-  pandas: { id: string; slug: string; nameZh: string; nameEn: string | null; birthYear: string | null }[];
-  places: { id: string; slug: string; nameZh: string | null; nameEn: string | null; region: string | null }[];
-}
-
-// Names only, for the site-wide navigation search: two list reads instead of the full atlas dataset.
-export const loadV2SiteSearchIndex = cache(async (): Promise<V2SiteSearchIndex> => {
-  const client = createServerV2Client();
-  const optional = { mark: false } as const;
-  const [pandasResult, placesResult] = await Promise.all([
-    settlePublicRead(client.GET("/api/v2/pandas"), optional),
-    settlePublicRead(client.GET("/api/v2/places"), optional),
-  ]);
-  const pandas = requirePublicCollection(pandasResult, optional);
-  const places = requirePublicCollection(placesResult, optional);
-  return {
-    pandas: pandas.items.map((panda) => ({
-      id: panda.pandaId,
-      slug: panda.canonicalSlug,
-      nameZh: primaryName(panda, "zh") ?? primaryName(panda, "en") ?? panda.canonicalSlug,
-      nameEn: primaryName(panda, "en"),
-      birthYear: textFact(panda, BIRTH_DATE_FIELD_KEYS)?.slice(0, 4) ?? null,
-    })),
-    places: places.items.map((place) => ({
-      id: place.placeId,
-      slug: place.slug,
-      nameZh: place.nameZh ?? null,
-      nameEn: place.nameEn ?? null,
-      region: place.region ?? null,
-    })),
-  };
-});
-
 // The first published photo of each panda, for pages that show a handful of pandas from the list.
 const loadPandaCoversByKey = cache(async (idsKey: string): Promise<Map<string, PandaDetail["media"][number]>> => {
   const result = await settlePublicRead(createServerV2Client().GET("/api/v2/panda-covers", {
@@ -499,29 +466,6 @@ export interface V2FamilyStoryRecord {
   events: PublicMomentOccurrence[];
   assertions: PublicParentageAssertionSummary[];
   sources: PublicSourceSummary[];
-}
-
-export interface V2PublicSearchDataset {
-  pandas: PandaDetail[];
-  facilities: PublicFacilitySummary[];
-  familyMembers: Map<string, PandaDetail[]>;
-}
-
-// One core read feeds every search kind; family stories reference V2 pandas by ID.
-export async function loadV2PublicSearchDataset(
-  stories: PublicFamilyStoryRecord[],
-): Promise<V2PublicSearchDataset> {
-  const core = await loadCore();
-  const pandas = buildCorePandas(core);
-  const pandasById = new Map(pandas.map((panda) => [panda.id, panda]));
-  return {
-    pandas,
-    facilities: core.places.map(mapFacility),
-    familyMembers: new Map(stories.map((story) => [
-      story.id,
-      story.member_ids.flatMap((id) => pandasById.get(id) ?? []),
-    ])),
-  };
 }
 
 // Curated family stories reference V2 pandas, events, parentage assertions and evidence by ID;

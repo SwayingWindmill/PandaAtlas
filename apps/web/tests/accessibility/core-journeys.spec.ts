@@ -487,106 +487,46 @@ test("learn article term tooltip is hoverable, dismissible with Escape, and re-o
   await expect(termCard).toBeHidden();
 });
 
-for (const { locale, path, triggerName, filterGroupName, allLabel, pandaLabel, query } of [
-  {
-    locale: "zh",
-    path: "/zh",
-    triggerName: "搜索",
-    filterGroupName: "搜索类型筛选",
-    allLabel: "全部",
-    pandaLabel: "熊猫",
-    query: "美香",
-  },
-  {
-    locale: "en",
-    path: "/en",
-    triggerName: "Search",
-    filterGroupName: "Search result filters",
-    allLabel: "All",
-    pandaLabel: "Pandas",
-    query: "Mei",
-  },
+for (const { locale, path, triggerName, query, place } of [
+  { locale: "zh", path: "/zh", triggerName: "搜索", query: "美香", place: "上野" },
+  { locale: "en", path: "/en", triggerName: "Search", query: "Mei", place: "Tokyo" },
 ]) {
-  test(`${locale} global search dialog exposes valid dialog, toolbar, status, and combobox semantics`, async ({ page }, testInfo) => {
+  test(`${locale} search dialog exposes valid dialog, status and combobox semantics`, async ({ page }, testInfo) => {
     testInfo.setTimeout(90_000);
+    // A picture that is still fading in has words on it that are half there.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const viewport of [
       { label: "desktop", width: 1280, height: 800 },
       { label: "mobile", width: 390, height: 844 },
     ]) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto(path, { waitUntil: "networkidle" });
-      await expect(page.getByRole("banner").locator("h2")).toHaveCount(0);
-
       await page.getByRole("banner").getByRole("button", { name: triggerName, exact: true }).click();
       const dialog = page.getByRole("dialog");
-      await expect(dialog).toBeVisible();
-      await expect(dialog.locator('[data-slot="command"]')).toHaveCount(1);
-      await expect(dialog.getByRole("heading", { level: 2 })).toHaveCount(1);
-
-      const toolbar = dialog.getByRole("group", { name: filterGroupName });
-      await expect(toolbar).toBeVisible();
-      await expect(dialog.locator('[role="listbox"] [data-slot="command-toolbar"]')).toHaveCount(0);
-      await expect(toolbar.getByRole("button", { name: allLabel, exact: true })).toHaveAttribute("aria-pressed", "true");
-      await toolbar.getByRole("button", { name: pandaLabel, exact: true }).click();
-      await expect(toolbar.getByRole("button", { name: pandaLabel, exact: true })).toHaveAttribute("aria-pressed", "true");
-      await toolbar.getByRole("button", { name: allLabel, exact: true }).click();
-
-      const status = dialog.locator('[data-slot="command-status"]');
-      await expect(status).toHaveAttribute("role", "status");
-      await expect(status).toHaveAttribute("aria-live", "polite");
-      await expect(dialog.locator('[role="listbox"] [data-slot="command-status"]')).toHaveCount(0);
-
       const combobox = dialog.getByRole("combobox");
-      const listId = await combobox.getAttribute("aria-controls");
-      expect(listId).toBeTruthy();
-      await expect(dialog.locator(`[id="${listId}"]`)).toHaveCount(1);
+      await expect(combobox).toBeFocused();
+      await expect(combobox).toHaveAttribute("aria-expanded", "false");
+      await expect(combobox).not.toHaveAttribute("aria-activedescendant");
+      await expect(dialog.getByRole("heading").nth(1)).toBeVisible();
+      await scanForWcagViolations(page, testInfo, `axe-search-${locale}-${viewport.label}-open`);
 
-      await scanForWcagViolations(page, testInfo, `axe-global-search-${locale}-${viewport.label}-open`);
-
-      await combobox.fill(query);
-      await expect(combobox).toHaveAttribute("aria-expanded", "true");
-      await scanForWcagViolations(page, testInfo, `axe-global-search-${locale}-${viewport.label}-results`);
+      for (const asked of [query, place]) {
+        await combobox.fill(asked);
+        await expect(combobox).toHaveAttribute("aria-expanded", "true");
+        const chosen = page.locator(`[id="${await combobox.getAttribute("aria-activedescendant")}"]`);
+        await expect(chosen).toHaveAttribute("aria-selected", "true");
+        await expect(page.locator(`[id="${await combobox.getAttribute("aria-controls")}"]`)).toHaveRole("listbox");
+        await scanForWcagViolations(page, testInfo, `axe-search-${locale}-${viewport.label}-${asked}`);
+      }
 
       await combobox.fill("nonexistent-panda-xyz");
-      await expect(status).toContainText("nonexistent-panda-xyz");
-      await scanForWcagViolations(page, testInfo, `axe-global-search-${locale}-${viewport.label}-empty`);
+      await expect(dialog.getByRole("status")).toContainText("nonexistent-panda-xyz");
+      await scanForWcagViolations(page, testInfo, `axe-search-${locale}-${viewport.label}-empty`);
 
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
+      await expect(page.getByRole("banner").getByRole("button", { name: triggerName, exact: true })).toBeFocused();
     }
-  });
-}
-
-for (const { locale, path, query, expectedOption } of [
-  { locale: "zh", path: "/zh/search", query: "亚特兰大", expectedOption: /亚特兰大动物园/ },
-  { locale: "en", path: "/en/search", query: "mei", expectedOption: /Mei Xiang/ },
-]) {
-  test(`${locale} search workspace combobox keeps aria-controls and aria-expanded synchronized`, async ({ page }, testInfo) => {
-    await page.goto(path, { waitUntil: "networkidle" });
-    const combobox = page.getByRole("combobox");
-    await expect(combobox).toBeVisible();
-    await expect(combobox).toHaveAttribute("aria-expanded", "false");
-    await expect(combobox).not.toHaveAttribute("aria-activedescendant");
-
-    const listId = await combobox.getAttribute("aria-controls");
-    expect(listId).toBeTruthy();
-    const listbox = page.locator(`[id="${listId}"]`);
-    await expect(listbox).toHaveCount(1);
-    await expect(listbox).toBeHidden();
-
-    await combobox.fill(query);
-    await expect(page.getByRole("option", { name: expectedOption }).first()).toBeVisible();
-    await expect(combobox).toHaveAttribute("aria-expanded", "true");
-    await expect(listbox).toBeVisible();
-
-    await combobox.press("ArrowDown");
-    await expect(combobox).toBeFocused();
-    const activeDescendant = await combobox.getAttribute("aria-activedescendant");
-    if (activeDescendant) {
-      await expect(page.locator(`[id="${activeDescendant}"]`)).toHaveCount(1);
-    }
-
-    await scanForWcagViolations(page, testInfo, `axe-search-workspace-${locale}-results`);
   });
 }
 
@@ -616,7 +556,6 @@ for (const { locale, path, searchTrigger, searchClose, menuTrigger, menuClose } 
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('[data-slot="dialog-close"]')).toHaveCount(0);
 
     const closeButton = dialog.getByRole("button", { name: searchClose });
     await expect(closeButton).toHaveCount(1);

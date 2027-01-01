@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { FACES, LOOKS, photoKey, type FaceAt } from "@zhipanda/my-panda/photos";
+import { FACES, LOOKS, NO_FACE, photoKey, type FaceAt } from "@zhipanda/my-panda/photos";
 
 import { ON_PHOTO } from "@/design/colors";
 import type { Panda } from "@/features/roster/roster";
@@ -40,11 +40,12 @@ export function useCover({ id, slug }: Pick<Shown, "id" | "slug">): Shot | null 
   return url ? coverShot(slug, url) : url === null || isError ? null : undefined;
 }
 
-/** The photo that comes closest to a panda's face: the one it has in the app, or its cover. */
+/** The photo that comes closest to a panda's face: the one it has in the app, or its cover. Null where the cover shows none. */
 export function useClosest(panda: Pick<Shown, "id" | "slug">): Shot | null | undefined {
   const cover = useCover(panda);
   const hero = HEROES[panda.slug];
-  return hero ? { source: hero.photo, ground: hero.ground, size: HERO_SIZE, face: hero.face } : cover;
+  if (hero) return { source: hero.photo, ground: hero.ground, size: HERO_SIZE, face: hero.face };
+  return typeof cover?.source === "string" && NO_FACE.has(photoKey(cover.source)) ? null : cover;
 }
 
 /** Who took the photo of a panda that is shown large. */

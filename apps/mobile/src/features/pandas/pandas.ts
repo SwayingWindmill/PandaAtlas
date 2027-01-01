@@ -1,5 +1,6 @@
 import type { components } from "@zhipanda/api-client";
 import { queryOptions } from "@tanstack/react-query";
+import { namesToFindBy } from "@zhipanda/my-panda/find";
 
 import { api } from "@/lib/api";
 import { displayName, pandaBirthDate, pandaIsAlive, pandaIsDeceased, pandaSex } from "@/lib/panda";
@@ -27,35 +28,12 @@ export interface PandaListItem {
   hasFullBleedCover: boolean;
   /** International or local studbook number formatted as `#1237`, or null when unrecorded. */
   studbookNumber?: string | null;
-  /** Slug, every name, studbook number and the current place, normalized for matching. */
-  terms: string[];
-  /**
-   * Pinyin initials of each multi-word Latin name ("He Hua" gives "hh"), matched by prefix only. A panda with no
-   * Latin name falls back to its slugs; slugs come last because they carry extra words (a place, a year).
-   */
-  initials: string[];
-}
-
-/** Case, accents, spaces and separators don't matter: "Fu Bao", "fubao" and "fu-bao" match. */
-export function normalizeTerm(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[\s_\-:]+/g, "");
-}
-
-/** Numbers and the Chinese half of a mixed name are skipped. A single word gives nothing: one letter would match every panda. */
-function initialsOf(source: string): string | null {
-  const initials = source
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .split(/[\s_\-:]+/)
-    .filter((word) => /^[a-z]/.test(word))
-    .map((word) => word[0])
-    .join("");
-  return initials.length >= 2 ? initials : null;
+  /** Its name in Latin letters. */
+  latin: string | null;
+  /** What fans call it. */
+  nicknames: readonly string[];
+  /** Other spellings and older names. */
+  also: readonly string[];
 }
 
 /** Chinese names only: coarse locations carry English text, except the country-level "China". */
@@ -119,15 +97,12 @@ export function toPandaListItem(panda: PandaSummary): PandaListItem {
   const placeRecord = panda.currentPlace;
   const place = placeName(placeRecord);
   const studbookNumber = parseStudbookNumber(panda.facts);
-  const studbookTerms = studbookNumber ? [studbookNumber, studbookNumber.slice(1)] : [];
-  const names = panda.names.map((name) => name.value);
-  const latin = [panda.canonicalSlug, ...panda.legacySlugs, ...names, ...studbookTerms];
-  const latinNames = names.filter((name) => /[A-Za-z]/.test(name));
-  const initialSources = latinNames.length > 0 ? latinNames : [panda.canonicalSlug, ...panda.legacySlugs];
+  const name = displayName(panda);
   return {
     id: panda.pandaId,
     slug: panda.canonicalSlug,
-    name: displayName(panda),
+    name,
+    ...namesToFindBy(panda, name, "zh"),
     sex: pandaSex(panda),
     birthDate: pandaBirthDate(panda),
     alive: pandaIsAlive(panda),
@@ -136,8 +111,6 @@ export function toPandaListItem(panda: PandaSummary): PandaListItem {
     placeId: placeRecord?.placeId ?? null,
     hasFullBleedCover: Boolean(panda.hasFullBleedCover),
     studbookNumber,
-    terms: (place ? [...latin, place] : latin).map(normalizeTerm),
-    initials: initialSources.flatMap((source) => initialsOf(source) ?? []),
   };
 }
 
@@ -161,20 +134,4 @@ export function aboutOf({ birthDate, deceased, place }: PandaListItem): string |
   const born = birthDate ? `${birthDate.slice(0, 4)} 年出生` : null;
   const now = deceased ? "已经离开了我们" : place ? `住在${shortPlace(place)}` : null;
   return [born, now].filter(Boolean).join("，") || null;
-}
-
-export function searchPandas(items: PandaListItem[], query: string): PandaListItem[] {
-  const needle = normalizeTerm(query);
-  if (!needle) return items;
-  const rank = (item: PandaListItem) => {
-    if (item.terms.some((term) => term === needle)) return 0;
-    if (item.terms.some((term) => term.startsWith(needle))) return 1;
-    if (item.initials.some((initials) => initials.startsWith(needle))) return 2;
-    return item.terms.some((term) => term.includes(needle)) ? 3 : null;
-  };
-  return items
-    .map((item) => ({ item, rank: rank(item) }))
-    .filter((entry): entry is { item: PandaListItem; rank: number } => entry.rank !== null)
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ item }) => item);
 }
