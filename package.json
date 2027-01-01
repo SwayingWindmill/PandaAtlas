@@ -71,7 +71,7 @@
     "ignore": "^7.0.17",
     "mdast-util-from-markdown": "^2.1.0",
     "supabase": "2.110.0",
-    "typescript": "^5.9.0",
+    "typescript": "^7.1.2",
     "typescript-eslint": "^8.74.0"
   }
 }
