@@ -22,7 +22,7 @@ export const mapCopy = {
     moved: (day: string, names: readonly string[], from: string | null, to: string) =>
       `${zhDay(day)}，${zhList(names)}${from ? `从${from}搬到了${to}` : `到了${to}`}。`,
     chinaMark: (places: number) => `国内 ${places} 个地方`,
-    openChina: (places: number, pandas: number) => `看国内：${places} 个地方，${pandas} 只熊猫`,
+    openChina: (places: number, pandas: number) => `看国内 ${places} 个地方，${pandas} 只熊猫`,
     homeMark: (name: string, count: number) => `${name}，${count} 只熊猫`,
     moveMark: (names: readonly string[]) => zhList(names),
     clock: "北京时间，现在",
@@ -63,7 +63,7 @@ export const mapCopy = {
     moved: (day: string, names: readonly string[], from: string | null, to: string) =>
       `On ${enDay(day)}, ${enList(names)} ${from ? `moved from ${from} to ${to}` : `arrived at ${to}`}.`,
     chinaMark: (places: number) => `${places} ${places === 1 ? "place" : "places"} around China`,
-    openChina: (places: number, pandas: number) => `See the map around China: ${places} places, ${enPandas(pandas)}`,
+    openChina: (places: number, pandas: number) => `See ${places} ${places === 1 ? "place" : "places"} around China, ${enPandas(pandas)}`,
     homeMark: (name: string, count: number) => `${name}, ${enPandas(count)}`,
     moveMark: (names: readonly string[]) => enList(names),
     clock: "in Beijing, now",

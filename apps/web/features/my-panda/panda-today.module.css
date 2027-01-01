@@ -6,7 +6,7 @@
 
 .facts > div {
   display: grid;
-  grid-template-columns: minmax(8.5em, auto) 1fr;
+  grid-template-columns: minmax(min(8.5em, 50%), auto) 1fr;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
 }

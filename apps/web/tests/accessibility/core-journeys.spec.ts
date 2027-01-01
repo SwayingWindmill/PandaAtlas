@@ -7,6 +7,12 @@ const engagementEnabled = isDeployedFeatureEnabled("engagement");
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const AXE_ROUTE_SCAN_TIMEOUT_MS = 60_000;
+
+/** Waits for what the browser adds after the load event. The dev server is late with it, and a scan before then passes on half a page. */
+async function openWholePage(page: Page, path: string) {
+  await page.goto(path, { waitUntil: "networkidle" });
+}
+
 async function scanForWcagViolations(page: Page, testInfo: TestInfo, attachmentName: string) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
@@ -88,7 +94,7 @@ const coreJourneys = [
 for (const journey of coreJourneys) {
   test(`${journey.name} has no automated WCAG A/AA violations`, async ({ page }, testInfo) => {
     testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
-    await page.goto(journey.path);
+    await openWholePage(page, journey.path);
     await expect(page.locator("main").first()).toBeVisible();
 
     await scanForWcagViolations(page, testInfo, "axe-desktop-initial");
@@ -97,7 +103,7 @@ for (const journey of coreJourneys) {
   test(`${journey.name} remains accessible at a mobile viewport`, async ({ page }, testInfo) => {
     testInfo.setTimeout(AXE_ROUTE_SCAN_TIMEOUT_MS);
     await page.setViewportSize({ width: 320, height: 800 });
-    await page.goto(journey.path);
+    await openWholePage(page, journey.path);
     await expect(page.locator("main").first()).toBeVisible();
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
@@ -273,7 +279,7 @@ for (const { locale, path, buttonName, pressedButtonName } of [
 
 test("bilingual profiles tolerate a simulated 200-percent text-only resize", async ({ page }) => {
   for (const path of ["/zh/pandas/mei-xiang", "/en/pandas/mei-xiang"]) {
-    await page.goto(path);
+    await openWholePage(page, path);
     await page.locator("body").evaluate((body) => {
       const elements = [body, ...body.querySelectorAll<HTMLElement>("*")];
       const originalFontSizes = elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -306,7 +312,7 @@ test("bilingual profiles tolerate a simulated 200-percent text-only resize", asy
 test("bilingual Home tolerates a simulated 200-percent text-only resize", async ({ page }) => {
   for (const path of ["/zh", "/en"]) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(path);
+    await openWholePage(page, path);
     await page.locator("body").evaluate((body) => {
       const elements = [body, ...body.querySelectorAll<HTMLElement>("*")];
       const originalFontSizes = elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -681,7 +687,7 @@ test("reduced-motion removes nonessential animation from core journeys", async (
     "/zh/families?focus=mei-xiang",
     "/en/families?focus=tai-shan",
   ]) {
-    await page.goto(path);
+    await openWholePage(page, path);
     const movingElements = await page.locator("*").evaluateAll((elements) =>
       elements
         .filter((element) => {

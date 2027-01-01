@@ -67,9 +67,11 @@ export default defineConfig({
     },
     {
       command: productionServer
-        ? `npm run start -- --host 127.0.0.1 --port ${port}`
+        ? `npm run build:production-smoke && npm run start -- --mode smoke --host 127.0.0.1 --port ${port}`
         : `npm run dev -- --host 127.0.0.1 --port ${port}`,
       url: `${baseURL}/auth/login`,
+      // The production server is built first.
+      timeout: productionServer ? 180_000 : 60_000,
       reuseExistingServer,
       env: {
         ...process.env,

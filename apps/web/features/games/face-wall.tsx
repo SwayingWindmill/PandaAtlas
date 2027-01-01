@@ -23,7 +23,7 @@ export function FaceWall({ pandas, known, t, headingRef, onShown }: {
       <header>
         <div>
           <h1 ref={headingRef} id="faces-title" tabIndex={-1} aria-label={known ? t.wallOf(known.length, pandas.length) : undefined}>
-            {known ? <>{t.wall} {known.length} <span>/ {pandas.length}</span></> : t.title}
+            {known ? <>{t.wall} {known.length}{"\u00a0"}<span>/{"\u00a0"}{pandas.length}</span></> : t.title}
           </h1>
           <p>{pandas.length === 0 ? t.empty : unknown.length ? t.wallLead : t.wallAll}</p>
           <noscript><p>{t.noScript}</p></noscript>

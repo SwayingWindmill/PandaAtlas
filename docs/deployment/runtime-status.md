@@ -47,7 +47,7 @@ From a clean checkout, the deployable Cloudflare artifacts are built with:
 npm run build:cloudflare
 ```
 
-This builds the Nest API Worker artifact and the vinext + Vite Web Worker artifact without deploying them. `.github/workflows/cloudflare-deployability.yml` checks this deployment seam, with the Web browser suites, for relevant pull requests; it does not duplicate lint, typecheck, browser, accessibility, or release-gate suites.
+This builds the Nest API Worker artifact and the vinext + Vite Web Worker artifact without deploying them. `.github/workflows/cloudflare-deployability.yml` checks this deployment seam, with the Web browser suites, for relevant pull requests; it does not duplicate lint, typecheck, or release-gate suites.
 
 `cf` is the Cloudflare operator/deployment CLI for resource discovery, deployment inspection, and deployment actions.
 
