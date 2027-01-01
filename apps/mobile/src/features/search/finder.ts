@@ -22,7 +22,6 @@ export function finderOf(pandas: readonly PandaListItem[], roster: readonly Pand
       const home = homeOf.get(panda.slug) ?? null;
       return {
         ...panda,
-        number: panda.studbookNumber?.slice(1) ?? null,
         born: panda.birthDate,
         home,
         known: (panda.alive ? 8 : 0) + (panda.slug in HEROES ? 6 : 0) + (home ? 3 : 0) + (panda.hasFullBleedCover ? 2 : 0),
@@ -40,7 +39,8 @@ export function finderQueryOptions() {
       const [pandas, roster, places] = await Promise.all([loadPandaIndex(), loadRoster().catch(() => []), loadPlaces().catch(() => null)]);
       return finderOf(pandas, roster, new Map([...(places?.values() ?? [])].map((place) => [place.slug, placeName(place) ?? place.slug])));
     },
-    staleTime: 300_000,
+    // Without places it is asked for again the next time.
+    staleTime: ({ state }) => (state.data?.places.length ? 300_000 : 0),
     networkMode: "always",
     // What it is made of has been asked for twice already.
     retry: false,
@@ -55,6 +55,6 @@ export function whyFound({ panda, by, word }: Extract<Hit, { kind: "panda" }>): 
     const [year, month, day] = born.split("-").map(Number);
     return [`${year} 年 ${month} 月 ${day} 日出生`, about?.split("，")[1]].filter(Boolean).join("，");
   }
-  const reason = by === "nickname" ? `大家叫它${word}` : by === "also" ? `也叫${word}` : by === "number" ? `谱系号 ${panda.number}` : by === "latin" && panda.latin !== panda.name ? panda.latin : null;
+  const reason = by === "nickname" ? `大家叫它${word}` : by === "also" ? `也叫${word}` : by === "latin" && panda.latin !== panda.name ? panda.latin : null;
   return [reason, about].filter(Boolean).join("，") || null;
 }

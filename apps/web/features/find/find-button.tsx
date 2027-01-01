@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog } from "radix-ui";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { PandaIcon } from "@/components/ui/panda-icon";
@@ -16,12 +17,13 @@ const isTyping = (target: EventTarget | null) => target instanceof HTMLElement &
 /** The search in the header. It opens over the whole page, out of its own button; "/" opens it too. */
 export function FindButton({ locale }: { locale: PublicLocale }) {
   const t = findCopy[locale];
-  const [from, setFrom] = useState<{ x: number; y: number } | null>(null);
+  const [from, setFrom] = useState<{ x: number; y: number; path: string } | null>(null);
+  const path = usePathname();
   const button = useRef<HTMLButtonElement>(null);
 
   const open = () => {
     const box = button.current!.getBoundingClientRect();
-    setFrom({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+    setFrom({ x: box.x + box.width / 2, y: box.y + box.height / 2, path });
   };
   const close = () => setFrom(null);
 
@@ -39,7 +41,8 @@ export function FindButton({ locale }: { locale: PublicLocale }) {
 
   const prepare = () => loadFindIndex(locale);
   return (
-    <Dialog.Root open={from !== null} onOpenChange={(next) => (next ? open() : close())}>
+    // Going back leaves it behind with its page.
+    <Dialog.Root open={from?.path === path} onOpenChange={(next) => (next ? open() : close())}>
       <Dialog.Trigger asChild>
         <button ref={button} type="button" className={styles.opener} aria-label={t.open} onPointerEnter={prepare} onFocus={prepare}>
           <PandaIcon name="find" />

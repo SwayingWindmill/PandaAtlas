@@ -6,7 +6,7 @@ import { PandaFinder, type Found, type PlaceToFind } from "@zhipanda/my-panda/fi
 import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import { PandaFace } from "@/components/ui/panda-face";
 import { PandaIcon } from "@/components/ui/panda-icon";
@@ -25,6 +25,8 @@ const SHOWN = 30;
 const ROOM_FOR_FAMILY = 6;
 const FAMILY_SHOWN = 12;
 const RECENT_SHOWN = 8;
+/** Narrower than this the chosen row is the picture above the list, so choosing by hover would move the list under the mouse. */
+const SIDE_BY_SIDE = "(width > 820px)";
 /** Who is in the picture before anything is typed. */
 const WELCOME = "he-hua-chengdu";
 
@@ -118,7 +120,7 @@ function familyOf(tree: FamilyTree<FindPanda>, slug: string): Array<{ panda: Fin
     .map((kin) => ({ panda: tree.pandas[kin.at]!, word: kin.word }));
 }
 
-function FaceLinks({ pandas, locale, onLeave }: { pandas: ReadonlyArray<{ panda: FindPanda; word?: string }>; locale: PublicLocale; onLeave: () => void }) {
+function FaceLinks({ pandas, locale, onLeave }: { pandas: ReadonlyArray<{ panda: FindPanda; word?: string }>; locale: PublicLocale; onLeave: (event: MouseEvent) => void }) {
   return (
     <ul className={styles.faces}>
       {pandas.map(({ panda, word }) => (
@@ -135,7 +137,7 @@ function FaceLinks({ pandas, locale, onLeave }: { pandas: ReadonlyArray<{ panda:
 }
 
 /** Before anything is typed: who was seen lately, and what can be typed. */
-function Idle({ context, onAsk, onLeave }: { context: Context; onAsk: (query: string) => void; onLeave: () => void }) {
+function Idle({ context, onAsk, onLeave }: { context: Context; onAsk: (query: string) => void; onLeave: (event: MouseEvent) => void }) {
   const { finder, locale, t, today } = context;
   const recent = useRecentPandas()
     // Older visits were kept under a slug instead of the ID.
@@ -215,8 +217,13 @@ export function FindPandaWorkspace({ locale, query: asked = "", onAsk, close, on
     setChosen(next);
     document.getElementById(`${id}-${next}`)?.scrollIntoView({ block: "nearest" });
   };
+  const leave = (event: MouseEvent) => {
+    // The page opens in another tab or window, and this one stays as it is.
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) onLeave();
+  };
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.nativeEvent.isComposing || !hits.length) return;
+    // Safari ends the composition before the Enter that confirms it, and marks that one with 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229 || !hits.length) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       choose((Math.min(chosen, hits.length - 1) + (event.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length);
@@ -267,7 +274,7 @@ export function FindPandaWorkspace({ locale, query: asked = "", onAsk, close, on
             <button type="button" className={styles.byPhoto} onClick={() => loadFindIndex(locale)}>{t.retry}</button>
           </div>
         ) : null}
-        {model && !text ? <Idle context={model.context} onLeave={onLeave} onAsk={(next) => {
+        {model && !text ? <Idle context={model.context} onLeave={leave} onAsk={(next) => {
           ask(next);
           field.current?.focus();
         }} /> : null}
@@ -283,9 +290,9 @@ export function FindPandaWorkspace({ locale, query: asked = "", onAsk, close, on
                 tabIndex={-1}
                 href={hitHref(item, locale) as Route}
                 prefetch={false}
-                onClick={onLeave}
+                onClick={leave}
                 onPointerMove={(event) => {
-                  if (event.pointerType === "mouse" && item !== hit) setChosen(at);
+                  if (event.pointerType === "mouse" && item !== hit && matchMedia(SIDE_BY_SIDE).matches) setChosen(at);
                 }}
               >
                 {item.kind === "panda" ? <PandaFace {...smallFace(item.panda)} lazy={at > 8} /> : <span className={styles.pin}><PandaIcon name="pin" /></span>}
@@ -301,17 +308,17 @@ export function FindPandaWorkspace({ locale, query: asked = "", onAsk, close, on
         {model && family.length && hit?.kind === "panda" ? (
           <>
             <h2>{t.family(hit.panda.name)}</h2>
-            <FaceLinks pandas={family.map(({ panda, word }) => ({ panda, word: KIN_WORDS[locale][word] }))} locale={locale} onLeave={onLeave} />
+            <FaceLinks pandas={family.map(({ panda, word }) => ({ panda, word: KIN_WORDS[locale][word] }))} locale={locale} onLeave={leave} />
           </>
         ) : null}
-        {model && text && !found.length ? <Link href={`/${locale}/pandas` as Route} className={styles.byPhoto} onClick={onLeave}>{t.byPhoto}<PandaIcon name="go" /></Link> : null}
+        {model && text && !found.length ? <Link href={`/${locale}/pandas` as Route} className={styles.byPhoto} onClick={leave}>{t.byPhoto}<PandaIcon name="go" /></Link> : null}
       </div>
       <p className={styles.keys} aria-hidden="true">
         <span><kbd>↑</kbd><kbd>↓</kbd>{t.keys[0]}</span>
         <span><kbd>{locale === "zh" ? "回车" : "Enter"}</kbd>{t.keys[1]}</span>
         {close ? <span><kbd>Esc</kbd>{t.keys[2]}</span> : null}
       </p>
-      {picture ? <FindStage shot={picture} onLeave={onLeave} /> : <div className={styles.stage} />}
+      {picture ? <FindStage shot={picture} onLeave={leave} /> : <div className={styles.stage} />}
     </div>
   );
 }

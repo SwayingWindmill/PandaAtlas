@@ -66,3 +66,38 @@ test("a list that cannot be read can be asked for again", async ({ page }) => {
   await page.getByRole("button", { name: "再试一次" }).click();
   await expect(page.getByRole("option", { name: /美香/ })).toBeVisible();
 });
+
+test("going back to the search finds it as it was left", async ({ page }) => {
+  await page.goto("/zh/search?q=动物园", { waitUntil: "networkidle" });
+  await page.getByRole("combobox").fill("美香");
+  await page.getByRole("option", { name: /美香/ }).click();
+  await expect(page).toHaveURL(/\/zh\/pandas\/mei-xiang$/);
+  await page.goBack();
+  await expect(page.getByRole("combobox")).toHaveValue("美香");
+  await expect(page.getByRole("option")).toHaveCount(1);
+});
+
+test("in a narrow window the list stays still under the mouse", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/zh/search?q=动物园", { waitUntil: "networkidle" });
+  const first = page.getByRole("option").first();
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("option").nth(1).hover();
+  await expect(first).toHaveAttribute("aria-selected", "true");
+});
+
+test("the search closes with its page, and stays open when a panda opens in another tab", async ({ page, context }) => {
+  await page.goto("/zh/about", { waitUntil: "networkidle" });
+  await page.getByRole("contentinfo").getByRole("link", { name: "地图", exact: true }).click();
+  await expect(page).toHaveURL(/\/zh\/map$/);
+  await page.getByRole("banner").getByRole("button", { name: "搜索" }).click();
+  const dialog = page.getByRole("dialog", { name: "找熊猫" });
+  await dialog.getByRole("combobox").fill("美香");
+  const opened = context.waitForEvent("page");
+  await dialog.getByRole("option", { name: /美香/ }).click({ modifiers: ["ControlOrMeta"] });
+  await (await opened).close();
+  await expect(dialog).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/zh\/about$/);
+  await expect(dialog).toHaveCount(0);
+});

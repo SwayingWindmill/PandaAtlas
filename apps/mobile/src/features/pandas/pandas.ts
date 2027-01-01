@@ -26,8 +26,6 @@ export interface PandaListItem {
   /** Where it lives now, if anywhere is known. */
   placeId: string | null;
   hasFullBleedCover: boolean;
-  /** International or local studbook number formatted as `#1237`, or null when unrecorded. */
-  studbookNumber?: string | null;
   /** Its name in Latin letters. */
   latin: string | null;
   /** What fans call it. */
@@ -60,43 +58,9 @@ export function placesQueryOptions() {
   });
 }
 
-const STUDBOOK_KEYS = [
-  "studbook_number",
-  "local.studbook_number",
-  "international_studbook_number",
-  "local.international_studbook_number",
-] as const;
-
-/** Parses studbook number from panda facts, returning `#<id>` or `null`. */
-function parseStudbookNumber(facts: PandaSummary["facts"]): string | null {
-  for (const key of STUDBOOK_KEYS) {
-    const entry = facts.find(
-      (item) =>
-        item.fieldKey === key &&
-        item.status !== "disputed" &&
-        item.value !== null &&
-        item.value !== undefined &&
-        item.value !== "",
-    );
-    if (!entry) continue;
-    const raw =
-      typeof entry.value === "number"
-        ? Number.isFinite(entry.value)
-          ? String(entry.value)
-          : ""
-        : typeof entry.value === "string"
-          ? entry.value.trim()
-          : "";
-    const normalized = raw.replace(/^#+/, "").trim();
-    if (normalized && /^[A-Za-z0-9-]+$/.test(normalized)) return `#${normalized}`;
-  }
-  return null;
-}
-
 export function toPandaListItem(panda: PandaSummary): PandaListItem {
   const placeRecord = panda.currentPlace;
   const place = placeName(placeRecord);
-  const studbookNumber = parseStudbookNumber(panda.facts);
   const name = displayName(panda);
   return {
     id: panda.pandaId,
@@ -110,7 +74,6 @@ export function toPandaListItem(panda: PandaSummary): PandaListItem {
     place,
     placeId: placeRecord?.placeId ?? null,
     hasFullBleedCover: Boolean(panda.hasFullBleedCover),
-    studbookNumber,
   };
 }
 

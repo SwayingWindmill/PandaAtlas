@@ -3,7 +3,7 @@
 import type { PhotoFocus } from "@zhipanda/my-panda";
 import type { Route } from "next";
 import Link from "next/link";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { PandaFace } from "@/components/ui/panda-face";
 import { widthOf } from "@/components/ui/panda-hero";
@@ -49,7 +49,7 @@ function Picture({ panda, word }: { panda: FindPanda; word: string }) {
 }
 
 /** The large picture of the panda or place that is chosen in the list. */
-export function FindStage({ shot, onLeave }: { shot: Shot; onLeave: () => void }) {
+export function FindStage({ shot, onLeave }: { shot: Shot; onLeave: (event: MouseEvent) => void }) {
   // The picture before stays underneath while the new one comes in.
   const [shown, setShown] = useState([shot]);
   const last = shown.at(-1)!;

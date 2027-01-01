@@ -10,8 +10,6 @@ export interface PandaToFind {
   nicknames: readonly string[];
   /** Other spellings and older names. */
   also: readonly string[];
-  /** Its number in the studbook, "1237". */
-  number?: string | null;
   born: string | null;
   /** The slug of the place it lives at. */
   home: string | null;
@@ -27,7 +25,7 @@ export interface PlaceToFind {
 }
 
 /** What the query was found in. */
-export type FoundBy = "name" | "nickname" | "also" | "latin" | "number" | "born" | "home";
+export type FoundBy = "name" | "nickname" | "also" | "latin" | "born" | "home";
 
 export type Found<P extends PandaToFind, H extends PlaceToFind> =
   /** `word` is the nickname or other name that matched. */
@@ -73,23 +71,23 @@ export function namesToFindBy(panda: V2Panda, name: string, locale: Locale): Pic
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 const two = (value: string | number) => String(value).padStart(2, "0");
 
-/** The birthdays a query asks for. `today` is a UTC midnight. */
+/** The birthdays a query asks for: a day, a month or a year, or as much of them as is written. `today` is a UTC midnight. */
 function birthdaysIn(query: string, today: number): ((born: string) => boolean) | null {
-  const text = query.trim().toLowerCase();
-  const onDay = (month: string | number, day: string | number) => (born: string) => born.slice(5) === `${two(month)}-${two(day)}`;
-  const inMonth = (month: string | number) => (born: string) => born.slice(5, 7) === two(month);
-  if (/^(?:今天|today)/u.test(text)) return onDay(new Date(today).getUTCMonth() + 1, new Date(today).getUTCDate());
+  const text = query.normalize("NFKC").trim().toLowerCase().replace(/(?:出生|生日|生)$/u, "").trim();
+  const born = (year?: string, month?: string | number, day?: string | number) => (date: string) =>
+    (!year || date.slice(0, 4) === year) && (!month || date.slice(5, 7) === two(month)) && (!day || date.slice(8, 10) === two(day));
+  if (/^(?:今天|today)$/u.test(text)) return born(undefined, new Date(today).getUTCMonth() + 1, new Date(today).getUTCDate());
+  const whole = /^((?:19|20)\d\d)\s*[年\-./]\s*(\d{1,2})(?:\s*[月\-./]\s*(\d{1,2})\s*[日号]?|\s*月)?$/u.exec(text) ?? /^((?:19|20)\d\d)(0[1-9]|1[0-2])([0-3]\d)$/u.exec(text);
+  if (whole) return born(whole[1], whole[2], whole[3]);
   const day = /^(\d{1,2})\s*[月\-./]\s*(\d{1,2})\s*[日号]?$/u.exec(text) ?? /^(0[1-9]|1[0-2])([0-3]\d)$/u.exec(text);
-  if (day) return onDay(day[1]!, day[2]!);
+  if (day) return born(undefined, day[1], day[2]);
   const month = /^(\d{1,2})\s*月$/u.exec(text);
-  if (month) return inMonth(month[1]!);
+  if (month) return born(undefined, month[1]);
   const year = /^((?:19|20)\d\d)\s*年?$/u.exec(text);
-  if (year) return (born) => born.startsWith(year[1]!);
-  const written = /^(?:(\d{1,2})\s+)?([a-z]{3,9})(?:\s+(\d{1,2}))?$/u.exec(text);
+  if (year) return born(year[1]);
+  const written = /^(?:(\d{1,2})\s+)?([a-z]{3,9})(?:\s+(\d{1,2}))?(?:,?\s+((?:19|20)\d\d))?$/u.exec(text);
   const named = written ? MONTHS.findIndex((name) => name === written[2] || name.slice(0, 3) === written[2]) + 1 : 0;
-  if (!named) return null;
-  const date = written![1] ?? written![3];
-  return date ? onDay(named, date) : inMonth(named);
+  return named ? born(written![4], named, written![1] ?? written![3]) : null;
 }
 
 interface Terms {
@@ -98,7 +96,6 @@ interface Terms {
   also: string[];
   latin: string;
   initials: string;
-  number: string;
 }
 
 /** Finds pandas by name, nickname, pinyin, birthday and home, and the places they live at. */
@@ -118,7 +115,6 @@ export class PandaFinder<P extends PandaToFind, H extends PlaceToFind = PlaceToF
       also: panda.also.map(plainTerm),
       latin: plainTerm(panda.latin ?? ""),
       initials: initialsOf(panda.latin ?? ""),
-      number: panda.number ?? "",
     }));
     this.placeTerms = places.map((place) => [place.name, ...place.names].map(plainTerm));
   }
@@ -175,7 +171,7 @@ export class PandaFinder<P extends PandaToFind, H extends PlaceToFind = PlaceToF
 
 const pairsOf = (word: string) => [...word].slice(1).map((letter, index) => word[index]! + letter);
 
-function matchIn({ name, nicknames, also, latin, initials, number }: Terms, term: string): { points: number; by: FoundBy; at?: number } | null {
+function matchIn({ name, nicknames, also, latin, initials }: Terms, term: string): { points: number; by: FoundBy; at?: number } | null {
   const inNickname = nicknames.findIndex((item) => item.includes(term));
   const inAlso = also.findIndex((item) => item.includes(term));
   const nickname = nicknames.indexOf(term);
@@ -190,7 +186,6 @@ function matchIn({ name, nicknames, also, latin, initials, number }: Terms, term
   if (long && latin.startsWith(term)) return { points: 70, by: "latin" };
   if (long && initials === term) return { points: 66, by: "latin" };
   if (name.includes(term)) return { points: 62, by: "name" };
-  if (long && number.startsWith(term)) return { points: 61, by: "number" };
   if (long && inAlso >= 0) return { points: 55, by: "also", at: inAlso };
   if (term.length > 2 && latin.includes(term)) return { points: 46, by: "latin" };
   return null;

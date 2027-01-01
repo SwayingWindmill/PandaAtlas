@@ -11,7 +11,7 @@ const panda = (slug, name, latin, more = {}) => ({ slug, name, latin, nicknames:
 const pandas = [
   panda("he-hua", "和花", "He Hua", { nicknames: ["花花", "果赖"], born: "2020-07-04", home: "chengdu", known: 9 }),
   panda("hua-hua-1983", "花花", "Hua Hua"),
-  panda("meng-lan", "萌兰", "Meng Lan", { nicknames: ["三太子", "西直门三太子"], born: "2015-07-04", home: "beijing", known: 8, number: "965" }),
+  panda("meng-lan", "萌兰", "Meng Lan", { nicknames: ["三太子", "西直门三太子"], born: "2015-07-04", home: "beijing", known: 8 }),
   panda("ai-bao", "爱宝", "Ai Bao", { home: "everland", known: 5, also: ["阿依宝"] }),
   panda("fu-bao", "福宝", "Fu Bao", { born: "2020-07-20", known: 9 }),
   panda("new-year", "元元", "Yuan Yuan", { born: "2009-01-01" }),
@@ -42,13 +42,16 @@ test("a day, a month, a year and today find birthdays", () => {
   assert.deepEqual(found("7月").sort(), ["fu-bao:born", "he-hua:born", "meng-lan:born"]);
   assert.deepEqual(found("2020年"), ["he-hua:born", "fu-bao:born"]);
   assert.deepEqual(found("今天"), ["new-year:born"]);
+  for (const query of ["2020年7月4日", "2020年7月4日出生", "2020-07-04", "20200704", "July 4, 2020", "4 July 2020", "２０２０年７月４日"]) assert.deepEqual(found(query), ["he-hua:born"], query);
+  for (const query of ["2020年7月", "2020-7", "July 2020"]) assert.deepEqual(found(query), ["he-hua:born", "fu-bao:born"], query);
+  assert.deepEqual(found("７月４日"), found("7月4日"));
+  for (const query of ["13月45日", "2031年", "may be"]) assert.deepEqual(found(query), [], query);
 });
 
 test("a place comes with those who live there; a panda of that name stands before it", () => {
   assert.deepEqual(found("北京"), ["@beijing", "meng-lan:home"]);
   assert.deepEqual(finder.find("北京", NEW_YEAR)[0].residents.map(({ slug }) => slug), ["meng-lan"]);
   assert.deepEqual(found("爱宝"), ["ai-bao:name", "@everland"]);
-  assert.deepEqual(found("965"), ["meng-lan:number"]);
   assert.deepEqual(found("zoo"), []);
 });
 

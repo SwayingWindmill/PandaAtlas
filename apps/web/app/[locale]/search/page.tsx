@@ -29,9 +29,9 @@ export async function generateMetadata({ params, searchParams }: SearchPageProps
 }
 
 /** The search of the header as a page, for links and bookmarks. */
-export default async function SearchPage({ params, searchParams }: SearchPageProps) {
-  const [{ locale: rawLocale }, search] = await Promise.all([params, searchParams]);
+export default async function SearchPage({ params }: Pick<SearchPageProps, "params">) {
+  const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-  return <FindPage locale={locale} query={queryOf(search)} />;
+  return <FindPage locale={locale} />;
 }
