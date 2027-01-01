@@ -88,8 +88,9 @@ test("in a narrow window the list stays still under the mouse", async ({ page })
 
 test("the search closes with its page, and stays open when a panda opens in another tab", async ({ page, context }) => {
   await page.goto("/zh/about", { waitUntil: "networkidle" });
-  await page.getByRole("contentinfo").getByRole("link", { name: "地图", exact: true }).click();
-  await expect(page).toHaveURL(/\/zh\/map$/);
+  await page.getByRole("contentinfo").getByRole("link", { name: "熊猫", exact: true }).click();
+  await expect(page).toHaveURL(/\/zh\/pandas$/);
+  await page.waitForLoadState("networkidle");
   await page.getByRole("banner").getByRole("button", { name: "搜索" }).click();
   const dialog = page.getByRole("dialog", { name: "找熊猫" });
   await dialog.getByRole("combobox").fill("美香");
@@ -99,5 +100,9 @@ test("the search closes with its page, and stays open when a panda opens in anot
   await expect(dialog).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/zh\/about$/);
+  await expect(dialog).toHaveCount(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/zh\/pandas$/);
+  await expect(page.getByRole("main")).toBeVisible();
   await expect(dialog).toHaveCount(0);
 });

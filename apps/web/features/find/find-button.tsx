@@ -19,6 +19,8 @@ export function FindButton({ locale }: { locale: PublicLocale }) {
   const t = findCopy[locale];
   const [from, setFrom] = useState<{ x: number; y: number; path: string } | null>(null);
   const path = usePathname();
+  // Going back leaves it behind with its page, for good.
+  if (from && from.path !== path) setFrom(null);
   const button = useRef<HTMLButtonElement>(null);
 
   const open = () => {
@@ -41,8 +43,7 @@ export function FindButton({ locale }: { locale: PublicLocale }) {
 
   const prepare = () => loadFindIndex(locale);
   return (
-    // Going back leaves it behind with its page.
-    <Dialog.Root open={from?.path === path} onOpenChange={(next) => (next ? open() : close())}>
+    <Dialog.Root open={from !== null} onOpenChange={(next) => (next ? open() : close())}>
       <Dialog.Trigger asChild>
         <button ref={button} type="button" className={styles.opener} aria-label={t.open} onPointerEnter={prepare} onFocus={prepare}>
           <PandaIcon name="find" />
