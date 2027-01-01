@@ -191,7 +191,8 @@ export function nameOf(panda: V2Panda, locale: Locale): string {
 
 function nicknames(panda: V2Panda, locale: Locale, known: readonly string[]): string[] {
   const aliases = panda.names
-    .filter((name) => !name.isPrimary && name.nameKind === "alias" && name.languageTag.startsWith(locale))
+    .filter((name) => (name.nameKind === "nickname" || (!name.isPrimary && name.nameKind === "alias")) && name.languageTag.startsWith(locale))
+    .sort((left, right) => Number(right.nameKind === "nickname") - Number(left.nameKind === "nickname"))
     .flatMap((name) => textInLocale(name.value, locale) ?? []);
   const facts = usable(panda, ["local.documented_nicknames", "local.documented_nickname", "local.public_nickname", "local.affectionate_nickname"])
     .flatMap((fact) => (Array.isArray(fact.value) ? fact.value as unknown[] : [fact.value]))

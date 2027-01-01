@@ -16,8 +16,9 @@ function makePanda(overrides: Partial<PandaListItem> & Pick<PandaListItem, "id" 
     place: "成都基地",
     placeId: "place-cd",
     hasFullBleedCover: true,
-    terms: [overrides.name],
-    initials: [],
+    latin: null,
+    nicknames: [],
+    also: [],
     ...overrides,
   };
 }

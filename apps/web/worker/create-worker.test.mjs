@@ -52,7 +52,7 @@ test("cache-purge responses carry the security headers", async () => {
 test("static assets served without the Worker get the same security headers", () => {
   const rules = readFileSync(new URL("../public/_headers", import.meta.url), "utf8").split(/\r?\n/u);
   assert.equal(rules[0], "/*");
-  const headers = Object.fromEntries(rules.slice(1).filter((line) => line.trim()).map((line) => {
+  const headers = Object.fromEntries(rules.slice(1, rules.indexOf("")).map((line) => {
     const separator = line.indexOf(":");
     return [line.slice(0, separator).trim(), line.slice(separator + 1).trim()];
   }));

@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { loadV2PublicSearchDataset } from "@/features/public-content/public-v2";
-import { listFamilyStories } from "@/features/public-experiences/stories";
-import styles from "@/features/public-experiences/public-experiences.module.css";
-import { buildSearchViewModel, parseSearchQuery } from "@/features/search/archive-search";
-import { SearchWorkspace } from "@/features/search/search-workspace";
+import { findCopy } from "@/features/find/find-copy";
+import { FindPage } from "@/features/find/find-page";
 import { parsePublicLocale } from "@/lib/locales";
 import { buildPublicMetadata } from "@/lib/public-metadata";
 
@@ -14,57 +11,27 @@ interface SearchPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const copy = {
-  zh: {
-    title: "搜索",
-    metaTitle: "搜索 | 吱熊猫",
-    description: "按名字、家族或地点，找到你想认识的熊猫。",
-    eyebrow: "Search · 搜索",
-  },
-  en: {
-    title: "Search",
-    metaTitle: "Search | ZhiPanda",
-    description: "Find a panda, a family or a place by name.",
-    eyebrow: "Search",
-  },
-} as const;
+const queryOf = ({ q }: Record<string, string | string[] | undefined>) => (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
 
 export async function generateMetadata({ params, searchParams }: SearchPageProps): Promise<Metadata> {
-  const [{ locale: rawLocale }, rawSearch] = await Promise.all([params, searchParams]);
+  const [{ locale: rawLocale }, search] = await Promise.all([params, searchParams]);
   const locale = parsePublicLocale(rawLocale);
   if (!locale) return {};
-  const t = copy[locale];
-  const state = parseSearchQuery(rawSearch);
-  // Result pages are a utility over canonical profiles, not content to index on their own.
+  const { title, description } = findCopy[locale];
   return buildPublicMetadata({
     locale,
-    title: state.q ? `${state.q} | ${t.metaTitle}` : t.metaTitle,
-    description: t.description,
+    title: locale === "zh" ? `${title} | 吱熊猫` : `${title} | ZhiPanda`,
+    description,
     path: "/search",
-    privatePage: Boolean(state.q || state.type !== "all"),
+    // What was asked for is not a page of its own to index.
+    privatePage: Boolean(queryOf(search)),
   });
 }
 
-export default async function SearchPage({ params, searchParams }: SearchPageProps) {
-  const [{ locale: rawLocale }, rawSearch] = await Promise.all([params, searchParams]);
+/** The search of the header as a page, for links and bookmarks. */
+export default async function SearchPage({ params }: Pick<SearchPageProps, "params">) {
+  const { locale: rawLocale } = await params;
   const locale = parsePublicLocale(rawLocale);
   if (!locale) notFound();
-
-  const state = parseSearchQuery(rawSearch);
-  const stories = listFamilyStories();
-  const dataset = await loadV2PublicSearchDataset(stories);
-  const view = buildSearchViewModel({ ...dataset, stories }, state, locale);
-  const t = copy[locale];
-
-  return (
-    <div className={styles.page}>
-      <main id="main-content" data-testid="search-page">
-        <div className={`${styles.shell} pb-16 pt-8 sm:pt-12`}>
-          <p className={styles.eyebrow}>{t.eyebrow}</p>
-          <h1 className="mt-3 mb-6 text-4xl font-black tracking-[-0.02em] sm:text-5xl">{t.title}</h1>
-          <SearchWorkspace locale={locale} state={state} results={view.results} counts={view.counts} />
-        </div>
-      </main>
-    </div>
-  );
+  return <FindPage locale={locale} />;
 }

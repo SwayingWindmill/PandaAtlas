@@ -7,6 +7,7 @@ import { loadInstitutionList } from "@/features/institutions/institutions";
 import { streamOf } from "@/features/institutions/streams";
 import { type PandaListItem, loadPandaIndex, loadPlaces, placeName } from "@/features/pandas/pandas";
 import { HEROES } from "@/features/portraits/heroes";
+import { queryClient } from "@/lib/query-client";
 
 export interface Home {
   slug: string;
@@ -64,6 +65,10 @@ export function toRoster(pandas: readonly PandaListItem[], places: Places, venue
   return pandas
     .filter((panda) => panda.alive)
     .map((panda) => ({ id: panda.id, slug: panda.slug, name: panda.name, birthDate: panda.birthDate, home: homeOf(panda, places, venues), hasFullBleedCover: panda.hasFullBleedCover }));
+}
+
+export function loadRoster(): Promise<Panda[]> {
+  return queryClient.fetchQuery(rosterQueryOptions());
 }
 
 export function rosterQueryOptions() {

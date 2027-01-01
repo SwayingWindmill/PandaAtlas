@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { loadPandaIndex, searchPandas, toPandaListItem } from "@/features/pandas/pandas";
+import { loadPandaIndex, toPandaListItem } from "@/features/pandas/pandas";
 import { queryClient } from "@/lib/query-client";
 
 const publicApi = vi.hoisted(() => ({ GET: vi.fn() }));
@@ -80,134 +80,8 @@ describe("loadPandaIndex", () => {
       placeId: "pl-dc",
       hasFullBleedCover: true,
     });
-    expect(items.find((item) => item.id === "p-1")?.terms).toContain("史密森国家动物园");
+    expect(items.find((item) => item.id === "p-1")).toMatchObject({ latin: "Bao Li", nicknames: [], also: [] });
     expect(items.find((item) => item.id === "p-2")?.hasFullBleedCover).toBe(false);
     expect(items.find((item) => item.id === "p-2")?.placeId).toBeNull();
-  });
-});
-
-const summary = (canonicalSlug: string, latinName: string | null, zhName: string, legacySlugs: string[] = []) =>
-  ({
-    pandaId: canonicalSlug,
-    canonicalSlug,
-    legacySlugs,
-    names: [
-      { languageTag: "zh-Hans", nameKind: "official", value: zhName, isPrimary: true },
-      ...(latinName ? [{ languageTag: "en", nameKind: "official", value: latinName, isPrimary: true }] : []),
-    ],
-    facts: [],
-  }) as Parameters<typeof toPandaListItem>[0];
-
-describe("searchPandas by pinyin initials", () => {
-  const pandas = [
-    toPandaListItem(summary("he-hua-chengdu", "He Hua", "和花")),
-    toPandaListItem(summary("meng-lan", "Meng Lan", "萌兰")),
-    toPandaListItem(summary("fu-bao", "Fu Bao", "福宝")),
-    toPandaListItem(summary("hua-hua-wolong-rescue-1983", null, "花花")),
-    toPandaListItem(summary("tiantian", "Tian Tian", "添添")),
-    toPandaListItem(summary("ai-bang-2016-cub-66", "Ai Bang's 2016 Cub 66", "爱浜2016仔")),
-  ];
-  const slugsFor = (query: string) => searchPandas(pandas, query).map((item) => item.slug);
-
-  it("finds 和花 and 花花 by hh", () => {
-    expect(slugsFor("hh")).toEqual(["he-hua-chengdu", "hua-hua-wolong-rescue-1983"]);
-  });
-
-  it("finds 萌兰 by ml and 福宝 by fb", () => {
-    expect(slugsFor("ml")).toEqual(["meng-lan"]);
-    expect(slugsFor("FB")).toEqual(["fu-bao"]);
-  });
-
-  it("matches initials from the start only", () => {
-    expect(slugsFor("hc")).toEqual([]);
-    expect(slugsFor("lan")).toEqual(["meng-lan"]);
-  });
-
-  it("ignores numbers when building initials", () => {
-    expect(slugsFor("abc")).toEqual(["ai-bang-2016-cub-66"]);
-    expect(slugsFor("ab2")).toEqual([]);
-  });
-
-  it("builds initials from the Latin name, not the one-word slug", () => {
-    expect(slugsFor("t")).toEqual(["tiantian"]);
-    expect(pandas.find((item) => item.slug === "tiantian")?.initials).toEqual(["tt"]);
-  });
-
-  it("ranks name hits before initials hits", () => {
-    const byInitials = toPandaListItem(summary("hai-hua", "Hai Hua", "海花"));
-    const byName = toPandaListItem(summary("hhx-star", null, "星"));
-    expect(searchPandas([byInitials, byName], "hh").map((item) => item.slug)).toEqual(["hhx-star", "hai-hua"]);
-  });
-
-  it("builds initials from Latin names, not from the extra words of a slug", () => {
-    const qizai = toPandaListItem(summary("qizai-qinling", "Qizai", "七仔"));
-    const ming = toPandaListItem(summary("ming-london-1938", "Ming", "明"));
-    expect(qizai.initials).toEqual([]);
-    expect(ming.initials).toEqual([]);
-    expect(searchPandas([qizai, ming, ...pandas], "qq")).toEqual([]);
-    expect(searchPandas([ming, ...pandas], "ml").map((item) => item.slug)).toEqual(["meng-lan"]);
-  });
-
-  it("falls back to the slug only when a panda has no Latin name", () => {
-    const rescue = toPandaListItem(summary("hua-hua-wolong-rescue-1983", null, "花花"));
-    expect(rescue.initials).toEqual(["hhwr"]);
-  });
-});
-
-describe("studbook parsing and search", () => {
-  const withFacts = (
-    slug: string,
-    zhName: string,
-    facts: Parameters<typeof toPandaListItem>[0]["facts"],
-  ) =>
-    toPandaListItem({
-      pandaId: slug,
-      canonicalSlug: slug,
-      legacySlugs: [],
-      names: [{ languageTag: "zh-Hans", nameKind: "official", value: zhName, isPrimary: true }],
-      facts,
-    } as Parameters<typeof toPandaListItem>[0]);
-
-  it("parses studbook numbers from canonical and local keys while skipping disputed or empty values", () => {
-    const heHua = withFacts("he-hua", "和花", [
-      { fieldKey: "studbook_number", value: 1237, status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const localOnly = withFacts("bao-mei", "宝妹", [
-      { fieldKey: "studbook_number", value: "999", status: "disputed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-      { fieldKey: "local.studbook_number", value: "#1186", status: "provisional", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const intlFallback = withFacts("lun-lun", "伦伦", [
-      { fieldKey: "international_studbook_number", value: " 453 ", status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const localIntlFallback = withFacts("mei-lun", "美伦", [
-      { fieldKey: "local.international_studbook_number", value: "828", status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const none = withFacts("no-studbook", "无谱系", [
-      { fieldKey: "studbook_number", value: "", status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-
-    expect(heHua.studbookNumber).toBe("#1237");
-    expect(localOnly.studbookNumber).toBe("#1186");
-    expect(intlFallback.studbookNumber).toBe("#453");
-    expect(localIntlFallback.studbookNumber).toBe("#828");
-    expect(none.studbookNumber).toBeNull();
-  });
-
-  it("indexes both #<digits> and <digits> so #1237 and 1237 both match", () => {
-    const heHua = withFacts("he-hua", "和花", [
-      { fieldKey: "studbook_number", value: "1237", status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const mengLan = withFacts("meng-lan", "萌兰", [
-      { fieldKey: "local.studbook_number", value: 965, status: "confirmed", lastVerifiedOn: "2026-10-28", conclusionVersion: 1 },
-    ]);
-    const unrecorded = withFacts("plain", "路人甲", []);
-    const list = [mengLan, unrecorded, heHua];
-
-    expect(heHua.terms).toContain("#1237");
-    expect(heHua.terms).toContain("1237");
-    expect(searchPandas(list, "#1237").map((item) => item.slug)).toEqual(["he-hua"]);
-    expect(searchPandas(list, "1237").map((item) => item.slug)).toEqual(["he-hua"]);
-    expect(searchPandas(list, "123").map((item) => item.slug)).toEqual(["he-hua"]);
-    expect(searchPandas(list, "965").map((item) => item.slug)).toEqual(["meng-lan"]);
   });
 });

@@ -5,10 +5,9 @@ import type { Route } from "next";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { ZhiPandaLogo } from "@/components/brand/zhipanda-logo";
-import { ArchiveSearch, type ArchiveSearchResult } from "@/components/command-menu-04";
 import {
   Sheet,
   SheetClose,
@@ -39,11 +38,12 @@ function alternateLanguageHref(locale: "zh" | "en", pathname: string, search: st
 
 export function Navbar1({
   locale,
-  searchResults,
+  search,
   notificationsEnabled = false,
 }: {
   locale: "zh" | "en";
-  searchResults?: ArchiveSearchResult[];
+  /** The button that opens the search. */
+  search: ReactNode;
   notificationsEnabled?: boolean;
 }) {
   const zh = locale === "zh";
@@ -120,12 +120,7 @@ export function Navbar1({
         </NavigationMenuPrimitive.Root>
 
         <div className="ml-auto flex items-center gap-2">
-          <ArchiveSearch
-            key={locale}
-            locale={locale}
-            results={searchResults}
-            triggerLabel={zh ? "搜索" : "Search"}
-          />
+          {search}
           <Link
             href={languageDestination as Route}
             hrefLang={languageHrefLang}

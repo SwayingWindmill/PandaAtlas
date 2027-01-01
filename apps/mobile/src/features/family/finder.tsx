@@ -6,8 +6,9 @@ import { Line } from "@/components/line";
 import { Page } from "@/components/page";
 import { TextField } from "@/components/text-field";
 import { Text } from "@/components/ui/text";
-import { pandaIndexQueryOptions, searchPandas } from "@/features/pandas/pandas";
 import { Round } from "@/features/portraits/panda-photo";
+import { finderQueryOptions } from "@/features/search/finder";
+import { useToday } from "@/features/my-panda/store";
 import { useBackToClose } from "@/lib/use-back-to-close";
 
 import type { PandaTree } from "./tree";
@@ -34,10 +35,11 @@ export function Finder({ tree, title, onPick, onClose, onLine }: {
   onLine?: () => void;
 }) {
   const [query, setQuery] = useState("");
-  const { data: pandas } = useQuery(pandaIndexQueryOptions());
+  const { data: finder } = useQuery(finderQueryOptions());
+  const today = Date.parse(useToday());
   useBackToClose(true, onClose);
   const asked = query.trim();
-  const found = asked && pandas ? searchPandas(pandas, asked).map(({ slug }) => tree.find(slug)).filter((at) => at >= 0).slice(0, SHOWN) : [];
+  const found = asked && finder ? finder.find(asked, today).flatMap((hit) => (hit.kind === "panda" ? [tree.find(hit.panda.slug)] : [])).filter((at) => at >= 0).slice(0, SHOWN) : [];
   const quick = QUICK.map((slug) => tree.find(slug)).filter((at) => at >= 0);
   const eimei = tree.find(EIMEI);
   const cubs = eimei < 0 ? 0 : tree.childrenOf(eimei).length;
@@ -52,7 +54,7 @@ export function Finder({ tree, title, onPick, onClose, onLine }: {
               <Round panda={tree.pandas[at]!} size={60} gone={tree.pandas[at]!.gone} />
             </Line>
           ))}
-          {pandas && found.length === 0 ? <Text className="pt-3">家谱里没有这个名字。</Text> : null}
+          {finder && found.length === 0 ? <Text className="pt-3">家谱里没有这个名字。</Text> : null}
         </View>
       ) : (
         <>

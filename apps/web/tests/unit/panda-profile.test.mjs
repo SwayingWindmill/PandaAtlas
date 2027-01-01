@@ -209,10 +209,11 @@ test("names each relative by its place in the family, and a published parent win
 test("each language reads its own half of names, nicknames and meanings", () => {
   const input = {
     names: [{ languageTag: "zh-Hans", nameKind: "alias", value: "Wo / 我", isPrimary: false }, { languageTag: "zh-Hans", nameKind: "alias", value: "Zi Yu / 子羽", isPrimary: false },
-      { languageTag: "zh-Hans", nameKind: "alias", value: "娅娅 lineage)", isPrimary: false }, { languageTag: "en", nameKind: "alias", value: "jia-jia-hk-2024", isPrimary: false }],
+      { languageTag: "zh-Hans", nameKind: "alias", value: "娅娅 lineage)", isPrimary: false }, { languageTag: "en", nameKind: "alias", value: "jia-jia-hk-2024", isPrimary: false },
+      { languageTag: "zh-Hans", nameKind: "nickname", value: "三太子", isPrimary: false }],
     facts: [fact("local.documented_nicknames", ["San Yan Mao / 三眼猫"]), fact("local.name_meaning", { name: "Meng Meng", meaning_en: "sweet dream", meaning_zh: "甜梦" })],
   };
-  assert.deepEqual(build(input).nicknames, ["子羽", "三眼猫"]);
+  assert.deepEqual(build(input).nicknames, ["三太子", "子羽", "三眼猫"]);
   assert.equal(build(input).nameMeaning.text, "甜梦");
   assert.deepEqual(build({ ...input, locale: "en" }).nicknames, ["San Yan Mao"]);
   assert.equal(build({ facts: [fact("local.name_meaning", "Little Miracle")] }).nameMeaning, null);
