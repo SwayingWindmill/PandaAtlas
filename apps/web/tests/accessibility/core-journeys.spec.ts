@@ -1003,6 +1003,8 @@ const focusObscurationScenarios = [
 for (const scenario of focusObscurationScenarios) {
   test(`keyboard Tab and Shift+Tab focus stays unobscured (${scenario.name})`, async ({ page }, testInfo) => {
     testInfo.setTimeout(120_000);
+    // A smooth scroll can start late on a busy machine, and the focus is then measured before it arrives.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: scenario.width, height: scenario.height });
 
     for (const path of focusObscurationRoutes) {
