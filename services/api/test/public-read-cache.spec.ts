@@ -44,24 +44,34 @@ function chain(answer: (table: string, many: boolean) => unknown) {
 }
 
 describe("PublicReadCache", () => {
-  it("runs a load once and shares an in-flight load", async () => {
+  it("keeps a finished result, and never makes a caller wait for another caller's load", async () => {
     const cache = new PublicReadCache();
-    let calls = 0;
-    let release: () => void = () => undefined;
-    const gate = new Promise<void>((resolve) => {
-      release = resolve;
+    const never = new Promise<string>(() => undefined);
+    void cache.remember("listPandas", () => never);
+
+    await expect(cache.remember("listPandas", () => Promise.resolve("pandas"))).resolves.toBe("pandas");
+    await expect(cache.remember("listPandas", () => never)).resolves.toBe("pandas");
+  });
+
+  it("is not held up by a generation read whose request ended, nor set back by one that answers late", async () => {
+    const answers: ((token: string) => void)[] = [];
+    const cache = new PublicReadCache({
+      loadGeneration: () => new Promise<string>((resolve) => answers.push(resolve)),
     });
-    const load = () => {
-      calls += 1;
-      return gate.then(() => "pandas");
+    const started = async (count: number) => {
+      while (answers.length < count) await new Promise((resolve) => setTimeout(resolve, 0));
     };
 
-    const first = cache.remember("listPandas", load);
-    const second = cache.remember("listPandas", load);
-    release();
-    await expect(Promise.all([first, second])).resolves.toEqual(["pandas", "pandas"]);
-    await expect(cache.remember("listPandas", load)).resolves.toBe("pandas");
-    expect(calls).toBe(1);
+    const late = cache.remember("k", () => Promise.resolve("late"));
+    await started(1);
+    const next = cache.remember("k", () => Promise.resolve("new"));
+    await started(2);
+    answers[1]!("rel-2");
+    await expect(next).resolves.toBe("new");
+
+    answers[0]!("rel-1");
+    await expect(late).resolves.toBe("new");
+    await expect(cache.remember("k", () => Promise.resolve("again"))).resolves.toBe("new");
   });
 
   it("does not retain a value the caller refuses, and drops everything on invalidate", async () => {
@@ -319,7 +329,7 @@ describe("PublicReadCache", () => {
     }
   });
 
-  it("coalesces concurrent generation loads, retries after rejection, and ignores stale double-invalidated loads", async () => {
+  it("retries a generation load after rejection, and ignores stale double-invalidated loads", async () => {
     const previous = (globalThis as { caches?: unknown }).caches;
     delete (globalThis as { caches?: unknown }).caches;
     try {
@@ -362,11 +372,7 @@ describe("PublicReadCache", () => {
         },
       });
 
-      const [a, b] = await Promise.all([
-        cache.remember("k", () => Promise.resolve("v1")),
-        cache.remember("k", () => Promise.resolve("v1")),
-      ]);
-      expect([a, b]).toEqual(["v1", "v1"]);
+      await expect(cache.remember("k", () => Promise.resolve("v1"))).resolves.toBe("v1");
       expect(generationLoads).toBe(1);
 
       nowMs = 15_000;
@@ -513,7 +519,7 @@ describe("PublicReadCache", () => {
     expect(cache.size).toBe(0);
   });
 
-  it("cleans up in-flight loads when a loader rejects or retention is declined", async () => {
+  it("loads again when a loader rejects or retention is declined", async () => {
     const cache = new PublicReadCache({ maxEntries: 10 });
     let attempts = 0;
 
