@@ -16,7 +16,6 @@ interface CachedPopularPandas {
 
 export class PopularityApplication {
   private cached: CachedPopularPandas | undefined;
-  private inFlight: Promise<PopularPandas> | undefined;
 
   public constructor(
     private readonly followCounts: EngagementFollowCountPort,
@@ -34,17 +33,8 @@ export class PopularityApplication {
       this.cached = undefined;
     }
 
-    if (this.inFlight !== undefined) {
-      return this.inFlight;
-    }
-
-    const promise = this.loadPopular().finally(() => {
-      if (this.inFlight === promise) {
-        this.inFlight = undefined;
-      }
-    });
-    this.inFlight = promise;
-    return promise;
+    // Not shared while it runs: a Worker request that ends early would leave the others waiting for it.
+    return this.loadPopular();
   }
 
   private async loadPopular(): Promise<PopularPandas> {
