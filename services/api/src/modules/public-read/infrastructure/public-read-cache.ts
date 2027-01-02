@@ -1,3 +1,5 @@
+import { RequestSafeLoads } from "./request-safe-loads.js";
+
 // Public reads are identical for every caller until a delivery change. Results live
 // in isolate memory keyed by generation. Local writes and the purge cycle bump the
 // PoP-local Cache API generation, while optional DB generation revalidation covers
@@ -7,12 +9,13 @@
 // the same queries, and Hyperdrive answers 100,000 a day on the free plan. rememberShared also
 // keeps results in the Cache API, where every isolate of the PoP finds them.
 //
-// Only finished results are kept, never a running load. A load belongs to the Worker request that
-// started it: when that request ends early, its promise never settles, and every later request of
-// the isolate that waited for it would fail.
+// A release empties every cache at once, and the database takes 5 connections. So requests of one
+// isolate that want the same result use one load (RequestSafeLoads), and the isolates of a PoP
+// share the answer to "which generation is it" for as long as one isolate may keep it.
 
 const GENERATION_URL = "https://public-read.internal/generation";
 const VALUES_URL = "https://public-read.internal/values";
+const REMOTE_GENERATION_URL = "https://public-read.internal/remote-generation";
 const SHARED_VALUE_MAX_AGE_SECONDS = 86_400;
 const DEFAULT_MAX_ENTRIES = 512;
 const DEFAULT_MAX_KEY_LENGTH = 256;
@@ -38,6 +41,12 @@ interface SharedCache {
 
 interface Cached<T> {
   value: T;
+}
+
+interface RemoteGeneration {
+  token: string;
+  /** When the read began: a slow DB round trip must not stretch the answer past settleWindowMs. */
+  readAt: number;
 }
 
 let localGeneration = "0";
@@ -90,11 +99,11 @@ async function readSharedValue(request: Request): Promise<unknown> {
   }
 }
 
-async function writeSharedValue(request: Request, value: unknown): Promise<void> {
+async function writeSharedValue(request: Request, value: unknown, maxAgeSeconds: number): Promise<void> {
   try {
     await sharedCache()?.put(
       request,
-      Response.json(value, { headers: { "Cache-Control": `public, max-age=${SHARED_VALUE_MAX_AGE_SECONDS}` } }),
+      Response.json(value, { headers: { "Cache-Control": `public, max-age=${maxAgeSeconds}` } }),
     );
   } catch {
     // The caller has its value; the next isolate reads it from Postgres again.
@@ -111,11 +120,10 @@ export class PublicReadCache {
   private sharedGeneration = "0";
   private remoteGeneration: string | undefined;
   private remoteCheckedAt = -Infinity;
-  private remoteReads = 0;
-  private remoteApplied = 0;
   private invalidateEpoch = 0;
   private workerVersion: string | undefined;
   private readonly values = new Map<string, Cached<unknown>>();
+  private readonly loads = new RequestSafeLoads();
 
   public constructor(options: PublicReadCacheOptions = {}) {
     this.maxEntries = normalizeLimit(options.maxEntries, DEFAULT_MAX_ENTRIES);
@@ -143,7 +151,7 @@ export class PublicReadCache {
       if (shared !== undefined) return shared as T;
       const value = await load();
       // A generation that moved during the load may have mixed two releases in the value.
-      if (scoped.startsWith(`${this.generation}\n`) && retain(value)) await writeSharedValue(request, value);
+      if (scoped.startsWith(`${this.generation}\n`) && retain(value)) await writeSharedValue(request, value, SHARED_VALUE_MAX_AGE_SECONDS);
       return value;
     }, retain);
   }
@@ -162,11 +170,13 @@ export class PublicReadCache {
       this.values.set(scoped, existing);
       return existing.value;
     }
-    const value = await load(scoped);
-    // A missing release is not retained: the next request must see a
-    // release that was published after this read, before the purge runs.
-    if (this.generation === generation && retain(value)) this.setCached(scoped, value);
-    return value;
+    return this.loads.run(scoped, async () => {
+      const value = await load(scoped);
+      // A missing release is not retained: the next request must see a
+      // release that was published after this read, before the purge runs.
+      if (this.generation === generation && retain(value)) this.setCached(scoped, value);
+      return value;
+    });
   }
 
   // Bump the shared generation before the Web edge cache is purged. A render that
@@ -227,25 +237,31 @@ export class PublicReadCache {
       }
 
       const epochBefore = this.invalidateEpoch;
-      // Stamp when the read begins so a slow DB round trip cannot stretch past settleWindowMs.
-      const startedAt = this.now();
-      const order = (this.remoteReads += 1);
-      const remote = await loadGeneration();
+      const remote = await this.loads.run(`generation\n${epochBefore}\n${shared}`, () => this.readRemoteGeneration(loadGeneration, shared));
       const currentShared = await readSharedGeneration();
       if (this.invalidateEpoch !== epochBefore) continue;
       // A read that began later has answered already, and knows at least as much.
-      if (order < this.remoteApplied) return this.generation;
-      this.remoteApplied = order;
-      this.remoteCheckedAt = startedAt;
+      if (currentShared === this.sharedGeneration && remote.readAt < this.remoteCheckedAt) return this.generation;
+      this.remoteCheckedAt = remote.readAt;
 
-      const combined = `${currentShared}:${remote}`;
+      const combined = `${currentShared}:${remote.token}`;
       this.sharedGeneration = currentShared;
-      this.remoteGeneration = remote;
+      this.remoteGeneration = remote.token;
       if (combined !== this.generation) {
         this.generation = combined;
         this.values.clear();
       }
       return this.generation;
     }
+  }
+
+  private async readRemoteGeneration(loadGeneration: () => Promise<string>, shared: string): Promise<RemoteGeneration> {
+    const readAt = this.now();
+    const request = new Request(`${REMOTE_GENERATION_URL}/${encodeURIComponent(shared)}`);
+    const kept = (await readSharedValue(request)) as RemoteGeneration | undefined;
+    if (kept !== undefined && readAt - kept.readAt < this.generationTtlMs) return kept;
+    const answer = { token: await loadGeneration(), readAt };
+    if (this.generationTtlMs > 0) await writeSharedValue(request, answer, Math.ceil(this.generationTtlMs / 1_000));
+    return answer;
   }
 }

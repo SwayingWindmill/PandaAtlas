@@ -44,13 +44,81 @@ function chain(answer: (table: string, many: boolean) => unknown) {
 }
 
 describe("PublicReadCache", () => {
-  it("keeps a finished result, and never makes a caller wait for another caller's load", async () => {
+  it("keeps a finished result, and is not held up for long by a load whose request ended", async () => {
     const cache = new PublicReadCache();
     const never = new Promise<string>(() => undefined);
     void cache.remember("listPandas", () => never);
 
     await expect(cache.remember("listPandas", () => Promise.resolve("pandas"))).resolves.toBe("pandas");
     await expect(cache.remember("listPandas", () => never)).resolves.toBe("pandas");
+  });
+
+  it("reads once for many requests that arrive together", async () => {
+    let generations = 0;
+    let loads = 0;
+    const cache = new PublicReadCache({
+      loadGeneration: () => {
+        generations += 1;
+        return Promise.resolve("rel-1");
+      },
+    });
+    const ask = () => cache.remember("listPandaCovers", async () => {
+      loads += 1;
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      return "covers";
+    });
+
+    await expect(Promise.all(Array.from({ length: 19 }, ask))).resolves.toEqual(Array(19).fill("covers"));
+    expect({ generations, loads }).toEqual({ generations: 1, loads: 1 });
+  });
+
+  it("asks the database for the generation once per PoP and TTL, and again after an invalidation", async () => {
+    const store = new Map<string, Response>();
+    const previous = (globalThis as { caches?: unknown }).caches;
+    (globalThis as { caches?: unknown }).caches = {
+      default: {
+        match: (request: Request) => Promise.resolve(store.get(request.url)?.clone()),
+        put: (request: Request, response: Response) => {
+          store.set(request.url, response.clone());
+          return Promise.resolve();
+        },
+      },
+    };
+    try {
+      let nowMs = 0;
+      let token = "rel-1";
+      let reads = 0;
+      const isolate = () => new PublicReadCache({
+        generationTtlMs: 15_000,
+        now: () => nowMs,
+        loadGeneration: () => {
+          reads += 1;
+          return Promise.resolve(token);
+        },
+      });
+      const seen = (cache: PublicReadCache) => cache.remember("release", () => Promise.resolve(token));
+
+      await expect(seen(isolate())).resolves.toBe("rel-1");
+      token = "rel-2";
+      nowMs = 10_000;
+      const joined = isolate();
+      await joined.remember("release", () => Promise.resolve("rel-1"));
+      expect(reads).toBe(1);
+
+      // The answer is as old as its read, not as its arrival in this isolate.
+      nowMs = 15_000;
+      await expect(seen(joined)).resolves.toBe("rel-2");
+      expect(reads).toBe(2);
+
+      token = "rel-3";
+      nowMs = 16_000;
+      await isolate().invalidate();
+      await expect(seen(joined)).resolves.toBe("rel-3");
+      expect(reads).toBe(3);
+    } finally {
+      if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
+      else (globalThis as { caches?: unknown }).caches = previous;
+    }
   });
 
   it("is not held up by a generation read whose request ended, nor set back by one that answers late", async () => {
