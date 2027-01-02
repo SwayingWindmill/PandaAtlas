@@ -46,7 +46,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/vite-plugin": "2.0.0-rc.7",
     "@eslint/eslintrc": "^3.3.7",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.11",
