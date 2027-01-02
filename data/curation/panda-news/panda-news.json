@@ -1,6 +1,92 @@
 {
-  "version": "2026.12.28.1",
+  "version": "2027.01.02.1",
   "items": [
+    {
+      "id": "2027-01-01-yu-ai-new-year",
+      "status": "published",
+      "pandaSlugs": [
+        "yu-ai-chongqing-2022"
+      ],
+      "happenedOn": "2027-01-01",
+      "title": "推着雪墙过元旦",
+      "line": "动物园堆了雪墙和雪人，还藏了吃的。一出门就去推墙，又玩球又爬树。",
+      "en": {
+        "title": "A snow wall to push on New Year's Day",
+        "line": "The zoo built a snow wall and hid some food. Out came the panda, straight at the wall, then the balls and the tree."
+      },
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.sina.cn/weibo/detail/5382521315400934.html",
+      "sourcePublisher": "重庆新闻广播",
+      "publishedOn": "2027-01-01",
+      "updatedAt": "2027-01-02T14:30:00+08:00"
+    },
+    {
+      "id": "2026-12-28-rui-bao-hui-bao-second-week",
+      "status": "published",
+      "pandaSlugs": [
+        "rui-bao",
+        "hui-bao"
+      ],
+      "happenedOn": "2026-12-28",
+      "title": "隔离第二周，放松多了",
+      "line": "一个躺在木架上露肚皮，一个爱吃夹了窝窝头的胡萝卜，吃完就出去逛。",
+      "en": {
+        "title": "More at ease in the second week",
+        "line": "One lay on a log bed, belly out. The other ate carrot stuffed with panda bread, then went for a walk outside."
+      },
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.etoday.co.kr/news/view/2666614",
+      "sourcePublisher": "韩国 Etoday",
+      "publishedOn": "2026-12-30",
+      "updatedAt": "2027-01-02T14:30:00+08:00"
+    },
+    {
+      "id": "2026-12-28-atlanta-panda-cam",
+      "status": "published",
+      "pandaSlugs": [
+        "ping-ping-atlanta",
+        "fu-shuang-atlanta"
+      ],
+      "happenedOn": "2026-12-28",
+      "title": "有自己的直播了",
+      "line": "亚特兰大动物园开了熊猫直播，当地白天都能看。",
+      "en": {
+        "title": "On camera in Atlanta",
+        "line": "Zoo Atlanta's PandaCam is back, live during the day there."
+      },
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://zooatlanta.org/panda-cam/faqs-giant-panda/",
+      "sourcePublisher": "亚特兰大动物园",
+      "publishedOn": "2026-12-10",
+      "updatedAt": "2027-01-02T14:30:00+08:00"
+    },
+    {
+      "id": "2026-12-24-chen-xing-better",
+      "status": "published",
+      "pandaSlugs": [
+        "chen-xing-malaysia"
+      ],
+      "happenedOn": "2026-12-24",
+      "title": "好一些了，还在治疗",
+      "line": "有一阵拉不出便便，后来好转，胃口也回来一些。见客的日子没有定。",
+      "en": {
+        "title": "Better, and still being treated",
+        "line": "Had trouble passing droppings for a while. That has eased and the appetite is better. The zoo set no date for meeting visitors."
+      },
+      "ongoing": true,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://www.orientaldaily.com.my/news/nation/2026/12/24/872627",
+      "sourcePublisher": "马来西亚《东方日报》",
+      "publishedOn": "2026-12-24",
+      "updatedAt": "2027-01-02T14:30:00+08:00"
+    },
     {
       "id": "2026-12-22-he-hua-he-ye-new-home",
       "status": "published",
@@ -36,7 +122,7 @@
         "title": "Ill and being treated",
         "line": "An upset stomach, little appetite and a runny nose. Experts from China came to Malaysia to help."
       },
-      "ongoing": true,
+      "ongoing": false,
       "count": null,
       "photos": [],
       "sourceUrl": "https://m.gmw.cn/2026-12/21/content_1304597257.htm",
@@ -150,6 +236,28 @@
       "sourcePublisher": "中国大熊猫保护研究中心",
       "publishedOn": "2026-11-28",
       "updatedAt": "2026-12-27T21:30:00+08:00"
+    },
+    {
+      "id": "2026-11-08-jian-jian-kang-kang-chengdu",
+      "status": "published",
+      "pandaSlugs": [
+        "jian-jian-macao",
+        "kang-kang-macao"
+      ],
+      "happenedOn": "2026-11-08",
+      "title": "从澳门搬到成都",
+      "line": "在澳门出生的双胞胎，坐飞机到了成都熊猫基地。隔离以后住星云馆。",
+      "en": {
+        "title": "From Macao to Chengdu",
+        "line": "The twins born in Macao flew to the Chengdu panda base. After quarantine they move into the Xingyun pavilion."
+      },
+      "ongoing": false,
+      "count": null,
+      "photos": [],
+      "sourceUrl": "https://m.gmw.cn/2026-11/08/content_1304583940.htm",
+      "sourcePublisher": "四川日报",
+      "publishedOn": "2026-11-08",
+      "updatedAt": "2027-01-02T14:30:00+08:00"
     },
     {
       "id": "2026-10-30-shubao-debut",
