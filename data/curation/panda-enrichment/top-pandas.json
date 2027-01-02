@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.28.1",
-  "updatedAt": "2026-12-28T14:00:00+08:00",
+  "version": "2027.01.02.1",
+  "updatedAt": "2027-01-02T14:30:00+08:00",
   "sources": [
     {
       "key": "samsung-2023-twins",
@@ -2295,6 +2295,30 @@
       "accessState": "accessible",
       "evidenceTier": "secondary",
       "publicSummary": "北京时间 2023-11-09 晚，旅美大熊猫美香、添添、小奇迹抵达四川成都双流国际机场。"
+    },
+    {
+      "key": "news-2026-11-08-jianjian-kangkang-chengdu",
+      "publisher": "四川日报",
+      "title": "“健健”“康康”平安到成都了！",
+      "url": "https://m.gmw.cn/2026-11/08/content_1304583940.htm",
+      "publishedOn": "2026-11-08",
+      "lastVerifiedOn": "2027-01-02",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-11-08，澳门出生的大熊猫“健健”“康康”平安抵达成都，转运至成都大熊猫繁育研究基地隔离检疫。两只生于 2016-06-26。"
+    },
+    {
+      "key": "news-2026-11-08-jianjian-kangkang-macao",
+      "publisher": "新华网",
+      "title": "大熊猫“健健”“康康”由澳门启程赴蓉",
+      "url": "https://www.news.cn/gangao/20261108/13ac11e854424b02be9614ed7917e378/c.html",
+      "publishedOn": "2026-11-08",
+      "lastVerifiedOn": "2027-01-02",
+      "languageTag": "zh-CN",
+      "accessState": "accessible",
+      "evidenceTier": "secondary",
+      "publicSummary": "2026-11-08，大熊猫“健健”“康康”由澳门乘专机前往成都。两只生于 2016-06-26，是首对在澳门出生的大熊猫双胞胎。"
     }
   ],
   "items": [
@@ -8988,6 +9012,102 @@
           "sourceKeys": ["aws-individuals"]
         }
       }
+    },
+    {
+      "pandaSlug": "jian-jian-macao",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-06-26",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2027-01-02",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2027-01-02",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startOn": "2026-11-08",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2027-01-02",
+        "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu"]
+      },
+      "lifeEvents": [
+        {
+          "eventKey": "birth-macao-2016",
+          "eventType": "birth",
+          "eventStatus": "completed",
+          "occurredPrecision": "day",
+          "occurredOn": "2016-06-26",
+          "summary": "和康康一起在澳门出生，是第一对在澳门出生的大熊猫双胞胎，父母是开开和心心。",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        },
+        {
+          "eventKey": "transfer-chengdu-2026",
+          "eventType": "transfer",
+          "eventStatus": "completed",
+          "occurredPrecision": "day",
+          "occurredOn": "2026-11-08",
+          "toPlaceSlug": "chengdu-research-base",
+          "summary": "从澳门乘飞机到成都，住进成都大熊猫繁育研究基地隔离检疫。",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        }
+      ]
+    },
+    {
+      "pandaSlug": "kang-kang-macao",
+      "facts": [
+        {
+          "fieldKey": "birth_date",
+          "value": "2016-06-26",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2027-01-02",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        },
+        {
+          "fieldKey": "life_status",
+          "value": "alive",
+          "certainty": "confirmed",
+          "lastVerifiedOn": "2027-01-02",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        }
+      ],
+      "currentResidency": {
+        "placeSlug": "chengdu-research-base",
+        "startOn": "2026-11-08",
+        "startPrecision": "day",
+        "status": "confirmed",
+        "lastVerifiedOn": "2027-01-02",
+        "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu"]
+      },
+      "lifeEvents": [
+        {
+          "eventKey": "birth-macao-2016",
+          "eventType": "birth",
+          "eventStatus": "completed",
+          "occurredPrecision": "day",
+          "occurredOn": "2016-06-26",
+          "summary": "和健健一起在澳门出生，是第一对在澳门出生的大熊猫双胞胎，父母是开开和心心。",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        },
+        {
+          "eventKey": "transfer-chengdu-2026",
+          "eventType": "transfer",
+          "eventStatus": "completed",
+          "occurredPrecision": "day",
+          "occurredOn": "2026-11-08",
+          "toPlaceSlug": "chengdu-research-base",
+          "summary": "从澳门乘飞机到成都，住进成都大熊猫繁育研究基地隔离检疫。",
+          "sourceKeys": ["news-2026-11-08-jianjian-kangkang-chengdu", "news-2026-11-08-jianjian-kangkang-macao"]
+        }
+      ]
     }
   ]
 }
