@@ -310,9 +310,12 @@ test("bilingual profiles tolerate a simulated 200-percent text-only resize", asy
 });
 
 test("bilingual Home tolerates a simulated 200-percent text-only resize", async ({ page }) => {
-  for (const path of ["/zh", "/en"]) {
+  // The panda of the day changes, and only some have a clock among their facts.
+  for (const { path, panda } of [{ path: "/zh", panda: "喜伦" }, { path: "/en", panda: "Xi Lun" }]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await openWholePage(page, path);
+    await page.getByRole("button", { name: panda, exact: true }).click();
+    await expect(page.locator("dt", { hasText: /现在|Now in/ })).toBeVisible();
     await page.locator("body").evaluate((body) => {
       const elements = [body, ...body.querySelectorAll<HTMLElement>("*")];
       const originalFontSizes = elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize));
