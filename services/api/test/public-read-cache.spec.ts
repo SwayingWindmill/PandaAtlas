@@ -115,6 +115,16 @@ describe("PublicReadCache", () => {
       await isolate().invalidate();
       await expect(seen(joined)).resolves.toBe("rel-3");
       expect(reads).toBe(3);
+
+      // The isolate that invalidates does not go back to the kept answer when its new generation could not be stored.
+      const writer = isolate();
+      await seen(writer);
+      expect(reads).toBe(3);
+      token = "rel-4";
+      const caches = (globalThis as unknown as { caches: { default: { put: unknown } } }).caches;
+      caches.default.put = () => Promise.reject(new Error("down"));
+      await writer.invalidate();
+      await expect(seen(writer)).resolves.toBe("rel-4");
     } finally {
       if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
       else (globalThis as { caches?: unknown }).caches = previous;

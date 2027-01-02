@@ -10,8 +10,8 @@ interface RunningLoad {
 //
 // In a Worker a promise belongs to the request that created it, and never settles once that request
 // has ended, so no request may wait for another one's promise (the outage of 2027-01-02). Here the
-// others look for the outcome, which is plain data, on their own timers. When it does not come, the
-// next of them loads it itself.
+// others look for the outcome, which is plain data, on their own timers. When it does not come, one
+// of them starts a second load, and the first load to end answers everybody.
 export class RequestSafeLoads {
   private readonly running = new Map<string, RunningLoad>();
 
@@ -36,7 +36,12 @@ export class RequestSafeLoads {
       own.outcome = { error };
       throw error;
     } finally {
-      if (this.running.get(key) === own) this.running.delete(key);
+      // Another request may have taken over a load that was only slow. Those who wait now look there.
+      const current = this.running.get(key);
+      if (current !== undefined) {
+        current.outcome ??= own.outcome;
+        this.running.delete(key);
+      }
     }
   }
 }

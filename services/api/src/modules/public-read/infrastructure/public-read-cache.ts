@@ -258,7 +258,9 @@ export class PublicReadCache {
   private async readRemoteGeneration(loadGeneration: () => Promise<string>, shared: string): Promise<RemoteGeneration> {
     const readAt = this.now();
     const request = new Request(`${REMOTE_GENERATION_URL}/${encodeURIComponent(shared)}`);
-    const kept = (await readSharedValue(request)) as RemoteGeneration | undefined;
+    // Right after its own invalidation this isolate asks the database: the new shared generation may not have been stored.
+    const invalidated = this.invalidateEpoch > 0 && this.remoteGeneration === undefined;
+    const kept = invalidated ? undefined : ((await readSharedValue(request)) as RemoteGeneration | undefined);
     if (kept !== undefined && readAt - kept.readAt < this.generationTtlMs) return kept;
     const answer = { token: await loadGeneration(), readAt };
     if (this.generationTtlMs > 0) await writeSharedValue(request, answer, Math.ceil(this.generationTtlMs / 1_000));

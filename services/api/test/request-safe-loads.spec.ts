@@ -40,6 +40,32 @@ describe("RequestSafeLoads", () => {
     expect(calls).toBe(1);
   });
 
+  it("answers everybody when a load ends that was only slow", async () => {
+    const waited = async (load: () => Promise<string>) => {
+      const loads = new RequestSafeLoads(60);
+      let calls = 0;
+      const startedAt = Date.now();
+      const results = await Promise.allSettled(Array.from({ length: 22 }, () => loads.run("k", () => {
+        calls += 1;
+        return load();
+      })));
+      return { results, calls, ms: Date.now() - startedAt };
+    };
+
+    const failed = await waited(async () => {
+      await after(150, "");
+      throw new Error("no slot");
+    });
+    expect(failed.results.every((result) => result.status === "rejected")).toBe(true);
+    expect(failed.calls).toBeLessThanOrEqual(3);
+    expect(failed.ms).toBeLessThan(600);
+
+    const slow = await waited(() => after(150, "covers"));
+    expect(slow.results.every((result) => result.status === "fulfilled" && result.value === "covers")).toBe(true);
+    expect(slow.calls).toBeLessThanOrEqual(3);
+    expect(slow.ms).toBeLessThan(600);
+  });
+
   it("does not hold up other keys", async () => {
     const loads = new RequestSafeLoads();
     void loads.run("a", never);
