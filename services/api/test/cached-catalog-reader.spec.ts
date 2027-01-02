@@ -185,7 +185,7 @@ function venueNewsRow(version = "v1", onValidate?: () => void): JsonCatalogRow {
 }
 
 describe("CachedCatalogReader", () => {
-  it("caches repeated and concurrent loads per table within the TTL and validates once", async () => {
+  it("caches repeated loads per table within the TTL and validates once", async () => {
     const dbCalls: Record<JsonCatalogTable, number> = {
       "learning.catalog": 0,
       "panda.news_catalog": 0,
@@ -228,29 +228,18 @@ describe("CachedCatalogReader", () => {
     const venueNewsController = new VenueNewsController(reader);
     const pandaNewsController = new PandaNewsController(reader);
 
-    const concurrent = Promise.all([
-      learningController.getCatalog(),
+    const first = Promise.all([
       learningController.getCatalog(),
       comparisonsController.list(),
-      comparisonsController.list(),
-      overseasController.list(),
       overseasController.list(),
       venueNewsController.list(),
-      venueNewsController.list(),
-      pandaNewsController.list(),
       pandaNewsController.list(),
     ]);
 
-    // Exactly one in-flight DB query per table
     expect(releases).toHaveLength(5);
     for (const release of releases) release();
 
-    const [l1, l2, c1, c2, o1, o2, v1, v2, p1, p2] = await concurrent;
-    expect(l1).toBe(l2);
-    expect(c1).toBe(c2);
-    expect(o1).toBe(o2);
-    expect(v1).toBe(v2);
-    expect(p1).toBe(p2);
+    const [l1, c1, o1, v1, p1] = await first;
 
     // Subsequent warm hits within TTL
     now += 59_999;
@@ -274,6 +263,21 @@ describe("CachedCatalogReader", () => {
       "place.overseas_status_catalog": 1,
       "place.venue_news_catalog": 1,
     });
+  });
+
+  it("never makes a caller wait for another caller's load", async () => {
+    let calls = 0;
+    const reader = new CachedCatalogReader({
+      current: () => {
+        calls += 1;
+        return calls === 1 ? new Promise<JsonCatalogRow>(() => undefined) : Promise.resolve(learningRow("v2"));
+      },
+    });
+    void reader.learning();
+
+    const answered = await reader.learning();
+    expect(await reader.learning()).toBe(answered);
+    expect(calls).toBe(2);
   });
 
   it("reloads and revalidates after the injected clock advances past TTL", async () => {

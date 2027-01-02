@@ -23,12 +23,13 @@ interface CacheEntry {
 
 // Catalog documents change only via out-of-band batch jobs. Caching validated
 // published projections in isolate memory for a short TTL avoids per-request
-// Hyperdrive connections and synchronous full-document validation.
+// Hyperdrive connections and synchronous full-document validation. A running
+// load is never shared: a Worker request that ends early would leave the others
+// waiting for it.
 export class CachedCatalogReader {
   private readonly ttlMs: number;
   private readonly now: () => number;
   private readonly entries = new Map<JsonCatalogTable, CacheEntry>();
-  private readonly inFlight = new Map<JsonCatalogTable, Promise<unknown>>();
   private epoch = 0;
 
   public constructor(
@@ -62,41 +63,25 @@ export class CachedCatalogReader {
   public invalidate(): void {
     this.epoch += 1;
     this.entries.clear();
-    this.inFlight.clear();
   }
 
-  private load<T>(table: JsonCatalogTable, validate: (row: JsonCatalogRow | null) => T): Promise<T> {
+  private async load<T>(table: JsonCatalogTable, validate: (row: JsonCatalogRow | null) => T): Promise<T> {
     const cached = this.entries.get(table);
     if (cached !== undefined) {
       if (this.now() < cached.expiresAt) {
-        return Promise.resolve(cached.value as T);
+        return cached.value as T;
       }
       this.entries.delete(table);
     }
 
-    const pending = this.inFlight.get(table);
-    if (pending !== undefined) {
-      return pending as Promise<T>;
-    }
-
     const loadEpoch = this.epoch;
-    const run = async (): Promise<T> => {
-      const row = await this.store.current(table);
-      const value = validate(row);
-      // Do not cache missing rows so newly seeded catalogs appear immediately,
-      // and ignore loads that started before an invalidate() call.
-      if (row !== null && this.epoch === loadEpoch && this.ttlMs > 0) {
-        this.entries.set(table, { value, expiresAt: this.now() + this.ttlMs });
-      }
-      return value;
-    };
-
-    const promise = run().finally(() => {
-      if (this.inFlight.get(table) === promise) {
-        this.inFlight.delete(table);
-      }
-    });
-    this.inFlight.set(table, promise);
-    return promise;
+    const row = await this.store.current(table);
+    const value = validate(row);
+    // Do not cache missing rows so newly seeded catalogs appear immediately,
+    // and ignore loads that started before an invalidate() call.
+    if (row !== null && this.epoch === loadEpoch && this.ttlMs > 0) {
+      this.entries.set(table, { value, expiresAt: this.now() + this.ttlMs });
+    }
+    return value;
   }
 }
