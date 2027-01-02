@@ -125,6 +125,7 @@ describe("PublicReadCache", () => {
       caches.default.put = () => Promise.reject(new Error("down"));
       await writer.invalidate();
       await expect(seen(writer)).resolves.toBe("rel-4");
+      expect(reads).toBe(4);
     } finally {
       if (previous === undefined) delete (globalThis as { caches?: unknown }).caches;
       else (globalThis as { caches?: unknown }).caches = previous;
