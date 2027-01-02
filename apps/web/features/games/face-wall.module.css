@@ -9,7 +9,6 @@
 .wall h1 {
   font-size: clamp(3.25rem, 8.4vw, 7.5rem);
   line-height: 1.05;
-  white-space: nowrap;
 }
 
 .wall h1 span {

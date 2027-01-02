@@ -19,6 +19,12 @@ For Web behavior that reaches the browser boundary:
 npm run smoke:web
 ```
 
+The accessibility suite runs on the dev server by default. CI runs it on a build, which the same command makes and serves:
+
+```powershell
+$env:PLAYWRIGHT_WEB_SERVER_MODE = "production"; npm run test:accessibility -w web
+```
+
 The fixture and ownership rules for those suites are documented in [`apps/web/tests/README.md`](../../apps/web/tests/README.md).
 
 For Cloudflare artifacts:
@@ -37,6 +43,8 @@ Web-only production Build Output can also be checked with the Web workspace's `b
 2. installs (or restores from cache) Playwright Chromium;
 3. runs the Web smoke suite;
 4. builds the Cloudflare Web and API artifacts and boots the Web and API Workers in workerd.
+
+A second job runs the Web accessibility suite on a build of the site with fixture data.
 
 A runtime change that needs more deployability proof extends this workflow rather than adding a parallel gate.
 

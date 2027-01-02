@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build-cloudflare.mjs",
-    "build:production-smoke": "vite build",
+    "build:production-smoke": "vite build --mode smoke",
     "start": "vite preview",
     "check:architecture": "depcruise app components features lib proxy.ts --config dependency-cruiser.config.mjs",
     "check:public-copy": "node scripts/check-public-copy.mjs",

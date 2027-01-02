@@ -239,7 +239,6 @@ export function MapStage({ locale, data }: { locale: PublicLocale; data: PandaMa
               className={styles.mark}
               data-mark={mark.key}
               data-night={now && isDark(now, mark.position) ? "" : undefined}
-              aria-label={mark.label}
               aria-pressed={mark.pressed ?? undefined}
               onClick={() => {
                 mark.open();
@@ -249,8 +248,10 @@ export function MapStage({ locale, data }: { locale: PublicLocale; data: PandaMa
               style={{ left: mark.x, top: mark.y, "--size": `${mark.key === "china" ? mark.radius : (stacked ? 20 : 29) * 2}px` } as CSSProperties}
             >
               {mark.faces.map((face) => <PandaFace key={face.slug} src={face.photo} focus={face.focus} className={styles.face} />)}
-              {mark.count > 1 ? <b>{mark.count}</b> : null}
-              <span>{mark.word}</span>
+              {mark.count > 1 ? <b aria-hidden="true">{mark.count}</b> : null}
+              <span className="sr-only">{mark.label}</span>
+              {/* Whoever says the word they see must find it in the name, and nobody should hear it twice. */}
+              <span aria-hidden={mark.label.includes(mark.word) || undefined}>{mark.word}</span>
             </button>
           ))}
         </div>
